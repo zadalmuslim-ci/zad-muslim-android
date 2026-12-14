@@ -17,6 +17,8 @@ import json
 import os
 import re
 
+from gate_scanned import scanned
+
 BOOKS = "app/src/main/assets/oi_books.json"
 INDEX = "corpus/oi_index.js"
 MANIFEST = "tools/MANIFEST_ALL.tsv"
@@ -93,10 +95,10 @@ def g184(root):
         else:
             bad.append(key)
     if bad:
-        return False, ("%d كتاب مخفي ونصّه مشحون في الحزمة ومن غير سبب مسجّل (من %d مخفي · بلا نص %d · بسبب %d) — %s"
-                       % (len(bad), len(hidden), without, len(excused), " · ".join(bad[:12])))
-    return True, ("كل مخفي إما بلا نص أو ليه سبب — مخفي=%d · بلا نص=%d · بسبب=%d"
-                  % (len(hidden), without, len(excused)))
+        return False, ("%d كتاب مخفي ونصّه مشحون في الحزمة ومن غير سبب مسجّل (من %d مخفي · بلا نص %d · بسبب %d) — %s · %s"
+                       % (len(bad), len(hidden), without, len(excused), " · ".join(bad[:12]), scanned(len(hidden), 'books')))
+    return True, ("كل مخفي إما بلا نص أو ليه سبب — مخفي=%d · بلا نص=%d · بسبب=%d · %s"
+                  % (len(hidden), without, len(excused), scanned(len(hidden), 'books')))
 
 
 def g185(root):
@@ -109,7 +111,7 @@ def g185(root):
     bad = [str(r.get("key")) for r in visible
            if str(r.get("key")) in idx and _secs(idx, str(r.get("key"))) == 0]
     if bad:
-        return False, ("%d كتاب ظاهر مدخله في الفهرس بأقسام فاضية — بيفتح على فراغ (من %d معروض) — %s"
-                       % (len(bad), len(visible), " · ".join(bad[:12])))
-    return True, "كل كتاب ظاهر مدخله فيه أقسام — معروض=%d · في الفهرس=%d" % (
-        len(visible), sum(1 for r in visible if str(r.get("key")) in idx))
+        return False, ("%d كتاب ظاهر مدخله في الفهرس بأقسام فاضية — بيفتح على فراغ (من %d معروض) — %s · %s"
+                       % (len(bad), len(visible), " · ".join(bad[:12]), scanned(len(visible), 'books')))
+    return True, "كل كتاب ظاهر مدخله فيه أقسام — معروض=%d · في الفهرس=%d · %s" % (
+        len(visible), sum(1 for r in visible if str(r.get("key")) in idx), scanned(len(visible), 'books'))

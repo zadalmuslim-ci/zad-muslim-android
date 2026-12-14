@@ -22,6 +22,7 @@ import glob
 import json
 import os
 import sys
+from gate_scanned import scanned
 
 GID = "G139"
 NAME = "كل عمل بيشحن نص له صف واحد بالمسار المعلن — صفر مجلد بلا صف وصفر صف بلا ملف"
@@ -77,7 +78,27 @@ def gate_work_paths(root):
         return False, "صفر صف ظاهر في oi_books.json — البوابة مش بتقيس حاجة"
     if not shipped:
         return False, "صفر ملف مجلد مشحون في vol/data/oi_lz — البوابة مش بتقيس حاجة"
+    # 2026-12-14 (عيب مقيس): العدّاد كان بيقيس «ملف مشحون بلا صف **ظاهر**». الصف المخفي
+    # بقرار (`hidden: true`) صف شرعي بيدّعي ملفاته — ١١ ملف (nihayatsul01/02 · ojl01..08 ·
+    # ojr01) كانوا بيتحسبوا يتامى وهم داخلين تحت ٣ صفوف مخفية موجودة. العدّاد بقى «ملف مشحون
+    # بلا صف»: claimed من كل الصفوف غير الـalias، والظاهر ليه عدّاده لوحده في الرسالة.
     claimed, missing, direct = set(), [], []
+    hidden_claimed = set()
+    for b in books:
+        if b.get("alias"):
+            continue
+        if not (b.get("hidden") is True or str(b.get("hidden")) == "true"):
+            continue
+        if b.get("src") == "direct":
+            continue
+        k = str(b.get("key", ""))
+        for v in _declared(b):
+            if v in shipped:
+                claimed.add(v)
+                hidden_claimed.add(v)
+            else:
+                # صف مخفي بيدّعي ملف مش مشحون = نفس عيب الصف الظاهر، ولازم يتقال
+                missing.append("%s (صف مخفي · %s مش في الشجرة)" % (k, v))
     for b in visible:
         k = str(b.get("key", ""))
         if b.get("src") == "direct":
@@ -95,16 +116,18 @@ def gate_work_paths(root):
     reg = _orphans_registered(root)
     unexplained = [o for o in orphans if o not in reg]
     if missing:
-        return False, "%d صف ظاهر بيشاور على ملف مش موجود: %s" % (len(missing), " · ".join(missing[:5]))
+        return False, "%d صف بيشاور على ملف مش موجود: %s" % (len(missing), " · ".join(missing[:5]))
     if unexplained:
-        return False, ("%d ملف مجلد مشحون بلا صف ظاهر وبلا تسجيل في %s: %s"
+        return False, ("%d ملف مجلد مشحون بلا صف وبلا تسجيل في %s: %s"
                        % (len(unexplained), ORPH, " · ".join(unexplained[:5])))
     if len(claimed | set(orphans)) != len(shipped):
         return False, "المعلن %d + orphan %d مش مساوي المشحون %d" % (len(claimed), len(orphans), len(shipped))
     # 2026-12-12: ORPHANS.tsv بقى فيه صفوف مش lzma (تدقيق أصول بلا قارئ) — العدّ هنا للمجلدات المشحونة بس.
     lz_reg = [k for k in reg if k in set(orphans)]
-    return True, ("كتب=%d · مجلدات مشحونة=%d · معلنة=%d · صف مباشر=%d · orphan مسجّل=%d"
-                  % (len(visible), len(shipped), len(claimed), len(direct), len(lz_reg)))
+    return True, ("كتب=%d · مجلدات مشحونة=%d · معلنة=%d (منها %d بصف مخفي) · صف مباشر=%d · orphan مسجّل=%d"
+                  % (len(visible), len(shipped), len(claimed), len(hidden_claimed),
+                     len(direct), len(lz_reg))
+                  + " · " + scanned(len(visible), 'books'))
 
 
 def main(root="."):

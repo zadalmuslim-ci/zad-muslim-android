@@ -29,6 +29,7 @@ import struct
 import sys
 import tempfile
 import zlib
+from gate_scanned import scanned
 
 GID = "G191"
 NAME = "محتوى المانيفست مطابق بايت ببايت للي المصدر بيرجّعه — صفر ناقص وصفر محرّف"
@@ -307,7 +308,7 @@ def check(assets, pin=None, verbose=True):
         b = bad[0]
         return False, "محرّف %d مدخل (أولها %s · %s: متوقع %s والفعلي %s) · ناقص 0" % (
             len(bad), b[0], b[5], b[1][:12], b[2][:12])
-    return True, "%d مدخل مطابق بايت ببايت · صفر ناقص · صفر محرّف" % ok
+    return True, ("%d مدخل مطابق بايت ببايت · صفر ناقص · صفر محرّف" % ok) + " · " + scanned(ok, 'entries')
 
 
 def gate(root):

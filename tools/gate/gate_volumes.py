@@ -10,6 +10,8 @@
 """
 import io, json, lzma, os, re
 
+from gate_scanned import scanned
+
 NAME = "كل مجلد على القرص شايفه القارئ، وكل مجلد في الفهرس له ملف — FAIL بالاسم والمجلد"
 
 
@@ -79,10 +81,10 @@ def gate(root):
             miss = [v for v in range(1, idxn + 1) if v not in have]
             phantom.append('%s: الفهرس بيوعد %d ومفيش غير %d (ناقص %s)' % (key, idxn, len(nums), ','.join(str(x) for x in miss[:5])))
     if hidden:
-        return False, 'مجلدات مخفية عن القارئ: %d كتابًا — %s' % (len(hidden), ' · '.join(hidden[:6]))
+        return False, 'مجلدات مخفية عن القارئ: %d كتابًا — %s · %s' % (len(hidden), ' · '.join(hidden[:6]), scanned(checked, 'books'))
     if phantom:
-        return False, 'فهرس بيوعد بمجلد بلا ملف: %d كتابًا — %s' % (len(phantom), ' · '.join(phantom[:6]))
-    return True, 'المجلدات: 0 مخفي و0 موعود بلا ملف في %d كتابًا (قاعدة OiLib.volumes)' % checked
+        return False, 'فهرس بيوعد بمجلد بلا ملف: %d كتابًا — %s · %s' % (len(phantom), ' · '.join(phantom[:6]), scanned(checked, 'books'))
+    return True, 'المجلدات: 0 مخفي و0 موعود بلا ملف في %d كتابًا (قاعدة OiLib.volumes) · %s' % (checked, scanned(checked, 'books'))
 
 
 run = gate

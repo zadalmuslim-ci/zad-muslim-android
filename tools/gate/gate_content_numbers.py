@@ -22,6 +22,8 @@ import argparse
 import pathlib
 import re
 import shutil
+
+from gate_scanned import scanned
 import sys
 import tempfile
 
@@ -176,14 +178,15 @@ def gate(root="."):
         return False, "MISSING %s — قايمة ملفات المحتوى مش موجودة أو فاضية" % LIST
     present = [f for f in listed(tree) if (tree / f).is_file()]
     if not present:
-        return False, "MISSING — القايمة فيها %d ملف ومفيش واحد منهم موجود على الشجرة" % len(listed(tree))
+        return False, "MISSING — القايمة فيها %d ملف ومفيش واحد منهم موجود على الشجرة · %s" % (len(listed(tree)), scanned(0, 'files'))
     counts, total, _ = scan(tree)
     base = read_baseline(tree)
     problems = [(f, n, base.get(f, 0)) for f, n in sorted(counts.items()) if n > base.get(f, 0)]
     if problems:
-        return False, "؛ ".join("%s: %d > %d" % (f.split('/')[-1], n, b) for f, n, b in problems[:4])
-    return True, "listed=%d present=%d files_with_literals=%d literal_sites=%d baseline_sites=%d" % (
-        len(listed(tree)), len(present), len(counts), total, sum(base.values()))
+        return False, ("؛ ".join("%s: %d > %d" % (f.split('/')[-1], n, b) for f, n, b in problems[:4])
+                       + " · " + scanned(len(present), 'files'))
+    return True, "listed=%d present=%d files_with_literals=%d literal_sites=%d baseline_sites=%d · %s" % (
+        len(listed(tree)), len(present), len(counts), total, sum(base.values()), scanned(len(present), 'files'))
 
 
 if __name__ == "__main__":

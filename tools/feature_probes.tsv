@@ -1,6 +1,11 @@
 # feature	code	evidence	reach	state	note
 # مكتوب بالإيد — ده الحكم البشري: أي رمز بيثبت الميزة، وأي رمز بيثبت إن المستخدم بيوصلها.
 # المولّد بيقراه ويطلّع feature_registry.tsv. متعدّلش الجرد نفسه.
+# تاريخ 2026-12-14: home · imam169 · mnq كانوا `wired` بدليل `Gen713.kt::GenEntry("..."` — والـGenEntry
+# اتشال من الشجرة يوم 2026-12-13، فالبروب كان بيشاور على رمز مش موجود (G144: «دليل ميت=3»).
+# اتصلّح: الحالة `partial` والدليل بقى اللقطة المحفوظة فعلًا في `screens_snap.json` (ملف حيّ)،
+# والسبب مكتوب في عمود note. **مش** wired: مفيش مدخل في `GEN_ENTRIES`، و`genDefs()` بيرسم
+# `GEN_ENTRIES` بس ⇒ الشاشات التلاتة مش بتفتح للمستخدم. تشغيلها = قرار مالك (سطر GenEntry لكل واحدة).
 الوضع الليلي	_tone	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::testTag(tag + "_tone")	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::testTag(tag + "_tone")	wired	زرار واحد للقارئ والأرشيف
 حجم الخط	Reader.font	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::Reader.font()	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::"cs_font_up"	partial	الزرار في شاشة الأرشيف بس — پاتش في الطابور
 الإشارات المرجعية	bm_btn	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::testTag("bm_btn")	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::testTag("bm_btn")	wired	زر حفظ علامة + شاشة bookmarks
@@ -68,11 +73,11 @@
 مولّد: hday	hday	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("hday"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"hday" to	wired	له مسار في LegacyRoutes
 مولّد: hisn106	hisn106	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("hisn106"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"hisn106" to	wired	له مسار في LegacyRoutes
 مولّد: holidays	holidays	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("holidays"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"holidays" to	wired	له مسار في LegacyRoutes
-مولّد: home	home	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("home"	app/src/main/assets/screens_snap.json::"home"	wired	له محتوى في screens_snap
+كتالوج: home	home	app/src/main/assets/screens_snap.json::"home"	app/src/main/assets/screens_snap.json::"home"	partial	الـGenEntry اتشال من Gen713.kt يوم 2026-12-13 (جرد الـ٣٣ لقطة) ⇒ المعرّف مش في genDefs ⇒ مش معروضة للمستخدم. الدليل الحيّ الوحيد = اللقطة المحفوظة في screens_snap.json، وG111 بيعدّها «مفتاح يتيم». الرجوع = سطر GenEntry واحد لما يبقى ليها محتوى كامل (الأسباب القديمة محفوظة كتعليق في tools/CONTENT_BACKLOG.tsv)
 مولّد: ibadah	ibadah	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("ibadah"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"ibadah" to	wired	له مسار في LegacyRoutes
 مولّد: ilm	ilm	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("ilm"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"ilm" to	wired	له مسار في LegacyRoutes
 مولّد: ilmHome	ilmHome	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("ilmHome"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"ilmHome" to	wired	له مسار في LegacyRoutes
-مولّد: imam169	imam169	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("imam169"	app/src/main/assets/screens_snap.json::"imam169"	wired	له محتوى في screens_snap
+كتالوج: imam169	imam169	app/src/main/assets/screens_snap.json::"imam169"	app/src/main/assets/screens_snap.json::"imam169"	partial	الـGenEntry اتشال من Gen713.kt يوم 2026-12-13 (جرد الـ٣٣ لقطة) ⇒ المعرّف مش في genDefs ⇒ مش معروضة للمستخدم. الدليل الحيّ الوحيد = اللقطة المحفوظة في screens_snap.json، وG111 بيعدّها «مفتاح يتيم». الرجوع = سطر GenEntry واحد لما يبقى ليها محتوى كامل (الأسباب القديمة محفوظة كتعليق في tools/CONTENT_BACKLOG.tsv)
 مولّد: kb	kb	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("kb"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"kb" to	wired	له مسار في LegacyRoutes
 مولّد: kbArt	kbArt	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("kbArt"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"kbArt" to	wired	له مسار في LegacyRoutes
 مولّد: kbLic	kbLic	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("kbLic"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"kbLic" to	wired	له مسار في LegacyRoutes
@@ -82,7 +87,7 @@
 مولّد: libCat	libCat	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("libCat"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"libCat" to	wired	له مسار في LegacyRoutes
 مولّد: licenseGate393	licenseGate393	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("licenseGate393"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"licenseGate393" to	wired	له مسار في LegacyRoutes
 مولّد: matn	matn	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("matn"	app/src/main/assets/screens_snap.json::"matn"	wired	له محتوى في screens_snap
-مولّد: mnq	mnq	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("mnq"	app/src/main/assets/screens_snap.json::"mnq"	wired	له محتوى في screens_snap
+كتالوج: mnq	mnq	app/src/main/assets/screens_snap.json::"mnq"	app/src/main/assets/screens_snap.json::"mnq"	partial	الـGenEntry اتشال من Gen713.kt يوم 2026-12-13 (جرد الـ٣٣ لقطة) ⇒ المعرّف مش في genDefs ⇒ مش معروضة للمستخدم. الدليل الحيّ الوحيد = اللقطة المحفوظة في screens_snap.json، وG111 بيعدّها «مفتاح يتيم». الرجوع = سطر GenEntry واحد لما يبقى ليها محتوى كامل (الأسباب القديمة محفوظة كتعليق في tools/CONTENT_BACKLOG.tsv)
 مولّد: mutashabih	mutashabih	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("mutashabih"	app/src/main/assets/screens_snap.json::"mutashabih"	wired	له محتوى في screens_snap
 مولّد: mylib	mylib	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("mylib"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"mylib" to	wired	له مسار في LegacyRoutes
 مولّد: oiAbout	oiAbout	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("oiAbout"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"oiAbout" to	wired	له مسار في LegacyRoutes

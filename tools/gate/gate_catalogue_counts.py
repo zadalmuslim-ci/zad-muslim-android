@@ -52,6 +52,11 @@ def main(root="."):
         print("%s FAIL %s — %s" % (GID, NAME, err))
         return 1
 
+    # 2026-12-14: صفر مدخل مش نجاح (نفس قاعدة G200). كتالوج فاضي + ثابت 0 كان بيعدّي PASS.
+    if rows == 0:
+        print("%s FAIL %s — صفر صف في oi_books.json: البوابة مش بتقيس حاجة" % (GID, NAME))
+        return 1
+
     visible = [b for b in books if b.get("hidden") is not True]
     unverified = [b["key"] for b in visible if str(b.get("lic") or "").strip().startswith("UNVERIFIED")]
     delta = [b["key"] for b in visible if "مش مطابق بالحرف" in str(b.get("lic") or "")]
@@ -78,5 +83,88 @@ def main(root="."):
     return 0
 
 
+def _plant(root, books, const, with_test=True):
+    """شجرة مصنوعة: كتالوج + ثابت في OiBooksAssetTest.kt."""
+    os.makedirs(os.path.join(root, "app", "src", "main", "assets"), exist_ok=True)
+    with open(os.path.join(root, "app", "src", "main", "assets", "oi_books.json"),
+              "w", encoding="utf-8") as f:
+        json.dump({"books": books}, f, ensure_ascii=False)
+    if with_test:
+        p = os.path.join(root, "app", "src", "test", "java", "com", "zadmuslim", "app2")
+        os.makedirs(p, exist_ok=True)
+        with open(os.path.join(p, "OiBooksAssetTest.kt"), "w", encoding="utf-8") as f:
+            f.write('    assertEquals("catalogue rows in the file", %d, '
+                    'Regex("\\"key\\":").findAll(text).count())\n' % const)
+
+
+def _run(tree):
+    """(rc, النص المطبوع) — main() بيطبع، والكاناري بيحكم على الاتنين."""
+    import io
+    import contextlib
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = main(tree)
+    return rc, buf.getvalue()
+
+
+def selftest():
+    """كاناري البوابة: كل حالة بتزرع عطلها، والحكم من main() نفسه مش من الحساب."""
+    import shutil
+    import tempfile
+
+    clean = {"key": "ok1", "hidden": False, "lic": "CC BY 4.0 — موثّق"}
+    hid_unv = {"key": "hid1", "hidden": True, "lic": "UNVERIFIED — مصدر رقمي بلا معرّف"}
+    vis_unv = {"key": "unv1", "hidden": False, "lic": "UNVERIFIED — مصدر رقمي بلا معرّف"}
+    vis_del = {"key": "del1", "hidden": False, "lic": "X — مش مطابق بالحرف"}
+    cases = [
+        ("ثابت == صفوف ⇒ PASS", [clean, dict(hid_unv)], 2, 0, "PASS"),
+        ("صف زيادة ⇒ FAIL", [clean, dict(clean, key="b2"), dict(clean, key="b3")], 2, 1,
+         "الثابت 2 والملف 3 صف"),
+        ("صف مخفي غير متحقق مايتحسبش ⇒ PASS", [clean, dict(hid_unv)], 2, 0, "ظاهر بمصدر غير متحقق=0/1"),
+        ("غير متحقق زيادة ⇒ FAIL", [dict(vis_unv), dict(vis_unv, key="unv2")], 2, 1,
+         "ظاهر بمصدر غير متحقق 2 > المثبّت 1"),
+        ("فرق غير مفسّر زيادة ⇒ FAIL", [dict(vis_del), dict(vis_del, key="del2")], 2, 1,
+         "ظاهر بفرق غير مفسّر 2 > المثبّت 1"),
+        ("صفر صفوف ⇒ FAIL (صفر مدخل مش نجاح)", [], 0, 1, "صفر صف"),
+    ]
+    good, total = 0, 0
+    for label, books, const, want_rc, want_txt in cases:
+        total += 1
+        tmp = tempfile.mkdtemp(prefix="g367_")
+        try:
+            _plant(tmp, books, const)
+            rc, out = _run(tmp)
+            ok = (rc == want_rc and want_txt in out)
+            good += 1 if ok else 0
+            print(("OK   " if ok else "FAIL ") + label + " · rc=%d (متوقع %d)" % (rc, want_rc)
+                  + ("" if ok else " · المطبوع: " + out.strip()[:160]))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    for label, kwargs, want_txt in [
+        ("الكتالوج مش موجود ⇒ FAIL", {"books": None, "const": 0}, "مفيش"),
+        ("OiBooksAssetTest.kt مش موجود ⇒ FAIL", {"books": [clean], "const": 1, "with_test": False},
+         "OiBooksAssetTest.kt مش موجود"),
+    ]:
+        total += 1
+        tmp = tempfile.mkdtemp(prefix="g367_")
+        try:
+            if kwargs["books"] is not None:
+                _plant(tmp, kwargs["books"], kwargs["const"],
+                       with_test=kwargs.get("with_test", True))
+            rc, out = _run(tmp)
+            ok = (rc == 1 and want_txt in out)
+            good += 1 if ok else 0
+            print(("OK   " if ok else "FAIL ") + label + " · rc=%d" % rc
+                  + ("" if ok else " · المطبوع: " + out.strip()[:160]))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    print("SELFTEST %d/%d" % (good, total))
+    return 0 if good == total else 1
+
+
 if __name__ == "__main__":
+    if "--selftest" in sys.argv[1:]:
+        sys.exit(selftest())
     sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "."))

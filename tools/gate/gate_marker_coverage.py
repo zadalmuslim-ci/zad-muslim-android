@@ -14,6 +14,8 @@
 """
 import os, re, sys, glob, lzma, json
 
+from gate_scanned import scanned
+
 NAME = "كل ماركر في البيانات بيتشال من العرض — نوع جديد يفشل بالاسم"
 
 KT = "core/src/main/kotlin/zadcore/DisplayText.kt"
@@ -208,8 +210,9 @@ def scan(root, max_files=0, samples=20):
         print("   توكن غير مغطى %s (%d): %s" % (tok, unknown[tok], unknown_ex[tok]))
 
     if bad:
-        return False, "ماركرات ظاهرة للمستخدم: " + " · ".join(bad)
-    return True, "صفر ماركر ظاهر · %d نوع مغطى · صفر توكن غير معروف" % len(present)
+        return False, ("ماركرات ظاهرة للمستخدم: " + " · ".join(bad)
+                       + " · " + scanned(len(present), 'marker-types'))
+    return True, "صفر ماركر ظاهر · %d نوع مغطى · صفر توكن غير معروف · %s" % (len(present), scanned(len(present), 'marker-types'))
 
 
 def gate(root):

@@ -14,6 +14,9 @@ usage: gates.py <tree> [--skip G125,...]  |  gates.py --selftest
 # ──────────────────────────────────────────────────────────────────────────────────────
 import sys, os, re, glob, tempfile, shutil, json, subprocess
 import gate_common as _gc
+# 2026-12-14 (gate_scanned_enforce): عقد SCANNED — كل بوابة تقول كام حاجة فحصتها.
+from gate_scanned import scanned
+import gate_scanned as _gsm
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     import pngdiff, visual_heal
@@ -290,6 +293,7 @@ def G8(root):
         prod_n += c
         prod_hits.append("%s(%d)" % (rel, c))
     detail = "!!=%d · ملفات=%d · تستات_مستثناة=%d · كود_مقيس=%d حرف" % (prod_n, len(files), test_n, chars)
+    detail += " · " + scanned(len(files), 'kt-files')
     if chars == 0:
         return False, detail + " — ملفات فاضية: صفر كود مقيس (PASS على صفر = تدليس)"
     if prod_hits:
@@ -480,7 +484,8 @@ def G19(root):
             n+=1; where.append(tag)                       # تعليق بلا سبب مسجّل
     if scanned == 0:
         return False, "مفيش ولا catch اتقاس — صفر مقيس (PASS على صفر = تدليس)"
-    return n==0, ("catch_فاضى=%d %s · استثناء_مسجّل=%d %s · catch_مقيس=%d" % (n, where[:3], len(allowed), allowed[:2], scanned))
+    return n==0, (("catch_فاضى=%d %s · استثناء_مسجّل=%d %s · catch_مقيس=%d" % (n, where[:3], len(allowed), allowed[:2], scanned))
+                   + " · " + _gsm.scanned(scanned, 'catch-sites'))
 
 def G20(root):
     """V45: النسخة الاحتياطية ليها وضعان — keystore + كلمة سر PBKDF2، والقديم لسه مقبول"""
@@ -974,7 +979,7 @@ def G189(root):
     if noscreen:
         return False, ("%d id في ZAD_READER_IDS بلا شاشة (مفيش ScreenDef ولا SpecRegistry.of): %s"
                        % (len(noscreen), noscreen))
-    return True, "كل_id_له_شاشة=%d/%d · سجل=%d" % (len(ids), len(ids), regs)
+    return True, ("كل_id_له_شاشة=%d/%d · سجل=%d" % (len(ids), len(ids), regs)) + " · " + scanned(len(ids), 'reader-ids')
 
 
 def _read_any(fp):
@@ -1051,7 +1056,8 @@ def G53(root):
         if not found: dead.append(b.get("key") or b.get("name") or "?")
     if checked == 0: return False, "مفيش كتاب واحد اتفحص ملفه"
     return (not dead), (f"كتب_اتفحصت={checked} ماركر_ميت={len(dead)} {dead[:3]} · "
-                        f"في_الباك_ماركره_مش_مقيس={in_pack} · ملف_مش_على_الشجرة_ولا_في_الباك={missing_file}")
+                        f"في_الباك_ماركره_مش_مقيس={in_pack} · ملف_مش_على_الشجرة_ولا_في_الباك={missing_file}"
+                        + " · " + scanned(checked, 'books'))
 
 def G54(root):
     """حضور الكتاب من **مانيفست الباكات**، مش من فك الباكات.
@@ -1093,9 +1099,13 @@ def G54(root):
         return None, "مخرج الأداة مش مفهوم — غير مقيس: " + out.strip()[:160]
     no_reason = int(m.group(1))
     summary = out.strip().splitlines()[0] if out.strip() else ""
+    # 2026-12-14 (gate_scanned_enforce): الأداة بتتنادى subprocess، فالعدّاد المركزي مش شايف
+    # ملفاتها. الرقم من مخرجها هي: «كتب=N» — نفس الكون اللي البوابة بتحكم عليه.
+    _mb = re.search(r"كتب=(\d+)", out)
+    _nbooks = int(_mb.group(1)) if _mb else 0
     if no_reason:
-        return False, "%d كتاب غير متاح بلا سبب مكتوب · %s" % (no_reason, summary)
-    return True, summary
+        return False, "%d كتاب غير متاح بلا سبب مكتوب · %s · %s" % (no_reason, summary, scanned(_nbooks, 'books'))
+    return True, summary + " · " + scanned(_nbooks, 'books')
 
 
 def G55(root):
@@ -1164,7 +1174,8 @@ def G55(root):
         bad.append("ملفات مش مربوطة بصف: %d (%s)" % (len(orph), ", ".join(sorted(orph)[:3])))
     if bad:
         return False, " | ".join(bad[:4])[:300]
-    return True, "صفوف direct=%d · ملفات مربوطة=%d · ملفات يتيمة=0" % (len(direct), len(claimed))
+    return True, ("صفوف direct=%d · ملفات مربوطة=%d · ملفات يتيمة=0" % (len(direct), len(claimed))
+                  ) + " · " + scanned(len(direct), 'direct-rows')
 
 def _gate_mod_path(root, filename):
     """مسار وحدة بوابة: من الشجرة لو موجودة، وإلا من مجلد gates.py نفسه.
@@ -1191,6 +1202,7 @@ def G233(root):
     _spec.loader.exec_module(_m)
     ok, problems, meas = _m.check(root)
     msg = "CHECKED=%d MISMATCH=%d" % (meas["checked"], meas["mismatch"])
+    msg += " · " + scanned(meas["checked"], 'verses')
     if problems:
         msg += " · " + "; ".join(problems[:3])
     return ok, msg[:300]
@@ -1203,8 +1215,12 @@ def G234(root):
     _spec = _iu.spec_from_file_location("gate_shard_exit", _p)
     _m = _iu.module_from_spec(_spec)
     _spec.loader.exec_module(_m)
-    _rc = _m.main([])
-    return _rc == 0, "SHARD_EXIT_SELFTEST rc=%d" % _rc
+    # 2026-12-14 (gate_scanned_enforce): السيلفست بيقيس في شجرة مؤقتة بره الشجرة، والعدّاد
+    # المركزي مابيشوفهاش. الرقم من مخرج السيلفست: عدد الحالات اللي اتنفّذت.
+    _rc, _txt = _gsm.capture_stdout(lambda: _m.main([]))
+    _mm = re.search(r"SELFTEST (\d+)/(\d+)", _txt)
+    _cases = int(_mm.group(2)) if _mm else 0
+    return _rc == 0, "SHARD_EXIT_SELFTEST rc=%d · %s" % (_rc, scanned(_cases, 'cases'))
 
 def G235(root):
     """باتش بيتحسب «اتطبق» بس لما يتطبق فعلًا والنتيجة تُصرَّف (2026-12-13: ستة عيوب عدّت --check)."""
@@ -1214,8 +1230,11 @@ def G235(root):
     _spec = _iu.spec_from_file_location("gate_patch_proof", _p)
     _m = _iu.module_from_spec(_spec)
     _spec.loader.exec_module(_m)
-    _rc = _m.main([])
-    return _rc == 0, "PATCH_PROOF_SELFTEST rc=%d" % _rc
+    # 2026-12-14 (gate_scanned_enforce): نفس قاعدة G234 — الرقم من مخرج السيلفست.
+    _rc, _txt = _gsm.capture_stdout(lambda: _m.main([]))
+    _mm = re.search(r"SELFTEST (\d+)/(\d+)", _txt)
+    _cases = int(_mm.group(2)) if _mm else 0
+    return _rc == 0, "PATCH_PROOF_SELFTEST rc=%d · %s" % (_rc, scanned(_cases, 'cases'))
 
 def _run_module(root, filename, func):
     import importlib.util as _iu
@@ -1239,7 +1258,7 @@ def G237(root):
 def G238(root):
     """`grep | head` ممنوع كحكم في سكربتات الأدوات (2026-12-13: head -20 خبّى السطر ٥٩٢)."""
     ok, problems, meas = _run_module(root, "gate_grep_head.py", "check")
-    msg = "SCANNED=%d HITS=%d" % (meas["scanned"], len(problems))
+    msg = "SCANNED=%d scripts · HITS=%d" % (meas["scanned"], len(problems))
     if problems:
         msg += " · " + "; ".join(problems[:3])
     return ok, msg[:300]
@@ -1297,12 +1316,80 @@ def G232(root):
     _m = _iu.module_from_spec(_spec)
     _spec.loader.exec_module(_m)
     ok, problems, meas = _m.check(root)
-    msg = "CLAIMED=%d REGISTERED=%d" % (meas["claims"], meas["registered"])
+    msg = "CLAIMED=%d REGISTERED=%d · %s" % (meas["claims"], meas["registered"], scanned(meas["claims"], 'claims'))
     if problems:
         msg += " · " + "; ".join(problems[:3])
     return ok, msg[:300]
 
-GATES = [("G1","الصلاحيات",G1),("G2","المكوّنات المكشوفة",G2),("G3","لا منبّه متكرر",G3),
+# ────────────────── لفّ البوابات عند التسجيل (2026-12-14، أمر main) ──────────────────
+# العيب المقيس: دالة البوابة بترجّع tuple `(ok, detail)`، وكل إنفاذ المشغّل كان بيحصل في
+# `run()` بس. أي حد بيقيس بوابة باستدعاء الدالة مباشرة (سكربت وكيل · أداة · كاناري) كان
+# بيشوف `True` عريان وهي حمرا في المشغّل ⇒ كل رقم يبقى قابل للتشكيك.
+#
+# قيد مقروء، مش مخبّي: الإنفاذ هنا بيمشي **لما `gate_pass_counters` موجود في الشجرة**.
+# لو مش موجود، اللفّ pass-through والحكم زي ما الدالة رجّعته بالحرف — مفيش حكم بيتغيّر
+# ومفيش رقم بيتحسّن من غير دليل. متقراهاش «الإنفاذ شغّال» من غير ما تتأكد من وجود الموديول.
+def _enforce_counters(gid, ok, detail):
+    try:
+        import gate_pass_counters as _pc
+    except Exception:
+        return ok, detail
+    try:
+        return _pc.check(gid, ok, detail)
+    except Exception:
+        return ok, detail
+
+
+def _wrap_gate(gid, fn):
+    """الدالة المسجّلة = الملفوفة. الشكل الراجع زي ما هو: (ok, detail) أو (ok, detail, meta)."""
+    if getattr(fn, "__wrapped_gate__", None) is not None:
+        return fn          # ملفوفة قبل كده — مفيش لفّ مزدوج
+    def _g(root):
+        out = fn(root)
+        ok, detail = out[0], out[1]
+        ok, detail = _enforce_counters(gid, ok, detail)
+        if len(out) > 2:
+            return (ok, detail, out[2])
+        return (ok, detail)
+    _g.__name__ = getattr(fn, "__name__", "_wrapped")
+    _g.__wrapped_gate__ = fn
+    return _g
+
+
+class _WrappedGates(list):
+    """قايمة البوابات: أي إضافة — وقت الاستيراد أو في وقت التشغيل — بتلفّ الدالة عند الإضافة.
+
+    السبب: كاناري المشغّل (`GX9`) وأي كاناري بيزرع بوابة في `GATES` بيضيفوا بعد الاستيراد،
+    ولفّ القايمة مرة واحدة بعد آخر `append` كان بيسيبهم بره اللفّ.
+    """
+
+    def __init__(self, items=()):
+        super().__init__()
+        self.extend(items)
+
+    def append(self, item):
+        gid, name, fn = item
+        super().append((gid, name, _wrap_gate(gid, fn)))
+
+    def extend(self, items):
+        for it in items:
+            self.append(it)
+
+    def __iadd__(self, items):
+        # `GATES += [...]` (G580/G581/G582) بتتخطّى `append`/`extend` في CPython، فكانت
+        # بتسيب ٣ بوابات بره اللفّ. الربط هنا بيقفل المسار ده.
+        self.extend(items)
+        return self
+
+    def __setitem__(self, key, value):
+        if isinstance(key, slice):
+            super().__setitem__(key, [(g, n, _wrap_gate(g, f)) for g, n, f in value])
+        else:
+            g, n, f = value
+            super().__setitem__(key, (g, n, _wrap_gate(g, f)))
+
+
+GATES = _WrappedGates([("G1","الصلاحيات",G1),("G2","المكوّنات المكشوفة",G2),("G3","لا منبّه متكرر",G3),
          ("G4","مسار المنبّه الدقيق",G4),("G5","V58 مصدر المواقيت",G5),("G6","V57 مؤقت فريد",G6),
          ("G7","V56 init محمى",G7),("G8","V69 بلا !!",G8),("G9","V86 decode آمن",G9),("G10","V60/V62 شاشات بلا cast",G10),("G11","V71 loadFailed مقروء",G11),("G12","V74 juz مفحوص",G12),("G13","V75 manifest فاضى",G13),("G14","Data.kt بلا فشل صامت",G14),("G15","Hijri.table مفحوص",G15),("G16","V51 كل باك فى ready",G16),("G17","V80 كل ملف له schema",G17),("G18","V46 حدود الفهرس",G18),("G19","صفر catch فاضى",G19),("G20","V45 وضعان للنسخة",G20),("G21","V76/V78 مانيفست إلزامى",G21),("G22","V47 كتابة على خيط منفصل",G22),("G23","V73 أدوات الفحص مش متشحنة",G23),("G24","V59 قراءة الباك بتتحقق",G24),("G25","V44 تحويل بالمنطقة الزمنية",G25),("G26","V67 كاش شارد بلا سباق",G26),("G27","V89 باك مُتحقَّق ومُسجَّل",G27),("G28","فهرس محسوب مفحوص",G28),("G29","V89 مسار واحد للباكات",G29),("G35","ودجت معلن ومكمّل",G35),("G30","الزجاج منفّذ",G30),("G33","القارئات مصمتة",G33),("G53","كل كتاب ماركره موجود",G53),("G54","ماركر الكتب جوّه الباك",G54),("G55","كل صف direct بيفتح فعلًا ومفيش ملف يتيم",G55),
          ("G189","كل معرّف قارئ له شاشة فعلية (ScreenDef أو SpecRegistry.of)",G189),
@@ -1313,7 +1400,7 @@ GATES = [("G1","الصلاحيات",G1),("G2","المكوّنات المكشوف
          ("G236","نص حالة التنبيه من رمز واحد (AE1)",G236),
          ("G237","تست بيفتح الرئيسية يتخطى بوابة الاستيراد (AE2)",G237),
          ("G238","grep | head ممنوع كحكم في سكربتات الأدوات",G238),
-         ("G465","الواجهة تقول الحقيقة: صفر نتيجة قوية ⇒ NO_STRONG · الضعيف «قريب»",G465)]
+         ("G465","الواجهة تقول الحقيقة: صفر نتيجة قوية ⇒ NO_STRONG · الضعيف «قريب»",G465)])
 
 
 
@@ -1442,6 +1529,9 @@ def run(root, skip=(), only=()):
     # 2026-12-11: --skip بالاسم الصريح. البوابة المتخطّاة بتتطبع SKIP ومش بتتحسب PASS،
     # والملخص بيقول كام واحدة اتخطّت — عشان التخطّي يبان في اللوج وميتحولش لـN/A صامت.
     results = []
+    # 2026-12-14 (gate_scanned_enforce): تقفيلة SCANNED — كل بوابة بتقول كام حاجة فحصتها.
+    _results = []
+    import gate_scanned as _gs
     for gid, name, fn in gates:
         if gid in EXCEPTIONS:
             # 2026-12-12: الاستثناء المكتوب كان بيتطبع EXC ويتخطّى **بلا عدّ**، فكان بيتحسب PASS.
@@ -1457,7 +1547,11 @@ def run(root, skip=(), only=()):
         # وEXC مش «غير مقيس» — دي «البوابة نفسها مكسورة»، وليها مالك.
         meta = {}
         try:
-            out = fn(root)
+            # 2026-12-14 (gate_scanned_enforce): البوابة بتتشغّل جوّه عدّاد مركزي بيقيس الملفات
+            # اللي قريتها فعلًا من الشجرة. البوابة اللي مابتطبعش SCANNED بتاخد العدد المقيس.
+            with _gs.Probe(root) as _probe:
+                out = fn(root)
+            _nfiles, _ndirs = _probe.count()
             ok, detail = out[0], out[1]
             if len(out) > 2 and isinstance(out[2], dict):
                 meta = out[2]
@@ -1478,9 +1572,18 @@ def run(root, skip=(), only=()):
                 ok, detail = False, detail + " · دليل الجهاز: " + _why
             else:
                 detail = detail + " · " + _why
+        _auto = not _gs.has_scanned(detail)
+        if _auto:
+            _own = (detail or "").strip()
+            detail = (_own + " · " if _own else "") + _gs.scanned(_nfiles, "files")
+        ok, detail = _gs.enforce(gid, ok, detail)
+        _results.append((gid, "N/A" if ok is None else ("PASS" if ok else "FAIL"), detail, _auto))
         verdict = "N/A" if ok is None else ("PASS" if ok else "FAIL")
         r = GateResult(gid, name, verdict, detail, meta.get("measured"), meta.get("expected"))
         results.append(r); print(r.row())
+    _sc = _gs.summarise(_results)
+    print(f"# SCANNED printed={_sc['printed']} NO_SCANNED={_sc['no_scanned']} generic_unit={_sc['generic']}"
+          f" (generic_unit = بوابة بتطبع العدد المقيس بوحدة files ولسه محتاجة وحدتها)")
     print(_summary_line(results))
     c = _tally(results)
     print(f"# BROKEN={c['BROKEN']}")
@@ -1997,7 +2100,8 @@ def _local_gates():
     if os.environ.get("ZAD_GATE_CANARY"):
         # كاناري المشغّل (G700): بوابة فاشلة **بلا رسالة**، بتتحقن بالبيئة عشان البوابة
         # على المشغّل نفسه تقدر تثبت إن الفشل الصامت بيتطبع بالاسم — من غير ما تلمس الشجرة.
-        return [("GX9", "كاناري المشغّل: بوابة بتفشل من غير رسالة", _gx9_silent)]
+        return [("GX9", "كاناري المشغّل: بوابة بتفشل من غير رسالة",
+                 _wrap_gate("GX9", _gx9_silent))]
     if os.environ.get("ZAD_CI"):
         return list(GATES)
     return [g for g in GATES if g[0] not in CI_ONLY]
@@ -3470,7 +3574,7 @@ def G58(root):
     body = _gtm.render(os.path.abspath(root), set(_gtm.DEFAULT_EXCLUDE), out)
     cur = rd(out)
     if cur == body:
-        return True, "مطابق · ملفات=%d" % body.count("\n")
+        return True, "مطابق · ملفات=%d · %s" % (body.count("\n"), scanned(body.count("\n"), 'files'))
 
     def parse(t):
         d = {}
@@ -3488,7 +3592,7 @@ def G58(root):
     show = changed[:4] + gone[:2] + new[:2]
     if show:
         detail += " · " + " · ".join(show[:6]) + (" …" if len(changed) + len(gone) + len(new) > 6 else "")
-    return False, detail
+    return False, detail + " · " + scanned(len(n), 'files')
 
 GATES.append(("G58", "مانيفست الشجرة مطابق", G58))
 # كانارين: سطر هاشه غلط · وملف المانيفست غايب
@@ -4032,7 +4136,7 @@ def G64(root):
     h = hashlib.sha256("\n".join(seq).encode("utf-8")).hexdigest()
     if h != QURAN_TEXT_SHA256:
         return False, "البصمة اختلفت عن المصدر الموقّع — %s" % h[:16]
-    return True, "٦٢٣٦ آية · البصمة مطابقة لـKFGQPC Hafs V3.0 — %s" % h[:16]
+    return True, ("٦٢٣٦ آية · البصمة مطابقة لـKFGQPC Hafs V3.0 — %s" % h[:16]) + " · " + scanned(len(seq), 'ayahs')
 
 
 def _plant_quran_text(root):
@@ -4527,10 +4631,12 @@ def _text_scan(assets_dir):
         "non_arabic_letter": lambda t: sum(1 for ch in t if ch in "\u067e\u0686\u0698\u06af\u06a9\u06cb\u06d0\u06c0"),
     }
     total = _c.Counter(); per = {}
+    n_files = 0
     for dp, _dn, names in _os.walk(assets_dir):
         for n in names:
             if not n.endswith((".js", ".json", ".txt", ".html", ".css", ".xml", ".tsv", ".md")): continue
             fp = _os.path.join(dp, n); rel = _os.path.relpath(fp, assets_dir)
+            n_files += 1
             try:
                 t = open(fp, "rb").read().decode("utf-8")
             except UnicodeDecodeError:
@@ -4540,7 +4646,7 @@ def _text_scan(assets_dir):
                 v = fn(t)
                 if v: c[k] = v
             if c: per[rel] = c; total.update(c)
-    return total, per
+    return total, per, n_files
 
 
 def G70(root):
@@ -4548,7 +4654,7 @@ def G70(root):
     assets = _os.path.join(root, "app/src/main/assets")
     if not _os.path.isdir(assets):
         return None, "مفيش مجلد أصول — التدقيق النصي مش مقيس"
-    total, per_file = _text_scan(assets)
+    total, per_file, n_assets = _text_scan(assets)
     bad = []
     for rel, c in per_file.items():
         allow = _TEXT_ALLOW.get(rel, {})
@@ -4559,7 +4665,8 @@ def G70(root):
     fatal = sum(total.values()) - allowed
     if bad:
         return False, "ملفات_فيها_عيوب=%d · عيوب_غير_معروفة=%d · أولها: %s" % (len(per_file), fatal, " · ".join(bad[:4]))
-    return True, "ملفات_فيها_عيوب=%d · عيوب_قاتلة=%d (كلها من الأصل ومسجّلة)" % (len(per_file), max(fatal, 0))
+    return True, ("ملفات_فيها_عيوب=%d · عيوب_قاتلة=%d (كلها من الأصل ومسجّلة)" % (len(per_file), max(fatal, 0))
+                  ) + " · " + scanned(n_assets, 'assets')
 
 
 GATES.append(("G68", "كتلة المصحف ٨٤٪ والجدول ٦٠٤ صفحة", G68))
@@ -7448,6 +7555,33 @@ def _pin_entries_rooted(root):
     return out, ""
 
 
+# 2026-12-14 (قرار main): `oi_search.idx.gz` **ناتج بناء مش ملف ريبو** — ٥٠٧٨١٣٨٦ بايت،
+# بيتولّد من `tools/search_index_build.py` في `.github/workflows/search-index.yml`. بوابة
+# بتطلب ملف متولّد في الريبو هي بوابة غلط، مش كود ناقص. الشرط الجديد: الغياب مسموح **بس**
+# لو الإدعاء «ده ناتج بناء» نفسه مقيس: سكربت التوليد موجود + الـworkflow بيشغّله فعلًا.
+# ولو الملف موجود على القرص، البصمة بتتقاس زي أي ملف — مفيش مرور مجاني.
+BUILD_PRODUCTS = {
+    "oi_search.idx.gz": ("tools/search_index_build.py", ".github/workflows/search-index.yml"),
+}
+
+
+def _build_product_witness(root, rel):
+    """(True, "") لو الغياب مبرَّر بإثبات مقيس · (False, السبب) · None لو مش ناتج بناء معلن."""
+    spec = BUILD_PRODUCTS.get(rel)
+    if not spec:
+        return None
+    gen, wf = spec
+    if not os.path.isfile(os.path.join(root, gen)):
+        return False, "المولّد %s مش موجود" % gen
+    wfp = os.path.join(root, wf)
+    if not os.path.isfile(wfp):
+        return False, "الـworkflow %s مش موجود" % wf
+    txt = open(wfp, encoding="utf-8", errors="replace").read()
+    if os.path.basename(gen) not in txt:
+        return False, "الـworkflow %s مش بيشغّل %s" % (wf, os.path.basename(gen))
+    return True, ""
+
+
 def G117(root):
     # DENOM: بصمات Integrity (الخرايط التلاتة) = 1241 — مجموعة البوابة هي البصمات نفسها | else: الملف الوحيد اللي بلا بصمة في أي خريطة (oi_search.idx.gz.gz، مقاس 1 من 1242) مسجّل صف بيانات
     """كل بصمة في Integrity.kt لازم تطابق الملف اللي على القرص — بالاسم والرقم.
@@ -7459,11 +7593,17 @@ def G117(root):
     if ent is None:
         return None, why
     import hashlib
-    bad, missing = [], []
+    bad, missing, built = [], [], []
     for rel, sha, size, base in ent:
         p = _pin_resolve(root, rel, base)
         if p is None:
-            missing.append(rel + " (التطبيق بيدوّرها في " + base + ")")
+            wit = _build_product_witness(root, rel)
+            if wit is None:
+                missing.append(rel + " (التطبيق بيدوّرها في " + base + ")")
+            elif wit[0]:
+                built.append(rel)
+            else:
+                missing.append(rel + " (ناتج بناء مزعوم والإثبات مش مكتمل: " + wit[1] + ")")
             continue
         h = hashlib.sha256()
         with open(p, "rb") as f:
@@ -7475,9 +7615,14 @@ def G117(root):
     if bad or missing:
         return False, "بصمات مش مطابقة=%d · مفقود=%d — %s" % (
             len(bad), len(missing), " | ".join((bad + missing)[:3]))
-    n_vol = len([1 for _r, _s, _z, b in ent if b.endswith("/vol")])
+    hashed = [(r, s, z, b) for r, s, z, b in ent if r not in built]
+    n_vol = len([1 for _r, _s, _z, b in hashed if b.endswith("/vol")])
+    extra = ""
+    if built:
+        extra = (" · ناتج_بناء مش في الريبو=%d (%s) — الإثبات: المولّد موجود والـworkflow بيشغّله؛"
+                 " البصمة تتحقق وقت بناء الـAPK" % (len(built), ", ".join(built)))
     return True, ("بصمات=%d كلها مطابقة للقرص · منها %d في assets/vol و%d في assets/"
-                  % (len(ent), n_vol, len(ent) - n_vol))
+                  % (len(hashed), n_vol, len(hashed) - n_vol)) + extra + " · " + scanned(len(hashed), 'fingerprints')
 
 
 GATES.append(("G117", "بصمات Integrity.kt مطابقة للملفات على القرص", G117))
@@ -7502,7 +7647,7 @@ def G118(root):
         seen.add(rel)
     if dups:
         return False, "مسارات مكرّرة=%d — %s" % (len(dups), " · ".join(dups[:5]))
-    return True, "مسارات=%d بلا تكرار" % len(seen)
+    return True, ("مسارات=%d بلا تكرار" % len(seen)) + " · " + scanned(len(seen), 'paths')
 
 
 GATES.append(("G118", "ممنوع مسار مكرّر في بصمات Integrity.kt", G118))
@@ -8315,8 +8460,8 @@ def _g328(root):
         except Exception as e:  # 2026-12-13: كان بيرمي FileNotFoundError ⇒ «BROKEN» بلا سبب مقروء
             return False, "البوابة وقعت: %s: %s" % (e.__class__.__name__, e)
         if fails:
-            return False, "كتب=%d · %d مخالف: %s" % (n, len(fails), " · ".join(fails[:5]))
-        return True, "كتب=%d · بصمة العناوين + نسبة التقسيم سليمة" % n
+            return False, ("كتب=%d · %d مخالف: %s" % (n, len(fails), " · ".join(fails[:5]))) + " · " + scanned(n, 'books')
+        return True, ("كتب=%d · بصمة العناوين + نسبة التقسيم سليمة" % n) + " · " + scanned(n, 'books')
     fn = getattr(_m, 'gate', None) or getattr(_m, 'run', None)
     if fn is None:
         return False, "gate_oi_split.py مفيهوش check() ولا gate() — البوابة مش قابلة للتنفيذ"
@@ -8409,9 +8554,13 @@ def _g143(root):
     r = _sp.run([sys.executable, tool, "--root", root], capture_output=True, text=True, timeout=900)
     out = ((r.stdout or "") + (r.stderr or "")).strip()
     first = out.splitlines()[0] if out else ""
+    # 2026-12-14 (gate_scanned_enforce): الأداة بتتنادى subprocess، فالعدّاد المركزي مش شايف
+    # ملفاتها. الرقم من مخرجها هي: «ملفات N».
+    _mf = re.search(r"ملفات (\d+)", out)
+    _nf = int(_mf.group(1)) if _mf else 0
     if r.returncode == 0:
-        return True, first or "صفر ملف فاضي"
-    return False, first or "ملف فاضي/تالف"
+        return True, (first or "صفر ملف فاضي") + " · " + scanned(_nf, 'files')
+    return False, (first or "ملف فاضي/تالف") + " · " + scanned(_nf, 'files')
 
 
 GATES.append(("G143", "صفر ملف فاضي/تالف في الأصول (٠ بايت أو بصمة مختلفة)", _g143))
@@ -8636,6 +8785,7 @@ def _g144(root):
             % (len(rows) - counts["screen"], counts["wired"], counts["partial"],
                counts["queued"], counts["owed"], counts["unavailable"], counts["missing"],
                counts["screen"], len(info.get("new_ids") or [])))
+    head += " · " + scanned(len(rows) - counts["screen"], 'features')
 
     bad = []
     if dead:
@@ -9667,7 +9817,7 @@ def G193(root):
         return _fixture_absent("ملفات البحث مش في الشجرة")
     if missing:
         return False, ("%d مسار بحث بيرجّع نص بلا تفكيك وسوم: %s" % (len(missing), " · ".join(missing)))
-    return True, "%d مسار بحث كلهم بيفكوا الوسوم (مباشر أو بالتفويض)" % checked
+    return True, ("%d مسار بحث كلهم بيفكوا الوسوم (مباشر أو بالتفويض)" % checked) + " · " + scanned(checked, 'search-paths')
 
 
 GATES.append(("G193", "مسارات البحث بتفك وسوم المحتوى قبل العرض ({{صل}} ما توصلش للمستخدم)", G193))
@@ -11264,6 +11414,7 @@ def _g300(root):
     if stale:
         return False, ("PROOF STALE — %s || %s · شغّل: python3 tools/canary_proof.py --out tools/CANARY_PROOF.tsv"
                        % (" · ".join(stale), head))
+    head += " · " + scanned(len(rows), 'canary-rows')
     if nocan or missed:
         return False, head + " || بلا_كاناري=%s · فوتت=%s" % (nocan, missed)
     return True, head + ((" · مستني_رن: " + " ".join(pending)) if pending else "")
@@ -11464,8 +11615,9 @@ def _g303(root):
     if bad:
         return False, '%d ملف بلا مفتاح كتالوج · %d بايت · أولها: %s' % (
             len(bad), sum(s for s, _ in bad),
-            ' · '.join('%s(%d)' % (f, s) for s, f in sorted(bad, reverse=True)[:4]))
-    return True, 'مجلدات=%d · كلها لها مفتاح كتالوج' % len(volumes)
+            ' · '.join('%s(%d)' % (f, s) for s, f in sorted(bad, reverse=True)[:4]),
+            scanned(len(volumes), 'volumes'))
+    return True, 'مجلدات=%d · كلها لها مفتاح كتالوج · %s' % (len(volumes), scanned(len(volumes), 'volumes'))
 
 
 GATES.append(("G303", "أصول بلا مفتاح كتالوج: صفر ملف كتب مشحون ومش موصول", _g303))
@@ -11657,11 +11809,90 @@ CANARY["G413"] = ("__files__", [
      "object CanaryArity {\n    fun f() {\n        val v = intArrayOf(1)\n        // arity:2 src:intArrayOf(1)\n        use(v[1])\n    }\n}\n"),
 ])
 
+# ────────────────────── لفّ البوابات عند التسجيل (2026-12-14، أمر main) ──────────────────────
+# العيب المقيس: دالة البوابة بترجّع tuple `(ok, detail)`، وكل إنفاذ المشغّل كان بيحصل في
+# `run()` بس. أي حد بيقيس بوابة باستدعاء الدالة مباشرة (سكربت وكيل · أداة · كاناري) كان
+# بيشوف `True` عريان وهي حمرا في المشغّل ⇒ كل رقم يبقى قابل للتشكيك.
+#
+# الحل: **اللفّ وقت التسجيل**. اللي في `GATES` هي الدالة الملفوفة، فمفيش مسارين:
+# الاستدعاء المباشر بيرجّع نفس الحكم المنفَّذ اللي المشغّل بيشوفه. و`run()` مابيتغيّرش.
+#
+# الإنفاذ اللي بيتطبّق هنا هو عدّاد المرور (`gate_pass_counters.check`) — نفس الحكم اللي
+# `GateResult.__init__` بيطبّقه، فتطبيقه مرتين على نفس الحكم آمن. ولو الموديول مش في
+# الشجرة، اللفّ **مابيغيّرش أي حكم**: بيرجّع الـtuple زي ما هو (صفر أثر على القياس الحالي).
+def _enforce_counters(gid, ok, detail):
+    try:
+        import gate_pass_counters as _pc
+    except Exception:
+        return ok, detail
+    try:
+        return _pc.check(gid, ok, detail)
+    except Exception:
+        return ok, detail
+
+
+def _wrap_gate(gid, fn):
+    """الدالة المسجّلة = الملفوفة. الشكل الراجع زي ما هو: (ok, detail) أو (ok, detail, meta)."""
+    def _g(root):
+        out = fn(root)
+        ok, detail = out[0], out[1]
+        ok, detail = _enforce_counters(gid, ok, detail)
+        if len(out) > 2:
+            return (ok, detail, out[2])
+        return (ok, detail)
+    _g.__name__ = getattr(fn, "__name__", "_wrapped")
+    _g.__wrapped_gate__ = fn
+    return _g
+
+
+
+def _wrap_selftest():
+    """كاناري اللفّ: بوابة مزروعة بترجّع True وبعدّاد مخالف ⇒ **الاستدعاء المباشر** يفشل."""
+    import types
+    real = sys.modules.get("gate_pass_counters")
+
+    def _check(gid, ok, detail):
+        if ok is not True:
+            return ok, detail
+        m = re.search(r"بلا_زجاج=(\d+)", detail or "")
+        if m and int(m.group(1)) > 0:
+            return False, ("PASS_COUNTERS: بلا_زجاج=%s — صفر مدخل مش نجاح · " % m.group(1)) + detail
+        return ok, detail
+
+    stub = types.ModuleType("gate_pass_counters")
+    stub.check = _check
+    sys.modules["gate_pass_counters"] = stub
+    cases = [
+        ("بلا_زجاج=3 ⇒ FAIL", lambda root: (True, "بلا_زجاج=3"), False),
+        ("بلا_زجاج=0 ⇒ PASS", lambda root: (True, "بلا_زجاج=0"), True),
+        ("بوابة فاشلة أصلًا ⇒ FAIL", lambda root: (False, "بلا_زجاج=0"), False),
+        ("tuple تلاتة (meta) محفوظ", lambda root: (True, "بلا_زجاج=0", {"measured": 1}), True),
+    ]
+    good = 0
+    try:
+        for i, (label, raw, want_ok) in enumerate(cases):
+            g = _wrap_gate("GWRAP%d" % i, raw)
+            out = g(".")                      # الاستدعاء المباشر، مش run()
+            shape_ok = (len(out) == 3) if label.startswith("tuple تلاتة") else (len(out) == 2)
+            hit = (out[0] is want_ok) and shape_ok
+            good += 1 if hit else 0
+            print(("OK   " if hit else "FAIL ") + label + " · استدعاء مباشر ⇒ %r" % (out[0],))
+    finally:
+        if real is not None:
+            sys.modules["gate_pass_counters"] = real
+        else:
+            sys.modules.pop("gate_pass_counters", None)
+    print("WRAP_SELFTEST %d/%d" % (good, len(cases)))
+    return 0 if good == len(cases) else 1
+
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
         if _args and _args[0] == "--selftest":
             sys.exit(selftest())
+        if _args and _args[0] == "--wrap-selftest":
+            sys.exit(_wrap_selftest())
         print(__doc__); sys.exit(2)
     _skip = set(); _only = set()
     for _i, _a in enumerate(_args):
