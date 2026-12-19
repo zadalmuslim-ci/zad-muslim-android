@@ -43,7 +43,7 @@ object SpecRegistry {
             return emptyList()
         }
         val rows = Guard.safe("emergency-v3", emptyList()) { EmergencyV3.displayed(EmergencyV3.parse(txt)) }
-        lastEmergencyError = if (rows.isEmpty()) "صفوف الطوارئ — الملف اتقرا ومفيش صف معروض" else null
+        lastEmergencyError = if (rows.isEmpty()) "صفوف الطوارئ — الملف اتقرأ ومفيش صف معروض" else null
         return rows
     }
 
