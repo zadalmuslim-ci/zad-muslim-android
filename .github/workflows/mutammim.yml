@@ -6,11 +6,11 @@ on:
   schedule:
     # 2026-12-14 (أمر main): ١٥ دقيقة زي cycle_interval_minutes في tools/mutammim.json —
     # الكرون كل ساعة والبوابة بتقارن بالـ١٥ = الدورة تفشل بصمت كل ساعة.
-    - cron: '*/15 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 concurrency:
-  group: mutammim-${{ github.ref }}
+  group: mutammim-state
   cancel-in-progress: false
 
 permissions:
@@ -35,9 +35,15 @@ jobs:
         run: python3 tools/test_mutammim.py
 
       - name: دورة المتمم
+        id: cycle
         shell: bash
         run: |
           set -euo pipefail
+          git fetch --depth=1 origin mutammim/state
+          STATE_SOURCE=$(git rev-parse FETCH_HEAD)
+          git show "$STATE_SOURCE:tools/mutammim_state.json" > tools/mutammim_state.json
+          git show "$STATE_SOURCE:tools/mutammim_heartbeat.txt" > tools/mutammim_heartbeat.txt
+          echo "STATE_CLOCK_SOURCE=$STATE_SOURCE"
           python3 tools/mutammim.py --tree . cycle | tee mutammim_cycle.txt
 
       # 2026-12-13 (قرار main): سعة الذكاء الاصطناعي بقت بند بأرقام مش كلام.
@@ -69,15 +75,21 @@ jobs:
           python3 tools/mutammim.py --tree . alerts | tee mutammim_alerts.txt
 
       - name: شروط التسليم (شرط ناقص = خطوة حمرا + علم إيقاف)
+        if: ${{ !cancelled() && steps.cycle.outcome == 'success' }}
         shell: bash
         run: |
           set -euo pipefail
           python3 tools/mutammim.py --tree . deliver | tee mutammim_deliver.txt
 
       - name: سلطة الإيقاف (بيمنع الدفع لو شرط فشل)
+        if: ${{ !cancelled() && steps.cycle.outcome == 'success' }}
         shell: bash
         run: |
           set -euo pipefail
+          if ! grep -Eq '^DELIVER=(YES|NO) yes=[0-9]+/[0-9]+$' mutammim_deliver.txt; then
+            echo 'PUSH=STOP reason=DELIVERY_NOT_MEASURED'
+            exit 1
+          fi
           python3 tools/mutammim.py --tree . can-push
 
       - name: ملخص الرن — كل مخرجات المتمم في صفحة الرن
@@ -101,26 +113,22 @@ jobs:
           echo "MUTAMMIM_SUMMARY_WRITTEN"
 
       - name: تثبيت الحالة في الشجرة الحقيقية (السجل والإنذارات)
-        if: always()
+        if: ${{ !cancelled() && steps.cycle.outcome == 'success' }}
         run: |
           set -euo pipefail
           git config user.email mutammim@ci
           git config user.name mutammim
           git add -A tools/
-          echo "STATE_STAGED $(git diff --cached --name-only | wc -l) files"
-          git diff --cached --name-only
           if git diff --cached --quiet; then
-            echo "STATE_NO_CHANGE"
-          else
-            git commit -m "mutammim: دورة $(date -u +%FT%TZ)"
-            # 2026-12-13 (قرار main): حالة المتمم مش كود. الدفع على فرع الكود بيحرّك الرأس
-            # اللي بنقيس عليه تحت إيدينا كل دورة — وده اللي بيكسر أي قياس ثابت.
-            # الفرع `mutammim/state` للقطة الحالة بس، و`ci/**` يفضل للكود والقياس.
-            # القوة مقصودة: كل دورة بتبني لقطة من رأس الكود الحالي، فالسجل مش تراكمي
-            # والفرع قابل للاستبدال.
-            git push --force origin "HEAD:mutammim/state"
-            echo "STATE_PUSHED $(git rev-parse --short HEAD)"
+            echo STATE_NO_CHANGE
+            exit 0
           fi
+          TREE=$(git write-tree)
+          git fetch --depth=1 origin mutammim/state
+          PARENT=$(git rev-parse FETCH_HEAD)
+          NEW=$(git commit-tree "$TREE" -p "$PARENT" -m "mutammim: دورة $(date -u +%FT%TZ)")
+          git push origin "$NEW:mutammim/state"
+          echo "STATE_PUSHED $NEW"
 
       - name: نشر التقرير
         if: always()
@@ -133,6 +141,8 @@ jobs:
             tools/mutammim_state.json
             mutammim_cycle.txt
             mutammim_gate.txt
+            mutammim_alerts.txt
+            mutammim_deliver.txt
             mutammim_deliver.txt
             mutammim_props.txt
             mutammim_alerts.txt
