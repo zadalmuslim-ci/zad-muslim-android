@@ -660,6 +660,51 @@ def t_measurement_workflow_never_compiles_apk(tree_ok):
     assert "APK_BUILD_NOT_AUTHORIZED" in p.stdout and not os.path.exists(marker), p.stdout
 
 
+@test
+def t_packed_bid_probe_measures_real_rows_and_checks_coverage(tree_ok):
+    import lzma
+    from pathlib import Path
+    import mutammim_probes as probes
+    from contextlib import redirect_stdout
+    from io import StringIO
+
+    root = Path(mk_tree())
+    cfg = {"probes": {"bid": {"packed_dir": "vol", "book_key": "bidayan"}}}
+    path = root / "vol"
+    path.mkdir()
+    (path / "bidayan_idx.lzma").write_bytes(lzma.compress(
+        b'DB.oiIdx["bidayan"]=[{"id":1,"secs":["heading","section"]}];'))
+    volume = path / "bidayan01.lzma"
+    volume.write_bytes(lzma.compress(b'DB.oi["bidayan1"]=[["heading",""],["section","body"]];'))
+    out = StringIO()
+    with redirect_stdout(out):
+        assert probes.p_bid(str(root), cfg) == 0
+    assert "BID_EMPTY_SECTIONS=1" in out.getvalue() and "BID_SECTIONS=2" in out.getvalue()
+    volume.unlink()
+    out = StringIO()
+    with redirect_stdout(out):
+        assert probes.p_bid(str(root), cfg) == 1
+    assert "INPUTS=0" in out.getvalue(), out.getvalue()
+
+
+@test
+def t_drawable_reservations_preserve_real_orphans(tree_ok):
+    from pathlib import Path
+    from gate_drawable_refs import audit
+    root = Path(mk_tree())
+    drawable = root / "app/src/main/res/drawable"
+    drawable.mkdir(parents=True)
+    (drawable / "reserved.xml").write_text('<shape/>', encoding="utf-8")
+    (drawable / "orphan.xml").write_text('<shape/>', encoding="utf-8")
+    path = root / "tools/DRAWABLE_RESERVED.txt"
+    path.write_text("reserved\tKnown screen\t2099-12-31\tdesign\n", encoding="utf-8")
+    data = audit(str(root))
+    assert data["reserved"] == ["reserved"] and data["orphans"] == ["orphan"], data
+    path.write_text("reserved\tKnown screen\t2000-12-31\tdesign\n", encoding="utf-8")
+    data = audit(str(root))
+    assert data["invalid"] and set(data["orphans"]) == {"orphan", "reserved"}, data
+
+
 # ---------------------------------------------------------------- ٣٣: الدايمون
 @test
 def t_stale_daemon_escalates(tree_ok):

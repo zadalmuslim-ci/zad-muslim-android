@@ -50,11 +50,11 @@ def strip_kotlin_strings(text):
     return ''.join(out)
 
 
-def main(root):
+def audit(root):
     res = os.path.join(root, "app", "src", "main", "res")
     files = sorted(glob.glob(os.path.join(res, "drawable*", "*")))
     if not files:
-        print("G-DRAWABLE-REFS FAIL مفيش_ملفات"); return 1
+        return {"files": 0, "reserved": [], "orphans": [], "invalid": []}
     src = []
     for d, _, fs in os.walk(os.path.join(root, "app", "src", "main")):
         for f in fs:
@@ -93,10 +93,19 @@ def main(root):
         if re.search(r"@drawable/" + re.escape(name) + r"\b", blob): continue
         if name in reserved: unused.append(name)
         else: orphans.append(name)
+    return {"files": len(files), "reserved": unused, "orphans": orphans, "invalid": bad_rows}
+
+
+def main(root):
+    data = audit(root)
+    if not data["files"]:
+        print("G-DRAWABLE-REFS FAIL مفيش_ملفات")
+        return 1
+    nr, no, ni = (len(data[k]) for k in ("reserved", "orphans", "invalid"))
     print("G-DRAWABLE-REFS %s ملفات=%d بلا_مرجع=%d محجوز_بشاشة_وتاريخ=%d يتيم=%d سطور_باطلة=%d %s %s" % (
-        "PASS" if (not orphans and not bad_rows) else "FAIL", len(files), len(unused),
-        len(unused) - len(orphans), len(orphans), len(bad_rows), orphans[:30], bad_rows[:5]))
-    return 0 if (not orphans and not bad_rows) else 1
+        "PASS" if not (no or ni) else "FAIL", data["files"], nr + no, nr, no, ni,
+        data["orphans"][:30], data["invalid"][:5]))
+    return 1 if (no or ni) else 0
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "."))
