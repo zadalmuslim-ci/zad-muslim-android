@@ -1,4 +1,4 @@
-MUTAMMIM cycle=22 at=2026-12-19T14:33:06+00:00 tree_sha=9c91a504
+MUTAMMIM cycle=23 at=2026-12-19T15:02:29+00:00 tree_sha=9c91a504
 RATE closed_evidence=5 total=123 rate=4.07 prev=4.07 delta=+0.00 new_evidence=0 inflation_blocked=0 verdict=ESCALATE_MOHAMED+FAIL_STUCK_NUMBER+FAIL_NO_OUTPUT
 DELIVERY conditions=14 yes=2 no=12 deliver=NO
 COND id=build yes=NO code=EMPTY_INPUTS inputs=0.0 APK_BYTES=0.0; BUILD_EXIT=-1.0; INPUTS=0.0; WHY=APK_BUILD_NOT_AUTHORIZED; exit=0
@@ -81,5 +81,4 @@ BID-DELETE-QUESTION|verified=1 · bid_index.js في الشجرة=0 · data/bid/=
 
 EVENTS|id|event|owner|detail
 -|INVALID_NO_DEADLINE|-|n=118 default_deadline=2026-12-21T00:00:00+02:00 ids=READER-PAPERTONE-UNWIRED,G54,G50,G56,G57,G58,G63,G64,G65,G68,G69,G79,G80,G81,G82,G83,G84,G86,G99,G100
--|DAEMON_STALE|daemon|gap_minutes=38
--|METHOD_CHANGE_REQUIRED|main|effort_probes=16 output_closed=0 streak=12
+-|METHOD_CHANGE_REQUIRED|main|effort_probes=16 output_closed=0 streak=13
