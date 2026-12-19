@@ -404,7 +404,13 @@ def t_cycle_interval_is_15_minutes_and_ci_runs_it(tree_ok):
     assert cfg["cycle_interval_minutes"] == 15
     wf = os.path.join(HERE, "..", ".github/workflows/mutammim.yml")
     txt = open(wf, encoding="utf-8").read()
-    assert "*/15 * * * *" in txt and "--tree . cycle" in txt, txt[:200]
+    import re
+    entries = re.findall(r"(?m)^\s*- cron: '([0-9,]+) \* \* \* \*'\s*$", txt)
+    assert len(entries) == 1 and "--tree . cycle" in txt, txt[:200]
+    minutes = [int(m) for m in entries[0].split(",")]
+    assert minutes == sorted(set(minutes)) and len(minutes) == 4
+    assert all(0 < m < 60 for m in minutes), minutes
+    assert [b - a for a, b in zip(minutes, minutes[1:] + [minutes[0]+60])] == [15]*4
 
 
 # ---------------------------------------------------------------- ١٧: صفر وكيل خامل
@@ -620,6 +626,38 @@ def t_stop_flag_cleared_when_all_conditions_yes(tree_ok):
     assert not os.path.exists(os.path.join(d, "tools/mutammim_stop.flag"))
     rc, out = run(d, "can-push")
     assert rc == 0 and "PUSH=ALLOW" in out, out
+
+
+@test
+def t_delivery_rejects_success_metrics_from_failed_probe(tree_ok):
+    cmd = 'python3 -c "print(\'INPUTS=1 X=0\'); raise SystemExit(2)"'
+    d = mk_tree(delivery=[{"id": "failed_probe", "cmd": cmd, "expect": "X==0"}])
+    rc, out = run(d, "deliver")
+    assert rc == 1 and "code=PROBE_ERROR" in out and "exit=2" in out, out
+    assert "DELIVER=NO" in out, out
+
+
+@test
+def t_stop_flag_cannot_be_bypassed_by_open_alert(tree_ok):
+    d = mk_tree(delivery=fourteen_probes())
+    with open(os.path.join(d, "tools/ALERTS.tsv"), "w", encoding="utf-8") as f:
+        f.write("id\tstate\nA-001\tOPEN\nA-002\tINCOMPLETE\n")
+    assert run(d, "deliver")[0] == 0
+    rc, out = run(d, "can-push")
+    assert rc == 1 and "PUSH=STOP OPEN_ALERTS=2 ids=A-001,A-002" in out, out
+
+
+@test
+def t_measurement_workflow_never_compiles_apk(tree_ok):
+    d = mk_tree()
+    marker = os.path.join(d, "invoked-build")
+    with open(os.path.join(d, "gradlew"), "w", encoding="utf-8") as f:
+        f.write("touch invoked-build\n")
+    p = subprocess.run([sys.executable, os.path.join(HERE, "mutammim_probes.py"),
+                        "build", "--tree", d], cwd=d, capture_output=True, text=True,
+                       env=dict(os.environ, GITHUB_ACTIONS="true"))
+    assert p.returncode == 0 and "INPUTS=0" in p.stdout, p.stdout + p.stderr
+    assert "APK_BUILD_NOT_AUTHORIZED" in p.stdout and not os.path.exists(marker), p.stdout
 
 
 # ---------------------------------------------------------------- ٣٣: الدايمون

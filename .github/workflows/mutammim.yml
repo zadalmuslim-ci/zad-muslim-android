@@ -6,7 +6,7 @@ on:
   schedule:
     # 2026-12-14 (أمر main): ١٥ دقيقة زي cycle_interval_minutes في tools/mutammim.json —
     # الكرون كل ساعة والبوابة بتقارن بالـ١٥ = الدورة تفشل بصمت كل ساعة.
-    - cron: '*/15 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
   # 2026-12-14: الكرون في الريبو ده صفر تشغيل مجدول (event=schedule = 0 من أول ما اتعمل،
   # والريبو مش fork ومش معطّل). المشغّل العملي push، وبوّابة `due` تحت هي اللي بتمنع
@@ -20,7 +20,7 @@ on:
       - '.github/workflows/**'
 
 concurrency:
-  group: mutammim-${{ github.ref }}
+  group: mutammim-state
   cancel-in-progress: false
 
 permissions:
@@ -104,6 +104,7 @@ jobs:
         run: python3 tools/test_mutammim.py
 
       - name: دورة المتمم
+        id: cycle
         if: steps.due.outputs.CYCLE_DUE == '1'
         shell: bash
         # 2026-12-14: الدورة علّقت ١٥+ دقيقة في CI والملف فضل صفر بايت (tee + pipe بيخزّن).
@@ -111,6 +112,11 @@ jobs:
         timeout-minutes: 12
         run: |
           set -euo pipefail
+          git fetch --depth=1 origin mutammim/state
+          STATE_SOURCE=$(git rev-parse FETCH_HEAD)
+          git show "$STATE_SOURCE:tools/mutammim_state.json" > tools/mutammim_state.json
+          git show "$STATE_SOURCE:tools/mutammim_heartbeat.txt" > tools/mutammim_heartbeat.txt
+          echo "STATE_CLOCK_SOURCE=$STATE_SOURCE"
           python3 -u tools/mutammim.py --tree . cycle | tee mutammim_cycle.txt
 
       # 2026-12-13 (قرار main): سعة الذكاء الاصطناعي بقت بند بأرقام مش كلام.
@@ -138,42 +144,44 @@ jobs:
           set -euo pipefail
           python3 tools/mutammim.py --tree . props | tee mutammim_props.txt
 
-      # الإنذار المفتوح إشارة على المشروع مش عطل في الآلة: بيتطبع وبيقفل الدفع (علم الإيقاف)،
-      # والخطوة الحمرا بقت على الآلة (alerts-check: لقطة قديمة أو حقل ناقص).
-      - name: الإنذارات المفتوحة (تقرير)
+      - name: الإنذارات المفتوحة (إنذار مفتوح = خطوة حمرا)
         if: steps.due.outputs.CYCLE_DUE == '1'
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/mutammim.py --tree . alerts --report-only | tee mutammim_alerts.txt
+          python3 tools/mutammim.py --tree . alerts | tee mutammim_alerts.txt
 
       - name: بوابة الـoutbox (لقطة قديمة أو حقل ناقص = خطوة حمرا)
-        if: steps.due.outputs.CYCLE_DUE == '1'
+        if: ${{ !cancelled() && steps.cycle.outcome == 'success' }}
         shell: bash
         run: |
           set -euo pipefail
           python3 tools/mutammim.py --tree . alerts-check | tee -a mutammim_alerts.txt
 
       - name: الأدوار الحية (مالك كل دور من الملف)
-        if: steps.due.outputs.CYCLE_DUE == '1'
+        if: ${{ !cancelled() && steps.cycle.outcome == 'success' }}
         shell: bash
         run: |
           set -euo pipefail
           python3 tools/mutammim.py --tree . owners | tee mutammim_owners.txt
 
       - name: شروط التسليم (شرط ناقص = خطوة حمرا + علم إيقاف)
-        if: steps.due.outputs.CYCLE_DUE == '1'
+        if: ${{ !cancelled() && steps.cycle.outcome == 'success' }}
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/mutammim.py --tree . deliver --report-only | tee mutammim_deliver.txt
+          python3 tools/mutammim.py --tree . deliver | tee mutammim_deliver.txt
 
       - name: سلطة الإيقاف (بيمنع الدفع لو شرط فشل)
-        if: steps.due.outputs.CYCLE_DUE == '1'
+        if: ${{ !cancelled() && steps.cycle.outcome == 'success' }}
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/mutammim.py --tree . can-push --report-only | tee mutammim_push.txt
+          if ! grep -Eq '^DELIVER=(YES|NO) yes=[0-9]+/[0-9]+$' mutammim_deliver.txt; then
+            echo 'PUSH=STOP reason=DELIVERY_NOT_MEASURED'
+            exit 1
+          fi
+          python3 tools/mutammim.py --tree . can-push | tee mutammim_push.txt
 
       - name: ملخص الرن — كل مخرجات المتمم في صفحة الرن
         if: always() && steps.due.outputs.CYCLE_DUE == '1'
@@ -233,7 +241,7 @@ jobs:
           echo "$LINE" >> "$GITHUB_STEP_SUMMARY"
 
       - name: تثبيت الحالة في الشجرة الحقيقية (السجل والإنذارات)
-        if: always() && steps.due.outputs.CYCLE_DUE == '1'
+        if: ${{ !cancelled() && steps.cycle.outcome == 'success' }}
         run: |
           set -euo pipefail
           git config user.email mutammim@ci
