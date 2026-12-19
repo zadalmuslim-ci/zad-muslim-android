@@ -1,11 +1,11 @@
-MUTAMMIM cycle=9 at=2026-12-19T07:55:50+00:00 tree_sha=b3b080e1
-RATE closed_evidence=5 total=123 rate=0.00 prev=0.00 delta=+0.00 new_evidence=0 inflation_blocked=1 verdict=ESCALATE_MOHAMED+FAIL_STUCK_NUMBER+FAIL_NO_OUTPUT
+MUTAMMIM cycle=10 at=2026-12-19T08:09:54+00:00 tree_sha=0e163f7c
+RATE closed_evidence=5 total=123 rate=4.07 prev=0.00 delta=+4.07 new_evidence=5 inflation_blocked=0 verdict=OK
 DELIVERY conditions=14 yes=2 no=12 deliver=NO
-COND id=build yes=NO code=NO inputs=1.0 BUILD_EXIT=1.0 ==0 NO; APK_BYTES=0.0 >0 NO
+COND id=build yes=NO code=EMPTY_INPUTS inputs=0.0 APK_BYTES=0.0; BUILD_EXIT=-1.0; INPUTS=0.0; WHY=APK_BUILD_NOT_AUTHORIZED; exit=0
 COND id=screens_open yes=NO code=EMPTY_INPUTS inputs=0.0 INPUTS=0.0; SCREENS_EMPTY=0.0; SCREENS_NO_CONTENT=0.0; SCREENS_OPENED=0.0; SCREENS_REGISTERED=0.0; WHY=NO_REGISTRY; exit=0
 COND id=no_empty_screens yes=NO code=EMPTY_INPUTS inputs=0.0 INPUTS=0.0; SCREENS_EMPTY=0.0; SCREENS_NO_CONTENT=0.0; SCREENS_OPENED=0.0; SCREENS_REGISTERED=0.0; WHY=NO_REGISTRY; exit=0
 COND id=no_dupe_ids yes=YES code=OK inputs=119.0 DUPES=0.0 ==0 OK
-COND id=main_tests_green yes=NO code=EMPTY_INPUTS inputs=MISSING exit=124
+COND id=main_tests_green yes=NO code=PROBE_TIMEOUT inputs=MISSING exit=124
 COND id=no_open_na yes=YES code=OK inputs=123 open_na=0
 COND id=no_overdue_fail yes=NO code=NO inputs=123 overdue=0 fail=4
 COND id=no_jank yes=NO code=EMPTY_INPUTS inputs=0.0 INPUTS=0.0; JANK_FRAMES=0.0; JANK_FREEZE_MS=0.0; WHY=NO_PERF_REPORT; exit=0
@@ -37,9 +37,9 @@ ESCALATE|D-06|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|FAIL|—
 ESCALATE|D-18|main|FAIL|—
 ESCALATE|D-22|main|FAIL|—
 ESCALATE|D-23|agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F|FAIL|
-EFFORT probes=16 agents_active=4 dispatched=0 OUTPUT closed=0 rate=0.00 ratio=0.00
+EFFORT probes=16 agents_active=4 dispatched=0 OUTPUT closed=4 rate=4.07 ratio=0.25
 PARALLEL agents=4 independent=26 serial_forced=19 waiting_on_agent=0 unclaimed_ready=19
-CYCLE_DELTA changed=0 broke=0 reverted=0 dispatched=0 escalated=4
+CYCLE_DELTA changed=4 broke=0 reverted=0 dispatched=0 escalated=4
 
 OPEN|id|owner|deadline|status|severity|probe|source
 D-02|main|2026-12-21T00:00:00+02:00|OPEN||-|tools/defects/library-audit.tsv
@@ -81,6 +81,3 @@ BID-DELETE-QUESTION|verified=1 · bid_index.js في الشجرة=0 · data/bid/=
 
 EVENTS|id|event|owner|detail
 -|INVALID_NO_DEADLINE|-|n=118 default_deadline=2026-12-21T00:00:00+02:00 ids=READER-PAPERTONE-UNWIRED,G54,G50,G56,G57,G58,G63,G64,G65,G68,G69,G79,G80,G81,G82,G83,G84,G86,G99,G100
--|DAEMON_STALE|daemon|gap_minutes=8988
--|RATE_INFLATION_BLOCKED|-|claimed=4.07 prev=0.00
--|METHOD_CHANGE_REQUIRED|main|effort_probes=16 output_closed=0 streak=9

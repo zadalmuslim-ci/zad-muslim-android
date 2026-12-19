@@ -45,6 +45,11 @@ def sha(path):
 
 # ---------------------------------------------------------------- build
 def p_build(tree, c):
+    # CI measurement is not approval to produce an APK. Leave the condition
+    # red, with an explicit reason, when running GitHub's measurement workflow.
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        emit(INPUTS=0, BUILD_EXIT=-1, APK_BYTES=0, WHY="APK_BUILD_NOT_AUTHORIZED")
+        return 0
     spec = c.get("probes", {}).get("build", {})
     gradlew = os.path.join(tree, spec.get("gradlew", "gradlew"))
     if not os.path.exists(gradlew):

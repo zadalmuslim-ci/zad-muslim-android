@@ -907,6 +907,12 @@ def delivery_gate(cfg, tree, rows):
         rc, out, metrics = run_probe(cmd, tree, int(cfg.get("probe_timeout_seconds", 900)))
         min_inputs = int(spec.get("min_inputs", 1))
         inputs = metrics.get("INPUTS")
+        if rc:
+            conds.append({"id": cid, "yes": False,
+                          "code": "PROBE_TIMEOUT" if rc == 124 else "PROBE_ERROR",
+                          "inputs": inputs if inputs is not None else "MISSING",
+                          "detail": "exit=%d" % rc})
+            continue
         if inputs is None or not isinstance(inputs, (int, float)) or inputs < min_inputs:
             conds.append({"id": cid, "yes": False, "code": "EMPTY_INPUTS",
                           "inputs": inputs if inputs is not None else "MISSING",
@@ -1424,6 +1430,12 @@ def cmd_can_push(args, cfg):
     if os.path.exists(flag):
         reason = open(flag, encoding="utf-8").read().strip()
         print("PUSH=STOP %s" % reason)
+        return 0 if getattr(args, "report_only", False) else 1
+    _, alerts = load_alerts(cfg, args.tree)
+    active = [r for r in alerts if r.get("state") in ("OPEN", "INCOMPLETE")]
+    if active:
+        print("PUSH=STOP OPEN_ALERTS=%d ids=%s" % (
+            len(active), ",".join(r["id"] for r in active)))
         return 0 if getattr(args, "report_only", False) else 1
     print("PUSH=ALLOW")
     return 0
