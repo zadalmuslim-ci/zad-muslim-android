@@ -866,7 +866,11 @@ fun Prayer() {
         }
 
         // بلوك الأذان: كان تحته فراغ. بيوري الحالة الحقيقية (الصلوات المفعّلة والإشعارات) وبيفتح الإعدادات.
-        val notifOk = PrayerAlarms.canNotify(ctx)
+        val notifState = PrayerAlarms.notifyState(ctx, s)
+        val notifOk = notifState == PrayerAlarms.NotifyState.OK
+        val blockedPrayer = if (notifState == PrayerAlarms.NotifyState.CHANNEL_BLOCKED) {
+            PrayerAlarms.blockedPrayer(ctx, s)
+        } else null
         Column(
             Modifier.fillMaxWidth()
                 .padding(top = v2space(2))
@@ -883,7 +887,8 @@ fun Prayer() {
                 V2Type(if (notifOk) "مفعّل" else "مقفول", V2.Role.LABEL, if (notifOk) v.gold else v.ink3, tag = "prayer_adhan_state")
             }
             V2Type(
-                ar("${s.on.size}") + " من ٥ صلوات · " + if (notifOk) "إشعارات النظام مسموحة" else "الإشعارات ممنوعة من النظام",
+                ar("${s.on.size}") + " من ٥ صلوات · " +
+                    PrayerAlarms.notifyStateText(notifState, blockedPrayer),
                 V2.Role.CAPTION, v.ink2,
                 modifier = Modifier.padding(top = dpx(V2.Space.S1.toFloat() / 2f)),
             )
