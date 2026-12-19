@@ -139,7 +139,8 @@
    "script": "tools/gates.py"
   },
   "bid": {
-   "parts_glob": "assets/data/bid/bid*.js"
+   "packed_dir": "app/src/main/assets/vol/data/oi_lz",
+   "book_key": "bidayan"
   },
   "perf": {
    "report": "tools/perf_report.json"

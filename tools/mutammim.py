@@ -911,7 +911,8 @@ def delivery_gate(cfg, tree, rows):
             conds.append({"id": cid, "yes": False,
                           "code": "PROBE_TIMEOUT" if rc == 124 else "PROBE_ERROR",
                           "inputs": inputs if inputs is not None else "MISSING",
-                          "detail": "exit=%d" % rc})
+                          "detail": "exit=%d; %s" % (rc, "; ".join(
+                              "%s=%s" % (k, v) for k, v in sorted(metrics.items()) if k != "exit"))})
             continue
         if inputs is None or not isinstance(inputs, (int, float)) or inputs < min_inputs:
             conds.append({"id": cid, "yes": False, "code": "EMPTY_INPUTS",

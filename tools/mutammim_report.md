@@ -1,20 +1,20 @@
-MUTAMMIM cycle=10 at=2026-12-19T08:09:54+00:00 tree_sha=0e163f7c
-RATE closed_evidence=5 total=123 rate=4.07 prev=0.00 delta=+4.07 new_evidence=5 inflation_blocked=0 verdict=OK
+MUTAMMIM cycle=11 at=2026-12-19T08:19:38+00:00 tree_sha=f9113f62
+RATE closed_evidence=5 total=123 rate=4.07 prev=4.07 delta=+0.00 new_evidence=0 inflation_blocked=0 verdict=FAIL_STUCK_NUMBER
 DELIVERY conditions=14 yes=2 no=12 deliver=NO
 COND id=build yes=NO code=EMPTY_INPUTS inputs=0.0 APK_BYTES=0.0; BUILD_EXIT=-1.0; INPUTS=0.0; WHY=APK_BUILD_NOT_AUTHORIZED; exit=0
 COND id=screens_open yes=NO code=EMPTY_INPUTS inputs=0.0 INPUTS=0.0; SCREENS_EMPTY=0.0; SCREENS_NO_CONTENT=0.0; SCREENS_OPENED=0.0; SCREENS_REGISTERED=0.0; WHY=NO_REGISTRY; exit=0
 COND id=no_empty_screens yes=NO code=EMPTY_INPUTS inputs=0.0 INPUTS=0.0; SCREENS_EMPTY=0.0; SCREENS_NO_CONTENT=0.0; SCREENS_OPENED=0.0; SCREENS_REGISTERED=0.0; WHY=NO_REGISTRY; exit=0
 COND id=no_dupe_ids yes=YES code=OK inputs=119.0 DUPES=0.0 ==0 OK
-COND id=main_tests_green yes=NO code=PROBE_TIMEOUT inputs=MISSING exit=124
+COND id=main_tests_green yes=NO code=PROBE_TIMEOUT inputs=MISSING exit=124; 
 COND id=no_open_na yes=YES code=OK inputs=123 open_na=0
 COND id=no_overdue_fail yes=NO code=NO inputs=123 overdue=0 fail=4
 COND id=no_jank yes=NO code=EMPTY_INPUTS inputs=0.0 INPUTS=0.0; JANK_FRAMES=0.0; JANK_FREEZE_MS=0.0; WHY=NO_PERF_REPORT; exit=0
 COND id=no_dead_error yes=NO code=EMPTY_INPUTS inputs=0.0 ERRORS_LIST=-; ERRORS_NO_NEXT_STEP=0.0; ERRORS_TOTAL=0.0; INPUTS=0.0; exit=0
 COND id=text_sourced yes=NO code=EMPTY_INPUTS inputs=0.0 INPUTS=0.0; TEXTS_LIST=-; TEXTS_NO_SOURCE=0.0; TEXTS_TOTAL=0.0; exit=0
-COND id=no_empty_sections yes=NO code=EMPTY_INPUTS inputs=0.0 BID_CHARS=0.0; BID_EMPTY_SECTIONS=0.0; BID_PARTS=0.0; BID_SECTIONS=0.0; INPUTS=0.0; exit=0
+COND id=no_empty_sections yes=NO code=NO inputs=3870.0 BID_EMPTY_SECTIONS=761.0 ==0 NO
 COND id=spelling_content yes=NO code=EMPTY_INPUTS inputs=0.0 INPUTS=0.0; SPELLING_ERRORS=0.0; SPELLING_WORDS=0.0; WHY=NO_DICT; exit=0
-COND id=no_orphans yes=NO code=NO inputs=113.0 ORPHAN_FILES=1.0 ==0 NO; SCREENS_NO_ROUTE=0.0 ==0 OK
-COND id=decisions_written yes=NO code=NO inputs=119.0 DECISIONS_INCOMPLETE=20.0 ==0 NO
+COND id=no_orphans yes=NO code=PROBE_ERROR inputs=1405.0 exit=1; FILES=1405.0; INPUTS=1405.0; ORPHAN_FILES=0.0; ORPHAN_LIST=-; RESERVED_DRAWABLES=1.0; SCREENS=0.0; SCREENS_NO_ROUTE=0.0; UNDECLARED_VOLUMES=11.0; VOLUME_PATHS_OK=0.0; WHY=VOLUME_PATH_AUDIT_FAILED,NO_SCREEN_ROUTE_REGISTRY
+COND id=decisions_written yes=NO code=NO inputs=119.0 DECISIONS_INCOMPLETE=1.0 ==0 NO
 COUNTS open=82 closed=18 fail=4 na=0 hold=0 decision=0 overdue=0 reassigned=0 rollback=0 blocked_owners=0 no_probe=79 dup_ids=0
 DISPATCH assigned=0 idle_owners=14 active_owners=4 independent_ready=26 dependency_ordered=8
 WASTE minutes=210 unit=owner_minutes definition=cycle_interval_minutes × عدد الملاك اللي مالهمش بند جاهز owners=14 target=0
@@ -37,9 +37,9 @@ ESCALATE|D-06|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|FAIL|—
 ESCALATE|D-18|main|FAIL|—
 ESCALATE|D-22|main|FAIL|—
 ESCALATE|D-23|agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F|FAIL|
-EFFORT probes=16 agents_active=4 dispatched=0 OUTPUT closed=4 rate=4.07 ratio=0.25
+EFFORT probes=16 agents_active=4 dispatched=0 OUTPUT closed=0 rate=4.07 ratio=0.00
 PARALLEL agents=4 independent=26 serial_forced=19 waiting_on_agent=0 unclaimed_ready=19
-CYCLE_DELTA changed=4 broke=0 reverted=0 dispatched=0 escalated=4
+CYCLE_DELTA changed=0 broke=0 reverted=0 dispatched=0 escalated=4
 
 OPEN|id|owner|deadline|status|severity|probe|source
 D-02|main|2026-12-21T00:00:00+02:00|OPEN||-|tools/defects/library-audit.tsv

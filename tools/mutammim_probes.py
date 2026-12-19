@@ -9,6 +9,7 @@ import argparse
 import glob
 import hashlib
 import json
+import lzma
 import os
 import re
 import subprocess
@@ -210,8 +211,66 @@ def p_gates(tree, c):
 BID_SECTION = re.compile(r'\[\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\]', re.S)
 
 
+def load_packed_assignment(path, family, key):
+    text = lzma.decompress(open(path, "rb").read()).decode("utf-8")
+    pattern = r'DB\.' + family + r'\["' + re.escape(key) + r'"\]\s*=\s*'
+    hits = list(re.finditer(pattern, text))
+    if len(hits) != 1:
+        raise ValueError("expected exactly one DB assignment")
+    rest = text[hits[0].end():]
+    value, end = json.JSONDecoder().raw_decode(rest)
+    if rest[end:].strip() not in ("", ";"):
+        raise ValueError("trailing content after DB assignment")
+    return value
+
+
+def p_bid_packed(tree, spec):
+    directory = os.path.join(tree, spec["packed_dir"])
+    key = spec["book_key"]
+    index_path = os.path.join(directory, key + "_idx.lzma")
+    if not os.path.isfile(index_path):
+        emit(INPUTS=0, WHY="NO_BID_INDEX")
+        return 1
+    section_count = empty = heading_only = chars = 0
+    try:
+        index = load_packed_assignment(index_path, "oiIdx", key)
+        if not isinstance(index, list) or not index:
+            raise ValueError("empty volume index")
+        ids = [r["id"] for r in index]
+        if any(type(i) is not int or i < 1 for i in ids) or len(set(ids)) != len(ids):
+            raise ValueError("invalid or duplicate volume id")
+        filenames = {os.path.basename(p) for p in globs(directory, [key + "[0-9]*.lzma"])}
+        if filenames != {"%s%02d.lzma" % (key, i) for i in ids}:
+            raise ValueError("volume index and files disagree")
+        for volume in index:
+            i, titles = volume["id"], volume["secs"]
+            if not isinstance(titles, list) or not all(isinstance(t, str) for t in titles):
+                raise ValueError("invalid volume index entries")
+            rows = load_packed_assignment(os.path.join(directory, "%s%02d.lzma" % (key, i)),
+                                          "oi", "%s%d" % (key, i))
+            if not isinstance(rows, list) or not rows or len(rows) != len(titles):
+                raise ValueError("volume record count disagrees with index")
+            for row in rows:
+                if not isinstance(row, list) or len(row) != 2 or not all(isinstance(x, str) for x in row):
+                    raise ValueError("invalid section record")
+                title, body = row
+                section_count += 1
+                chars += len(body)
+                if not body.strip():
+                    empty += 1
+                    heading_only += bool(title.strip())
+    except (OSError, ValueError, TypeError, KeyError, lzma.LZMAError):
+        emit(INPUTS=0, WHY="INVALID_BID_PACK_OR_INDEX")
+        return 1
+    emit(INPUTS=section_count, BID_PARTS=len(ids), BID_SECTIONS=section_count,
+         BID_EMPTY_SECTIONS=empty, BID_HEADING_ONLY=heading_only, BID_CHARS=chars)
+    return 0
+
+
 def p_bid(tree, c):
     spec = c.get("probes", {}).get("bid", {})
+    if spec.get("packed_dir") and spec.get("book_key"):
+        return p_bid_packed(tree, spec)
     parts = globs(tree, [spec.get("parts_glob", "assets/data/bid/bid*.js")])
     if not parts:
         emit(INPUTS=0, BID_PARTS=0, BID_SECTIONS=0, BID_EMPTY_SECTIONS=0, BID_CHARS=0)
@@ -333,26 +392,39 @@ def p_spelling(tree, c):
 
 # ---------------------------------------------------------------- ٢٦: صفر ملف يتيم وصفر شاشة بلا مدخل
 def p_orphans(tree, c):
-    spec = c.get("probes", {}).get("orphans", {})
-    files = globs(tree, spec.get("globs", ["app/src/main/res/drawable*/*", "assets/**/*"]))
-    code = globs(tree, spec.get("code_globs", ["app/src/main/**/*.kt", "app/src/main/**/*.xml"]))
-    blob = ""
-    for p in code:
-        try:
-            blob += open(p, encoding="utf-8", errors="ignore").read()
-        except OSError:
-            pass
-    orphan = []
-    for f in files:
-        stem = os.path.splitext(os.path.basename(f))[0]
-        if stem and stem not in blob:
-            orphan.append(os.path.relpath(f, tree))
+    from gate_drawable_refs import audit as drawable_audit
+    from gate_work_paths import gate_work_paths
+
+    drawables = drawable_audit(tree)
+    volumes_ok, message = gate_work_paths(tree)
+    volume_orphans = re.match(r"^(\d+) ملف مجلد مشحون بلا صف", message)
+    assets_cmd = os.path.join(os.path.dirname(__file__), "gate_assets_dead.py")
+    assets = subprocess.run([sys.executable, assets_cmd, "--tree", tree],
+                            text=True, capture_output=True, timeout=20)
+    match = re.search(r"(?m)^ASSETS=(\d+) .* dead=(\d+)$", assets.stdout)
+    assets_total, dead_assets = map(int, match.groups()) if match else (0, 0)
     screens = read_tsv(tree, c.get("screens", "tools/screens.tsv")) or []
     no_route = [s.get("screen", "?") for s in screens if not (s.get("route") or "").strip()]
-    emit(INPUTS=max(len(files), len(screens)), FILES=len(files), ORPHAN_FILES=len(orphan),
-         SCREENS=len(screens), SCREENS_NO_ROUTE=len(no_route),
-         ORPHAN_LIST=",".join(orphan[:10]) or "-")
-    return 0
+    bad = drawables["orphans"]
+    why = []
+    if not drawables["files"]:
+        why.append("NO_DRAWABLE_INPUTS")
+    if drawables["invalid"]:
+        why.append("INVALID_DRAWABLE_RESERVATIONS")
+    if not volumes_ok:
+        why.append("VOLUME_PATH_AUDIT_FAILED")
+    if assets.returncode or not assets_total:
+        why.append("ASSET_REFERENCES_FAILED")
+    if not screens:
+        why.append("NO_SCREEN_ROUTE_REGISTRY")
+    if why:
+        print(message)
+    emit(INPUTS=drawables["files"] + len(screens) + assets_total, FILES=drawables["files"] + assets_total,
+         ORPHAN_FILES=len(bad) + dead_assets, RESERVED_DRAWABLES=len(drawables["reserved"]),
+         SCREENS=len(screens), SCREENS_NO_ROUTE=len(no_route), VOLUME_PATHS_OK=int(volumes_ok),
+         UNDECLARED_VOLUMES=int(volume_orphans[1]) if volume_orphans else (0 if volumes_ok else "UNMEASURED"),
+         ORPHAN_LIST=",".join(bad[:10]) or "-", WHY=",".join(why) or "-")
+    return 1 if why else 0
 
 
 # ---------------------------------------------------------------- ٣٠: كل قرار مكتوب بسببه وبديله
