@@ -2,7 +2,11 @@ name: app-targeted
 
 on:
   push:
+    # 2026-12-20 (أمر main): كل دفع على الفرع كان بيفجّر جوب ٩٠ دقيقة ويستنزف الرَنَرز.
+    # صار التريجر ماركر واحد: لمس `.ci/**` = اطلب الرن. غير كده = workflow_dispatch بس.
     branches: [wire/wiring-63]
+    paths:
+      - '.ci/**'
   workflow_dispatch:
 
 permissions:
