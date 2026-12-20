@@ -185,6 +185,15 @@ jobs:
             exit 1
           fi
           exit "$rc"
+      # 2026-12-20 (temporary, branch shots/tmp): the images ScreenSweepShotsTest renders.
+      - name: Upload the rendered screens (temporary)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sweep-screens
+          path: |
+            app/build/test-out/screens
+          if-no-files-found: warn
       - name: Upload the full gradle log (a clipped log costs a whole run)
         if: always()
         uses: actions/upload-artifact@v4
