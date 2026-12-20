@@ -1,0 +1,169 @@
+name: robo-free6
+
+# No third-party emulator action: the runner has KVM and we install the system image ourselves,
+# so this boots the AVD directly and keeps every log. Firebase Test Lab's Robo equivalent,
+# free: monkey crawl + screenshots + crash buffers, Arabic locale.
+# run 50637177609 (robo-free5) failed for two reasons, both measured in its debug.txt:
+#  1. `adb: command not found` (rc=127 everywhere) — platform-tools was not on PATH.
+#  2. `ERROR | Unknown AVD name [zad]` — avdmanager wrote the AVD to ~/.config/.android/avd
+#     but the emulator only looks in $ANDROID_AVD_HOME / $ANDROID_SDK_HOME/avd / ~/.android/avd.
+# This run fixes both and, unlike robo-free5, FAILS when the boot/install/launch did not happen.
+on:
+  push:
+    branches: [probe/models]
+    paths: ['.ci/run-robo6.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: the shipped APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p apk out/shots
+          gh release download deliver-20261213-13926a1-49084861564 --pattern 'zad-ship.apk' --dir apk --clobber
+          ls -l apk
+      - name: KVM rules
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+      - name: boot the AVD by hand
+        run: |
+          set +e
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="$SDK" ANDROID_HOME="$SDK"
+          export PATH="$SDK/platform-tools:$SDK/emulator:$SDK/cmdline-tools/latest/bin:$PATH"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          AVM="$SDK/cmdline-tools/latest/bin/avdmanager"
+          DBG=out/debug.txt
+          echo "adb=$(command -v adb || echo MISSING)" >> $DBG
+          echo "== install image" >> $DBG
+          yes | "$SM" --licenses > /dev/null 2>&1
+          "$SM" --install "system-images;android-34;aosp_atd;x86_64" >> $DBG 2>&1; echo "sdk_rc=$?" >> $DBG
+          echo "== create avd" >> $DBG
+          echo "no" | "$AVM" create avd -n zad -k "system-images;android-34;aosp_atd;x86_64" -d pixel_6 --force >> $DBG 2>&1; echo "avd_rc=$?" >> $DBG
+          "$AVM" list avd >> $DBG 2>&1
+          # مكان الـAVD اللي avdmanager بيكتب فيه مش المكان اللي المحاكي بيدوّر فيه.
+          for d in "$HOME/.config/.android/avd" "$HOME/.android/avd" "$ANDROID_SDK_HOME/avd"; do
+            if [ -f "$d/zad.ini" ]; then export ANDROID_AVD_HOME="$d"; break; fi
+          done
+          echo "avd_home=${ANDROID_AVD_HOME:-UNSET}" >> $DBG
+          "$SDK/emulator/emulator" -list-avds >> $DBG 2>&1
+          echo "== boot" >> $DBG
+          nohup "$SDK/emulator/emulator" -avd zad -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > out/emulator.log 2>&1 &
+          echo "emu_pid=$!" >> $DBG
+          adb start-server >> $DBG 2>&1
+          timeout 600 adb wait-for-device >> $DBG 2>&1; echo "wait_rc=$?" >> $DBG
+          for i in $(seq 1 120); do
+            b=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            echo "boot[$i]=$b" >> $DBG
+            [ "$b" = "1" ] && break
+            sleep 5
+          done
+          adb devices >> $DBG 2>&1
+          tail -40 out/emulator.log >> $DBG 2>&1
+          if [ "${b:-}" != "1" ]; then
+            echo "::error::المحاكي ما خلصش إقلاع (boot_completed=${b:-}) — التفاصيل في debug.txt وemulator.log"
+            exit 1
+          fi
+          echo "BOOT_OK=1"
+      - name: install, launch, crawl (ar-EG)
+        run: |
+          set +e
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export PATH="$SDK/platform-tools:$SDK/emulator:$PATH"
+          DBG=out/debug.txt
+          adb shell settings put system system_locales ar-EG >> $DBG 2>&1; echo "locale_rc=$?" >> $DBG
+          adb install -r -g apk/zad-ship.apk >> $DBG 2>&1; INSTALL_RC=$?; echo "install_rc=$INSTALL_RC" >> $DBG
+          adb shell pm list packages | grep -i zad >> $DBG 2>&1
+          adb shell am start -n com.zadmuslim.app2/.MainActivity >> $DBG 2>&1; START_RC=$?; echo "start_rc=$START_RC" >> $DBG
+          sleep 25
+          adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' >> $DBG 2>&1
+          ( for i in $(seq -w 1 40); do
+              adb exec-out screencap -p > "out/shots/$i.png" 2>/dev/null
+              adb shell dumpsys window 2>/dev/null | grep -E 'mCurrentFocus|mFocusedApp' >> out/focus.txt
+              sleep 5
+            done ) &
+          SHOT_PID=$!
+          adb shell monkey -p com.zadmuslim.app2 --throttle 400 --pct-syskeys 0 --pct-anyevent 5 -v 400 > out/monkey.txt 2>&1
+          MONKEY_RC=$?; echo "monkey_rc=$MONKEY_RC" >> $DBG
+          wait $SHOT_PID
+          adb logcat -b crash -d > out/crash.txt 2>&1
+          adb logcat -d | grep -iE "FATAL EXCEPTION|ANR in|Force finishing" | tail -200 > out/fatal.txt
+          adb shell dumpsys activity activities | grep -E "ActivityRecord" > out/activities.txt
+          echo done >> $DBG
+          tail -30 $DBG
+          # robo-free5 خلص «Success» وكل الـrcs كانت 127 — ده اللي مش هيتكرر.
+          fail=0
+          [ "${INSTALL_RC:-1}" = "0" ] || { echo "::error::تثبيت الـAPK فشل (install_rc=$INSTALL_RC)"; fail=1; }
+          [ "${START_RC:-1}" = "0" ] || { echo "::error::تشغيل الـapp فشل (start_rc=$START_RC)"; fail=1; }
+          [ "${MONKEY_RC:-1}" = "0" ] || { echo "::error::الـmonkey فشل (monkey_rc=$MONKEY_RC)"; fail=1; }
+          exit $fail
+      - name: what it saw
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import os, re, collections
+          names = []
+          if os.path.exists('out/focus.txt'):
+              for line in open('out/focus.txt', encoding='utf-8', errors='replace'):
+                  m = re.search(r'(?:mCurrentFocus|mFocusedApp)=.*?([A-Za-z0-9_.]+/[A-Za-z0-9_.$]+)', line)
+                  if m: names.append(m.group(1))
+          counts = collections.Counter(names)
+          shots = sorted(os.listdir('out/shots')) if os.path.isdir('out/shots') else []
+          big = [s for s in shots if os.path.getsize(os.path.join('out/shots', s)) > 20000]
+          crash = open('out/crash.txt', encoding='utf-8', errors='replace').read() if os.path.exists('out/crash.txt') else ''
+          fatal = open('out/fatal.txt', encoding='utf-8', errors='replace').read() if os.path.exists('out/fatal.txt') else ''
+          with open('screens.tsv', 'w', encoding='utf-8') as f:
+              f.write('screen\tframes\n')
+              for k, v in counts.most_common():
+                  f.write('%s\t%d\n' % (k, v))
+          with open('coverage.txt', 'w', encoding='utf-8') as f:
+              f.write('distinct_screens\t%d\n' % len(counts))
+              f.write('screenshots\t%d\n' % len(shots))
+              f.write('screenshots_over_20k\t%d\n' % len(big))
+              f.write('crash_buffer_bytes\t%d\n' % len(crash))
+              f.write('fatal_lines\t%d\n' % len([l for l in fatal.splitlines() if l.strip()]))
+              f.write('\n--- screens ---\n')
+              for k, v in counts.most_common():
+                  f.write('%s\t%d\n' % (k, v))
+          print(open('coverage.txt', encoding='utf-8').read()[:2000])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: robo-free6-${{ github.run_id }}
+          path: |
+            coverage.txt
+            screens.tsv
+            out/*.txt
+            out/*.log
+            out/shots/*.png
+      - name: commit the numbers
+        if: always()
+        run: |
+          git config user.name "zad-ci"
+          git config user.email "ci@users.noreply.github.com"
+          mkdir -p ci-results/robo
+          cp coverage.txt screens.tsv ci-results/robo/ 2>/dev/null || true
+          cp out/debug.txt out/crash.txt out/fatal.txt out/monkey.txt out/activities.txt out/focus.txt ci-results/robo/ 2>/dev/null || true
+          git add ci-results/robo
+          git commit -m "robo-free6: emulator crawl numbers [skip ci]" || true
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin probe/models || true
+            git push origin HEAD:probe/models && break
+            sleep 5
+          done
