@@ -1,0 +1,52 @@
+{
+ "done": [
+  "0 المصدر",
+  "0ب لقطة العناوين",
+  "1 النقل",
+  "2 الحذف",
+  "3 العناوين",
+  "9 قواعد العنوان",
+  "4 الكتالوج",
+  "5 البصمات",
+  "6 الباك",
+  "7 التحقق",
+  "10 الفهرس"
+ ],
+ "counts": {
+  "added_from_pack": 82,
+  "titles_snapshot": {
+   "files": 506,
+   "sections": 656467
+  },
+  "moved": 131148,
+  "kept_headings": 66085,
+  "skipped_dup": 381,
+  "dropped_empty": 257,
+  "titles_cleaned": 34495,
+  "titles_long_cut": 206,
+  "titles_dup_dropped": 38,
+  "idx_renumbered": 1,
+  "idx_rebuilt": 38,
+  "idx_created": 125,
+  "catalog": [
+   304,
+   148
+  ],
+  "provenance_rows": 8825,
+  "pack": {
+   "sha256": "1e4e780c3806bc86b1387decd1d4399378258f5160d0bf4e084871a4ecdc1c5d",
+   "bytes": 114743900,
+   "entries": 645,
+   "path": "/tmp/zad_rebuild_cache/zad_corpus.rebuilt.pack"
+  },
+  "empty_sections_before": 197233,
+  "verify": {
+   "files": 506,
+   "sections_before": 656467,
+   "sections_after": 656210,
+   "text_mismatch_files": 0
+  }
+ },
+ "idx": 0,
+ "idx3": 0
+}

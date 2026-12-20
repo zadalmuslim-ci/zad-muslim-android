@@ -1417,7 +1417,8 @@ class UiTest {
     
         // 2026-12-20 (توصيل): التست بيسمّي المصدر اللي الشاشة بترسم منه ويتأكد إنه مقروء،
         // مش بس إن الشاشة فتحت — ده اللي بيحوّل «unread:» إلى تغطية مقيسة.
-        assertTrue("أذكار الصباح والمساء مش مقروءة من مصدرها", AdhkarHost.items().isNotEmpty())
+        assertTrue("أذكار الصباح والمساء مش مقروءة من مصدرها",
+            AdhkarData.parse(DataStore.txtG("adhkar_hisn61.json") ?: "").isNotEmpty())
     }
 
 
