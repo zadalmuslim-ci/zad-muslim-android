@@ -1,27 +1,20 @@
-    mLastPausedActivity: ActivityRecord{67dcff7 u0 com.zadmuslim.app2/.LauncherDefault t5}
-    topResumedActivity=ActivityRecord{def88f5 u0 com.zadmuslim.app2/.LauncherDefault t5}
-    * Hist  #8: ActivityRecord{def88f5 u0 com.zadmuslim.app2/.LauncherDefault t5}
-    * Hist  #7: ActivityRecord{67dcff7 u0 com.zadmuslim.app2/.LauncherDefault t5}
-    * Hist  #6: ActivityRecord{49a19fd u0 com.zadmuslim.app2/.LauncherDefault t5}
-    * Hist  #5: ActivityRecord{54a9df4 u0 com.zadmuslim.app2/.LauncherDefault t5}
-    * Hist  #4: ActivityRecord{3308983 u0 com.zadmuslim.app2/.LauncherDefault t5}
-    * Hist  #3: ActivityRecord{b798f6e u0 com.zadmuslim.app2/.LauncherDefault t5}
-    * Hist  #2: ActivityRecord{db3dbc2 u0 com.zadmuslim.app2/.LauncherDefault t5}
-    * Hist  #1: ActivityRecord{46db929 u0 com.zadmuslim.app2/.LauncherDefault t5}
-    * Hist  #0: ActivityRecord{abc5b07 u0 com.zadmuslim.app2/.MainActivity t5}
-      mLastPausedActivity: ActivityRecord{7187eff u0 com.android.fakesystemapp/.launcher.EmptyHomeActivity t4}
-      * Hist  #0: ActivityRecord{7187eff u0 com.android.fakesystemapp/.launcher.EmptyHomeActivity t4}
-    Resumed: ActivityRecord{def88f5 u0 com.zadmuslim.app2/.LauncherDefault t5}
-  ResumedActivity: ActivityRecord{def88f5 u0 com.zadmuslim.app2/.LauncherDefault t5}
-  deepestLastOrientationSource=ActivityRecord{def88f5 u0 com.zadmuslim.app2/.LauncherDefault t5}
-  mFocusedApp=ActivityRecord{def88f5 u0 com.zadmuslim.app2/.LauncherDefault t5}
-        * ActivityRecord{def88f5 u0 com.zadmuslim.app2/.LauncherDefault t5}
-        * ActivityRecord{67dcff7 u0 com.zadmuslim.app2/.LauncherDefault t5}
-        * ActivityRecord{49a19fd u0 com.zadmuslim.app2/.LauncherDefault t5}
-        * ActivityRecord{54a9df4 u0 com.zadmuslim.app2/.LauncherDefault t5}
-        * ActivityRecord{3308983 u0 com.zadmuslim.app2/.LauncherDefault t5}
-        * ActivityRecord{b798f6e u0 com.zadmuslim.app2/.LauncherDefault t5}
-        * ActivityRecord{db3dbc2 u0 com.zadmuslim.app2/.LauncherDefault t5}
-        * ActivityRecord{46db929 u0 com.zadmuslim.app2/.LauncherDefault t5}
-        * ActivityRecord{abc5b07 u0 com.zadmuslim.app2/.MainActivity t5}
-          * ActivityRecord{7187eff u0 com.android.fakesystemapp/.launcher.EmptyHomeActivity t4}
+    mLastPausedActivity: ActivityRecord{a157236 u0 com.zadmuslim.app2/.LauncherDefault t8}
+    topResumedActivity=ActivityRecord{8c0025e u0 com.zadmuslim.app2/.LauncherDefault t8}
+    * Hist  #4: ActivityRecord{8c0025e u0 com.zadmuslim.app2/.LauncherDefault t8}
+    * Hist  #3: ActivityRecord{a157236 u0 com.zadmuslim.app2/.LauncherDefault t8}
+    * Hist  #2: ActivityRecord{804d57 u0 com.zadmuslim.app2/.LauncherDefault t8}
+    * Hist  #1: ActivityRecord{a19b07e u0 com.zadmuslim.app2/.LauncherDefault t8}
+    * Hist  #0: ActivityRecord{e7d193d u0 com.zadmuslim.app2/.MainActivity t8}
+      mLastPausedActivity: ActivityRecord{e4a7c7b u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+      * Hist  #0: ActivityRecord{e4a7c7b u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+    Resumed: ActivityRecord{8c0025e u0 com.zadmuslim.app2/.LauncherDefault t8}
+  ResumedActivity: ActivityRecord{8c0025e u0 com.zadmuslim.app2/.LauncherDefault t8}
+  deepestLastOrientationSource=ActivityRecord{8c0025e u0 com.zadmuslim.app2/.LauncherDefault t8}
+  mFocusedApp=ActivityRecord{8c0025e u0 com.zadmuslim.app2/.LauncherDefault t8}
+        * ActivityRecord{8c0025e u0 com.zadmuslim.app2/.LauncherDefault t8}
+        * ActivityRecord{a157236 u0 com.zadmuslim.app2/.LauncherDefault t8}
+        * ActivityRecord{804d57 u0 com.zadmuslim.app2/.LauncherDefault t8}
+        * ActivityRecord{a19b07e u0 com.zadmuslim.app2/.LauncherDefault t8}
+        * ActivityRecord{e7d193d u0 com.zadmuslim.app2/.MainActivity t8}
+          * ActivityRecord{e4a7c7b u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+    mSystemBarColorApps={ActivityRecord{8c0025e u0 com.zadmuslim.app2/.LauncherDefault t8}}

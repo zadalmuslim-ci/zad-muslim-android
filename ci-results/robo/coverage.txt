@@ -1,9 +1,8 @@
-distinct_screens	2
-screenshots	40
-screenshots_over_20k	0
+distinct_screens	1
+screenshots	41
+screenshots_over_20k	41
 crash_buffer_bytes	0
 fatal_lines	0
 
 --- screens ---
-com.zadmuslim.app2/.LauncherDefault	40
 com.zadmuslim.app2/com.zadmuslim.app2.LauncherDefault	39
