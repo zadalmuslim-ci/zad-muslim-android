@@ -201,8 +201,35 @@ private fun CardScreen(spec: UDSpec) {
     val body = remember(spec.id) {
         Guard.safe("ud-card:${spec.id}", "") { UserData.raw(spec.id) }
     }
+    // 2026-12-20 (توصيل — شاشة كانت بتفتح فاضية): `b2QuoteCard` و`b8Quote` بطاقتان مفيش أي كاتب
+    // بيكتب فيهما، فكانتا بتفضل «مفيش بطاقة جاهزة بعد» للأبد. المصدر المشحون موجود: «حكمة اليوم»
+    // (`Data.ws` + `Wisdom.idx` + `WisdomText.of`، نفس مسار شاشة `wisdom` في Screens.kt:191).
+    // البطاقة بقت بتعرض اقتباس اليوم ومصدره، وبيتغيّر مع التاريخ (طلب محمد ٢٠٢٦-١٢-١٣: «يتغير مع التاريخ»).
+    // النص ما اتغيّرش حرف واحد — بيتعرض زي ما هو من بيانات التطبيق.
+    val daily = remember(spec.id) { if (body.isBlank()) dailyCard() else null }
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("ud_root_${spec.id}")) {
         Text(spec.title, style = MaterialTheme.typography.titleLarge)
-        Text(if (body.isBlank()) "مفيش بطاقة جاهزة بعد." else body, Modifier.testTag("ud_card_${spec.id}"))
+        val q = daily
+        if (body.isNotBlank()) {
+            Text(body, Modifier.testTag("ud_card_${spec.id}"))
+        } else if (q != null) {
+            Text(q.text, Modifier.testTag("ud_card_${spec.id}"))
+            Text(q.src, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("ud_card_src_${spec.id}"))
+        } else {
+            Text("مفيش بطاقة جاهزة بعد.", Modifier.testTag("ud_card_${spec.id}"))
+        }
     }
+}
+
+/**
+ * اقتباس اليوم من المصدر المشحون — **نفس** مدخل «حكمة اليوم» بالحرف (Screens.kt:191):
+ * `Wisdom.idx(Data.ws.size, اليوم, 0)` ← `WisdomText.of(...)`. `null` = المصدر مش محمّل،
+ * وساعتها الشاشة بتقول «مفيش بطاقة جاهزة بعد» — مفيش نص مكتوب بالإيد ومفيش اقتباس مخترع.
+ */
+internal fun dailyCard(): WisdomText.Out? {
+    val ws = Data.ws
+    if (ws.isEmpty()) return null
+    val day = java.time.LocalDate.now().toEpochDay()
+    val i = zadcore.Wisdom.idx(ws.size, day, 0)
+    return WisdomText.of(ws[i])
 }

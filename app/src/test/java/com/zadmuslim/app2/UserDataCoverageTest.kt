@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import org.junit.Assert.assertEquals
@@ -172,6 +173,23 @@ class UserDataCoverageTest {
         show("b2QuoteCard")
         rule.onNodeWithTag("ud_card_b2QuoteCard").assertExists()
         assertEquals("بطاقة اختبار", UserData.raw("b2QuoteCard"))
+    }
+
+    /**
+     * `b8Quote`/`b2QuoteCard` كانوا بيفتحوا على «مفيش بطاقة جاهزة بعد» للأبد (مفيش كاتب).
+     * بقوا بيعرضوا اقتباس اليوم من المصدر المشحون — والفرعين الاتنين متحقَّقين هنا:
+     * مصدر مشحون ⇒ نص + سطر مصدر · مصدر مش محمّل ⇒ الرسالة القديمة. مفيش نص مكتوب بالإيد.
+     */
+    @Test fun b8QuoteFallsBackToTheShippedDailyQuote() {
+        UserData.put("b8Quote", "")
+        show("b8Quote")
+        rule.onNodeWithTag("ud_card_b8Quote").assertExists()
+        val hasSource = rule.onAllNodesWithTag("ud_card_src_b8Quote").fetchSemanticsNodes().isNotEmpty()
+        if (Data.ws.isNotEmpty()) {
+            assertTrue("المصدر المشحون موجود والبطاقة بلا سطر مصدر", hasSource)
+        } else {
+            assertTrue("مفيش مصدر مشحون ومفيش رسالة فراغ", !hasSource)
+        }
     }
 
     @Test fun b8QuoteShowsTheStoredCard() {

@@ -201,7 +201,9 @@ object UserDataSpecs {
             UDKind.RECORDS -> UserData.decodeRows(body).size
             UDKind.CALC -> body.split('\n').count { it.contains('=') }
             UDKind.TOGGLES -> UserData.decodeFlags(body).size
-            UDKind.CARD -> body.length
+            // 2026-12-20: البطاقة بقت بتعرض اقتباس اليوم لما المخزن فاضي (CardScreen)، فالبروب
+            // بيقيس اللي بيتعرض فعلًا — طول المخزن لو فيه، وإلا طول الاقتباس المشحون.
+            UDKind.CARD -> if (body.isNotBlank()) body.length else (dailyCard()?.text?.length ?: 0)
         }
         return if (n == 0) "مفيش بيانات محفوظة بعد" else ar(n) + " عنصرًا محفوظًا"
     }

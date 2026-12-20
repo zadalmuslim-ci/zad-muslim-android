@@ -68,11 +68,11 @@
 مولّد: hday	hday	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("hday"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"hday" to	wired	له مسار في LegacyRoutes
 مولّد: hisn106	hisn106	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("hisn106"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"hisn106" to	wired	له مسار في LegacyRoutes
 مولّد: holidays	holidays	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("holidays"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"holidays" to	wired	له مسار في LegacyRoutes
-مولّد: home	home	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("home"	app/src/main/assets/screens_snap.json::"home"	wired	له محتوى في screens_snap
+مولّد: home	home	-	-	missing	اتشال من الكتالوج ٢٠٢٦-١٢-١٣ (GEN_ENTRIES) — الصف محفوظ للسجل، ومفيش ميزة مطلوبة ولا كود في الشجرة. قبل كده كان `wired` بدليل `GenEntry("home"` اللي مابقاش موجود.
 مولّد: ibadah	ibadah	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("ibadah"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"ibadah" to	wired	له مسار في LegacyRoutes
 مولّد: ilm	ilm	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("ilm"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"ilm" to	wired	له مسار في LegacyRoutes
 مولّد: ilmHome	ilmHome	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("ilmHome"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"ilmHome" to	wired	له مسار في LegacyRoutes
-مولّد: imam169	imam169	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("imam169"	app/src/main/assets/screens_snap.json::"imam169"	wired	له محتوى في screens_snap
+مولّد: imam169	imam169	-	-	missing	اتشال من الكتالوج ٢٠٢٦-١٢-١٣ (GEN_ENTRIES) — الصف محفوظ للسجل، ومفيش ميزة مطلوبة ولا كود في الشجرة. قبل كده كان `wired` بدليل `GenEntry("imam169"` اللي مابقاش موجود.
 مولّد: kb	kb	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("kb"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"kb" to	wired	له مسار في LegacyRoutes
 مولّد: kbArt	kbArt	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("kbArt"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"kbArt" to	wired	له مسار في LegacyRoutes
 مولّد: kbLic	kbLic	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("kbLic"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"kbLic" to	wired	له مسار في LegacyRoutes
@@ -82,7 +82,7 @@
 مولّد: libCat	libCat	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("libCat"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"libCat" to	wired	له مسار في LegacyRoutes
 مولّد: licenseGate393	licenseGate393	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("licenseGate393"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"licenseGate393" to	wired	له مسار في LegacyRoutes
 مولّد: matn	matn	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("matn"	app/src/main/assets/screens_snap.json::"matn"	wired	له محتوى في screens_snap
-مولّد: mnq	mnq	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("mnq"	app/src/main/assets/screens_snap.json::"mnq"	wired	له محتوى في screens_snap
+مولّد: mnq	mnq	-	-	missing	اتشال من الكتالوج ٢٠٢٦-١٢-١٣ (GEN_ENTRIES) — الصف محفوظ للسجل، ومفيش ميزة مطلوبة ولا كود في الشجرة. قبل كده كان `wired` بدليل `GenEntry("mnq"` اللي مابقاش موجود.
 مولّد: mutashabih	mutashabih	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("mutashabih"	app/src/main/assets/screens_snap.json::"mutashabih"	wired	له محتوى في screens_snap
 مولّد: mylib	mylib	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("mylib"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"mylib" to	wired	له مسار في LegacyRoutes
 مولّد: oiAbout	oiAbout	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("oiAbout"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"oiAbout" to	wired	له مسار في LegacyRoutes
