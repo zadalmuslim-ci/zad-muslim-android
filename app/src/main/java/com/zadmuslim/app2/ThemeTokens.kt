@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import androidx.compose.ui.graphics.Color
+
 /**
  * نظام التصميم — **سبعة توكنز، ومصدر واحد**.
  *
@@ -130,6 +132,14 @@ object ThemeTokens {
         inkOf(CardGround.blend(text, MUTED_MIX, ground), ground, FLOOR_TEXT)
 
     // ============================== ٥. قيم مرجعية ==============================
+
+    /**
+     * مواد محايدة، مش ألوان سمة: الأبيض البصري (لمعة الزجاج، ورق المصحف، شاشة المسطرة) والأسود
+     * (الظل، وحدود الأيقونات). كانت مكتوبة `Color.White` و`Color.Black` في ٨ ملفات — ٢٦ موضعًا.
+     * القيمة زي ما هي؛ اللي اتوحّد هو المكان.
+     */
+    val SPECULAR = Color.White
+    val SHADOW = Color.Black
 
     /** الأبيض المرجعي (مزج أسطح الاتجاهات). مش لون سمة، فمكانه هنا مش في صف. */
     const val WHITE = "#FFFFFF"

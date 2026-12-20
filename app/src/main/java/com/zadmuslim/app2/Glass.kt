@@ -148,7 +148,7 @@ fun Modifier.zadGlass(level: DesignTokens.Glass, radiusDp: Int, tint: Color, rim
             .border(
                 dpx(DesignTokens.HAIRLINE_DP.toFloat()),
                 Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = level.specularAlpha), rim.copy(alpha = level.rimAlpha))
+                    listOf(ThemeTokens.SPECULAR.copy(alpha = level.specularAlpha), rim.copy(alpha = level.rimAlpha))
                 ), r
             )
         else -> this
@@ -170,11 +170,11 @@ fun Modifier.zadGlassFill(level: DesignTokens.Glass, radiusDp: Int, fill: Color,
     val r = RoundedCornerShape(dpx((if (radiusDp >= 999) ZadIdentity.DOCK_RADIUS_DP else radiusDp).toFloat()))
     return this
         .clip(r)
-        .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = level.specularAlpha * 0.55f), Color.Transparent)), r)
+        .background(Brush.verticalGradient(listOf(ThemeTokens.SPECULAR.copy(alpha = level.specularAlpha * 0.55f), Color.Transparent)), r)
         .background(fill, r)
         .border(
             dpx(DesignTokens.HAIRLINE_DP.toFloat()),
-            Brush.verticalGradient(listOf(Color.White.copy(alpha = level.specularAlpha), rim.copy(alpha = level.rimAlpha))),
+            Brush.verticalGradient(listOf(ThemeTokens.SPECULAR.copy(alpha = level.specularAlpha), rim.copy(alpha = level.rimAlpha))),
             r,
         )
 }
@@ -262,7 +262,7 @@ fun GlassIcon(tag: String, glyph: String, hue: Color, modifier: Modifier = Modif
             val corner = CornerRadius(dpx(ZadIdentity.space(4)).toPx())
             // ظل تلامس ناعم (عمق)
             drawRoundRect(
-                Color.Black.copy(alpha = 0.20f),
+                ThemeTokens.SHADOW.copy(alpha = 0.20f),
                 topLeft = Offset(dpx(ZadIdentity.space(0)).toPx(), dpx(ZadIdentity.space(1)).toPx()),
                 size = Size(size.width - dpx(ZadIdentity.space(1)).toPx(), size.height - dpx(ZadIdentity.space(1)).toPx()),
                 cornerRadius = corner
@@ -282,12 +282,12 @@ fun GlassIcon(tag: String, glyph: String, hue: Color, modifier: Modifier = Modif
             )
             // لمعان علوى (زجاج)
             drawRoundRect(
-                Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.38f), Color.White.copy(alpha = 0.0f))),
+                Brush.verticalGradient(listOf(ThemeTokens.SPECULAR.copy(alpha = 0.38f), ThemeTokens.SPECULAR.copy(alpha = 0.0f))),
                 size = Size(size.width, size.height / 2),
                 cornerRadius = corner
             )
         }
-        Text(glyph, color = Color.White, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.TITLE)), fontWeight = FontWeight.Bold)
+        Text(glyph, color = ThemeTokens.SPECULAR, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.TITLE)), fontWeight = FontWeight.Bold)
     }
 }
 

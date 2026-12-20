@@ -134,7 +134,7 @@ fun MushafPageImage(
     page: Int,
     source: MushafPageSource,
     modifier: Modifier = Modifier,
-    paper: Color = Color.White,
+    paper: Color = ThemeTokens.SPECULAR,
     /** مستوى التباين (zadcore.MushafTone): ٠ الأصل · ١ خفيف · ٢ قوي · ٣ أقصى. */
     tone: Int = 0,
     /** هامش حوالين الصفحة كنسبة من أصغر بُعد (zadcore.MushafTone.MARGINS). */
@@ -247,7 +247,7 @@ fun MushafPageScreen(
     savedPage: Int,
     onPageChanged: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    paper: Color = Color.White,
+    paper: Color = ThemeTokens.SPECULAR,
     printed: Boolean = false,
     spread: Boolean = false,
     chrome: @Composable (page: Int) -> Unit = {},
