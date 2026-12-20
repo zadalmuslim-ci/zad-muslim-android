@@ -51,14 +51,15 @@ jobs:
         run: |
           set -o pipefail
           start=$SECONDS
-          gradle :app:assembleDebug -Pzad.embedCorpus=YES --no-daemon --stacktrace > build.log 2>&1
-          rc=$?
+          rc=0
+          gradle :app:assembleDebug -Pzad.embedCorpus=YES --no-daemon --stacktrace > build.log 2>&1 || rc=$?
           echo "BUILD_RC=$rc BUILD_SECONDS=$((SECONDS-start))"
           tail -40 build.log
           echo "$rc" > build_rc.txt
           ls -l app/build/outputs/apk/debug/ || true
           cp app/build/outputs/apk/debug/*.apk apk-zad-debug.apk 2>/dev/null || true
       - name: commit the build log, then fail if the compile failed
+        if: always()
         run: |
           set -o pipefail
           rc=$(cat build_rc.txt 2>/dev/null || echo 1)
