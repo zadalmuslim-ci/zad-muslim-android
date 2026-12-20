@@ -1,4 +1,4 @@
-MUTAMMIM cycle=49 at=2026-12-20T06:23:54+00:00 tree_sha=9c91a504
+MUTAMMIM cycle=50 at=2026-12-20T07:30:11+00:00 tree_sha=9c91a504
 RATE closed_evidence=5 total=123 rate=4.07 prev=4.07 delta=+0.00 new_evidence=0 inflation_blocked=0 verdict=ESCALATE_MOHAMED+FAIL_STUCK_NUMBER+FAIL_NO_OUTPUT
 DELIVERY conditions=14 yes=2 no=12 deliver=NO
 COND id=build yes=NO code=EMPTY_INPUTS inputs=0.0 APK_BYTES=0.0; BUILD_EXIT=-1.0; INPUTS=0.0; WHY=APK_BUILD_NOT_AUTHORIZED; exit=0
@@ -71,8 +71,8 @@ M-02|main|2026-12-20T00:00:00+02:00|REASSIGNED|P0|python3 -c "import glob,re;bad
 M-03|agent-01M9Q28Q06JDKDK65951H0ZMVX|2026-12-21T00:00:00+02:00|OPEN|P2|python3 -c "import json;g=open('app/src/main/java/com/zadmus|DEC-2043
 M-04|agent-01M9Q28Q06JDKDK65951H0ZMVX|2026-12-21T00:00:00+02:00|OPEN|P2|python3 -c "import json;g=open('app/src/main/java/com/zadmus|DEC-2043
 M-05|agent-01M9Q28Q06JDKDK65951H0ZMVX|2026-12-21T00:00:00+02:00|OPEN|P2|python3 -c "import json;g=open('app/src/main/java/com/zadmus|DEC-2043
-M-01-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-20T09:23:54+00:00|OPEN|P1|python3 -c "import sys,json,datetime;sys.path.insert(0,'tool|mutammim:p02|reassigned_from=main
-M-02-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-20T09:23:54+00:00|OPEN|P0|python3 -c "import glob,re;bad=[f for f in glob.glob('.githu|mutammim:workflow-rule|reassigned_from=main
+M-01-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-20T10:30:11+00:00|OPEN|P1|python3 -c "import sys,json,datetime;sys.path.insert(0,'tool|mutammim:p02|reassigned_from=main
+M-02-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-20T10:30:11+00:00|OPEN|P0|python3 -c "import glob,re;bad=[f for f in glob.glob('.githu|mutammim:workflow-rule|reassigned_from=main
 
 CLOSED|id|evidence
 D-01|verified=1 · مقيس 2026-12-14 على 051783b+1f39e53: G111_PASS=1 (كان 0) · مفاتيح يتيمة=0 (كان 3: home · imam169 · mnq) · معروض=277 · مخزون=3 · gate_snap_keys بقى يفشل على المفتاح اليتيم بدل ما يطبعه، وا
@@ -82,8 +82,8 @@ BID-DELETE-QUESTION|verified=1 · bid_index.js في الشجرة=0 · data/bid/=
 
 EVENTS|id|event|owner|detail
 -|INVALID_NO_DEADLINE|-|n=118 default_deadline=2026-12-21T00:00:00+02:00 ids=READER-PAPERTONE-UNWIRED,G54,G50,G56,G57,G58,G63,G64,G65,G68,G69,G79,G80,G81,G82,G83,G84,G86,G99,G100
-M-01|REASSIGN|main|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-20T09:23:54+00:00
-M-02|REASSIGN|main|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-20T09:23:54+00:00
--|DAEMON_STALE|daemon|gap_minutes=31
+M-01|REASSIGN|main|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-20T10:30:11+00:00
+M-02|REASSIGN|main|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-20T10:30:11+00:00
+-|DAEMON_STALE|daemon|gap_minutes=66
 M-02-r1|DISPATCH|agent-01M9S7DX15PQNZD96FXCVTXKM3|severity=P0
--|METHOD_CHANGE_REQUIRED|main|effort_probes=16 output_closed=0 streak=39
+-|METHOD_CHANGE_REQUIRED|main|effort_probes=16 output_closed=0 streak=40
