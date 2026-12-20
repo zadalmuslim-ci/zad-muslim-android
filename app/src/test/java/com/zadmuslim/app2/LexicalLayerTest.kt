@@ -3,6 +3,8 @@ package com.zadmuslim.app2
 
 import com.zad.search.LexicalSearch
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -50,6 +52,38 @@ class LexicalLayerTest {
         assertEquals("العناوين من غير المكتبة", 2, t.size)
         assertEquals("المصحف", t[0].text)
         assertEquals("s1", t[0].book)
+    }
+
+    /** ١) قاموس ناقص/غير مقروء ⇒ الطبقة ترجع صفر بسبب مسمّى، والشاشة ما بتوقعش. */
+    @Test fun aMissingLexiconTurnsTheLayerOffInsteadOfCrashing() {
+        LexicalLayer.resetForTest()
+        val ok = LexicalLayer.ensure(null)
+        assertFalse("الطبقة اشتغلت بلا قاموس", ok)
+        assertNotNull("مفيش سبب مسمّى للتعطّل", LexicalLayer.faultReason())
+        assertTrue("رجّعت نتايج بلا فهرس", LexicalLayer.search("ازاي اصلي", 8).isEmpty())
+        assertEquals("الفهرس اتبني بلا قاموس", 0, LexicalLayer.buildCount)
+    }
+
+    /** ٢) استعلام فاضي أو رموز بس ⇒ صفر نتايج، فسطر «بحث لفظي» ما بيظهرش (بيترسم على نتايج فقط). */
+    @Test fun emptyAndSymbolOnlyQueriesReturnNothing() {
+        assertTrue(LexicalLayer.ensure(RuntimeEnvironment.getApplication()))
+        assertTrue(LexicalLayer.search("", 8).isEmpty())
+        assertTrue(LexicalLayer.search("   ", 8).isEmpty())
+        assertTrue(LexicalLayer.search("؟؟؟", 8).isEmpty())
+        assertTrue(LexicalLayer.search("...", 8).isEmpty())
+    }
+
+    /** ٣) استعلام ٥٠٠ حرف ⇒ مفيش تعليق: بيتقصّر عند السقف ويرجّع في زمن محدود. */
+    @Test fun aFiveHundredCharacterQueryDoesNotHang() {
+        assertTrue(LexicalLayer.ensure(RuntimeEnvironment.getApplication()))
+        val long = ("ازاي اصلي الوتر في الليل ".repeat(20)).take(500)
+        assertEquals(500, long.length)
+        val t0 = System.nanoTime()
+        val hits = LexicalLayer.search(long, 8)
+        val ms = (System.nanoTime() - t0) / 1_000_000
+        assertTrue("الاستعلام الطويل علّق: " + ms + " مللي", ms < 2000)
+        assertTrue("عدد النتايج فوق السقف", hits.size <= 8)
+        assertTrue(LexicalLayer.MAX_QUERY <= 300)
     }
 
     @Test fun anEmptyQueryDoesNotThrow() {
