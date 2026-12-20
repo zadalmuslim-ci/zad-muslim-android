@@ -166,12 +166,23 @@ val verifyIntegrityPins by tasks.registering {
         var bad = 0
         for ((name, sha, size) in pins) {
             val f = File(assetsDir, name)
-            if (!f.isFile) { logger.error("MISSING  " + name); bad++; continue }
+            // 2026-12-20: النصّي بيتشحن مضغوط `name.xz` (AssetIo بيفكّه وقت القراءة)، والبصمة في Integrity
+            // بتتقاس على **البايتات المفكوكة** — فالبوابة تفك بنفس الطريقة، وإلا كل ملف مضغوط يطلع "MISSING".
+            val xz = File(assetsDir, name + ".xz")
+            if (!f.isFile && !xz.isFile) { logger.error("MISSING  " + name); bad++; continue }
             val md = MessageDigest.getInstance("SHA-256")
-            f.inputStream().use { ins -> val buf = ByteArray(1 shl 20); while (true) { val n = ins.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
+            var shipped = 0L
+            if (f.isFile) {
+                f.inputStream().use { ins -> val buf = ByteArray(1 shl 20); while (true) { val n = ins.read(buf); if (n < 0) break; md.update(buf, 0, n); shipped += n } }
+            } else {
+                val proc = ProcessBuilder("xz", "-dc", xz.absolutePath).start()
+                proc.inputStream.use { ins -> val buf = ByteArray(1 shl 20); while (true) { val n = ins.read(buf); if (n < 0) break; md.update(buf, 0, n); shipped += n } }
+                val rc = proc.waitFor()
+                if (rc != 0) { logger.error("XZFAIL   " + name + " — xz -dc خرج بـ" + rc); bad++; continue }
+            }
             val got = md.digest().joinToString("") { "%02x".format(it) }
-            if (got != sha || f.length() != size) {
-                logger.error("MISMATCH " + name + " shipped=" + got + "/" + f.length() + " pin=" + sha + "/" + size); bad++
+            if (got != sha || shipped != size) {
+                logger.error("MISMATCH " + name + " shipped=" + got + "/" + shipped + " pin=" + sha + "/" + size); bad++
             }
         }
         if (bad > 0) throw GradleException(bad.toString() + " of " + pins.size + " Integrity pins do not match the shipped assets in " + assetsDir.path)
