@@ -232,20 +232,35 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ci-results/spell
-          test -s /tmp/out/manifest-diff.txt || { echo "::error::manifest-diff.txt not found under /tmp/out"; ls -lR /tmp/out; exit 1; }
-          cp /tmp/out/*.txt ci-results/spell/
+          # 2026-12-20 (أمر main): مفيش اسم ملف ثابت في الفحص. أي *.txt غير فاضي في /tmp/out = في حاجة تتنشر.
+          # الاسم القديم manifest-diff.txt مش بيطلع من spell-fix5 خالص (الأرتيفاكت فيه rebuild1/rebuild2/
+          # determinism/diffs/spell-*/tree-manifest)، فكان بيكسر الجوب بعد ما الـchain ينجح.
+          shopt -s nullglob
+          files=(/tmp/out/*.txt)
+          if [ ${#files[@]} -eq 0 ]; then echo "::error::no .txt at all under /tmp/out"; ls -lR /tmp/out; exit 1; fi
+          nonempty=0
+          for f in "${files[@]}"; do [ -s "$f" ] && nonempty=$((nonempty + 1)); done
+          if [ "$nonempty" -eq 0 ]; then echo "::error::every .txt under /tmp/out is empty"; ls -lR /tmp/out; exit 1; fi
+          echo "publishing $nonempty non-empty .txt of ${#files[@]}"
+          for want in rebuild1.txt rebuild2.txt determinism.txt diffs.txt spell-gates6.txt; do
+            if [ -s "/tmp/out/$want" ]; then echo "ok $want"; else echo "::warning::expected $want missing or empty in /tmp/out"; fi
+          done
+          cp "${files[@]}" ci-results/spell/
           ls -l ci-results/spell
           git config user.name "zad-ci"
           git config user.email "ci@users.noreply.github.com"
           git add ci-results/spell
           if git diff --cached --quiet; then echo "::error::nothing staged under ci-results/spell"; exit 1; fi
           git commit -m "ci: spell-fix5 outputs [skip ci]"
+          pushed=0
           for i in 1 2 3; do
             git pull --rebase --autostash origin tools-spell-fix || true
-            if git push origin HEAD:tools-spell-fix; then echo "pushed on attempt $i"; break; fi
+            if git push origin HEAD:tools-spell-fix; then echo "pushed on attempt $i"; pushed=1; break; fi
             sleep 5
           done
+          if [ "$pushed" -ne 1 ]; then echo "::error::push to tools-spell-fix failed after 3 attempts"; exit 1; fi
           git fetch -q origin tools-spell-fix
           git log --oneline -1 origin/tools-spell-fix
           git status --short
-          test -f ci-results/spell/manifest-diff.txt || { echo "::error::commit did not land on the branch"; exit 1; }
+          git ls-tree -r --name-only origin/tools-spell-fix -- ci-results/spell | sed 's/^/LANDED /'
+          test -n "$(git ls-tree -r --name-only origin/tools-spell-fix -- ci-results/spell)" || { echo "::error::nothing landed under ci-results/spell on the branch"; exit 1; }
