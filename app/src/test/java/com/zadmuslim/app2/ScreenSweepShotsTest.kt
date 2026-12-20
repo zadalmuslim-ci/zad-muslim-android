@@ -63,6 +63,13 @@ class ScreenSweepShotsTest {
                 ok++
                 if (ink < 50 || bg == 0) empty.add(d.id)
                 println("SWEEP ${d.id} ok ${img.width}x${img.height} ${shot.length()} $ink ${shot.absolutePath}")
+                // «إيه اللي ظاهر» بالنص: شجرة الـsemantics نفسها. لو فشلت لوحدها، الصورة والحبر لسه مقيسين.
+                try {
+                    val dump = rule.onRoot().printToString(maxDepth = 4).replace("\n", " ⏎ ").take(400)
+                    println("SWEEP_TEXT ${d.id} $dump")
+                } catch (e: Throwable) {
+                    println("SWEEP_TEXT ${d.id} (تعذّر: ${e.javaClass.simpleName})")
+                }
             } catch (e: Throwable) {
                 failed++
                 println("SWEEP ${d.id} fail — ${e.javaClass.simpleName}: ${(e.message ?: "").take(120)}")

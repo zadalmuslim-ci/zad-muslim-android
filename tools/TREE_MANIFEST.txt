@@ -2346,6 +2346,7 @@ d151b7c1ee97e12fc9a636572c324e234204c652c222a4b2971c9f8127b5a8a8  ./app/src/test
 d14ec25e9ab303c25f9d5c9d6054935f9047cc41b1ed5a717b82fb79754fa223  ./app/src/test/java/com/zadmuslim/app2/ScreenPressCensusTest.kt
 1159ea383c6146894850841337896e09560ec51efb5b0d8f8dd2ff0794234e5b  ./app/src/test/java/com/zadmuslim/app2/ScreenProbeDataTest.kt
 c6be7edf733ed87abbe5727fd46b69b5c730913a0299bd8f2d0684a1bda77e2e  ./app/src/test/java/com/zadmuslim/app2/ScreenRenderTest.kt
+3bd529d9a9f5f2624695a90c75c7c6a66d410cc4436adee36e51d2b07296fd59  ./app/src/test/java/com/zadmuslim/app2/ScreenSweepShotsTest.kt
 6f3816c2e7cba158be5b35ba8b876de46d1cf005124e215347a492341d0e78ae  ./app/src/test/java/com/zadmuslim/app2/ScreensSnapPinRemovedTest.kt
 c2c8a0eeccc03aa719ee9b76f1124d9564d616cc25f37a53459dff8d17442259  ./app/src/test/java/com/zadmuslim/app2/ScreenshotCaptureTest.kt
 8d90e6616bade9a67c450cf76dd1b75fa336b28da51191c13d12f68abd2c7518  ./app/src/test/java/com/zadmuslim/app2/SealS1Test.kt
