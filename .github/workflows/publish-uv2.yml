@@ -1,0 +1,43 @@
+name: publish-uv2
+
+# ui-verify2 (رن 50647268769) نجح في كل خطوة لكن خطوة الـcommit خسرت سباق push على probe/models.
+# ده بيرجّع الأرتفاكت ويدفعه على فرع لوحده محدش بيدفع عليه، عشان الأرقام واللقطات تتقرا.
+
+on:
+  push:
+    branches: [probe/models]
+    paths: ['.ci/run-pubuv2.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  pub:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: probe/models
+      - name: download the ui-verify2 artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p art
+          gh run download 50647268769 --repo "$GITHUB_REPOSITORY" --dir art
+          find art -type f | sort | head -40
+      - name: push the results to their own branch
+        run: |
+          set -o pipefail
+          git config user.name "zad-ci"
+          git config user.email "ci@users.noreply.github.com"
+          mkdir -p ci-results/uiverify2/shots
+          find art -type f \( -name '*.txt' -o -name '*.sha256' -o -name '*.log' -o -name '*.tsv' \) -exec cp {} ci-results/uiverify2/ \;
+          find art -type f -name '*.png' -exec cp {} ci-results/uiverify2/shots/ \;
+          ls -l ci-results/uiverify2 | head -20
+          git add -f ci-results/uiverify2
+          git commit -m "ui-verify2 results on the new base [skip ci]" || true
+          git push origin HEAD:refs/heads/ci/uiverify2
+          echo "pushed to ci/uiverify2"
