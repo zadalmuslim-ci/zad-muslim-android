@@ -73,10 +73,16 @@ object LexicalLayer {
         }
     }
 
-    /** نتايج الطبقة اللفظية، أو قايمة فاضية لو مش جاهزة/مفيش مطابقة. */
+    /**
+     * نتايج الطبقة اللفظية، أو قايمة فاضية لو مش جاهزة/مفيش مطابقة.
+     *
+     * الاستعلام الطويل بيتقصّر عند [MAX_QUERY] قبل ما يدخل المحرك: اللي بيلزق فقرة ٥٠٠ حرف
+     * ما بيعملش تعليق، وعدد الكلمات اللي بتتوسّع من القاموس بيفضل محدود. المحرك نفسه ما اتلمسش.
+     */
     fun search(q: String, limit: Int = 8): List<LexicalSearch.Hit> {
         if (!built || q.trim().length < 2) return emptyList()
-        return runCatching { LexicalSearch.search(q, limit) }.onFailure {
+        val query = if (q.length > MAX_QUERY) q.substring(0, MAX_QUERY) else q
+        return runCatching { LexicalSearch.search(query, limit) }.onFailure {
             ErrLog.log("LEXICAL", "search failed: " + (it.message ?: it.javaClass.simpleName))
         }.getOrDefault(emptyList())
     }
@@ -87,4 +93,7 @@ object LexicalLayer {
     }
 
     const val LEXICON = "lexicon_ar_msa.json"
+
+    /** سقف طول الاستعلام اللي بيدخل المحرك — فوقه بيتقصّر، مش بيترفض ومش بيتعلّق. */
+    const val MAX_QUERY = 300
 }
