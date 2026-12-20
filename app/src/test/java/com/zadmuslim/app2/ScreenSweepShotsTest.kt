@@ -61,6 +61,8 @@ class ScreenSweepShotsTest {
         rule.setContent { current?.content?.invoke() }
         var ok = 0
         var failed = 0
+        // 2026-12-21: stdout بيتبلع في اللوج، فسبب فشل أول شاشات بيتحط في نص الـassert نفسه (بيوصل FAIL_MSG).
+        val firstFails = ArrayList<String>()
         val empty = ArrayList<String>()
         for (d in defs) {
             current = d
@@ -88,12 +90,13 @@ class ScreenSweepShotsTest {
                 }
             } catch (e: Throwable) {
                 failed++
+                if (firstFails.size < 5) firstFails.add("${d.id}: ${e.javaClass.simpleName}: ${(e.message ?: "").take(160)}")
                 println("SWEEP ${d.id} fail — ${e.javaClass.simpleName}: ${(e.message ?: "").take(120)}")
                 log("SWEEP ${d.id} fail — ${e.javaClass.name}: ${(e.message ?: "").take(300)}")
             }
         }
         println("SWEEP_TOTAL ok=$ok fail=$failed empty=$empty")
         log("SWEEP_TOTAL shard=$shard shards=$shards ok=$ok fail=$failed empty=$empty")
-        assertTrue("المسح رسم $ok شاشة بس — الرقم مش مقياس", ok >= minOf(50, defs.size))
+        assertTrue("المسح رسم $ok شاشة بس — الرقم مش مقياس · أول الفشل: $firstFails", ok >= minOf(50, defs.size))
     }
 }
