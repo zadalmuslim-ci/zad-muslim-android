@@ -163,7 +163,7 @@ fun ZadCard(
                     .height(dpx(DesignTokens.SPECULAR_DP))
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color.White.copy(alpha = d.specularAlpha), Color.Transparent)
+                            listOf(ThemeTokens.SPECULAR.copy(alpha = d.specularAlpha), Color.Transparent)
                         )
                     )
             )
@@ -444,7 +444,7 @@ fun ZadTile(
                     .height(dpx(DesignTokens.SPECULAR_DP))
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color.White.copy(alpha = d.specularAlpha), Color.Transparent)
+                            listOf(ThemeTokens.SPECULAR.copy(alpha = d.specularAlpha), Color.Transparent)
                         )
                     )
             )

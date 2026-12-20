@@ -315,7 +315,8 @@ private fun HomeHead(
                 Modifier.fillMaxWidth().padding(top = dpx(ZadIdentity.space(2))),
                 verticalAlignment = Alignment.Bottom,
             ) {
-                ZadType(next.second, ZadIdentity.Role.DISPLAY, d, p.primary, tag = "home_next_time")
+                // ٣٤sp: أرقام لاتينية (الصفر العربي بيتقرى نقطة فوق ٢٤).
+                ZadType(Digits.at(next.second, d.type.of(ZadIdentity.Role.DISPLAY).size), ZadIdentity.Role.DISPLAY, d, p.primary, tag = "home_next_time")
                 Spacer(Modifier.weight(1f))
                 ZadType(next.first, ZadIdentity.Role.TITLE, d, p.ink, tag = "home_next_name")
             }
@@ -372,7 +373,8 @@ private fun HomeHead(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         ZadType(next.first, ZadIdentity.Role.LABEL, d, p.inkMuted, tag = "home_next_name")
-                        ZadType(next.second, ZadIdentity.Role.DISPLAY, d, p.primary, tag = "home_next_time")
+                        // ٣٤sp: أرقام لاتينية (الصفر العربي بيتقرى نقطة فوق ٢٤).
+                        ZadType(Digits.at(next.second, d.type.of(ZadIdentity.Role.DISPLAY).size), ZadIdentity.Role.DISPLAY, d, p.primary, tag = "home_next_time")
                     }
                     ZadIconSlot(d, ZadIcons.CLOCK, d.iconTileDp, desc = "المواقيت", tint = p.primary)
                 }

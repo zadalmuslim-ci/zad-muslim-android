@@ -73,9 +73,9 @@ fun GlassSurface(
                 // ٢. اللمعة الداخلية: ٦٪ من فوق بتخفت لصفر عند نص الارتفاع (تدرّج على السطح كله).
                 drawRect(
                     Brush.verticalGradient(
-                        0f to Color.White.copy(alpha = V2.Glass.HIGHLIGHT_ALPHA),
-                        V2.Glass.HIGHLIGHT_FRACTION to Color.White.copy(alpha = 0f),
-                        1f to Color.White.copy(alpha = 0f),
+                        0f to ThemeTokens.SPECULAR.copy(alpha = V2.Glass.HIGHLIGHT_ALPHA),
+                        V2.Glass.HIGHLIGHT_FRACTION to ThemeTokens.SPECULAR.copy(alpha = 0f),
+                        1f to ThemeTokens.SPECULAR.copy(alpha = 0f),
                     )
                 )
                 // ٣. الحافة السفلية: ذهبي ١px بعتامة ٨٪ — الحافة بس، مش عنصر تأكيد.

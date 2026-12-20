@@ -542,7 +542,7 @@ private fun DrawScope.drawPackBadge(gold: Color, compact: Boolean, strokePx: Flo
     val r = w * (if (compact) 0.13f else DesignTokens.COVER_PACK_BADGE_FRAC)
     val cx = w * DesignTokens.COVER_PACK_BADGE_INSET_FRAC + r
     val cy = h - h * DesignTokens.COVER_PACK_BADGE_INSET_FRAC * 1.8f - r
-    drawCircle(color = Color(0xEE141416), radius = r, center = Offset(cx, cy))
+    drawCircle(color = Color(ThemeTokens.COVER_SCRIM), radius = r, center = Offset(cx, cy))
     drawCircle(color = gold, radius = r, center = Offset(cx, cy), style = Stroke(strokePx))
     drawLine(gold, Offset(cx, cy - r * 0.50f), Offset(cx, cy + r * 0.15f), strokePx)
     drawLine(gold, Offset(cx - r * 0.38f, cy - r * 0.08f), Offset(cx, cy + r * 0.30f), strokePx)

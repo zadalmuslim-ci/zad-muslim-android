@@ -55,7 +55,7 @@ fun RulerScreen(tag: String = "ruler") {
         Text(arDigits(info), style = MaterialTheme.typography.labelSmall, modifier = Modifier.testTag(tag + "_info"))
         val scroll = rememberScrollState()
         Row(
-            Modifier.fillMaxWidth().height(dpx(ScreenTokens.RULER_CANVAS_H_DP)).background(Color.White).horizontalScroll(scroll).testTag(tag + "_canvas"),
+            Modifier.fillMaxWidth().height(dpx(ScreenTokens.RULER_CANVAS_H_DP)).background(ThemeTokens.SPECULAR).horizontalScroll(scroll).testTag(tag + "_canvas"),
         ) {
             Canvas(Modifier.width((total / dm.density).dp).height(dpx(ScreenTokens.RULER_CANVAS_H_DP))) {
                 val pxPerCm = Ruler.pxPerCm(xdpi, cal)

@@ -129,7 +129,7 @@ object AyahCardGenerator {
 
         val cap = caption(spec.surah, spec.ayah)
         val capPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#F0DFA6")
+            color = Color.parseColor(ThemeTokens.AYAH_CARD_CAPTION)
             textSize = h * 0.030f
             textAlign = Paint.Align.CENTER
             typeface = Typeface.create(type, Typeface.BOLD)
@@ -162,7 +162,7 @@ object AyahCardGenerator {
         val taf = spec.tafsir
         if (!taf.isNullOrBlank()) {
             val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#4A4A4A")
+                color = Color.parseColor(ThemeTokens.AYAH_CARD_TAFSIR)
                 textSize = h * 0.024f
             }
             val tl = StaticLayout.Builder.obtain(taf, 0, taf.length, tp, boxW)

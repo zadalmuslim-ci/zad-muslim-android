@@ -417,7 +417,7 @@ private fun ZadRepairRow(d: ZadIdentity.Direction, p: ZadIdentity.Palette) {
  * أحمر «اختبار كامل» — لون واحد ثابت ما بيتبعش السمة: الزرار معناه «فحص» مش «إعداد»، ولازم يتعرف
  * من نظرة واحدة في أي سمة من الـ٣٧. أبيض على الأحمر ده ٥٫٠:١ (حد النص الصغير ٤٫٥:١).
  */
-private val FULLTEST_RED: Color = zadHex("#B3261E")
+private val FULLTEST_RED: Color = zadHex(ThemeTokens.FULLTEST_RED)
 
 /**
  * الزراير التلاتة في الإعدادات — قاعدة المالك القايمة من ١ ديسمبر ٢٠٢٦، وأكّدها بنفسه

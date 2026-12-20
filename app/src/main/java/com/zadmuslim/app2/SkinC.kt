@@ -228,9 +228,11 @@ object SkinC {
             .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
     }
 
-    fun num(n: Int): String = n.toString().map {
-        if (it in '0'..'9') "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"[it - '0'] else it
-    }.joinToString("")
+    /** الأرقام في (ج): تعريف واحد للتحويل — نفس [Digits]. */
+    fun num(n: Int): String = Digits.at(n, DesignTokens.TYPE_A[0])
+
+    /** رقم بمقاس الدور اللي بيترسم بيه: فوق ٢٤sp لاتيني، وإلا عربي-هندي. */
+    fun num(n: Int, role: Role): String = Digits.at(n, sizeSp(role))
 
     // ============================== مكوّنات مشتركة ==============================
 

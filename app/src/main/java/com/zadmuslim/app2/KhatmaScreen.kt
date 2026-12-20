@@ -193,7 +193,8 @@ fun KhatmaScreen() {
                             .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
                     ) {
                         ZadType("ورد النهاردة", ZadIdentity.Role.LABEL, d, p.inkMuted, tag = "khatma_portion_head")
-                        ZadType(ar(s.portion) + " صفحة", ZadIdentity.Role.DISPLAY, d, p.primary, tag = "khatma_portion")
+                        // ٣٤sp: أرقام لاتينية — «٠ صفحة» كانت بتتقرى نقطة.
+                        ZadType(Digits.at(s.portion, d.type.of(ZadIdentity.Role.DISPLAY).size) + " صفحة", ZadIdentity.Role.DISPLAY, d, p.primary, tag = "khatma_portion")
                         ZadType(
                             "يعادل " + Khatma.juzText(s.portion) + " جزء",
                             ZadIdentity.Role.CAPTION, d, p.inkMuted,

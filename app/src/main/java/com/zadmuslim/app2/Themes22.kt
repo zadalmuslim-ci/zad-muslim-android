@@ -27,7 +27,25 @@ object Themes22 {
         val cardShape: String = "",
         val cardRadiusDp: Int = 16,
         val layout: String = "",
-    )
+    ) {
+        /**
+         * التوكن ٣ — **الحد**. مشتق من الحبر على أرضية السمة بنسبة [DesignTokens.DIVIDER_ALPHA]،
+         * فمفيش سمة بتختار حدها بالإيد، وأي تعديل على نسبة الحد بيتعمل مرة واحدة.
+         */
+        val line: String get() = ThemeTokens.lineOf(text, background)
+
+        /**
+         * التوكن ٥ — **الحبر الثانوي**: الحبر ممزوج بأرضية السمة ومظبوط على ٤٫٥:١، فبيبان ثانوي فعلًا
+         * بدل ما يطلع نفس لون النص الأساسي.
+         */
+        val muted: String get() = ThemeTokens.mutedOf(text, background)
+
+        /**
+         * التوكن ٧ — **اللكنة الفاتحة**. لو السمة معلنة لكنة خفيفة ([accent] مختلفة عن [primary] — زي
+         * ذهبي «الحرم»)، دي هي؛ وإلا البلوب. الاتنين موجودين في الكتالوج، والدور واحد.
+         */
+        val accentSoft: String get() = if (accent != primary) accent else blob
+    }
 
 
     /**
@@ -109,7 +127,9 @@ object Themes22 {
     fun inkFor(t: Theme22): String = inkOn(t.text, t.background, INK_MIN)
 
     /** النص الخفيف/الوصفي على الخلفية. */
-    fun inkSoftFor(t: Theme22): String = inkOn(t.text, t.background, SOFT_MIN)
+    // 2026-12-20: كان SOFT_MIN = ٣٫٠، وحبر كل سمة بيعدّي ٣٫٠ أصلاً — يعني «الحبر الثانوي»
+    // كان بيرجع النص الأساسي نفسه. التوكن بقى في ThemeTokens (تفتيح ٣٤٪ + ٤٫٥:١).
+    fun inkSoftFor(t: Theme22): String = ThemeTokens.mutedOf(t.text, t.background)
 
     /** الذهبي: تعبئة الشيبس (النص فوقها `bg`) وأيقونات/نص على `surface` — فالحد هو حد النص العادي. */
     fun goldFor(t: Theme22): String = inkOn(t.primary, t.background, GOLD_MIN)
