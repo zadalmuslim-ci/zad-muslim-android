@@ -18,6 +18,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * مسح بصري لكل شاشة مسجّلة: صورة لكل واحدة، وحكم بالبكسل — **فاضية ولا فيها حاجة**.
@@ -32,9 +33,15 @@ import org.robolectric.annotation.Config
  * يرسم أقل من حد أدنى (٥٠ شاشة)، لأن ساعتها الرقم مش مقياس.
  */
 @RunWith(RobolectricTestRunner::class)
+// 2026-12-21: شارد رجّع صفر صورة؛ captureToImage محتاج رسم أصلي (NATIVE) مش legacy.
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [33], qualifiers = "w411dp-h891dp-xhdpi")
 class ScreenSweepShotsTest {
     @get:Rule val rule = createComposeRule()
+
+    private fun log(line: String) {
+        val f = TestPaths.out("screens/sweep.txt"); f.parentFile?.mkdirs(); f.appendText(line + "\n")
+    }
 
     @Before fun ready() {
         val ctx = RuntimeEnvironment.getApplication()
@@ -71,6 +78,7 @@ class ScreenSweepShotsTest {
                 ok++
                 if (ink < 50 || bg == 0) empty.add(d.id)
                 println("SWEEP ${d.id} ok ${img.width}x${img.height} ${shot.length()} $ink ${shot.absolutePath}")
+                log("SWEEP ${d.id} ok ${img.width}x${img.height} ${shot.length()} $ink ${shot.absolutePath}")
                 // «إيه اللي ظاهر» بالنص: شجرة الـsemantics نفسها. لو فشلت لوحدها، الصورة والحبر لسه مقيسين.
                 try {
                     val dump = rule.onRoot().printToString(maxDepth = 4).replace("\n", " ⏎ ").take(400)
@@ -81,9 +89,11 @@ class ScreenSweepShotsTest {
             } catch (e: Throwable) {
                 failed++
                 println("SWEEP ${d.id} fail — ${e.javaClass.simpleName}: ${(e.message ?: "").take(120)}")
+                log("SWEEP ${d.id} fail — ${e.javaClass.name}: ${(e.message ?: "").take(300)}")
             }
         }
         println("SWEEP_TOTAL ok=$ok fail=$failed empty=$empty")
+        log("SWEEP_TOTAL shard=$shard shards=$shards ok=$ok fail=$failed empty=$empty")
         assertTrue("المسح رسم $ok شاشة بس — الرقم مش مقياس", ok >= minOf(50, defs.size))
     }
 }
