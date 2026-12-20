@@ -1,8 +1,12 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -42,10 +46,23 @@ class UserDataCoverageTest {
         for (id in ids) UserData.put(id, "")
     }
 
-    /** الشاشة المسجّلة بنفس المعرّف اللي المستخدم بيوصله (نفس مسار `Registry.all`). */
+    /**
+     * الشاشة المسجّلة بنفس المعرّف اللي المستخدم بيوصله (نفس مسار `Registry.all`)، **وبصورة**.
+     *
+     * الصورة هي الدليل اللي بيتطلب: `captureToImage` من الـroot، بتتكتب PNG في
+     * `build/test-out/screens/wired_<id>.png` (أو `-Dzad.out`)، وبيتطبع `SHOT_ARTIFACT <مسار>`
+     * عشان الـCI يرفعها. الصورة الفاضية أو بلا حبر = تست فاشل، مش سطر في اللوج.
+     */
     private fun show(id: String) {
         rule.setContent { UserDataScreen(UserDataSpecs.BY_ID[id]!!) }
         rule.waitForIdle()
+        val img = rule.onRoot().captureToImage().asAndroidBitmap()
+        val out = TestPaths.out("screens/wired_$id.png")
+        out.parentFile?.mkdirs()
+        out.outputStream().use { img.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        assertTrue("صورة $id ما اتكتبتش على القرص: ${out.absolutePath}", out.isFile && out.length() > 1000)
+        PixelProof.assertHasInk(img, id)
+        println("SHOT_ARTIFACT $id ${img.width}x${img.height} ${out.length()}B ${out.absolutePath}")
     }
 
     @Test fun adhkarRemShowsItsStoredToggle() {
