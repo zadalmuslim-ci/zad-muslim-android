@@ -1,1 +1,685 @@
 class	test	status	message
+SealS1Test	truncatedBlobSaysTooShort	pass	
+SealS1Test	flippedByteSaysTagMismatch	pass	
+SealS1Test	roundTripOk	pass	
+SealS1Test	wrongKeySaysTagMismatch	pass	
+SealS1Test	legacyDecryptStillNull	pass	
+SealS1Test	wrongAadSaysTagMismatch	pass	
+com.zadmuslim.app2.AdhanPrefsTest	silentZeroesTheVolumeButKeepsTheAlert	pass	
+com.zadmuslim.app2.AdhanPrefsTest	voiceIsPerPrayerAndSavedInTheSourceTheAlarmReads	pass	
+com.zadmuslim.app2.AdhanPrefsTest	preAdhanAtOffsetsByTheLeadOrIsNull	pass	
+com.zadmuslim.app2.AdhanPrefsTest	leadAcceptsOnlyTheDeclaredStepsAndIsPerPrayer	pass	
+com.zadmuslim.app2.AdhanPrefsTest	corruptStoredLeadFallsBackToZero	pass	
+com.zadmuslim.app2.AdhanServiceTest	startForegroundFailureDoesNotCrash	pass	
+com.zadmuslim.app2.AdhanSettingsTest	screenSchedulesFiveOnOpen	pass	
+com.zadmuslim.app2.AdhanSettingsTest	voiceChoicePersistsAndReachesTheNotificationChannel	pass	
+com.zadmuslim.app2.AdhanSettingsTest	pickersExistForEveryPrayerWithItsVoice	pass	
+com.zadmuslim.app2.AdhanSettingsTest	turningAPrayerOnAsksForTheNotificationPermission	pass	
+com.zadmuslim.app2.AdhanSettingsTest	deniedNotificationsShowsRedWarningAndSettingsButton	pass	
+com.zadmuslim.app2.AdhanSettingsTest	turningAPrayerOnAsksNothingWhenNotificationsAreGranted	pass	
+com.zadmuslim.app2.AdhanSettingsTest	grantedNotificationsShowsNoNotificationWarning	pass	
+com.zadmuslim.app2.AlarmDriftWiringTest	aCompensationNeverSchedulesInThePast	pass	
+com.zadmuslim.app2.AlarmDriftWiringTest	anUnstableLogCompensatesNothing	pass	
+com.zadmuslim.app2.AlarmDriftWiringTest	aFiredAlarmAppendsToTheLog	pass	
+com.zadmuslim.app2.AlarmDriftWiringTest	aStableDriftOnDiskReachesTheSchedulingInstant	fail	java.lang.AssertionError: the scheduling instant moves, the prayer time does not expected:<1800000455000> but was:<1800000500000>
+com.zadmuslim.app2.ApkOnlyCharsTest	libraryWithoutTheImportedCorpus[33]	pass	
+com.zadmuslim.app2.ApkOnlyCharsTest	libraryWithoutTheImportedCorpus	pass	
+com.zadmuslim.app2.AppIconsStaticTest	elevenAliasesAllPointingAtTheOneActivity	pass	
+com.zadmuslim.app2.AppIconsStaticTest	everyAlternativeShipsItsOwnRealAssets	pass	
+com.zadmuslim.app2.AppIconsStaticTest	catalogLogicHoldsWithoutAndroid	pass	
+com.zadmuslim.app2.AsdShipsTest	nothingPointsAtThePartialCopyAnyMore[33]	fail	java.lang.AssertionError: الكتالوج مش بيتقرأ
+com.zadmuslim.app2.AsdShipsTest	nothingPointsAtThePartialCopyAnyMore	fail	java.lang.AssertionError: الكتالوج مش بيتقرأ
+com.zadmuslim.app2.AsdShipsTest	theRowPointsAtTheFullEdition[33]	fail	java.lang.AssertionError: الكتالوج مش بيتقرأ
+com.zadmuslim.app2.AsdShipsTest	theRowPointsAtTheFullEdition	fail	java.lang.AssertionError: الكتالوج مش بيتقرأ
+com.zadmuslim.app2.AsdShipsTest	thePackCarriesTheFullEdition[33]	pass	
+com.zadmuslim.app2.AsdShipsTest	thePackCarriesTheFullEdition	pass	
+com.zadmuslim.app2.AssetPinGuardTest	everyPinnedAssetHasAManifestLineAndTheSameNumbers	fail	java.lang.AssertionError: ثوابت الأصول ما تطابقش المانيفست: [ZsiIndex.kt: oi_search.idx.gz.gz مش في tools/assets_sha256.txt] expected:<[]> but was:<[ZsiIndex.kt: oi_search.idx.gz.gz مش في tools/assets_sha256.txt]>
+com.zadmuslim.app2.AyahTapSlopTest	theRowKeepsItsVisualHeightAndEveryPixelResolvesToTheNearestRow[33]	fail	java.lang.AssertionError: ارتفاع الصف المرئى اتغيّر expected:<28.0> but was:<44.0>
+com.zadmuslim.app2.AyahTapSlopTest	theRowKeepsItsVisualHeightAndEveryPixelResolvesToTheNearestRow	fail	java.lang.AssertionError: ارتفاع الصف المرئى اتغيّر expected:<28.0> but was:<44.0>
+com.zadmuslim.app2.BackupCoverageTest	theCeilingOnlyFalls	fail	java.lang.AssertionError: مفاتيح اتغطّت ولسه في قايمة السقف — شيلها: [HifzSrs.kt:import, HifzSrs.kt:review, srs_ids] expected:<0> but was:<3>
+com.zadmuslim.app2.BackupCoverageTest	theGateCatchesAPlantedKey	pass	
+com.zadmuslim.app2.BackupCoverageTest	everyStoredKeyHasADecisionInBackupSchema	fail	java.lang.AssertionError: مفاتيح بتتكتب في المخزن ومش في BackupSchema — يا تتضاف لقسم في النسخة، يا تتسجّل في EXCLUDED_KEYS بسبب مكتوب: [HifzHideScreen.kt:save, HifzStore.kt:migrateLegacy, ReaderHighlight.kt:write, book_resume, iqama.prefs, notify_asked, readsize_kind] expected:<0> but was:<7>
+com.zadmuslim.app2.BackupExportImportTest	passwordProtectedFileNeedsThePassword[33]	pass	
+com.zadmuslim.app2.BackupExportImportTest	passwordProtectedFileNeedsThePassword	pass	
+com.zadmuslim.app2.BackupExportImportTest	everySectionOfTheFileIsPresent[33]	pass	
+com.zadmuslim.app2.BackupExportImportTest	everySectionOfTheFileIsPresent	pass	
+com.zadmuslim.app2.BackupExportImportTest	exportWipeImportGivesTheSameStateBack[33]	fail	java.lang.AssertionError: الملف بيبدأ بعلامته
+com.zadmuslim.app2.BackupExportImportTest	exportWipeImportGivesTheSameStateBack	fail	java.lang.AssertionError: الملف بيبدأ بعلامته
+com.zadmuslim.app2.BackupExportImportTest	tamperedOrForeignOrEmptyFileChangesNothing[33]	pass	
+com.zadmuslim.app2.BackupExportImportTest	tamperedOrForeignOrEmptyFileChangesNothing	pass	
+com.zadmuslim.app2.BackupExportImportTest	importOnADeviceWithDataAddsInsteadOfReplacing[33]	pass	
+com.zadmuslim.app2.BackupExportImportTest	importOnADeviceWithDataAddsInsteadOfReplacing	pass	
+com.zadmuslim.app2.BehaviorCoverageTest	everyDataScreenTestMeasuresTheStoredData	pass	
+com.zadmuslim.app2.BehaviorCoverageTest	everyMappedTestExistsAndMapsToARegisteredScreen	pass	
+com.zadmuslim.app2.BehaviorCoverageTest	uncoveredScreensAreExactlyTheDeclaredOnes	pass	
+com.zadmuslim.app2.BehaviorCoverageTest	baselineOnlyShrinks	pass	
+com.zadmuslim.app2.BehaviorCoverageTest	everyMappedScreenDeclaresItsDataSource	pass	
+com.zadmuslim.app2.BigClearToggleTest	pressingTheToggleFlipsTheStateLineRightAway[33]	fail	java.lang.AssertionError: Failed to assert the following: (Text + EditableText contains 'مقفول' (ignoreCase: false) as substring) Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'settings_big_clear_state') However, the unmerged tree contains '1' node that mat
+com.zadmuslim.app2.BigClearToggleTest	pressingTheToggleFlipsTheStateLineRightAway	fail	java.lang.AssertionError: Failed to assert the following: (Text + EditableText contains 'مقفول' (ignoreCase: false) as substring) Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'settings_big_clear_state') However, the unmerged tree contains '1' node that mat
+com.zadmuslim.app2.BioPromptTest	theLineNamesWhatHappened	pass	
+com.zadmuslim.app2.BioPromptTest	theLogLineCarriesOnlyTheType	pass	
+com.zadmuslim.app2.BioPromptTest	anOrdinaryThrowableStillGetsALine	pass	
+com.zadmuslim.app2.BioPromptTest	theExceptionMessageIsNeverShown	pass	
+com.zadmuslim.app2.BooksDiffTest	bidayaMatchesNodeReferenceFromPack	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.ButtonSweepRobolectricTest	everyScreenHasContentAndEveryButtonHasAnEffect	fail	java.lang.AssertionError: القياس ناقص: الميزانية 20 دقيقة خلصت قبل آخر شاشة (screens=280 trimmed=35) — ارفع sweep.budgetMin أو قسّم بـ-Dsweep.ids. الرقم الجزئي مش رقم.
+com.zadmuslim.app2.ButtonSweepRobolectricTest	canaryDeadButtonIsClassifiedDead	pass	
+com.zadmuslim.app2.ButtonSweepRobolectricTest	canaryEmptyScreenIsCaught	pass	
+com.zadmuslim.app2.CalendarTest	fourCalendarsMatchTheReference[33]	pass	
+com.zadmuslim.app2.CalendarTest	fourCalendarsMatchTheReference	pass	
+com.zadmuslim.app2.CalendarTest	leapBoundaryAndNayrouz[33]	fail	java.lang.AssertionError: expected:<2027-09-12> but was:<2027-09-11>
+com.zadmuslim.app2.CalendarTest	leapBoundaryAndNayrouz	fail	java.lang.AssertionError: expected:<2027-09-12> but was:<2027-09-11>
+com.zadmuslim.app2.CalendarTest	noDayIsLostOrRepeated[33]	pass	
+com.zadmuslim.app2.CalendarTest	noDayIsLostOrRepeated	pass	
+com.zadmuslim.app2.CertPolicyTest	aSecondSignerIsRefusedEvenWhenTheFirstIsTheRightCertificate	pass	
+com.zadmuslim.app2.CertPolicyTest	theEmptyAndOversizedShapesAreRefused	pass	
+com.zadmuslim.app2.CertPolicyTest	oneRightCertificateIsAcceptedWithItsFingerprint	pass	
+com.zadmuslim.app2.CertPolicyTest	thePinnedFingerprintIsAWellFormedSha256	pass	
+com.zadmuslim.app2.ContentGateTest	healthyStateShowsNothing	pass	
+com.zadmuslim.app2.ContentGateTest	sealedBuildSaysDownloadTheOriginal	fail	java.lang.AssertionError
+com.zadmuslim.app2.ContentGateTest	closedPackWithKeysNamesThePack	pass	
+com.zadmuslim.app2.ContentGateTest	reasonIsNeverEmptyWhenTheGateShows	pass	
+com.zadmuslim.app2.ContentGateTest	missingCertificateAlsoExplains	pass	
+com.zadmuslim.app2.ContentScreenTest	everyGeneratedScreenShowsTextOrForwardsToARegisteredScreen[33]	fail	java.lang.AssertionError: generated = GEN_ENTRIES − hand expected:<51> but was:<148>
+com.zadmuslim.app2.ContentScreenTest	everyGeneratedScreenShowsTextOrForwardsToARegisteredScreen	fail	java.lang.AssertionError: generated = GEN_ENTRIES − hand expected:<51> but was:<148>
+com.zadmuslim.app2.ContentScreenTest	withoutTheCacheEveryScreenShowsThePendingLine[33]	pass	
+com.zadmuslim.app2.ContentScreenTest	withoutTheCacheEveryScreenShowsThePendingLine	pass	
+com.zadmuslim.app2.ContentScreenTest	readerKeepsFontAndNight[33]	pass	
+com.zadmuslim.app2.ContentScreenTest	readerKeepsFontAndNight	pass	
+com.zadmuslim.app2.ContentScreenTest	searchIgnoresTheMarksAndTheLetterForms[33]	pass	
+com.zadmuslim.app2.ContentScreenTest	searchIgnoresTheMarksAndTheLetterForms	pass	
+com.zadmuslim.app2.ContentScreenTest	bookmarkAndPositionPersistForEveryScreen[33]	pass	
+com.zadmuslim.app2.ContentScreenTest	bookmarkAndPositionPersistForEveryScreen	pass	
+com.zadmuslim.app2.ContentScreenTest	positionComesBackOnTheNextOpen[33]	pass	
+com.zadmuslim.app2.ContentScreenTest	positionComesBackOnTheNextOpen	pass	
+com.zadmuslim.app2.ContentScreenTest	contentScreenShowsSearchesBookmarksAndCopies[33]	pass	
+com.zadmuslim.app2.ContentScreenTest	contentScreenShowsSearchesBookmarksAndCopies	pass	
+com.zadmuslim.app2.ContentScreenTest	everyGeneratedScreenAnswersASearch[33]	pass	
+com.zadmuslim.app2.ContentScreenTest	everyGeneratedScreenAnswersASearch	pass	
+com.zadmuslim.app2.ContentServeIntegrityTest	aFileChangedAtTheSameSizeAndMtimeIsNotServed[33]	pass	
+com.zadmuslim.app2.ContentServeIntegrityTest	aFileChangedAtTheSameSizeAndMtimeIsNotServed	pass	
+com.zadmuslim.app2.CorpusQueryStateTest	faultWinsOverZeroResults	pass	
+com.zadmuslim.app2.CorpusQueryStateTest	cleanSearchClearsTheFault	pass	
+com.zadmuslim.app2.CorpusQueryStateTest	threeStatesAreDistinct	pass	
+com.zadmuslim.app2.CorpusStampTest	aTruncatedOrMissingTagIsRefused	pass	
+com.zadmuslim.app2.CorpusStampTest	theLegacyStampIsReadOnlyForTheUpgrade	pass	
+com.zadmuslim.app2.CorpusStampTest	aChangedHashInTheBodyBreaksTheSignature	pass	
+com.zadmuslim.app2.CorpusStampTest	aSealedStampRoundTripsThroughAFileLine	pass	
+com.zadmuslim.app2.CorpusStampTest	anotherKeyCannotSign	pass	
+com.zadmuslim.app2.CorpusStampTest	aPlainTextStampIsNotAuthentic	pass	
+com.zadmuslim.app2.CorpusStampTest	aSealedStampVerifiesAndBindsBothNumbers	pass	
+com.zadmuslim.app2.CorpusStampTest	aChangedLengthInTheBodyBreaksTheSignature	pass	
+com.zadmuslim.app2.CorpusStampWiringTest	theLegacyStampStillOpensWhenTheWholeFileMatchesThePin[33]	pass	
+com.zadmuslim.app2.CorpusStampWiringTest	theLegacyStampStillOpensWhenTheWholeFileMatchesThePin	pass	
+com.zadmuslim.app2.CorpusStampWiringTest	aStampSignedByAnotherKeyIsRefused[33]	pass	
+com.zadmuslim.app2.CorpusStampWiringTest	aStampSignedByAnotherKeyIsRefused	pass	
+com.zadmuslim.app2.CorpusStampWiringTest	aMissingStampIsRefused[33]	pass	
+com.zadmuslim.app2.CorpusStampWiringTest	aMissingStampIsRefused	pass	
+com.zadmuslim.app2.CorpusStampWiringTest	anUnsignedStampIsRefused[33]	pass	
+com.zadmuslim.app2.CorpusStampWiringTest	anUnsignedStampIsRefused	pass	
+com.zadmuslim.app2.CorpusStampWiringTest	theLegacyStampIsRefusedWhenTheFileDoesNotMatch[33]	pass	
+com.zadmuslim.app2.CorpusStampWiringTest	theLegacyStampIsRefusedWhenTheFileDoesNotMatch	pass	
+com.zadmuslim.app2.CorpusStampWiringTest	aSameLengthSwapIsRefusedByTheHash[33]	pass	
+com.zadmuslim.app2.CorpusStampWiringTest	aSameLengthSwapIsRefusedByTheHash	pass	
+com.zadmuslim.app2.CorpusStampWiringTest	aMatchingFileGetsPastTheGuard[33]	pass	
+com.zadmuslim.app2.CorpusStampWiringTest	aMatchingFileGetsPastTheGuard	pass	
+com.zadmuslim.app2.CrashReviveRunTest	theAutomaticReviveRunsTheEngineAndRecordsTheReport	pass	
+com.zadmuslim.app2.DataBootTest	theApplicationLoadsTheContentWithoutTheActivity[33]	pass	
+com.zadmuslim.app2.DataBootTest	theApplicationLoadsTheContentWithoutTheActivity	pass	
+com.zadmuslim.app2.DataBootTest	theActivityCallDoesNotStartASecondLoad[33]	pass	
+com.zadmuslim.app2.DataBootTest	theActivityCallDoesNotStartASecondLoad	pass	
+com.zadmuslim.app2.DeedsMigrationTest	encryptedWinsAndLegacyIsCleared	pass	
+com.zadmuslim.app2.DeedsMigrationTest	canaryPlanIsNotAlwaysEmpty	pass	
+com.zadmuslim.app2.DeedsMigrationTest	corruptLegacyIsNeverDestroyed	pass	
+com.zadmuslim.app2.DeedsMigrationTest	legacyMovesToEncrypted	pass	
+com.zadmuslim.app2.DeedsMigrationTest	corruptEncryptedRetriesFromLegacy	pass	
+com.zadmuslim.app2.DeedsMigrationTest	noLegacyNoWrite	pass	
+com.zadmuslim.app2.DirectBooksResolvableTest	everyDirectBookFileShipsSomewhere	fail	java.lang.AssertionError: مسارات مش موجودة في الأصول ولا في vol/: [data:الأربعون النووية → data/had_arbaeen.js] expected:<[]> but was:<[data:الأربعون النووية → data/had_arbaeen.js]>
+com.zadmuslim.app2.DirectBooksResolvableTest	everyDirectBookHasAtLeastOneReadableFile	fail	java.lang.AssertionError: كتب مقروءة = 14
+com.zadmuslim.app2.DriftGuardTest	armedIsNeverBeforeThePrayerTime	pass	
+com.zadmuslim.app2.DriftGuardTest	zeroDriftNoCompensation	pass	
+com.zadmuslim.app2.DriftGuardTest	stopIsLoggedWithReason	pass	
+com.zadmuslim.app2.DriftGuardTest	constantDriftCompensatesAndImproves	pass	
+com.zadmuslim.app2.DriftGuardTest	randomDriftNoCompensation	pass	
+com.zadmuslim.app2.DriftGuardTest	keepsLastTenAndPersistsWithReasons	pass	
+com.zadmuslim.app2.DriftGuardTest	stopWhenBeyondCap	pass	
+com.zadmuslim.app2.DriftGuardTest	fewSamplesNoCompensation	pass	
+com.zadmuslim.app2.DriftGuardTest	constantNegativeDriftCompensatesLater	pass	
+com.zadmuslim.app2.ExactAlarmContractTest	theExactPathIsTakenAndTheInstantIsKept	fail	org.junit.ComparisonFailure: لازم المسار الدقيق expected:<[]exact> but was:<[in]exact>
+com.zadmuslim.app2.ExactAlarmContractTest	whenTheAlarmFiresTheAdhanNotificationAppears	pass	
+com.zadmuslim.app2.ExactAlarmContractTest	theDeclarationIsInTheManifestAndInTheSingleSource	pass	
+com.zadmuslim.app2.ExactAlarmContractTest	withoutTheGrantThePathIsInexact	pass	
+com.zadmuslim.app2.FeelingStatesFaultTest	anEmptyAssetIsNamed	pass	
+com.zadmuslim.app2.FeelingStatesFaultTest	anUnreadableAssetIsNamedAsAParseFailure	pass	
+com.zadmuslim.app2.FeelingStatesFaultTest	aReadableAssetWithNoStatesIsNotAFault	pass	
+com.zadmuslim.app2.FixVerificationTest	juz_out_of_range_does_not_throw	pass	
+com.zadmuslim.app2.FixVerificationTest	plain_backup_needs_no_password	pass	
+com.zadmuslim.app2.FixVerificationTest	atomic_io_concurrent_writes_leave_a_whole_file	pass	
+com.zadmuslim.app2.FixVerificationTest	manifest_empty_is_typed_corrupt	pass	
+com.zadmuslim.app2.FixVerificationTest	password_backup_rejects_wrong_password	pass	
+com.zadmuslim.app2.FixVerificationTest	prayer_instant_matches_wall_clock_on_dst_day	pass	
+com.zadmuslim.app2.FixVerificationTest	password_backup_rejects_tampered_file	pass	
+com.zadmuslim.app2.FixVerificationTest	rowsOf_survives_missing_key	pass	
+com.zadmuslim.app2.FixVerificationTest	older_format_is_refused_with_a_message_and_changes_nothing	pass	
+com.zadmuslim.app2.FixVerificationTest	decode_returns_null_for_damaged_blob	pass	
+com.zadmuslim.app2.FixVerificationTest	password_backup_round_trips_to_another_device	pass	
+com.zadmuslim.app2.FixVerificationTest	manifest_line_without_space_is_typed_corrupt	pass	
+com.zadmuslim.app2.FolkSiraTest	theUnavailableBannerIsTheApprovedText	fail	org.junit.ComparisonFailure: expected:<...ترخيص مفتوح في نسخة [سليمة. المتاح نسخ مسح آلي غير مصحّحة فيها أخطاء بالآلاف، فمش بنعرضها. النص المعروض هنا تعريف بالسيرة مش السيرة نفسها. سيرة سيف بن ذي يزن نفسها موجودة كاملة جوه «سيرة الملوك التباعنة» في قسم «متاح كاملًا»].> but was:<...ترخيص مفتوح في نسخ
+com.zadmuslim.app2.FolkSiraTest	noScannedTextIsOffered	pass	
+com.zadmuslim.app2.FolkSiraTest	everyAvailableBookResolvesToItsOwnFile	pass	
+com.zadmuslim.app2.FolkSiraTest	everyOfferedTextCarriesItsLicence	pass	
+com.zadmuslim.app2.GenRealBodyTest	theListIsExactlyTheRealBranches	pass	
+com.zadmuslim.app2.GenRealBodyTest	theFilterActuallyUsesTheList	pass	
+com.zadmuslim.app2.GenScreensRegisteredTest	generatedScreensAreRegisteredAfterTheSnapLoads[33]	pass	
+com.zadmuslim.app2.GenScreensRegisteredTest	generatedScreensAreRegisteredAfterTheSnapLoads	pass	
+com.zadmuslim.app2.GenScreensRegisteredTest	aGeneratedScreenOpensAndShowsTextFromItsSnap[33]	fail	java.lang.AssertionError: الهدف «TestTag = 'home_lastread'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.GenScreensRegisteredTest	aGeneratedScreenOpensAndShowsTextFromItsSnap	fail	java.lang.AssertionError: الهدف «TestTag = 'home_lastread'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.GenScreensRegisteredTest	noRegisteredScreenDrawsTheFallbackLine[33]	fail	java.lang.AssertionError: شاشات مسجّلة وهترسم «تعذّر تحميل محتوى هذه الشاشة»: adhkarRem,b10dnd,b12Elder,b12Quiet,focus,protectionLimits,saver,silat,silence,b2QuoteCard,b8Quote,b20Mawarith,b7Calc,b8MirathTree,budget,budgetPlan,hijriage,qada,ahMarks,b10vnote,b20Countdown,b20Ibadah,b20Meds,b20Sadaqa,b2
+com.zadmuslim.app2.GenScreensRegisteredTest	noRegisteredScreenDrawsTheFallbackLine	fail	java.lang.AssertionError: شاشات مسجّلة وهترسم «تعذّر تحميل محتوى هذه الشاشة»: adhkarRem,b10dnd,b12Elder,b12Quiet,focus,protectionLimits,saver,silat,silence,b2QuoteCard,b8Quote,b20Mawarith,b7Calc,b8MirathTree,budget,budgetPlan,hijriage,qada,ahMarks,b10vnote,b20Countdown,b20Ibadah,b20Meds,b20Sadaqa,b2
+com.zadmuslim.app2.GharibTest	mapShapeIsReadAsHeadToMeaning	pass	
+com.zadmuslim.app2.GharibTest	loadWithoutASourceSaysWhyAndTouchesNoPack	pass	
+com.zadmuslim.app2.GharibTest	keysForNeverInventsAKey	pass	
+com.zadmuslim.app2.GharibTest	fileWithNoJsonAcceptsNothing	pass	
+com.zadmuslim.app2.GharibTest	objectListShapeIsRead	pass	
+com.zadmuslim.app2.GharibTest	garbageShapeAcceptsNothingAndSaysSo	pass	
+com.zadmuslim.app2.GharibTest	anOversizedSourceIsRefusedByItsSize	pass	
+com.zadmuslim.app2.GharibTest	mapToObjectShapeIsRead	pass	
+com.zadmuslim.app2.GharibTest	searchFindsByHeadAndByMeaning	pass	
+com.zadmuslim.app2.GharibTest	meaningIsExactAndStripsOneOrTwoPrefixes	pass	
+com.zadmuslim.app2.GharibTest	normUnifiesTheWritingForms	pass	
+com.zadmuslim.app2.GharibTest	pairListShapeIsRead	pass	
+com.zadmuslim.app2.GharibTest	unknownWordReturnsNullAndSaysItOnScreen	pass	
+com.zadmuslim.app2.HadithKeyTest	keysAreUniquePerChapterAndRepeatsAreLabelled[33]	pass	
+com.zadmuslim.app2.HadithKeyTest	keysAreUniquePerChapterAndRepeatsAreLabelled	pass	
+com.zadmuslim.app2.HadithOiReaderTest	libraryReaderReturnsTheRecordOfItsOwnKey	pass	
+com.zadmuslim.app2.HifzHideBodyTest	revealedStateOpensTheBoxWithoutTouchingTheMemorizedSet	pass	
+com.zadmuslim.app2.HifzHideBodyTest	tappingAHiddenBoxAsksTheCallerToRevealThatAyah	pass	
+com.zadmuslim.app2.HifzHideBodyTest	memorizedAyahIsDrawnAndTheOtherIsABox	pass	
+com.zadmuslim.app2.HifzHideScreenTest	aSurahWithNoTextSaysSoInsteadOfDrawingAnEmptyList	pass	
+com.zadmuslim.app2.HifzHideScreenTest	withNothingMemorizedNothingIsHiddenAndTheScreenSaysWhy	pass	
+com.zadmuslim.app2.HifzHideScreenTest	revealingAnAyahShowsItsText	pass	
+com.zadmuslim.app2.HifzHideScreenTest	memorizedAyahIsShownAndTheOthersAreHidden	pass	
+com.zadmuslim.app2.HifzHideScreenTest	theTitleIsDrawnAndTheCountIsArabic	pass	
+com.zadmuslim.app2.HomeRingGeometryTest	theDrawnRingHasNoOverlappingTiles	pass	
+com.zadmuslim.app2.HomeRingGeometryTest	theMeasuredRadiusOnThreeSixty	pass	
+com.zadmuslim.app2.HomeRingGeometryTest	theBandCoversTheRingVertically	pass	
+com.zadmuslim.app2.HomeRingGeometryTest	fourIsTheCeilingAtTheNarrowestPhone	pass	
+com.zadmuslim.app2.HomeRingGeometryTest	theOldSevenAroundRingOverlapped	pass	
+com.zadmuslim.app2.HomeRingGeometryTest	theRingNeverLeavesTheAvailableWidth	pass	
+com.zadmuslim.app2.HomeRingGeometryTest	thePageSizeIsAFunctionOfTheWidth	pass	
+com.zadmuslim.app2.HonorBehaviourTest	theScreenShowsTheReasonWhenNothingIsRecorded	pass	
+com.zadmuslim.app2.HonorBehaviourTest	theFirstRowWithAnyNumberIsTheLeader	pass	
+com.zadmuslim.app2.HonorBehaviourTest	anEmptyLogHasNoLeader	pass	
+com.zadmuslim.app2.IconDistinctTest	theGearIsNoLongerShared	pass	
+com.zadmuslim.app2.IconDistinctTest	everyHandScreenHasADrawable	fail	java.lang.AssertionError: شاشات مكتوبة بالإيد هتنزل لشريحة حرف expected:<[]> but was:<[bidaya]>
+com.zadmuslim.app2.IconDistinctTest	generatedChipsAreDistinctEnough	fail	java.lang.AssertionError: شرائح الشاشات المولّدة رجعت متكررة: 142/156
+com.zadmuslim.app2.IconDistinctTest	noTwoMeaningsShareAnIcon	pass	
+com.zadmuslim.app2.IqamaAlarmsTest	clearingTheMasjidCancelsEveryIqamaAlarm	pass	
+com.zadmuslim.app2.IqamaAlarmsTest	fiveOffsetsGiveFiveAlarmsEachAtAdhanPlusOffset	pass	
+com.zadmuslim.app2.IqamaAlarmsTest	iqamaAndAdhanUseDifferentActionsAndRequestCodes	pass	
+com.zadmuslim.app2.IqamaAlarmsTest	withoutAMasjidNoIqamaAlarmIsScheduled	pass	
+com.zadmuslim.app2.IsnadCorpusMeasureTest	measuresIsnadAndTakhrijOverTheShippedCorpus	pass	
+com.zadmuslim.app2.KBankStreamTest	cancelStopsBetweenShards[33]	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.KBankStreamTest	cancelStopsBetweenShards	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.KBankStreamTest	progressReachesEveryShard[33]	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.KBankStreamTest	progressReachesEveryShard	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.KBankStreamTest	batchesArriveBeforeTheEnd[33]	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.KBankStreamTest	batchesArriveBeforeTheEnd	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.KBankStreamTest	capStopsAndSaysCapped[33]	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.KBankStreamTest	capStopsAndSaysCapped	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.KBankStreamTest	tatweelAndInvisibleCharsGiveTheSameHits[33]	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.KBankStreamTest	tatweelAndInvisibleCharsGiveTheSameHits	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.KeyRingReleaseWrapTest	anotherPinUnwrapsNothing	pass	
+com.zadmuslim.app2.KeyRingReleaseWrapTest	everyShippedPackHasADekTheReleasePinUnwraps	pass	
+com.zadmuslim.app2.KeyRingReleaseWrapTest	theReleasePinIsARealFingerprintNotAPlaceholder	pass	
+com.zadmuslim.app2.KeyStoreOnlyTest	keystoreFailureIsReadOnlyVisibleAndBlocksEveryPreferenceWrite	fail	org.junit.ComparisonFailure: expected:<المفتاح [غير متاح — التفضيلات للقراءة فقط]> but was:<المفتاح [مش موجود — التفضيلات للقراءة بس]>
+com.zadmuslim.app2.KeyStoreOnlyTest	noKeyFileIsEverWrittenAndTheSoftwareKeyStaysInMemory	pass	
+com.zadmuslim.app2.LibraryAltTest	licensedAlternativesAreInTheShippedLibrary[33]	fail	java.lang.AssertionError: volumes of x052
+com.zadmuslim.app2.LibraryAltTest	licensedAlternativesAreInTheShippedLibrary	fail	java.lang.AssertionError: volumes of x052
+com.zadmuslim.app2.LibraryAltTest	folkEpicAlternativeIsInTheShippedLibrary[33]	fail	java.lang.AssertionError: book oiz
+com.zadmuslim.app2.LibraryAltTest	folkEpicAlternativeIsInTheShippedLibrary	fail	java.lang.AssertionError: book oiz
+com.zadmuslim.app2.LockPolicyTest	noStoredRequestMeansTheShippedDefault	pass	
+com.zadmuslim.app2.LockPolicyTest	anExceptionFailsClosed	pass	
+com.zadmuslim.app2.LockPolicyTest	storedButUnreadableFailsClosed	pass	
+com.zadmuslim.app2.LockPolicyTest	aStoredOffStaysOff	pass	
+com.zadmuslim.app2.LockPolicyTest	whitespaceAroundTheValueIsTolerated	pass	
+com.zadmuslim.app2.LockPolicyTest	aStoredOnStaysOn	pass	
+com.zadmuslim.app2.LongPressProbeTest	aLongPressReportsAnOffsetInsideTheText	pass	
+com.zadmuslim.app2.MemProbeTest	largestRealFileParseCost[33]	fail	java.lang.AssertionError: at least one real data file must parse; the measurement is the point of this class
+com.zadmuslim.app2.MemProbeTest	largestRealFileParseCost	fail	java.lang.AssertionError: at least one real data file must parse; the measurement is the point of this class
+com.zadmuslim.app2.MosquesScreenTest	unnamedMosqueIsShownNotHidden	pass	
+com.zadmuslim.app2.MosquesScreenTest	kmTextUsesArabicDigitsAndOneDecimal	pass	
+com.zadmuslim.app2.MosquesScreenTest	savedMasjidWithoutCoordinatesIsExplained	pass	
+com.zadmuslim.app2.MosquesScreenTest	blockerIsNullOnlyWhenThereIsAnAnchorWithCoordinates	pass	
+com.zadmuslim.app2.MosquesScreenTest	screenListsNearestFromTheAnchor	pass	
+com.zadmuslim.app2.MosquesScreenTest	withoutASavedMasjidTheScreenSaysWhy	pass	
+com.zadmuslim.app2.MosquesScreenTest	nearestIsSortedByDistanceAndKeepsTheLimit	pass	
+com.zadmuslim.app2.MotionBehaviorTest	directedSwitchStartsOnFirstStateAndLandsOnSecond	fail	java.lang.AssertionError: Assert failed: The component is not displayed!
+com.zadmuslim.app2.MotionBehaviorTest	mushafPageTurnLandsOnTheNextPageAndDoesNotHang	fail	java.lang.AssertionError: Assert failed: The component is not displayed!
+com.zadmuslim.app2.MotionBehaviorTest	backProgressStartsAtZeroCompletesToOnAndCancelsBack	fail	java.lang.IllegalStateException: A MonotonicFrameClock is not available in this CoroutineContext. Callers should supply an appropriate MonotonicFrameClock using withContext.
+com.zadmuslim.app2.MotionBehaviorTest	everyDeclaredTransitionHasABudgetAndZeroDroppedFramesAllowed	pass	
+com.zadmuslim.app2.MotionBehaviorTest	springsSettleInsteadOfRunningForever	fail	java.lang.IllegalStateException: A MonotonicFrameClock is not available in this CoroutineContext. Callers should supply an appropriate MonotonicFrameClock using withContext.
+com.zadmuslim.app2.MotionBehaviorTest	stateLayerKeepsSizeWhileLoading	pass	
+com.zadmuslim.app2.MushafSourceCloseTest	everyNewSourceGetsItsOwnClose[33]	fail	java.lang.AssertionError: expected:<1> but was:<2>
+com.zadmuslim.app2.MushafSourceCloseTest	everyNewSourceGetsItsOwnClose	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5157115 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.MushafSourceCloseTest	theSourceIsClosedWhenItLeavesComposition[33]	fail	java.lang.AssertionError: اتقفل بدري expected:<0> but was:<1>
+com.zadmuslim.app2.MushafSourceCloseTest	theSourceIsClosedWhenItLeavesComposition	fail	java.lang.AssertionError: اتقفل بدري expected:<0> but was:<1>
+com.zadmuslim.app2.MushafTonePixelTest	contrastKeepsDimensionsAndChangesPixels	pass	
+com.zadmuslim.app2.MushafTonePixelTest	theSourcePageIsNotModified	pass	
+com.zadmuslim.app2.MushafTonePixelTest	levelZeroIsTheSamePixels	pass	
+com.zadmuslim.app2.MushafViewPrefsTest	aLevelAboveTheLastIsClamped[33]	pass	
+com.zadmuslim.app2.MushafViewPrefsTest	aLevelAboveTheLastIsClamped	pass	
+com.zadmuslim.app2.MushafViewPrefsTest	toneAndMarginComeBackAsTheyWereWritten[33]	pass	
+com.zadmuslim.app2.MushafViewPrefsTest	toneAndMarginComeBackAsTheyWereWritten	pass	
+com.zadmuslim.app2.MushafViewPrefsTest	aBrokenStoredLevelFallsBackToTheOriginal[33]	fail	java.lang.AssertionError: قيمة بايظة ⇒ الأصل expected:<0> but was:<3>
+com.zadmuslim.app2.MushafViewPrefsTest	aBrokenStoredLevelFallsBackToTheOriginal	fail	java.lang.AssertionError: قيمة بايظة ⇒ الأصل expected:<0> but was:<3>
+com.zadmuslim.app2.MushafViewPrefsTest	aMarginOutsideTheStepsSnapsToTheNearestStep[33]	pass	
+com.zadmuslim.app2.MushafViewPrefsTest	aMarginOutsideTheStepsSnapsToTheNearestStep	pass	
+com.zadmuslim.app2.NarratorRouteTest	startsBlankAndOpenSetsTheChainName	pass	
+com.zadmuslim.app2.NarratorRouteTest	hadithJumpIsTakenOnceThenCleared	pass	
+com.zadmuslim.app2.NavShapeTest	shapeTableIsPrinted	pass	
+com.zadmuslim.app2.NavShapeTest	allFortyOneThemesArePinnedByName	fail	java.lang.AssertionError: سمات بتعلن شكلاً غير اللي في الجدول expected:<[]> but was:<[مصحف الليل]>
+com.zadmuslim.app2.NavShapeTest	everyThemeDeclaresANavPart	pass	
+com.zadmuslim.app2.NavShapeTest	allEightShapesAreUsedAndDeclared	pass	
+com.zadmuslim.app2.NotifyFreshInstallTest	freshInstallIsDeniedByDefaultAndShowsTheLineBeforeAnyPrompt	pass	
+com.zadmuslim.app2.PackExceptionTypeTest	every_broken_manifest_shape_has_its_own_type	pass	
+com.zadmuslim.app2.PackExceptionTypeTest	a_range_type_is_a_request_error_not_damage	pass	
+com.zadmuslim.app2.PackExceptionTypeTest	a_wrong_key_and_a_flipped_byte_are_the_same_type	pass	
+com.zadmuslim.app2.PackExceptionTypeTest	a_pack_above_two_gibibytes_never_reaches_a_file_entry	pass	
+com.zadmuslim.app2.PackExceptionTypeTest	a_missing_key_is_not_damage	pass	
+com.zadmuslim.app2.PackFaultTooLargeTest	theTooLargeBranchIsCheckedBeforeTheCorruptParent	pass	
+com.zadmuslim.app2.PackFaultTooLargeTest	aCorruptPackStillSaysCorrupt	pass	
+com.zadmuslim.app2.PackFaultTooLargeTest	aTooLargeEntryIsNotReportedAsCorruption	pass	
+com.zadmuslim.app2.PackPinsTest	corpusBytesIsTheSumOfTheShippedPacks	pass	
+com.zadmuslim.app2.PackPinsTest	everyShippedPackMatchesItsPin	fail	java.lang.AssertionError: PACK PIN FAIL: oi_search.idx.gz missing at src/main/assets/oi_search.idx.gz
+com.zadmuslim.app2.PackPinsTest	oneChangedByteFailsTheSameCheck	pass	
+com.zadmuslim.app2.PackPinsTest	corpusShaIsTheShippedPacksFingerprint	pass	
+com.zadmuslim.app2.PacksStampStreamClosedTest	everyReadCappedFromAStreamIsClosed	pass	
+com.zadmuslim.app2.PacksStampStreamClosedTest	theCorpusStampReadUsesUse	pass	
+com.zadmuslim.app2.ParityHealTest	wrongSizeFromAnOldVersionIsRefused	pass	
+com.zadmuslim.app2.ParityHealTest	adaptiveChunkKeepsSmallFilesSmall	pass	
+com.zadmuslim.app2.ParityHealTest	twoBadChunksInTheSameGroupAreRefused	pass	
+com.zadmuslim.app2.ParityHealTest	diskFileWithOneBadChunkIsHealedFromDiskParity	fail	java.lang.AssertionError: تكافؤ القرص بيصلح الملف
+com.zadmuslim.app2.ParityHealTest	corruptParityHeaderIsRefused	pass	
+com.zadmuslim.app2.ParityHealTest	oneBadChunkIsHealed	fail	java.lang.AssertionError: شريحة واحدة تالفة ⇒ بتتصلح
+com.zadmuslim.app2.ParityHealTest	unreadableSourceIsRefusedQuietly	pass	
+com.zadmuslim.app2.ParityHealTest	twoBadChunksInDifferentGroupsAreRefusedToo	pass	
+com.zadmuslim.app2.ParityHealTest	truncatedAssetIsRefused	pass	
+com.zadmuslim.app2.ParityHealTest	missingParityIsRefused	pass	
+com.zadmuslim.app2.PerfJankTest	countingOneFrameCostsLessThanOneMicrosecond	pass	
+com.zadmuslim.app2.PerfJankTest	emptyScreenIsNotMeasured	pass	
+com.zadmuslim.app2.PerfJankTest	oneHugeFrameShowsInMaxAndNotInPercentiles	pass	
+com.zadmuslim.app2.PerfJankTest	reportFileHasHeaderAndOneRowPerScreen	pass	
+com.zadmuslim.app2.PerfJankTest	percentilesMatchExactWithinOneMillisecond	pass	
+com.zadmuslim.app2.PerfJankTest	jankShareMatchesExactCount	pass	
+com.zadmuslim.app2.PeriodicPackGateTest	thePeriodicCheckNeverCoversAPack	pass	
+com.zadmuslim.app2.PeriodicPackGateTest	repairingAPackWritesNoBytes	pass	
+com.zadmuslim.app2.PrayerAlarmEdgeTest	hourPastMidnightRollsToTheNextDay	pass	
+com.zadmuslim.app2.PrayerAlarmEdgeTest	zeroIsExactMidnight	pass	
+com.zadmuslim.app2.PrayerAlarmEdgeTest	negativeHourShiftsToThePreviousDayInsteadOfThrowing	pass	
+com.zadmuslim.app2.PrayerAlarmEdgeTest	outOfRangeIsADeclaredStateNotAnException	pass	
+com.zadmuslim.app2.PrayerAlarmEdgeTest	justBeforeMidnightRoundsUpToMidnight	pass	
+com.zadmuslim.app2.PrayerInstantTest	refused_hours_return_null	fail	java.lang.AssertionError: negative expected null, but was:<1782852840000>
+com.zadmuslim.app2.PrayerInstantTest	same_day_hour_rounds_up_to_the_minute	pass	
+com.zadmuslim.app2.PrayerInstantTest	never_before_the_computed_instant	pass	
+com.zadmuslim.app2.PrayerInstantTest	after_midnight_hour_rolls_forward_not_backwards	pass	
+com.zadmuslim.app2.PrayerInstantTest	one_second_before_the_minute_lands_on_the_next_minute	pass	
+com.zadmuslim.app2.PrayerInstantTest	range_top_rounding_lands_on_day_two	pass	
+com.zadmuslim.app2.PrayerInstantTest	manual_offset_shifts_the_instant_only	pass	
+com.zadmuslim.app2.PrayerTimesCairoTest	cairoDay	pass	
+com.zadmuslim.app2.PrayerWeekScreenTest	theScreenOpensAndShowsTheRealWeekFromTheTracker[33]	fail	java.lang.AssertionError: Assert failed: The component is not displayed!
+com.zadmuslim.app2.PrayerWeekScreenTest	theScreenOpensAndShowsTheRealWeekFromTheTracker	fail	java.lang.AssertionError: Assert failed: The component is not displayed!
+com.zadmuslim.app2.PrayerWeekScreenTest	theEmptyStateShowsWhenNothingIsLogged[33]	pass	
+com.zadmuslim.app2.PrayerWeekScreenTest	theEmptyStateShowsWhenNothingIsLogged	pass	
+com.zadmuslim.app2.PrayerWeekScreenTest	screenIsRegisteredWithAProbeThatReadsTheTracker[33]	pass	
+com.zadmuslim.app2.PrayerWeekScreenTest	screenIsRegisteredWithAProbeThatReadsTheTracker	pass	
+com.zadmuslim.app2.ProbeEmptyTitleTest	firstSectionWithEmptyTextIsSkipped	pass	
+com.zadmuslim.app2.ProbeEmptyTitleTest	nothingRenderableReturnsBlankSoTheProbeFails	pass	
+com.zadmuslim.app2.ProbeEmptyTitleTest	firstRenderableSectionIsPicked	pass	
+com.zadmuslim.app2.ProbeEmptyTitleTest	firstSectionWithEmptyTitleIsSkipped	pass	
+com.zadmuslim.app2.QuoteCardShareTest	aFailedCaptureFallsBackToTextInsteadOfSilence	pass	
+com.zadmuslim.app2.QuoteCardShareTest	theFallbackTextCarriesTheQuoteAndItsSource	pass	
+com.zadmuslim.app2.QuoteCardShareTest	theShareButtonIsDrawnAndNoFailureShowsBeforePressing	pass	
+com.zadmuslim.app2.ReaderKitBehaviorTest	dualPaneSplitsAndClampsTheRatio	pass	
+com.zadmuslim.app2.ReaderKitBehaviorTest	libTabsKeepTheChoiceInsideTheThreeTabs	pass	
+com.zadmuslim.app2.ReaderKitBehaviorTest	bookMapSharesCellsAndProgress	pass	
+com.zadmuslim.app2.ReaderKitBehaviorTest	theLockIsOffByDefaultAndAsksForStrongOrDeviceCredential	pass	
+com.zadmuslim.app2.ReaderKitBehaviorTest	theRulerBandIsOnePointSixLinesAndStaysOnScreen	pass	
+com.zadmuslim.app2.ReaderKitBehaviorTest	notesKeyIsStableAndTextIsCapped	pass	
+com.zadmuslim.app2.ReaderKitBehaviorTest	quoteCardCutsOnAWordAndCountsItsLines	pass	
+com.zadmuslim.app2.ReaderKitBehaviorTest	readerModesMeetTheContrastFloor	pass	
+com.zadmuslim.app2.ReaderToolbarSharedControlsTest	archiveScreenDoesNotKeepASecondCopyOfTheSameRow[33]	pass	
+com.zadmuslim.app2.ReaderToolbarSharedControlsTest	archiveScreenDoesNotKeepASecondCopyOfTheSameRow	pass	
+com.zadmuslim.app2.ReaderToolbarSharedControlsTest	archiveScreenKeepsTheSameTagsAsBefore[33]	pass	
+com.zadmuslim.app2.ReaderToolbarSharedControlsTest	archiveScreenKeepsTheSameTagsAsBefore	pass	
+com.zadmuslim.app2.ReaderToolbarSharedControlsTest	bookmarkClickWritesTheStarForThisBookOnly[33]	pass	
+com.zadmuslim.app2.ReaderToolbarSharedControlsTest	bookmarkClickWritesTheStarForThisBookOnly	pass	
+com.zadmuslim.app2.ReaderToolbarSharedControlsTest	shareClickSendsTheVisibleTextOfThisChapter[33]	pass	
+com.zadmuslim.app2.ReaderToolbarSharedControlsTest	shareClickSendsTheVisibleTextOfThisChapter	pass	
+com.zadmuslim.app2.ReaderToolbarSharedControlsTest	readerDrawsEachControlExactlyOnce[33]	pass	
+com.zadmuslim.app2.ReaderToolbarSharedControlsTest	readerDrawsEachControlExactlyOnce	pass	
+com.zadmuslim.app2.ReaderToolbarSharedControlsTest	fontDownClickLowersItAndStopsAtTheFloor[33]	pass	
+com.zadmuslim.app2.ReaderToolbarSharedControlsTest	fontDownClickLowersItAndStopsAtTheFloor	pass	
+com.zadmuslim.app2.ReaderToolbarSharedControlsTest	fontUpClickRaisesTheStoredSizeAndTheShownNumber[33]	pass	
+com.zadmuslim.app2.ReaderToolbarSharedControlsTest	fontUpClickRaisesTheStoredSizeAndTheShownNumber	pass	
+com.zadmuslim.app2.ReferencesScreenTest	showsFatwaTextUrlDateAndTheNotReviewedLine	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5498884 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ReferencesScreenTest	theEnglishFatwaTextIsThePublishedOne	pass	
+com.zadmuslim.app2.ReferencesScreenTest	everyVoiceHasItsSourceAndTheUnprovenLicenceLine	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5512642 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.RepairOnePackGateTest	canaryAnUnguardedCallIsCaught	pass	
+com.zadmuslim.app2.RepairOnePackGateTest	everyRepairCallIsGuardedAgainstSealedPacks	pass	
+com.zadmuslim.app2.ReviveTest	noUserListIsNotAPass	pass	
+com.zadmuslim.app2.ReviveTest	snapshotIsStableWhenFilesDoNotChange	pass	
+com.zadmuslim.app2.ReviveTest	snapshotChangesWhenAFileChanges	pass	
+com.zadmuslim.app2.ReviveTest	noContextNeverReportsSuccess	pass	
+com.zadmuslim.app2.SafeModeHarnessTest	aBootThatStillFailsKeepsIt	pass	
+com.zadmuslim.app2.SafeModeHarnessTest	aCleanBootClearsItAndDeletesTheFile	pass	
+com.zadmuslim.app2.SafeModeHarnessTest	theUserLineNamesTheReason	pass	
+com.zadmuslim.app2.SafeModeHarnessTest	aRestartKeepsItUntilTheChecksSayOtherwise	pass	
+com.zadmuslim.app2.SafeModeHarnessTest	theStateIsOnDiskWhileTheCauseIsThere	pass	
+com.zadmuslim.app2.ScreenCoverageExtraTest	pdfReaderShowsPickPromptBeforeAFileIsChosen	pass	
+com.zadmuslim.app2.ScreenCoverageExtraTest	placeItemOpensTheFixedPlaceWithItsOwnContent	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5461682 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ScreenCoverageExtraTest	bookScreenRendersVolumesSectionsAndReaderFromTheDataShape	pass	
+com.zadmuslim.app2.ScreenCoverageExtraTest	aPlaceThatExistsHasARowAndAMissingOneDoesNot	fail	java.lang.AssertionError: Failed: assertExists. Reason: Expected exactly '1' node but found '2' nodes that satisfy: (Text + EditableText contains '٥٣' (ignoreCase: false) as substring) Nodes found: 1) Node #550 at (l=8.0, t=8.0, r=312.0, b=43.0)px, Tag: 'places_count' Text = '[أماكن القرآن والسيرة —
+com.zadmuslim.app2.ScreenCoverageExtraTest	storiesListsEveryTopicNotAnEmptyList	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5561467 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ScreenCoverageExtraTest	placeDetailOpensTheFixedPlaceAndSaysWhenItIsMissing	pass	
+com.zadmuslim.app2.ScreenCoverageExtraTest	hifzHideHidesMemorisedVersesAndRevealsOnTap	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5573932 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ScreenProbeDataTest	everyHandScreenProbeIsCalledAndCounted	fail	java.lang.AssertionError: screens that came back UNVERIFIED outside the known list expected:<[]> but was:<[adhkarHisn, asd, autostart, ayahframe, bigclear, blindReader, deeds, facts, hadithBooks, hajj, hifz, library, mosques, muhasaba, mushafPack, narrator, onthisday, placeDetail, places, prayerWeek
+com.zadmuslim.app2.SealTest	aTruncatedBlobDoesNotOpen	pass	
+com.zadmuslim.app2.SealTest	aLegacyBlobWrittenWithoutANameOnlyOpensWithoutOne	pass	
+com.zadmuslim.app2.SealTest	aWrongKeyDoesNotOpen	pass	
+com.zadmuslim.app2.SealTest	aFlippedByteDoesNotOpen	pass	
+com.zadmuslim.app2.SealTest	theSameNameRoundTrips	pass	
+com.zadmuslim.app2.SealTest	aBlobCopiedToAnotherNameDoesNotOpen	pass	
+com.zadmuslim.app2.SecureWindowFlagTest	theFlagFollowsTheLock[33]	pass	
+com.zadmuslim.app2.SecureWindowFlagTest	theFlagFollowsTheLock	pass	
+com.zadmuslim.app2.SecureWindowFlagTest	aLockedReaderOpensWithTheFlagOn[33]	pass	
+com.zadmuslim.app2.SecureWindowFlagTest	aLockedReaderOpensWithTheFlagOn	pass	
+com.zadmuslim.app2.SecurityAuditShippedTest	theShippedSurfaceIsMeasuredNotAssumed[33]	fail	java.lang.AssertionError: exported=3 aliases=11 — لازم الودجت لوحده أو الودجت + الـaliases
+com.zadmuslim.app2.SecurityAuditShippedTest	theShippedSurfaceIsMeasuredNotAssumed	fail	java.lang.AssertionError: exported=3 aliases=11 — لازم الودجت لوحده أو الودجت + الـaliases
+com.zadmuslim.app2.SelfCheckDevTest	theSelfCheckButtonIsVisibleInAShippingBuild	pass	
+com.zadmuslim.app2.SelfCheckDevTest	stoppingLeavesAReportInsteadOfAnEmptyScreen	pass	
+com.zadmuslim.app2.SelfCheckDevTest	theUserSeesTheLiveCycleNumberTheCheckNameAndTheFailureCount	pass	
+com.zadmuslim.app2.SelfCheckPacksTest	packsAreCheckedInPlaceAndNeverCopiedToTheDevice[33]	fail	java.lang.AssertionError: الحزمة fatawa_plain.pack اتنسخت على جهاز المستخدم
+com.zadmuslim.app2.SelfCheckPacksTest	packsAreCheckedInPlaceAndNeverCopiedToTheDevice	fail	java.lang.AssertionError: الحزمة fatawa_plain.pack اتنسخت على جهاز المستخدم
+com.zadmuslim.app2.SelfCheckTrialButtonsTest	copyAndShareAreNotInsideTheTrialSwitch	pass	
+com.zadmuslim.app2.SelfCheckTrialButtonsTest	theShareButtonSendsTheApkItself	pass	
+com.zadmuslim.app2.SelfCheckTrialButtonsTest	theThreeButtonsAreInTheSettingsScreenForTheUser	pass	
+com.zadmuslim.app2.SelfCheckTrialButtonsTest	theSizeIsTheRealFileSizeInArabic	pass	
+com.zadmuslim.app2.SelfCheckTrialButtonsTest	theTrialSwitchIsTheOnlyThingThatRemovesTheFullTestButton	pass	
+com.zadmuslim.app2.SelfCheckTrialButtonsTest	aFileThatWouldNotInstallIsNotShared	pass	
+com.zadmuslim.app2.SelfCheckTrialButtonsTest	theAdviceSaysWhoTakesThisSizeAndWhoRefusesIt	pass	
+com.zadmuslim.app2.SelfCheckTrialButtonsTest	theApkIsServedFromDiskByAProtectedProvider	pass	
+com.zadmuslim.app2.SelfCheckTrialButtonsTest	theSharedFileNameIsExplicitlyApk	pass	
+com.zadmuslim.app2.SelfCheckTrialButtonsTest	theInviteTextNeverShipsAnEmptyPromise	pass	
+com.zadmuslim.app2.SelfCheckTrialButtonsTest	noArabicLiteralInsideTheShareComposable	pass	
+com.zadmuslim.app2.SelfCheckTrialButtonsTest	oneChangedByteChangesTheHash	pass	
+com.zadmuslim.app2.SelfRepairSourceTest	sourceOlderVersionDoesNotShowFailure[33]	fail	java.lang.AssertionError: المستخدم شاف شاشة إصلاح لملف أصله جوه الـAPK: [oi_search.idx.gz]
+com.zadmuslim.app2.SelfRepairSourceTest	sourceOlderVersionDoesNotShowFailure	fail	java.lang.AssertionError: المستخدم شاف شاشة إصلاح لملف أصله جوه الـAPK: [oi_search.idx.gz]
+com.zadmuslim.app2.SelfRepairSourceTest	sourceMissingFromApkIsOneCalmLine[33]	fail	java.lang.AssertionError: ملف مش موجود في الـAPK ظهر في unrecoverable: [oi_search.idx.gz, canary_absent_from_apk.bin]
+com.zadmuslim.app2.SelfRepairSourceTest	sourceMissingFromApkIsOneCalmLine	fail	java.lang.AssertionError: ملف مش موجود في الـAPK ظهر في unrecoverable: [oi_search.idx.gz, canary_absent_from_apk.bin]
+com.zadmuslim.app2.SelfRepairSourceTest	sourceHashMismatchSameSizeDoesNotShowFailure[33]	fail	java.lang.AssertionError: المستخدم شاف شاشة إصلاح لملف أصله جوه الـAPK: [oi_search.idx.gz]
+com.zadmuslim.app2.SelfRepairSourceTest	sourceHashMismatchSameSizeDoesNotShowFailure	fail	java.lang.AssertionError: المستخدم شاف شاشة إصلاح لملف أصله جوه الـAPK: [oi_search.idx.gz]
+com.zadmuslim.app2.SelfRepairSourceTest	sourceTruncatedDoesNotShowFailure[33]	fail	java.lang.AssertionError: المستخدم شاف شاشة إصلاح لملف أصله جوه الـAPK: [oi_search.idx.gz]
+com.zadmuslim.app2.SelfRepairSourceTest	sourceTruncatedDoesNotShowFailure	fail	java.lang.AssertionError: المستخدم شاف شاشة إصلاح لملف أصله جوه الـAPK: [oi_search.idx.gz]
+com.zadmuslim.app2.SeqTest	aLegacyBlobHasNoCounter	pass	
+com.zadmuslim.app2.SeqTest	theCounterAndPayloadRoundTrip	pass	
+com.zadmuslim.app2.SeqTest	aLargeCounterSurvivesTheEightBytes	pass	
+com.zadmuslim.app2.SeqTest	onlyTheOlderCounterIsRefused	pass	
+com.zadmuslim.app2.SeqTest	aShortBlobIsLegacyNotACrash	pass	
+com.zadmuslim.app2.SettingsCoverageCensusTest	countEveryClickableAndPressIt	pass	
+com.zadmuslim.app2.SiraAnchorStripTest	anAnchorInsideASentenceBecomesASpace	pass	
+com.zadmuslim.app2.SiraAnchorStripTest	doubleSpacesLeftBehindAreCollapsed	pass	
+com.zadmuslim.app2.SiraAnchorStripTest	textWithoutAnchorsIsUntouched	pass	
+com.zadmuslim.app2.SiraAnchorStripTest	severalAnchorsInOneLineAllGo	pass	
+com.zadmuslim.app2.StoryTimelineScreenBehaviourTest	withoutTheAssetTheScreenSaysWhyInsteadOfDrawingNothing	pass	
+com.zadmuslim.app2.StoryTimelineScreenBehaviourTest	theTimelineIsDrawnFromTheShippedAssetAndTheCounterComesFromTheData	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5565370 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.SurahMapLayoutTest	layoutIsDeterministic	pass	
+com.zadmuslim.app2.SurahMapLayoutTest	hitTestPicksTheNearestNodeAndNothingOutside	pass	
+com.zadmuslim.app2.SurahMapLayoutTest	aSingleChildSitsOnTheStartAngle	pass	
+com.zadmuslim.app2.SurahMapLayoutTest	everyNodeIsPlacedExactlyOnce	pass	
+com.zadmuslim.app2.SurahMapLayoutTest	zoomStopsAtBothEnds	pass	
+com.zadmuslim.app2.SurahMapLayoutTest	noTwoNodesOverlapWhateverTheShape	pass	
+com.zadmuslim.app2.SurahMapLayoutTest	fitScaleNeverGoesBelowTheFloor	pass	
+com.zadmuslim.app2.SurahMapLayoutTest	panCannotThrowTheRootOffScreen	pass	
+com.zadmuslim.app2.SurahMapLayoutTest	zoomKeepsThePointUnderTheFingerStill	pass	
+com.zadmuslim.app2.SystemFlagsTest	theBatteryKeyAsksForTheExemptionNotASilentFlag[33]	pass	
+com.zadmuslim.app2.SystemFlagsTest	theBatteryKeyAsksForTheExemptionNotASilentFlag	pass	
+com.zadmuslim.app2.SystemFlagsTest	anOrdinaryKeyDoesNothingSystemWide[33]	pass	
+com.zadmuslim.app2.SystemFlagsTest	anOrdinaryKeyDoesNothingSystemWide	pass	
+com.zadmuslim.app2.SystemFlagsTest	everyDeclaredPermissionIsReadByTheCode[33]	pass	
+com.zadmuslim.app2.SystemFlagsTest	everyDeclaredPermissionIsReadByTheCode	pass	
+com.zadmuslim.app2.SystemFlagsTest	thePrayerSilenceKeyNeverSilencesThePhoneImmediately[33]	pass	
+com.zadmuslim.app2.SystemFlagsTest	thePrayerSilenceKeyNeverSilencesThePhoneImmediately	pass	
+com.zadmuslim.app2.SystemFlagsTest	turningOnWithoutAccessKeepsTheSwitchOffAndSaysWhy[33]	pass	
+com.zadmuslim.app2.SystemFlagsTest	turningOnWithoutAccessKeepsTheSwitchOffAndSaysWhy	pass	
+com.zadmuslim.app2.TemplatesEmptyStateTest	blankBodySectionsAreNotListed	pass	
+com.zadmuslim.app2.TemplatesEmptyStateTest	categoryTemplateWithNoCatsShowsAMessage	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 6468472 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.TemplatesEmptyStateTest	listTemplateWithNoRowsShowsAMessage	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5345170 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.TemplatesEmptyStateTest	repeatedTitlesDoNotBreakTheList	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5400052 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.TemplatesEmptyStateTest	noTemplateKeysRowsByTitle	pass	
+com.zadmuslim.app2.Themes22CircleGateTest	theSwatchPreviewIsNoLongerTheOnlyShape	pass	
+com.zadmuslim.app2.Themes22CircleGateTest	thereIsExactlyOneCentralElementInsideTheCircle	pass	
+com.zadmuslim.app2.Themes22CircleGateTest	thePreviewIsACircleNotARoundedRectangle	pass	
+com.zadmuslim.app2.Themes22CircleGateTest	theDiameterComesFromTheThemeRadius	pass	
+com.zadmuslim.app2.Themes22ContrastMatrixTest	theMatrixReddensOnABadPair	pass	
+com.zadmuslim.app2.Themes22ContrastMatrixTest	everyThemeByGroundByInkMeetsItsThreshold	pass	
+com.zadmuslim.app2.Themes22ContrastMatrixTest	goldClearsItsOwnTwoUses	pass	
+com.zadmuslim.app2.TopicIndexReadsTest	noReadsAfterSuccess	pass	
+com.zadmuslim.app2.TopicIndexReadsTest	transientFailureDoesNotKillTheIndex	pass	
+com.zadmuslim.app2.TopicIndexReadsTest	absentAssetStopsAfterTheCap	pass	
+com.zadmuslim.app2.TopicIndexReadsTest	deterministicFailureLatchesImmediately	pass	
+com.zadmuslim.app2.TopicPageLayoutTest	anEmptyPlanDoesNotThrow	pass	
+com.zadmuslim.app2.TopicPageLayoutTest	spineFillsTheFrameExactlyAndKeepsTheLaneAboveTheFloor	pass	
+com.zadmuslim.app2.TopicPageLayoutTest	zoomingDropsToASingleColumnOnAPhoneFrame	pass	
+com.zadmuslim.app2.TopicPageLayoutTest	everyFrameAndBranchCountFitsWithoutOverlap	pass	
+com.zadmuslim.app2.TopicPageLayoutTest	theGutterGivesWayBeforeTheLaneDoes	pass	
+com.zadmuslim.app2.TopicPageLayoutTest	theZoomStepsAndStopsAtItsBounds	pass	
+com.zadmuslim.app2.TopicPageTest	theCardShowsTheWholeAyahAndOnlyTheTafsirIsClipped	pass	
+com.zadmuslim.app2.TopicPageTest	theSpreadKeepsTheEndsAndTheOrder	pass	
+com.zadmuslim.app2.TopicPageTest	branchKeysComeFromTheRangeNotFromTheTopicOrder	pass	
+com.zadmuslim.app2.TopicPageTest	theThreeAyahSurahsReachFourBranchesWithASecondTafsir	pass	
+com.zadmuslim.app2.TopicPageTest	theClipCutsOnAWordBoundary	pass	
+com.zadmuslim.app2.TopicPageTest	theTitleQuoteCutsOnAWordBoundary	pass	
+com.zadmuslim.app2.TopicPageTest	everySourcedBranchNamesItsBookAndItsSpan	pass	
+com.zadmuslim.app2.TopicPageTest	pagesAreDeterministic	pass	
+com.zadmuslim.app2.TopicPageTest	everyOneOfTheOneHundredFourteenSurahsHasAFullPage	pass	
+com.zadmuslim.app2.TopicPageTest	everyBranchTitleIsQuotedFromShippedText	pass	
+com.zadmuslim.app2.TopicPageTest	whenTheShippedBooksHaveNoTextThePageSaysSoInsteadOfInventing	pass	
+com.zadmuslim.app2.TopicPageTest	everyAyahInEveryPageIsByteIdenticalToTheShippedMushaf	pass	
+com.zadmuslim.app2.TopicScreenTest	modelSplitsIntoThreeGroupsWithTheirOwnCounters	pass	
+com.zadmuslim.app2.TzOffsetWiringTest	anOlderStoredLineStillLoads	pass	
+com.zadmuslim.app2.TzOffsetWiringTest	summerTimeShiftsThePrayerExactlyOnce	fail	java.lang.AssertionError: summer dhuhr must be one DST hour later (40..80 min), measured=-3
+com.zadmuslim.app2.TzOffsetWiringTest	theManualOffsetMovesTheArmedAndShownInstantOnly	pass	
+com.zadmuslim.app2.TzOffsetWiringTest	theOffsetSurvivesEncodeAndDecode	pass	
+com.zadmuslim.app2.TzOffsetWiringTest	theOffsetIsNeverSilent	pass	
+com.zadmuslim.app2.UiTest	dateCalcCountsDaysAndFlagsBadDate	fail	java.lang.AssertionError: الهدف «TestTag = 'home_datecalc'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	hisnChapterOpensItsTexts	fail	java.lang.AssertionError: الهدف «TestTag = 'home_hisn'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	bzjCategoryItemDetailFromRealData	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.UiTest	skinPreviewsGalleryShowsTheFourDesignPreviews	pass	
+com.zadmuslim.app2.UiTest	changelogShowsEveryVersionWithAllItsLines	fail	java.lang.AssertionError: الهدف «TestTag = 'home_changelog'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	qisasItemOpensItsBody	fail	java.lang.AssertionError: الهدف «TestTag = 'home_qisas'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	takhrijRefusesShortQueryAndSaysSo	fail	java.lang.AssertionError: الهدف «TestTag = 'home_takhrij'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	blindReaderMovesBetweenSurahs	fail	java.lang.AssertionError: الهدف «TestTag = 'home_blindReader'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	azkarCategoryOpensItsItems	fail	java.lang.AssertionError: الهدف «TestTag = 'home_azkar'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	tafsirJalalaynOpensSurahAndAyah	fail	java.lang.AssertionError: الهدف «TestTag = 'home_tafsirJalalayn'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	unifiedSearchCountsResultsFromTheIndex	fail	java.lang.AssertionError: الهدف «TestTag = 'home_unifiedSearch'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	thePagesIndexOpensThatSurahsPage	fail	java.lang.AssertionError: الهدف «TestTag = 'home_surahPages'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	tirmidhiKitBabHadithFromRealPack	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.UiTest	dedicationShowsTheFourFixedLinesExactly	fail	java.lang.AssertionError: الهدف «TestTag = 'home_dedication'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	emergencyListsLastEntryFromData	fail	java.lang.AssertionError: الهدف «TestTag = 'home_emergency'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	ulumItemOpensItsBody	fail	java.lang.AssertionError: الهدف «TestTag = 'home_ulum'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	juzMapReachesJuz30	fail	java.lang.AssertionError: الهدف «TestTag = 'home_juzMap'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	jumuaShowsNextFridayAndArmsTheAlarm	fail	java.lang.AssertionError: الهدف «TestTag = 'home_jumua'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	asdVolumeSectionReaderFromRealData	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.UiTest	ibnkhuzaymahKitBabHadithFromRealPack	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.UiTest	talqeenShowsTheFirstVerseAndSkipMovesToTheNext	fail	java.lang.AssertionError: الهدف «TestTag = 'home_talqeen'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	prayerWeekShowsSevenDaysFromTheTracker	fail	java.lang.AssertionError: الهدف «TestTag = 'home_prayerWeek'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	recoveryShowsStepsFromContent	fail	java.lang.AssertionError: الهدف «TestTag = 'home_recovery'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	surahSearchFilters	fail	java.lang.AssertionError: الهدف «TestTag = 'home_surahSearch'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	wirdReviewOpensTheMushafAtTheSavedPage	fail	java.lang.AssertionError: الهدف «TestTag = 'home_wird'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	abudawudKitBabHadithFromRealPack	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.UiTest	tafsirBaghawiOpensSurahAndAyah	fail	java.lang.AssertionError: الهدف «TestTag = 'home_tafsirBaghawi'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	adhkarHisnOpensItsListWithRealItems	fail	java.lang.AssertionError: الهدف «TestTag = 'home_adhkarHisn'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	situationShowsAVerseCardOnlyAfterTyping	pass	
+com.zadmuslim.app2.UiTest	healthyItemOpensItsBody	fail	java.lang.AssertionError: الهدف «TestTag = 'home_healthy'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	qiblaShowsTheBearingComputedFromTheSavedCity	fail	java.lang.AssertionError: الهدف «TestTag = 'home_qibla'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	ayahCompleteSearchesTheShippedMushaf	fail	java.lang.AssertionError: الهدف «TestTag = 'home_ayahComplete'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	wiki118OpensArticleBodyFromData	fail	java.lang.AssertionError: الهدف «TestTag = 'home_wiki118'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	gharibSearchFiltersToNothing	fail	java.lang.AssertionError: الهدف «TestTag = 'home_gharib'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	range0	fail	java.lang.AssertionError: screens that did not open in 22-122: [b20Meds: الهدف «TestTag = 'home_b20Meds'» مش موجود في الشجرة — بعد 281 محاولة على 1 حاوية (من 1) والسقف 281، , back_home after b20Meds: Failed to inject touch input. Reason: Expected exactly '1' node but could not fi, b20Sadaqa: الهدف «
+com.zadmuslim.app2.UiTest	range1	fail	java.lang.AssertionError: screens that did not open in 122-222: [tafsirCompare: الهدف «TestTag = 'home_tafsirCompare'» مش موجود في الشجرة — بعد 281 محاولة على 1 حاوية (من 1) والسقف, back_home after tafsirCompare: Failed to inject touch input. Reason: Expected exactly '1' node but could not fi, ayahf
+com.zadmuslim.app2.UiTest	range2	fail	java.lang.AssertionError: screens that did not open in 222-322: [protect: الهدف «TestTag = 'home_protect'» مش موجود في الشجرة — بعد 281 محاولة على 1 حاوية (من 1) والسقف 281، , back_home after protect: Failed to inject touch input. Reason: Expected exactly '1' node but could not fi, duaIndex: الهدف «
+com.zadmuslim.app2.UiTest	range3	pass	
+com.zadmuslim.app2.UiTest	range4	pass	
+com.zadmuslim.app2.UiTest	range5	pass	
+com.zadmuslim.app2.UiTest	range6	pass	
+com.zadmuslim.app2.UiTest	hifzReviewAddsGradesAndClearsTheDueItem	fail	java.lang.AssertionError: الهدف «TestTag = 'home_hifz'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	rootSearchShowsTheRootOfATypedWord	fail	java.lang.AssertionError: الهدف «TestTag = 'home_rootSearch'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	topicPageShowsAyahsBranchesAndSourcesFromTheData	fail	java.lang.AssertionError: الهدف «TestTag = 'home_topicPage'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	mushafPackShowsOneRealStateAndButtonsThatFollowIt	fail	java.lang.AssertionError: الهدف «TestTag = 'home_mushafPack'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	tafsirSadiOpensSurahAndAyah	fail	java.lang.AssertionError: الهدف «TestTag = 'home_tafsirSadi'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	sourcesListsEveryMuezzinWithItsLicenceStatusAndTheFatwaTerms	fail	java.lang.AssertionError: الهدف «TestTag = 'home_sources'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	duaCategoryOpensItsItems	fail	java.lang.AssertionError: الهدف «TestTag = 'home_duaJami'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	occasionsItemOpensItsBody	fail	java.lang.AssertionError: الهدف «TestTag = 'home_occasions'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	bznCategoryItemDetailFromRealData	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.UiTest	boostRowRunsEveryStepAndShowsTheMeasuredLine	fail	java.lang.AssertionError: الهدف «TestTag = 'home_settings'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	calcComputesAllFourOpsAndRejectsBadInput	fail	java.lang.AssertionError: الهدف «TestTag = 'home_calc'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	hijriShowsTodaysConvertedDateFromTheTable	fail	java.lang.AssertionError: الهدف «TestTag = 'home_hijri'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	muslimKitBabHadithFromRealPack	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.UiTest	factsShowsAFactWithItsSourceAndNextChangesIt	fail	java.lang.AssertionError: الهدف «TestTag = 'home_facts'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	bzCategoryItemDetailFromRealData	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.UiTest	ibnhibbanKitBabHadithFromRealPack	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.UiTest	mushafBehaviour	fail	java.lang.AssertionError: الهدف «TestTag = 'home_mushaf'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	asmaListsAll99FromData	fail	java.lang.AssertionError: الهدف «TestTag = 'home_asma'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	sunanItemOpensItsBody	fail	java.lang.AssertionError: الهدف «TestTag = 'home_sunan'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	rulerDrawsTwentyCentimetresAndCalibrationSticks	fail	java.lang.AssertionError: الهدف «TestTag = 'home_ruler'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	dalilStageOpensItemAndDetail	fail	java.lang.AssertionError: الهدف «TestTag = 'home_dalil'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	surahBehaviour	fail	java.lang.AssertionError: الهدف «TestTag = 'home_surah'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	libLicensesListsTheLibrariesFromTheGeneratedResource	fail	java.lang.AssertionError: الهدف «TestTag = 'home_libLicenses'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	clockTimerArmsAndShowsTheCountdownFromTheScreen	fail	java.lang.AssertionError: الهدف «TestTag = 'home_clock'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	nasaiKitBabHadithFromRealPack	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.UiTest	folkSiraOffersOnlyCleanTextAndRefusesScans	pass	
+com.zadmuslim.app2.UiTest	darimiKitBabHadithFromRealPack	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.UiTest	khatmaPlansThePortionAdvancesAndRefusesAnImpossibleTarget	fail	java.lang.AssertionError: الهدف «TestTag = 'home_khatma'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	tafsirMuyassarOpensSurahAndAyah	fail	java.lang.AssertionError: الهدف «TestTag = 'home_tafsirMuyassar'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	prayerShowsAllSixTimesFromTheCalculator	fail	java.lang.AssertionError: الهدف «TestTag = 'home_prayer'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	aboutAppShowsItsVersionAndEveryDoorNavigates	fail	java.lang.AssertionError: الهدف «TestTag = 'home_aboutApp'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	askCalcComputesACountAndRefusesTheUnknown	fail	java.lang.AssertionError: الهدف «TestTag = 'home_askCalc'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	bzdCategoryItemDetailFromRealData	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.UiTest	toolsHubOpensEachOfItsFourTools	fail	java.lang.AssertionError: الهدف «TestTag = 'home_tools'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	settingsRowsOpenTheirScreensAndTheDirectionSwitchSticks	fail	java.lang.AssertionError: الهدف «TestTag = 'home_settings'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	topicsShowsThreeGroupsAndCountFromTheModel	fail	java.lang.AssertionError: الهدف «TestTag = 'home_topics'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	appIconsListsTenAndPickingOneSticks	fail	java.lang.AssertionError: الهدف «TestTag = 'home_appIcons'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	tasbihCountsUndoesAndResets	fail	java.lang.AssertionError: الهدف «TestTag = 'home_tasbih'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	autostartShowsTheDetectedRomItsStepsAndReportsWhatHappened	fail	java.lang.AssertionError: الهدف «TestTag = 'home_autostart'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	bookmarkSavedFromReader	fail	java.lang.AssertionError: Failed to inject touch input. Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'home_quran') 
+com.zadmuslim.app2.UiTest	riyadChapterOpensHadithAndText	fail	java.lang.AssertionError: الهدف «TestTag = 'home_riyad'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	answerShowsAyahCardAndLibraryHitsAfterTyping	fail	java.lang.AssertionError: الهدف «TestTag = 'home_answer'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	quranListOpensReaderWithFirstVerse	fail	java.lang.AssertionError: الهدف «TestTag = 'home_quran'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	feelingsIsTheOnlyMoodEntryAndTheOldTwoAreHiddenNotDeleted	pass	
+com.zadmuslim.app2.UiTest	bidayaWithoutPackShowsOneLineNotCrash	fail	java.lang.AssertionError: الهدف «TestTag = 'home_bidaya'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	topicIndexShowsAKnownTopicsAyahsInMushafOrder	fail	java.lang.AssertionError: الهدف «TestTag = 'home_topics'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	ayahNowShowsTheMoodVerseAndChangesWithTheMood	fail	java.lang.AssertionError: Failed to inject touch input. Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'mood_شاكر') 
+com.zadmuslim.app2.UiTest	corpusImportOffersImportAndSkipClearsTheNeed	fail	java.lang.AssertionError: الهدف «TestTag = 'home_corpusImport'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	resumeSurvivesReload	fail	java.lang.AssertionError: expected:<null> but was:<7>
+com.zadmuslim.app2.UiTest	textStatsShowsTotalsFromData	fail	java.lang.AssertionError: الهدف «TestTag = 'home_textStats'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	deedsShowsTodaysDateAndTogglingADeedChangesTheStoredLog	fail	java.lang.AssertionError: الهدف «TestTag = 'home_deeds'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	kbankIndexShowsGroupsAndCounts	fail	java.lang.AssertionError: الهدف «TestTag = 'home_kbank'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	clockDateManualOffsetAndMonthCorrection	fail	java.lang.AssertionError: الهدف «TestTag = 'home_clockdate'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	sirpop139OpensTheLicensedFolkEpicWithWarning	fail	java.lang.AssertionError: الهدف «TestTag = 'home_sirpop139'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	wikt120ShowsWordDefinitions	fail	java.lang.AssertionError: الهدف «TestTag = 'home_wikt120'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	hajjSwitchesTrackAndShowsItsRites	fail	java.lang.AssertionError: الهدف «TestTag = 'home_hajj'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	wisdomTextResolvesForEveryEntry	pass	
+com.zadmuslim.app2.UiTest	khatmaPlanOpensTheMushafAtTheDaysFirstPage	fail	java.lang.AssertionError: الهدف «TestTag = 'home_khatma'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	aboutExplainsTheThreePermissions	fail	java.lang.AssertionError: الهدف «TestTag = 'home_about'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	guidesOpensAStepFromContent	fail	java.lang.AssertionError: الهدف «TestTag = 'home_guides'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	themes22ListsAllThemesAndPickingOneChangesTheCurrentTheme	fail	java.lang.AssertionError: الهدف «TestTag = 'home_themes22'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	tafsirCompareOpensAViewForAChosenVerse	fail	java.lang.AssertionError: الهدف «TestTag = 'home_tafsirCompare'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	shareAppShowsTheInviteTextAndTheLinkState	fail	java.lang.AssertionError: الهدف «TestTag = 'home_shareApp'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	masjidShowsItsRowsAndBackClosesIt	fail	java.lang.AssertionError: الهدف «TestTag = 'home_masjid'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	adabmufradKitBabHadithFromRealPack	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.UiTest	narratorCardOpensFromTheChainWithItsNameAndDate	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.UiTest	selfCheckRunsThirtyCyclesAndShowsNumbers	fail	java.lang.AssertionError: الهدف «TestTag = 'home_selfcheck'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	fiveBooksAllOpen	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.UiTest	wisdomNextShowsTheNextEntrysRealText	fail	java.lang.AssertionError: الهدف «TestTag = 'home_wisdom'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	numbersVaultScansTheQuranAndFindsByValue	fail	java.lang.AssertionError: الهدف «TestTag = 'home_numbersVault'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	wisdomShowsTodaysEntryFromData	fail	java.lang.AssertionError: الهدف «TestTag = 'home_wisdom'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	qTourNext	fail	java.lang.AssertionError: الهدف «TestTag = 'home_qTour'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	wd117ShowsEntriesFromWikidata	fail	java.lang.AssertionError: الهدف «TestTag = 'home_wd117'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	onThisDayShowsTodayEventWithItsSource	fail	java.lang.AssertionError: الهدف «TestTag = 'home_onthisday'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	snapScroll0	fail	java.lang.AssertionError: expected:<[]> but was:<[lastread: الهدف «TestTag = 'home_lastread'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288،, back_home after lastread: Failed to inject touch input. Reason: Expected exactly '1' node but could not fi, qstory: الهدف «TestTag = 'home
+com.zadmuslim.app2.UiTest	snapScroll1	fail	java.lang.AssertionError: expected:<[]> but was:<[qisa: الهدف «TestTag = 'home_qisa'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعد, back_home after qisa: Failed to inject touch input. Reason: Expected exactly '1' node but could not fi, ptreeItem: الهدف «TestTag = 'home_ptre
+com.zadmuslim.app2.UiTest	snapScroll2	fail	java.lang.AssertionError: expected:<[]> but was:<[sadaqaCounter: الهدف «TestTag = 'home_sadaqaCounter'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف, back_home after sadaqaCounter: Failed to inject touch input. Reason: Expected exactly '1' node but could not fi, assistant: الهدف «Te
+com.zadmuslim.app2.UiTest	snapScroll3	fail	java.lang.AssertionError: expected:<[]> but was:<[prophet: الهدف «TestTag = 'home_prophet'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، , back_home after prophet: Failed to inject touch input. Reason: Expected exactly '1' node but could not fi, mutashabih: الهدف «TestTag = 'ho
+com.zadmuslim.app2.UiTest	malikKitBabHadithFromRealPack	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.UiTest	surahToMushaf	fail	java.lang.AssertionError: الهدف «TestTag = 'home_surah'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	whereAmIShowsTheSavedPageAndOpensItInTheMushaf	fail	java.lang.AssertionError: الهدف «TestTag = 'home_whereAmI'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	fiqhTopicsListsTopicsAndOpensABookFromThem	fail	java.lang.AssertionError: الهدف «TestTag = 'home_fiqhTopics'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	muezzinListsEveryVoiceAndSelectingOneMarksIt	fail	java.lang.AssertionError: الهدف «TestTag = 'home_muezzin'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	feelingsShowsAyahHadithAndDuaForAChosenState	fail	java.lang.AssertionError: الهدف «TestTag = 'home_feelings'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	quranReaderOpens	fail	java.lang.AssertionError: Failed to inject touch input. Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'home_quran') 
+com.zadmuslim.app2.UiTest	hadithBooksOpensACollectionFromTheList	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.UiTest	calendarsShowTodayInFourCalendarsAndTheDeclaredHolidays	fail	java.lang.AssertionError: الهدف «TestTag = 'home_calendars'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	guideEverySectionPointsAtARealScreenAndOpensIt	fail	java.lang.AssertionError: الهدف «TestTag = 'home_guide'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	ayahframeSelectsAFrameAndKeepsIt	fail	java.lang.AssertionError: الهدف «TestTag = 'home_ayahframe'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	surah9HasNoBasmalaAndLimit	pass	
+com.zadmuslim.app2.UiTest	ibnmajahKitBabHadithFromRealPack	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.UiTest	canaryMissingProbeIsDetected	fail	java.lang.AssertionError: Failed to inject touch input. Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'home_asma') 
+com.zadmuslim.app2.UiTest	libraryBookSectionReaderFromRealPack	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.UiTest	licensesListsEveryBookAndTheFontLicence	fail	java.lang.AssertionError: licence rows from real data
+com.zadmuslim.app2.UiTest	citiesListsLastCityFromData	fail	java.lang.AssertionError: الهدف «TestTag = 'home_cities'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	everyRegisteredScreenOpens	fail	java.lang.AssertionError: expected:<[]> but was:<[adhkarRem: الهدف «TestTag = 'home_adhkarRem'» مش موجود في الشجرة — بعد 281 محاولة على 1 حاوية (من 1) والسقف 281، وعدد المطابقات في , back_home after adhkarRem: Failed to inject touch input. Reason: Expected exactly '1' node but could not fi, b10dnd: 
+com.zadmuslim.app2.UiTest	bukhariKitBabHadithFromRealPack	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.UiTest	tafsirMokhtasarOpensSurahAndAyah	fail	java.lang.AssertionError: الهدف «TestTag = 'home_tafsirMokhtasar'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	seerahItemOpensItsBody	fail	java.lang.AssertionError: الهدف «TestTag = 'home_seerah'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	emergencyCornerListsItsSectionsFromTheDataFile	fail	java.lang.AssertionError: الهدف «TestTag = 'home_emergencyCorner'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UiTest	bigclearExitsBackToSettings	fail	java.lang.AssertionError: الهدف «TestTag = 'home_bigclear'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.UserDataAddEmptyTest	typingEnablesAddAndTheRowLands	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5565971 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.UserDataAddEmptyTest	anEmptyFieldDisablesAddAndSaysWhatIsMissing	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5622336 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.UserDataReadPathTest	sinceDaysCountsInsideTheWindowOnly	pass	
+com.zadmuslim.app2.UserDataReadPathTest	theNextUpcomingSkipsPastAndUndated	pass	
+com.zadmuslim.app2.UserDataReadPathTest	theDayCountsOnlyThatDay	pass	
+com.zadmuslim.app2.UserDataReadPathTest	theListDoesNotLie	pass	
+com.zadmuslim.app2.UserDataReadPathTest	theDroppedOnesAreNotReadEither	pass	
+com.zadmuslim.app2.UserDataReadPathTest	everyWiredIdIsADeclaredSpec	pass	
+com.zadmuslim.app2.UserDataReadPathTest	theScreenDirectoryIsFound	pass	
+com.zadmuslim.app2.UserDataReadPathTest	theStreakCountsConsecutiveDaysAndStopsAtAGap	pass	
+com.zadmuslim.app2.UserDataReadPathTest	unwiredDoesNotGrow	pass	
+com.zadmuslim.app2.UserDataReadPathTest	readPathDoesNotRegress	pass	
+com.zadmuslim.app2.WaveOneRecords5Test	sharedDeviceCountsAndShowsTheLastDevice	pass	
+com.zadmuslim.app2.WaveOneRecords5Test	medsCountTheStoredReminders	pass	
+com.zadmuslim.app2.WaveOneRecords5Test	imageIndexCountsAndShowsTheLastImage	pass	
+com.zadmuslim.app2.WaveOneRecords5Test	fontArchiveTotalsTheSizes	pass	
+com.zadmuslim.app2.WaveOneRecordsTest	contactsKeepTheNumberAndSearchFindsItByNameOrNumber	pass	
+com.zadmuslim.app2.WaveOneRecordsTest	debtsNetTheTwoDirectionsFromTheStoredSigns	pass	
+com.zadmuslim.app2.WaveOneRecordsTest	datesShowTheNearestEventAndTheDaysLeft	pass	
+com.zadmuslim.app2.WaveOneRecordsTest	journalCountsTodayAndSaysWhenTheLastEntryWas	pass	
+com.zadmuslim.app2.WaveOneRecordsTest	goalsAdvanceStepsAndShowThePercentFromTheStore	pass	
+com.zadmuslim.app2.WaveOneRecordsTest	ideasCountTheDoneOnesAndTheirPercent	pass	
+com.zadmuslim.app2.WaveOneRecordsTest	notesShowTheStoredCountAndFilterToTheQuery	pass	
+com.zadmuslim.app2.WaveOneRecordsTest	expensesTotalTodayAndTheLastThirtyDays	pass	
+com.zadmuslim.app2.WidgetIqamaShotTest	theIqamaLineRendersInsideTheWidget	pass	
+com.zadmuslim.app2.WriteRefusalTest	aReadOnlyKeyGivesTheUsersOwnReason	pass	
+com.zadmuslim.app2.WriteRefusalTest	safeModeWinsOverTheKeyReason	pass	
+com.zadmuslim.app2.WriteRefusalTest	aWritableAppRefusesNothing	pass	
+com.zadmuslim.app2.WriteRefusalTest	safeModeIsRefusedEvenWhenTheKeyIsFine	pass	
+com.zadmuslim.app2.WriteRefusalTest	aReadOnlyKeyWithoutAReasonStillSaysSomething	pass	
+com.zadmuslim.app2.WriteRefusalTest	theStatusLineIsEmptyOnlyOnSuccess	pass	
+com.zadmuslim.app2.XzIndexCapTest	everyCandidateGetsTheIndexCap	pass	
+com.zadmuslim.app2.XzIndexCapTest	ordinaryAssetsKeepTheContentCap	pass	
+com.zadmuslim.app2.XzIndexCapTest	theOldFullNameComparisonWouldHaveFailed	pass	
+com.zadmuslim.app2.ZadIdentityTest	theQuranStepIsPinnedToTheRowHeightDecision	pass	
+com.zadmuslim.app2.ZadIdentityTest	theThreeDirectionsDifferOnTheAxesThatShowOnScreen	pass	
+com.zadmuslim.app2.ZadIdentityTest	theRaisedSurfaceIsFlatInPaperAndLiftedInTheOthers	fail	java.lang.AssertionError: «عمق» بيرفع السطح
+com.zadmuslim.app2.ZadIdentityTest	everyDirectionHasSevenTypeStepsWithLineHeights	pass	
+com.zadmuslim.app2.ZadIdentityTest	theMutedInkIsStrongerInBAndWeakerInA	pass	
+com.zadmuslim.app2.ZadIdentityTest	everyThemeClearsItsInkThresholdInEveryDirection	pass	
+com.zadmuslim.app2.ZadIdentityTest	theRadiusStaysInsideTheAllowedScale	pass	
+com.zadmuslim.app2.ZadIdentityTest	theSpacingScaleGrowsAndIsShared	fail	java.lang.AssertionError: هامش صف خارج السلّم: C
+com.zadmuslim.app2.ZadIdentityTest	theIconSizesGrowInsideOneSet	pass	
+com.zadmuslim.app2.ZadIdentityTest	theMotionRhythmIsOrderedAndShort	pass	
+com.zadmuslim.app2.ZadIdentityTest	theTwoMoodsDifferInLeadingNotOnlyInColour	pass	
+com.zadmuslim.app2.ZadStatesTest	loadingBeatsEmptyAndContent	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5681036 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ZadStatesTest	contentShowsWhenThereAreItems	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5724254 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ZadStatesTest	everyStateHasItsOwnTag	pass	
+com.zadmuslim.app2.ZadStatesTest	emptyShowsWhenThereAreNoItems	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5708820 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ZadStatesTest	errorBeatsEmptyButNotLoading	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5692950 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
