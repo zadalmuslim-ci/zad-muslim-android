@@ -25,7 +25,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p art
-          gh run download 50640802187 --repo "$GITHUB_REPOSITORY" --pattern 'robo-free7-*' --dir art
+          gh run download "$(head -1 .ci/run-shots.txt | tr -d '[:space:]')" --repo "$GITHUB_REPOSITORY" --dir art
           find art -name '*.png' | wc -l
       - name: put the shots where they can be read
         run: |
@@ -38,7 +38,7 @@ jobs:
           git config user.name "zad-ci"
           git config user.email "ci@users.noreply.github.com"
           git add ci-results/robo/shots
-          git commit -m "robo-free7: the 41 screenshots, so they can be looked at [skip ci]"
+          git commit -m "robo-shots: the screenshots of the run named in .ci/run-shots.txt [skip ci]"
           for i in 1 2 3; do
             git pull --rebase --autostash origin probe/models || true
             git push origin HEAD:probe/models && break
