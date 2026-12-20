@@ -285,7 +285,7 @@ object ZadIdentity {
 
     fun roles(t: Themes22.Theme22, d: Direction): Roles {
         val surface = t.surface
-        val raised = if (d.raiseMix <= 0f) surface else CardGround.blend("#FFFFFF", d.raiseMix, surface)
+        val raised = if (d.raiseMix <= 0f) surface else CardGround.blend(ThemeTokens.WHITE, d.raiseMix, surface)
         val cSurface = Themes22.contrast(t.text, surface)
         val cRaised = Themes22.contrast(t.text, raised)
         val ground = if (cSurface <= cRaised) surface else raised

@@ -35,19 +35,19 @@ object Theme22Material {
             secondary = accent, onSecondary = onSurface,
             background = background, onBackground = onSurface,
             surface = surface, onSurface = onSurface,
-            surfaceVariant = hex(t.bgBottom), onSurfaceVariant = onSurface,
+            surfaceVariant = hex(t.bgBottom), onSurfaceVariant = hex(t.muted),
             // 2026-12-12: الخانات دي كانت على قيم Material الافتراضية (سوداء) فكل فاصل في التطبيق
             // كان خط أسود مش من الثيم.
-            outline = hex(t.accent), outlineVariant = hex(t.bgBottom),
+            outline = hex(t.line), outlineVariant = hex(t.bgBottom),
         ) else lightColorScheme(
             primary = primary, onPrimary = hex(Themes22.onPrimary(t)),
             secondary = accent, onSecondary = onSurface,
             background = background, onBackground = onSurface,
             surface = surface, onSurface = onSurface,
-            surfaceVariant = hex(t.bgBottom), onSurfaceVariant = onSurface,
+            surfaceVariant = hex(t.bgBottom), onSurfaceVariant = hex(t.muted),
             // 2026-12-12: الخانات دي كانت على قيم Material الافتراضية (سوداء) فكل فاصل في التطبيق
             // كان خط أسود مش من الثيم.
-            outline = hex(t.accent), outlineVariant = hex(t.bgBottom),
+            outline = hex(t.line), outlineVariant = hex(t.bgBottom),
         )
     }
 

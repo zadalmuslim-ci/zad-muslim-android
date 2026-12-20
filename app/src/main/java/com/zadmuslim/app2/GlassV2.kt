@@ -88,8 +88,8 @@ fun GlassV2(
                             elevation = dpx(p.shadowElevation.toFloat()),
                             shape = shape,
                             clip = false,
-                            ambientColor = Color.Black.copy(alpha = p.shadowAlpha),
-                            spotColor = Color.Black.copy(alpha = p.shadowAlpha),
+                            ambientColor = ThemeTokens.SHADOW.copy(alpha = p.shadowAlpha),
+                            spotColor = ThemeTokens.SHADOW.copy(alpha = p.shadowAlpha),
                         )
                     } else {
                         Modifier
@@ -111,9 +111,9 @@ fun GlassV2(
                     // نقطة في التدرّج مش بتوصل صفر على حدود المستطيل.
                     drawRect(
                         Brush.verticalGradient(
-                            0f to Color.White.copy(alpha = V2.Glass.HIGHLIGHT_ALPHA),
-                            V2.Glass.HIGHLIGHT_FRACTION to Color.White.copy(alpha = 0f),
-                            1f to Color.White.copy(alpha = 0f),
+                            0f to ThemeTokens.SPECULAR.copy(alpha = V2.Glass.HIGHLIGHT_ALPHA),
+                            V2.Glass.HIGHLIGHT_FRACTION to ThemeTokens.SPECULAR.copy(alpha = 0f),
+                            1f to ThemeTokens.SPECULAR.copy(alpha = 0f),
                         )
                     )
                     // ٣. الحافة السفلية الذهبية: ١px بعتامة ٨٪.

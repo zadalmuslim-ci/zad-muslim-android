@@ -120,7 +120,7 @@ object ZadVectors {
             viewportHeight = grid,
         ).addPath(
             pathData = PathParser().parsePathString(pathOf(kind)).toNodes(),
-            stroke = SolidColor(Color.Black),
+            stroke = SolidColor(ThemeTokens.SHADOW),
             strokeLineWidth = DesignTokens.ICON_STROKE_DP,
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,

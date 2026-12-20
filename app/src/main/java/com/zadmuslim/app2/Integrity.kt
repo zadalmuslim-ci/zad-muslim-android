@@ -44,7 +44,7 @@ object Integrity {
         "fatawa_plain.manifest" to Pair("5fb51dd08ec7ea488a9324793238d5f0f8e46cf9a16390e174c67da211c1fc63", 8295L),
         "fatawa_plain.pack" to Pair("a6fc42b4d9d1ab983742dd38105a9a59f0407f8ac5c1265b95e849b24a29f89e", 9078238L),
         "feelings_states.js" to Pair("fffa38df73270d6cf364a846a90d1c9284dc72bb6c9e822383bff8bd1826f4fd", 18251L),
-        "fonts/DejaVuSans-Subset.ttf" to Pair("384e51394e6f3b12dbe5e248751a5458db6a92f322a500b1f8199489c0d9ea80", 2864L),
+        "fonts/DejaVuSans-Subset.ttf" to Pair("12f2c89d1244a3f258afd74bf891fabf4b594ad244791d4c2ce99ca5ed698b1a", 17488L),
         "fonts/KFGQPCUthmanicScriptHAFS.ttf" to Pair("c9dd7e71a454565b13d89e5e6f2663a918acb0a20a23eea31eccb32a3aeec47a", 301356L),
         "fonts/LICENSE-DejaVu.txt" to Pair("bc0bf8c409c60d8a509375afb771216dcaa72eb50d49ef513a6b8c667acfe418", 2442L),
         "fonts/LICENSE-KFGQPC.txt" to Pair("75a356b455728ac06401c3ec92a29225d8d895e9e5f47f1938241084c960be12", 2108L),

@@ -84,13 +84,13 @@ private object OrnateGeometry {
  *   الذهبي الفاتح #F1D08B على #11274E = **9.93:1**
  *   الكريمي #F2EDE3 على #11274E = **12.64:1** — كلهم فوق ٤٫٥:١.
  */
-private val NAVY_TOP = Color(0xFF11274E)
-private val NAVY_MID = Color(0xFF243455)
-private val NAVY_BOT = Color(0xFF1A2539)
-private val CARD_NAVY = Color(0xFF0E2449)
-private val GOLD = Color(0xFFD4AF37)
-private val GOLD_LIGHT = Color(0xFFF1D08B)
-private val CREAM = Color(0xFFF2EDE3)
+private val NAVY_TOP = Color(ThemeTokens.ORNATE_NAVY_TOP)
+private val NAVY_MID = Color(ThemeTokens.ORNATE_NAVY_MID)
+private val NAVY_BOT = Color(ThemeTokens.ORNATE_NAVY_BOT)
+private val CARD_NAVY = Color(ThemeTokens.ORNATE_CARD_NAVY)
+private val GOLD = Color(ThemeTokens.ORNATE_GOLD)
+private val GOLD_LIGHT = Color(ThemeTokens.ORNATE_GOLD_LIGHT)
+private val CREAM = Color(ThemeTokens.ORNATE_CREAM)
 
 /** أسماء المواقيت بترتيب اليوم — الفجر أول واحد، يعني أول واحد على اليمين في واجهة RTL. */
 private val ORNATE_TIMES: List<Pair<String, String>> = listOf(

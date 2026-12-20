@@ -375,8 +375,8 @@ private fun NavDockCenter(current: String?, onPick: (String) -> Unit, modifier: 
                     elevation = dpx(V2.Space.S1.toFloat()),
                     shape = V2.Shape.pill(),
                     clip = false,
-                    ambientColor = Color.Black.copy(alpha = 0.18f),
-                    spotColor = Color.Black.copy(alpha = 0.18f),
+                    ambientColor = ThemeTokens.SHADOW.copy(alpha = 0.18f),
+                    spotColor = ThemeTokens.SHADOW.copy(alpha = 0.18f),
                 )
                 .clip(V2.Shape.pill())
                 .background(p.primary)
@@ -470,8 +470,8 @@ private fun NavDrawerFab(
                     elevation = dpx(V2.Space.S2.toFloat()),
                     shape = V2.Shape.pill(),
                     clip = false,
-                    ambientColor = Color.Black.copy(alpha = 0.20f),
-                    spotColor = Color.Black.copy(alpha = 0.20f),
+                    ambientColor = ThemeTokens.SHADOW.copy(alpha = 0.20f),
+                    spotColor = ThemeTokens.SHADOW.copy(alpha = 0.20f),
                 )
                 .clip(V2.Shape.pill())
                 .background(p.primary)
@@ -490,7 +490,7 @@ private fun NavDrawerFab(
         ) {
             Box(
                 Modifier.fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.42f))
+                    .background(ThemeTokens.SHADOW.copy(alpha = 0.42f))
                     .zadClickable { open = false }
                     .testTag("nav_drawer_scrim")
             )

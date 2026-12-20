@@ -89,3 +89,5 @@ MEASUREMENTS_GENERATED.tsv	ci	ناتج tools/measure.py — مولّد، مش ب
 spell_pairs.json	content	أزواج التهجئة — بيانات محتوى
 DEFECTS_CANONICAL.tsv	main	سجل العيوب الكانوني — بيمس كل المسارات
 VERIFIED_CLAIMS.tsv	main	سجل الادعاءات المتحققة — بيمس كل المسارات
+corpus/index/	content	قرار main 2026-12-20: فهرس الكوربس ملك وكيل المحتوى
+.pipeline_state/	ci	قرار main 2026-12-20: حالة خط البناء ملك خط البناء
