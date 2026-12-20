@@ -262,7 +262,7 @@ object DataStore {
     private fun assetOpen(name: String): java.io.InputStream? {
         val am = assetsRef ?: return null
         for (v in assetVariants(name)) {
-            val s = Guard.safe<java.io.InputStream?>("asset:open:$v", null) { am.open(v) }
+            val s = Guard.safe<java.io.InputStream?>("asset:open:$v", null) { AssetIo.open(am, v) }
             if (s != null) return s
         }
         return null
@@ -681,7 +681,7 @@ object AssetPins {
         if (!again && name in verified) return State.OK
         var opened: java.io.InputStream? = null
         for (v in AssetPaths.variants(name, preferVol = true)) {
-            opened = Guard.safe<java.io.InputStream?>("pin:open:$v", null) { ctx.assets.open(v) }
+            opened = Guard.safe<java.io.InputStream?>("pin:open:$v", null) { AssetIo.open(ctx.assets, v) }
             if (opened != null) break
         }
         val ins = opened ?: return State.MISSING

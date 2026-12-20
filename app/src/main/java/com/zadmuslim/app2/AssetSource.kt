@@ -67,7 +67,7 @@ class AssetSource(private val ctx: Context) : ByteSource {
     override fun bytes(path: String): ByteArray? {
         for (p in variants(path)) {
             val b = Guard.safe("asset:$p", null as ByteArray?) {
-                ctx.assets.open(p).use { SafeRead.bytesOrNull(it, SafeRead.MAX_CONTENT) }
+                AssetIo.open(ctx, p).use { SafeRead.bytesOrNull(it, SafeRead.MAX_CONTENT) }
             }
             if (b != null) return b
         }

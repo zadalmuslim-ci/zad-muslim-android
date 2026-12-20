@@ -50,7 +50,7 @@ fun assetText(ctx: android.content.Context, p: String, preferVol: Boolean = fals
     for (v in variants) {
         val tag = if (v.startsWith("vol/")) "assets.vol" else "assets.root"
         try {
-            when (val r = SafeRead.bytes(ctx.assets.open(v), SafeRead.MAX_CONTENT)) {
+            when (val r = SafeRead.bytes(AssetIo.open(ctx, v), SafeRead.MAX_CONTENT)) {
                 is Res.Ok -> {
                     // V43: VolIntegrity had 238 pins and zero callers, so a replaced volume shipped unnoticed.
                     // The read path now refuses a pinned volume whose bytes do not match, and says so on screen.
@@ -84,7 +84,7 @@ fun assetBytes(ctx: android.content.Context, p: String, preferVol: Boolean = fal
     for (v in variants) {
         val tag = if (v.startsWith("vol/")) "assets.vol" else "assets.root"
         try {
-            when (val r = SafeRead.bytes(ctx.assets.open(v), SafeRead.MAX_CONTENT)) {
+            when (val r = SafeRead.bytes(AssetIo.open(ctx, v), SafeRead.MAX_CONTENT)) {
                 is Res.Ok -> {
                     val ok = VolIntegrity.verify(v, r.v)
                     // V44: fail closed for volumes. verify() returns null when the path carries no pin, and the
