@@ -864,11 +864,15 @@ private fun ornatePrev(times: List<Triple<String, String, Boolean>>, next: Tripl
 /** «HH:MM» من لحظة محلية. */
 private fun ornateClock(at: Long): String {
     val cal = Calendar.getInstance().apply { timeInMillis = at }
-    return "%02d:%02d".format(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
+    // 2026-12-20: نفس تصحيح الرئيسية — الوقت عربي-هندي زي التاريخ اللي جنبه.
+    return ar("%02d:%02d".format(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE)))
 }
 
 /** لحظة «HH:MM» على اليوم اللي فيه [ref] — للعدّاد وشريط التقدّم. */
-private fun ornateAtMillis(hhmm: String, ref: Long): Long? {
+private fun ornateAtMillis(hhmmRaw: String, ref: Long): Long? {
+    // 2026-12-20: العرض بقى عربي-هندي، والعدّاد بيفك نفس النص — التحليل لازم يقبل الاتنين،
+    // وإلا `toIntOrNull` بترجع null والعدّاد يفضل صفر.
+    val hhmm = hhmmRaw.map { if (it in '\u0660'..'\u0669') ('0' + (it - '\u0660')) else it }.joinToString("")
     val parts = hhmm.split(":")
     if (parts.size != 2) return null
     val h = parts[0].toIntOrNull() ?: return null
