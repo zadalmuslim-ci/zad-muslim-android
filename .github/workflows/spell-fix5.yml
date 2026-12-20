@@ -11,7 +11,9 @@ name: spell-fix5
 on:
   push:
     branches: [tools-spell-fix]
-    paths: ['.ci/run-full5.txt', '.github/workflows/spell-fix5.yml']
+    # 2026-12-20: اسم الملف نفسه كان في paths، فأي تصليح للوركفلو بيفجّر رن كامل.
+    # الماركر هو الطلب الوحيد دلوقتي.
+    paths: ['.ci/run-full5.txt']
   workflow_dispatch:
 
 permissions:
@@ -223,17 +225,27 @@ jobs:
         with:
           pattern: spellfix4-${{ github.run_id }}
           path: /tmp/out
+          # 2026-12-20: بلا merge-multiple الملفات بتنزل في /tmp/out/<اسم-الـartifact>/،
+          # فالنسخ من /tmp/out مباشرة بيلاقي صفر ملفات ⇒ كوميت فاضي وجوب «success» كداب.
+          merge-multiple: true
       - name: commit
         run: |
+          set -euo pipefail
           mkdir -p ci-results/spell
-          cp /tmp/out/*.txt ci-results/spell/ 2>/dev/null || true
+          test -s /tmp/out/manifest-diff.txt || { echo "::error::manifest-diff.txt not found under /tmp/out"; ls -lR /tmp/out; exit 1; }
+          cp /tmp/out/*.txt ci-results/spell/
           ls -l ci-results/spell
           git config user.name "zad-ci"
           git config user.email "ci@users.noreply.github.com"
           git add ci-results/spell
-          git commit -m "ci: spell-fix4 outputs [skip ci]" || true
+          if git diff --cached --quiet; then echo "::error::nothing staged under ci-results/spell"; exit 1; fi
+          git commit -m "ci: spell-fix5 outputs [skip ci]"
           for i in 1 2 3; do
             git pull --rebase --autostash origin tools-spell-fix || true
-            git push origin HEAD:tools-spell-fix && break
+            if git push origin HEAD:tools-spell-fix; then echo "pushed on attempt $i"; break; fi
             sleep 5
           done
+          git fetch -q origin tools-spell-fix
+          git log --oneline -1 origin/tools-spell-fix
+          git status --short
+          test -f ci-results/spell/manifest-diff.txt || { echo "::error::commit did not land on the branch"; exit 1; }
