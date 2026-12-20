@@ -620,7 +620,9 @@ fun FaultLine() {
     // snapshotFlow بيقرا برّه التركيب، والكتابة في `shown` من الكوروتين مش من التركيب.
     var shown by remember { mutableStateOf<List<Faults.Notice>>(emptyList()) }
     LaunchedEffect(target) {
-        snapshotFlow { Faults.recent.filter { it.where == target }.take(Faults.KEPT) }
+        // 2026-12-20 (أمر main): نفس الرسالة كانت بتطلع ٣ مرات فوق الرئيسية لأن العدّاد بالـtag
+        // مش بالرسالة (٣ ملفات فشلت بنفس النص). المستخدم بيشوف عطل واحد مفهوم، مش قايمة مكررة.
+        snapshotFlow { Faults.recent.filter { it.where == target }.distinctBy { it.msg }.take(Faults.KEPT) }
             .collect { shown = it }
     }
     if (shown.isEmpty()) return
@@ -664,6 +666,14 @@ fun FaultLine() {
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.testTag(if (i == 0) "fault_line" else "fault_line_$i"),
                     )
+                    // 2026-12-20 (أمر main): «المحتوى مش مقروء» مش حالة خطأ — دي حالة «لسه مستوردتش».
+                    // سطر واحد + زرار يوديه شاشة الاستيراد، بدل ما المستخدم يقعد يقرا تحذير ومش عارف يعمل إيه.
+                    if (n.msg == Faults.MSG_CONTENT) {
+                        ZadTextButton(
+                            onClick = { Nav.go("corpusImport", 1) },
+                            modifier = Modifier.testTag(if (i == 0) "fault_import" else "fault_import_$i"),
+                        ) { Text("استيراد", color = zadPalette().primary, maxLines = 1) }
+                    }
                 }
             }
         }
