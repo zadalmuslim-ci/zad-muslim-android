@@ -48,10 +48,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir -p final_pack build/outputs/content
+          mkdir -p final_pack build/outputs/content app/testdata
           gh release download corpus-v1 --pattern 'zad_corpus.pack' --dir final_pack --clobber
           cp final_pack/zad_corpus.pack build/outputs/content/zad_corpus.pack
-          ls -l final_pack build/outputs/content
+          cp final_pack/zad_corpus.pack app/testdata/zad_corpus.pack
+          ls -l final_pack app/testdata
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
