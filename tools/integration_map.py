@@ -476,7 +476,10 @@ def analyse(root):
     dead_snap = [s for s in screens
                  if s["kind"] == "gen" and s["snap_entry"] is False
                  and s["id"] not in routes and s["id"] not in real_body]
-    uncovered = [s for s in screens if s["kind"] == "hand" and s["sources"] and not s["test_counts"]]
+    # 2026-12-20: «غير المغطّى» = كل شاشة مسجّلة بلا تست مقيس، **بغضّ النظر عن مصدرها** — نفس
+    # تعريف `BehaviorCoverageTest` (`registered - coveredIds()`). قبل كده كان بيشترط `sources`،
+    # فشاشة جديدة بلا مصدر مكانت بتظهر في عدّاد التغطية أبدًا (بتظهر في «يتامى» بس).
+    uncovered = [s for s in screens if s["kind"] == "hand" and not s["test_counts"]]
     stale_tests = [s for s in screens if s["test"] and not s["test_present"]]
     module_orphans = [m for m in modules if not m["reached"]]
     return {
