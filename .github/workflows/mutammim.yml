@@ -129,6 +129,10 @@ jobs:
           NEW=$(git commit-tree "$TREE" -p "$PARENT" -m "mutammim: دورة $(date -u +%FT%TZ)")
           git push origin "$NEW:mutammim/state"
           echo "STATE_PUSHED $NEW"
+          # 2026-12-20 (أمر main): دليل إن الدفع حصل فعلًا، مش استنتاج من exit code.
+          git fetch -q origin mutammim/state
+          git log --oneline -1 origin/mutammim/state
+          git status --short
 
       - name: نشر التقرير
         if: always()
