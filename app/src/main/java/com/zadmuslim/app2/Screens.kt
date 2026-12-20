@@ -271,6 +271,11 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             // 2026-12-21 (قرار المالك): «معنى الآية بالعامية» = نص التفسير الميسر نفسه، مش صياغة من عندنا.
             // البروب من النص المشحون (أول آية من سورة الفاتحة)، والشاشة بتعرض الأصل والمعنى جنب بعض.
             // 2026-12-21: خمس أفكار من الـ٦٠٠ كانت ضايعة (صفر أثر) — اتبنت في IdeasBatch.kt.
+            // 2026-12-21: آخر أربع أفكار ضايعة — كلها قياس من الجهاز/المشحون، مش تأليف.
+            ScreenDef("wirdAdvisor", "مستشار الورد", { ar(WirdAdvice.MIN_PER_PAGE.toString()) + " دقايق للصفحة" }) { WirdAdvisorScreen() },
+            ScreenDef("hadithFinder", "كاشف الأحاديث غير الموثّقة", { "لم أجده في الأحاديث المشحونة" }) { HadithFinderScreen() },
+            ScreenDef("permissionScan", "ماسح الأذونات", { ar((App.ctx?.let { c -> requestedPermissions(c).size } ?: 0).toString()) + " إذن مطلوب" }) { PermissionScanScreen() },
+            ScreenDef("networkScan", "ماسح الاتصال", { "مفيش إذن INTERNET" }) { NetworkScanScreen() },
             ScreenDef("hadithCards", "بطاقات الحديث", { ar(HadithCardGenerator.all(App.ctx).size.toString()) + " حديثًا" }) { HadithCardsScreen() },
             ScreenDef("streakDays", "سلسلة الأيام", { ar(UserData.rows("streakDays").size.toString()) + " يوم مسجّل" }) { StreakScreen() },
             ScreenDef("tawafCounter", "عدّاد الطواف والسعي", { "شوط ١ من ٧" }) { TawafCounterScreen() },
@@ -629,7 +634,7 @@ fun rowsOf(v: Any?, f: (Map<*, *>) -> Row): List<Row> = Casts.listOr(v)?.mapNotN
  * أذكار الصباح والمساء من `adhkar_hisn61.json` — النص حرفيًا من الأصل،
  * والعدد والفضل بيتعرضوا بس لو موجودين (الاتنين `null` في الـ٦١ كلهم).
  */
-private object AdhkarHost {
+internal object AdhkarHost {
     @Volatile private var cached: List<AdhkarData.Dhikr>? = null
     fun items(): List<AdhkarData.Dhikr> {
         cached?.let { return it }

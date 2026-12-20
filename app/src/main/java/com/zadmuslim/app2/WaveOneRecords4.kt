@@ -126,6 +126,7 @@ private fun HifzCardsScreen() {
                     Text(
                         "• " + s.first + " — " + ar(s.second) + " آية",
                         Modifier.fillMaxWidth()
+                            .heightIn(min = 44.dp)
                             .clickable {
                                 if (UserData.add(id, UDRow(s.first, s.second.toString(), todayEpoch()))) {
                                     tick++; fail = null

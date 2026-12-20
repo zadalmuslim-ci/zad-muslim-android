@@ -54,7 +54,7 @@ object MyGroup {
         val n = name.trim()
         if (n.isEmpty()) return "اكتب الاسم الأول"
         val list = members()
-        if (list.size >= MAX_MEMBERS) return "المجموعة وصلت الحد (" + MAX_MEMBERS + ") — امسح واحد الأول"
+        if (list.size >= MAX_MEMBERS) return "المجموعة وصلت الحد (" + MAX_MEMBERS + ") — احذف واحد الأول"
         if (list.any { it.name == n }) return "«" + n + "» موجود في مجموعتك خلاص"
         // 2026-12-13: العضو بيظهر في القايمة بس لما يتكتب على القرص.
         if (!save(list + Member(n, target.coerceIn(1, 100), 0))) return SaveNote.FAILED
@@ -140,7 +140,7 @@ fun MyGroupScreen() {
                             )
                         }
                         ZadTextButton({ note = MyGroup.bump(i); tick++ }, Modifier.testTag("group_bump_" + i)) { Text("+1") }
-                        ZadTextButton({ note = MyGroup.remove(i); tick++ }, Modifier.testTag("group_del_" + i)) { Text("امسح") }
+                        ZadTextButton({ note = MyGroup.remove(i); tick++ }, Modifier.testTag("group_del_" + i)) { Text("احذف") }
                     }
                 }
             }

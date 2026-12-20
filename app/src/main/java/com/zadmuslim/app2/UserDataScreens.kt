@@ -10,6 +10,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import com.zadmuslim.app2.ui.Pad
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -96,6 +97,7 @@ private fun RecordsScreen(spec: UDSpec) {
                     Text(
                         "• " + name + " — " + ar(n.toString()) + " ذكر",
                         Modifier.fillMaxWidth()
+                            .heightIn(min = 44.dp)
                             .clickable {
                                 if (UserData.add(spec.id, UDRow(name, n.toString(), todayEpoch()))) { tick++; note = null }
                                 else note = SaveNote.FAILED
