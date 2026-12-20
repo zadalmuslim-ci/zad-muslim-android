@@ -3167,7 +3167,16 @@ def G45(root):
 
 
 def G46(root):
-    """M7: عدّاد تغطية السلوك مسقوف بالأسماء ومتقاس من الشجرة، مش رقم بيتزحلق"""
+    """M7: عدّاد تغطية السلوك مسقوف بالأسماء ومتقاس من الشجرة، مش رقم بيتزحلق
+
+    2026-12-20 (توصيل — عيب قياس مقيس): البوابة كانت بتقيس كونها الخاص: `ScreenDef` الحرفي في
+    `Screens.kt` (١٢٨) وخريطة السلوك لحد علامة `private val ui =`. إعادة كتابة
+    `BehaviorCoverageTest` (٢٠٢٦-١٢-١٤) شالت العلامة دي وشالت الـ`ScreenDef`s اللي بره
+    `Screens.kt` من الحساب، فالبوابة قالت «الـbaseline مش مطابق» وهي بتقارن ١٢٨ شاشة بـ١٩٤.
+    الكون والتغطية بقوا من `integration_map.analyse` — نفس مصدر G79 ونفس قاعدة التست
+    (`unread:` = مش مغطّاة). البوابة فضلت بتحرس نفس الحاجة: قايمة بالاسم، مساواة، وتأكيد إن
+    الجديد مش بيزيد.
+    """
     p = None
     for q in glob.glob(os.path.join(root, "**", "BehaviorCoverageTest.kt"), recursive=True):
         if "/build/" not in q:
@@ -3184,25 +3193,17 @@ def G46(root):
     if "grown.isEmpty()" not in t:
         return False, "مفيش تأكيد على الأسماء الجديدة (grown.isEmpty())"
     base = set(re.findall(r'"([A-Za-z0-9]+)"', m.group(1)))
-    scr = None
-    for q in glob.glob(os.path.join(root, "**", "Screens.kt"), recursive=True):
-        if "/build/" not in q:
-            scr = q
-            break
-    if scr and 'ScreenDef("' in rd(scr):
-        hand = set(re.findall(r'ScreenDef\("([A-Za-z0-9]+)"', rd(scr)))
-        i = t.find("private val behaviour = mapOf(")
-        j = t.find("private val ui =")
-        if i < 0 or j < i:
-            return False, "مش لاقي خريطة behaviour في التست"
-        mapped = set(re.findall(r'"([A-Za-z0-9]+)" to "', t[i:j]))
-        unc = hand - mapped
-        if unc != base:
-            return False, "الـbaseline مش مطابق للشجرة: زيادة=%s ناقص=%s" % (sorted(unc - base)[:5], sorted(base - unc)[:5])
-        return True, "أسماء=%d مطابقة للشجرة (شاشات=%d (تقرير) مغطاة=%d (تقرير))" % (len(base), len(hand), len(mapped))
-    if not base:
-        return False, "قايمة الـbaseline فاضية ومفيش Screens.kt يثبت إن كل الشاشات مغطاة"
-    return None, "الشاشات مش في الشجرة — عدد الأسماء مش متقيس (N/A مش PASS)"
+    res = _imap().analyse(root)
+    if not res["registered"]:
+        return None, "مفيش شاشات مسجّلة في الشجرة — العدد مش متقيس (N/A مش PASS)"
+    if res.get("test_map_note"):
+        return False, "خريطة السلوك مش مقروءة: " + res["test_map_note"]
+    unc = {s["id"] for s in res["uncovered"]}
+    if unc != base:
+        return False, "الـbaseline مش مطابق للشجرة: زيادة=%s ناقص=%s" % (
+            sorted(unc - base)[:5], sorted(base - unc)[:5])
+    return True, "أسماء=%d مطابقة للشجرة (شاشات=%d (تقرير) مغطاة=%d (تقرير))" % (
+        len(base), len(res["registered"]), len(res["covered"]))
 
 
 def G47(root):
@@ -5344,12 +5345,15 @@ def G79(root):
     stale = ["%s->%s" % (s["id"], s["test"]) for s in res["stale_tests"]]
     dead = len(res["dead_snap"])
     dead_cap = counts.get("dead_snap")
+    note = res.get("test_map_note") or ""
 
     head = ("شاشات=%d (يدوي=%d · مولّد=%d) · موصولة=%d · يتامى=%d · موديولات=%d · بلا_مستهلك=%d"
             " · تغطية_ناقصة=%d · مولّدة_بلا_مدخل=%d" % (
                 res["screens"], res["hand"], res["gen"], res["wired"], len(orphans),
                 res["modules"], len(new_mo), len(unc), dead))
     bad = []
+    if note:
+        bad.append("خريطة السلوك مش مقروءة: " + note)
     if orphans:
         bad.append("شاشة بلا مصدر=%d (%s)" % (len(orphans), " · ".join(orphans[:4])))
     if new_mo:

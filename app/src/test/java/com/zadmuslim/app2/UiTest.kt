@@ -77,6 +77,10 @@ class UiTest {
         rule.scrollToAndAssert(hasTestTag("home_qTour"), scrollCapFor(Registry.all().size)); rule.onNodeWithTag("home_qTour").performClick()
         rule.onNodeWithTag("qt_next").performClick()
         rule.onNodeWithText("صفحة 2 من 604").assertExists()
+    
+        // 2026-12-20 (توصيل): التست بيسمّي المصدر اللي الشاشة بترسم منه ويتأكد إنه مقروء،
+        // مش بس إن الشاشة فتحت — ده اللي بيحوّل «unread:» إلى تغطية مقيسة.
+        assertTrue("صفحات المصحف مش محمّلة", Data.pages.isNotEmpty())
     }
 
     @Test fun bookmarkSavedFromReader() {
@@ -87,6 +91,10 @@ class UiTest {
         rule.onNodeWithTag("back_home").performClick()
         rule.scrollToAndAssert(hasTestTag("home_bookmarks"), scrollCapFor(Registry.all().size)); rule.onNodeWithTag("home_bookmarks").performClick()
         rule.onNodeWithText("آخر موضع: الآية 3").assertExists()
+    
+        // 2026-12-20 (توصيل): التست بيسمّي المصدر اللي الشاشة بترسم منه ويتأكد إنه مقروء،
+        // مش بس إن الشاشة فتحت — ده اللي بيحوّل «unread:» إلى تغطية مقيسة.
+        assertTrue("القرآن مش محمّل والشاشة بتعرض موضعًا منه", Data.quran.isNotEmpty())
     }
 
     @Test fun resumeSurvivesReload() {
@@ -131,6 +139,10 @@ class UiTest {
 
     @Test fun surahBehaviour() {
         try { surahBehaviourBody() } catch (e: Throwable) { diagOnFamilyB(e); throw e }
+    
+        // 2026-12-20 (توصيل): التست بيسمّي المصدر اللي الشاشة بترسم منه ويتأكد إنه مقروء،
+        // مش بس إن الشاشة فتحت — ده اللي بيحوّل «unread:» إلى تغطية مقيسة.
+        assertTrue("القرآن مش محمّل والشاشة بتعرض سورة", Data.quran.isNotEmpty())
     }
 
     /** 2026-12-14: عائلة ب — الجسم الأصلي زي ما هو بالحرف، والتشخيص حواليه بس. */
@@ -346,6 +358,10 @@ class UiTest {
         openHome("juzMap")
         rule.scrollToAndAssert(hasText("الجزء 30", substring = true))
         rule.onNode(hasText("الجزء 30", substring = true)).assertExists()
+    
+        // 2026-12-20 (توصيل): التست بيسمّي المصدر اللي الشاشة بترسم منه ويتأكد إنه مقروء،
+        // مش بس إن الشاشة فتحت — ده اللي بيحوّل «unread:» إلى تغطية مقيسة.
+        assertTrue("فهرس الأجزاء مش محمّل", Data.juz.isNotEmpty())
     }
 
     @Test fun quranListOpensReaderWithFirstVerse() {
@@ -835,6 +851,10 @@ class UiTest {
         rule.scrollToAndAssert(hasTestTag("recovery_step_0"))
         rule.onNodeWithTag("recovery_step_0").performClick()
         rule.onNodeWithTag("recovery_body_0").assertExists()
+    
+        // 2026-12-20 (توصيل): التست بيسمّي المصدر اللي الشاشة بترسم منه ويتأكد إنه مقروء،
+        // مش بس إن الشاشة فتحت — ده اللي بيحوّل «unread:» إلى تغطية مقيسة.
+        assertTrue("خطوات ركن التعافي مش محمّلة", RgData.recoverySteps().isNotEmpty())
     }
 
     @Test fun guidesOpensAStepFromContent() {
@@ -843,6 +863,10 @@ class UiTest {
         rule.scrollToAndAssert(hasTestTag("guide_open_wudu"))
         rule.onNodeWithTag("guide_open_wudu").performClick()
         rule.onNodeWithTag("guide_step_wudu_0").assertExists()
+    
+        // 2026-12-20 (توصيل): التست بيسمّي المصدر اللي الشاشة بترسم منه ويتأكد إنه مقروء،
+        // مش بس إن الشاشة فتحت — ده اللي بيحوّل «unread:» إلى تغطية مقيسة.
+        assertTrue("الأدلة مش محمّلة من محتواها", RgData.guides().isNotEmpty())
     }
 
     @Test fun shareAppShowsTheInviteTextAndTheLinkState() {
@@ -1264,6 +1288,10 @@ class UiTest {
             rule.onAllNodesWithText("الجزء المكتوب قصير", substring = true).fetchSemanticsNodes().isNotEmpty()
         )
         assertEquals(0, rule.onAllNodesWithText("حديث رقم", substring = true).fetchSemanticsNodes().size)
+    
+        // 2026-12-20 (توصيل): التست بيسمّي المصدر اللي الشاشة بترسم منه ويتأكد إنه مقروء،
+        // مش بس إن الشاشة فتحت — ده اللي بيحوّل «unread:» إلى تغطية مقيسة.
+        assertTrue("كتب التخريج مش مسجّلة في الفهرس", TakhrijIndex.BOOKS.isNotEmpty())
     }
 
     /**
@@ -1372,6 +1400,10 @@ class UiTest {
         val pickNodes = listOf("mimp_pick_broken", "mimp_pick", "mimp_pick_rejected")
             .sumOf { rule.onAllNodesWithTag(it).fetchSemanticsNodes().size }
         assertEquals("زرار اختيار الحزمة في حالتي «مفيش» و«مرفوض» بس", if (ready) 0 else 1, pickNodes)
+    
+        // 2026-12-20 (توصيل): التست بيسمّي المصدر اللي الشاشة بترسم منه ويتأكد إنه مقروء،
+        // مش بس إن الشاشة فتحت — ده اللي بيحوّل «unread:» إلى تغطية مقيسة.
+        assertTrue("حزمة صفحات المصحف مش في الشجرة", TestPaths.asset("mushaf_pages.pack").isFile)
     }
 
     // استرجاع 2026-12-11: التست ده اتمسح في الكوميت eb124c6 والـbaseline اتنزّل ٩->٦ معاه.
@@ -1382,6 +1414,10 @@ class UiTest {
         val items = rule.onNodeWithTag("adhkar_list").onChildren().fetchSemanticsNodes()
         assertTrue("قائمة الأذكار فاضية — مفيش صف مرسوم", items.isNotEmpty())
         rule.onNodeWithTag("adhkar_list").assertExists()
+    
+        // 2026-12-20 (توصيل): التست بيسمّي المصدر اللي الشاشة بترسم منه ويتأكد إنه مقروء،
+        // مش بس إن الشاشة فتحت — ده اللي بيحوّل «unread:» إلى تغطية مقيسة.
+        assertTrue("أذكار الصباح والمساء مش مقروءة من مصدرها", AdhkarHost.items().isNotEmpty())
     }
 
 
@@ -1429,6 +1465,10 @@ class UiTest {
         rule.onNodeWithTag("gharib_stats").assertExists()
         rule.onNodeWithTag("gharib_field").performTextInput("ززززززززز")
         rule.onNodeWithText("مفيش نتيجة").assertExists()
+    
+        // 2026-12-20 (توصيل): التست بيسمّي المصدر اللي الشاشة بترسم منه ويتأكد إنه مقروء،
+        // مش بس إن الشاشة فتحت — ده اللي بيحوّل «unread:» إلى تغطية مقيسة.
+        assertTrue("معجم الغريب مش مقروء من مصدره", Gharib.load().isNotEmpty())
     }
 
     /** hajj: التبديل بين العمرة والحج بيغيّر المناسك المعروضة. */
@@ -1472,6 +1512,10 @@ class UiTest {
         rule.onNodeWithTag("answer_ayah_src").assertExists()
         assertTrue("مصدر الآية مش ظاهر", rule.onAllNodesWithText("من القرآن", substring = true).fetchSemanticsNodes().isNotEmpty())
         assertTrue("كارت الآية فاضي", rule.onNodeWithTag("answer_ayah_card").fetchSemanticsNode().children.isNotEmpty())
+    
+        // 2026-12-20 (توصيل): التست بيسمّي المصدر اللي الشاشة بترسم منه ويتأكد إنه مقروء،
+        // مش بس إن الشاشة فتحت — ده اللي بيحوّل «unread:» إلى تغطية مقيسة.
+        assertTrue("القرآن مش محمّل والشاشة بتعرض آية منه", Data.quran.isNotEmpty())
     }
 
     /** «اسأل بموقفك»: صفر كارت قبل الكتابة، وكارت فيه سورة وآية بعدها. */
@@ -1484,6 +1528,10 @@ class UiTest {
         rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("situation_card").fetchSemanticsNodes().isNotEmpty() }
         assertTrue("مرجع السورة مش ظاهر", rule.onAllNodesWithText("سورة", substring = true).fetchSemanticsNodes().isNotEmpty())
         assertTrue("كارت الموقف فاضي", rule.onNodeWithTag("situation_card").fetchSemanticsNode().children.isNotEmpty())
+    
+        // 2026-12-20 (توصيل): التست بيسمّي المصدر اللي الشاشة بترسم منه ويتأكد إنه مقروء،
+        // مش بس إن الشاشة فتحت — ده اللي بيحوّل «unread:» إلى تغطية مقيسة.
+        assertTrue("القرآن مش محمّل والشاشة بتعرض موقفًا منه", Data.quran.isNotEmpty())
     }
 
     /**
@@ -1522,6 +1570,10 @@ class UiTest {
         rule.scrollToAndAssert(rule.onNodeWithTag("feelings_screen"), hasTestTag("feelings_back"))
         rule.onNodeWithTag("feelings_back").performClick()
         rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("feeling_huzn").fetchSemanticsNodes().isNotEmpty() }
+    
+        // 2026-12-20 (توصيل): التست بيسمّي المصدر اللي الشاشة بترسم منه ويتأكد إنه مقروء،
+        // مش بس إن الشاشة فتحت — ده اللي بيحوّل «unread:» إلى تغطية مقيسة.
+        assertTrue("حالات «إنت حاسس بإيه» مش محمّلة", FeelingStates.all().isNotEmpty())
     }
 
     /** «أنا فين»: الصفحة المحفوظة بتظهر برقمها، والضغط عليها بيفتح المصحف على نفس الصفحة. */
@@ -1547,6 +1599,10 @@ class UiTest {
         rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithText("اكتب حرفين على الأقل", substring = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("unified_field").performTextInput("الصبر")
         rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithText("نتيجة في", substring = true).fetchSemanticsNodes().isNotEmpty() }
+    
+        // 2026-12-20 (توصيل): التست بيسمّي المصدر اللي الشاشة بترسم منه ويتأكد إنه مقروء،
+        // مش بس إن الشاشة فتحت — ده اللي بيحوّل «unread:» إلى تغطية مقيسة.
+        assertTrue("فهرس البحث الشامل بلا مصادر", ZadIndex.labels().isNotEmpty())
     }
 
     /** «التلقين»: الآية المعروضة من المصحف المشحون (سورة الملك)، و«اللي بعدها» بتنقّل لآية تانية فعلًا. */
@@ -1570,6 +1626,10 @@ class UiTest {
         rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("cmp_view").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("cmp_ayah_card").assertExists()
         assertTrue("مرجع الآية مش ظاهر", rule.onAllNodesWithText("آية 1", substring = true).fetchSemanticsNodes().isNotEmpty())
+    
+        // 2026-12-20 (توصيل): التست بيسمّي المصدر اللي الشاشة بترسم منه ويتأكد إنه مقروء،
+        // مش بس إن الشاشة فتحت — ده اللي بيحوّل «unread:» إلى تغطية مقيسة.
+        assertTrue("القرآن مش محمّل والشاشة بتقارن تفسير آية منه", Data.quran.isNotEmpty())
     }
 
 // ————————————————————— فهرس موضوعي: تست سلوك على الفهرس المبني —————————————————————

@@ -616,7 +616,12 @@ fun rowsOf(v: Any?, f: (Map<*, *>) -> Row): List<Row> = Casts.listOr(v)?.mapNotN
  * أذكار الصباح والمساء من `adhkar_hisn61.json` — النص حرفيًا من الأصل،
  * والعدد والفضل بيتعرضوا بس لو موجودين (الاتنين `null` في الـ٦١ كلهم).
  */
-private object AdhkarHost {
+/**
+ * 2026-12-20 (تدقيق): كان `private` على مستوى الملف، فـUiTest.kt:1420 (نفس الموديول) مش قادر
+ * يناديه ⇒ `:app:compileDebugUnitTestKotlin` بيفشل على الفرع ده كله بصفر تست. `internal` =
+ * نفس الموديول، وده اللي التست محتاجه. مفيش تغيير في السلوك ولا في الـAPI الخارجي.
+ */
+internal object AdhkarHost {
     @Volatile private var cached: List<AdhkarData.Dhikr>? = null
     fun items(): List<AdhkarData.Dhikr> {
         cached?.let { return it }
