@@ -1,0 +1,107 @@
+name: models-probe
+
+# One real call against GitHub Models with the job's own GITHUB_TOKEN: an image plus a tool,
+# on openai/gpt-4o-mini. Answers three questions in one run: does the token work, does the
+# model see the image, and does it return a tool_call. Results are committed back to the branch.
+on:
+  push:
+    branches: [probe/models]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  models: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: call models.github.ai (image + tool)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY' > probe.txt 2>&1
+          import base64, json, os, struct, time, urllib.request, urllib.error, zlib
+
+          def png_halves(w=64, h=64):
+              rows = b''
+              for y in range(h):
+                  row = b'\x00'
+                  for x in range(w):
+                      row += b'\xff\x00\x00' if x < w // 2 else b'\x00\x00\xff'
+                  rows += row
+              def chunk(t, d):
+                  return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+              return (b'\x89PNG\r\n\x1a\n'
+                      + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
+                      + chunk(b'IDAT', zlib.compress(rows, 9))
+                      + chunk(b'IEND', b''))
+
+          b64 = base64.b64encode(png_halves()).decode()
+          body = {
+              "model": "openai/gpt-4o-mini",
+              "max_tokens": 300,
+              "messages": [{"role": "user", "content": [
+                  {"type": "text", "text": "Look at the image. Call report_colors with the colours you actually see on the left and on the right."},
+                  {"type": "image_url", "image_url": {"url": "data:image/png;base64," + b64}},
+              ]}],
+              "tools": [{"type": "function", "function": {
+                  "name": "report_colors",
+                  "description": "Report the colours seen in the image",
+                  "parameters": {"type": "object",
+                                 "properties": {"left": {"type": "string"}, "right": {"type": "string"}},
+                                 "required": ["left", "right"]}}}],
+          }
+          req = urllib.request.Request(
+              "https://models.github.ai/inference/chat/completions",
+              data=json.dumps(body).encode(),
+              headers={"Content-Type": "application/json",
+                       "Authorization": "Bearer " + os.environ["GITHUB_TOKEN"],
+                       "Accept": "application/json"})
+          t0 = time.time()
+          try:
+              with urllib.request.urlopen(req, timeout=120) as r:
+                  status = r.status
+                  raw = r.read().decode("utf-8", "replace")
+          except urllib.error.HTTPError as e:
+              status = e.code
+              raw = e.read().decode("utf-8", "replace")
+          except Exception as e:
+              status = -1
+              raw = repr(e)
+          ms = int((time.time() - t0) * 1000)
+          print("STATUS", status, "in", ms, "ms")
+          print("RAW", raw[:1500])
+          try:
+              j = json.loads(raw)
+              ch = (j.get("choices") or [{}])[0]
+              msg = ch.get("message") or {}
+              tc = msg.get("tool_calls") or []
+              print("TOOL_CALLS", len(tc))
+              if tc:
+                  print("TOOL_NAME", tc[0].get("function", {}).get("name"))
+                  print("TOOL_ARGS", tc[0].get("function", {}).get("arguments"))
+              print("TEXT", (msg.get("content") or "")[:300])
+              print("FINISH", ch.get("finish_reason"))
+              print("VERDICT", "PASS" if (status == 200 and tc) else "FAIL")
+          except Exception as e:
+              print("VERDICT FAIL (unparseable)", e)
+          PY
+          cat probe.txt
+      - name: commit the result
+        if: always()
+        run: |
+          git config user.name "zad-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add probe.txt
+          git commit -m "probe: github models image+tool call [skip ci]" || true
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin probe/models || true
+            git push origin HEAD:probe/models && break
+            sleep 5
+          done
