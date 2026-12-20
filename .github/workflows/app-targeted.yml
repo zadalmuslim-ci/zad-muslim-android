@@ -46,7 +46,10 @@ jobs:
         env:
           ZAD_CORPUS: ${{ github.workspace }}/final_pack/zad_corpus.pack
         run: |
-          gradle :app:testDebugUnitTest --tests '*UserDataCoverageTest*' --tests '*BehaviorCoverageTest*' -PtestTimeoutMin=40 --no-daemon --continue || true
+          set +e
+          gradle :app:testDebugUnitTest --tests '*UserDataCoverageTest*' --tests '*BehaviorCoverageTest*' -PtestTimeoutMin=40 --no-daemon --continue > /tmp/g.log 2>&1
+          echo "GRADLE_RC=$?" 
+          tail -40 /tmp/g.log
       - name: Collect results
         if: always()
         run: |
@@ -71,6 +74,13 @@ jobs:
           out.close()
           print('rows', n)
           PY
+      - name: Keep the gradle log tail (always)
+        if: always()
+        run: |
+          mkdir -p ci-results
+          tail -c 30000 /tmp/g.log > ci-results/app-targeted.log || true
+          ls -l ci-results
+
       - name: Commit results into the branch
         if: always()
         run: |
