@@ -1,0 +1,103 @@
+name: spell-audit
+
+# Runs the spell audit chain for a content branch on a GitHub runner (no 120s tool ceiling):
+#   audit --jobs 4  ->  pin --write  ->  gate  ->  the six content gates in one snapshot.
+# `pin --write` refuses to write while a single spelling error remains, so its success is
+# itself the proof the texts are clean — it does not touch the gate.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'branch or SHA to audit'
+        required: true
+        default: 'mutammim/state'
+
+permissions:
+  contents: write
+
+jobs:
+  spell:
+    name: "spell audit at ${{ inputs.ref }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Resolve commit
+        run: |
+          short=$(git rev-parse --short HEAD)
+          echo "SHORT=$short" >> "$GITHUB_ENV"
+          echo "auditing ${{ inputs.ref }} at $(git rev-parse HEAD)"
+      - name: 1. spell_audit audit
+        run: |
+          set +e
+          python3 tools/spell_audit.py audit . --out /tmp/spell --jobs 4 > spell-audit.txt 2>&1
+          echo "rc=$?" >> spell-audit.txt
+          tail -30 spell-audit.txt
+      - name: 2. spell_audit pin --write
+        run: |
+          set +e
+          python3 tools/spell_audit.py pin . --write > spell-pin.txt 2>&1
+          echo "rc=$?" >> spell-pin.txt
+          tail -30 spell-pin.txt
+      - name: 3. spell_audit gate
+        run: |
+          set +e
+          python3 tools/spell_audit.py gate . > spell-gate.txt 2>&1
+          echo "rc=$?" >> spell-gate.txt
+          tail -30 spell-gate.txt
+      - name: 4. six content gates, one snapshot
+        run: |
+          set +e
+          python3 -c "import sys;sys.path.insert(0,'tools');import gates;d=dict((k,f) for k,n,f in gates.GATES);[print(k,'PASS' if d[k]('.')[0] else 'FAIL','|',str(d[k]('.')[1])[:160]) for k in ('G84','G107','G122','G123','G124','G137')]" > spell-gates6.txt 2>&1
+          echo "rc=$?" >> spell-gates6.txt
+          cat spell-gates6.txt
+      - name: summary
+        if: always()
+        run: |
+          {
+            echo "ref=${{ inputs.ref }} sha=$(git rev-parse --short HEAD)"
+            for f in spell-audit.txt spell-pin.txt spell-gate.txt spell-gates6.txt; do
+              echo "--- $f"; cat "$f" 2>/dev/null | tail -40
+            done
+          } > spell-summary.txt
+          cat spell-summary.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spell-${{ github.run_id }}
+          path: spell-*.txt
+
+  publish:
+    name: "commit spell outputs into audit/fixes-20261220"
+    needs: [spell]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: audit/fixes-20261220
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: spell-${{ github.run_id }}
+          path: /tmp/spell
+      - name: Commit
+        run: |
+          mkdir -p ci-results/spell
+          cp /tmp/spell/spell-*.txt ci-results/spell/ 2>/dev/null || true
+          ls -l ci-results/spell
+          git config user.name "zad-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add ci-results/spell
+          git commit -m "ci: spell audit output [skip ci]" || true
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin audit/fixes-20261220 || true
+            git push origin HEAD:audit/fixes-20261220 && break
+            sleep 5
+          done
