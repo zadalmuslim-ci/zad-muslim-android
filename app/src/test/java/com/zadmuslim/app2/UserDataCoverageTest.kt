@@ -16,6 +16,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * الشاشات اللي كانت في `BASE_UNCOVERED` بلا تست سلوك — **بيانات المستخدم** (١٩ شاشة).
@@ -28,6 +29,7 @@ import org.robolectric.annotation.Config
  * بيزرع صف/مفتاح الأول، وبعدين يتأكد إن الشاشة عرضته. «الشاشة فتحت» مش مقياس.
  */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [33])
 class UserDataCoverageTest {
     @get:Rule val rule = createComposeRule()
