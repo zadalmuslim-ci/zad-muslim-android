@@ -61,7 +61,7 @@ object DeedsStore {
  * القاعدة الحاكمة: **مفيش نص بيتشال قبل ما نسخة سليمة تبقى موجودة في مكانها الجديد.**
  */
 object DeedsMigration {
-    /** write = النص اللي يتكتب في الخزنة (null = مفيش كتابة) · clearPrefs = امسح الـprefs. */
+    /** write = النص اللي يتكتب في الخزنة (null = مفيش كتابة) · clearPrefs = احذف الـprefs. */
     data class Plan(val write: String?, val clearPrefs: Boolean)
 
     fun plan(encRaw: String?, prefsRaw: String?): Plan {

@@ -50,10 +50,10 @@ class IdeasBatchTest {
         rule.setContent { TawafCounterScreen() }
         repeat(3) { rule.onNodeWithTag("tawaf_tap").performClick() }
         rule.waitForIdle()
-        rule.onNodeWithTag("tawaf_out").assertTextContains("٤ من ٧", substring = true)
+        rule.onNodeWithTag("tawaf_out").assertTextContains("٤ من ٧", substring = true)  // ٣ ضغطات ⇒ الشوط الرابع
         repeat(5) { rule.onNodeWithTag("tawaf_reset").performClick() }
         rule.waitForIdle()
-        rule.onNodeWithTag("tawaf_out").assertTextContains("١ من ٧", substring = true)
+        rule.onNodeWithTag("tawaf_out").assertTextContains("١ من ٧", substring = true)  // التصفير يرجع للشوط الأول
     }
 
     @Test fun rakatCountsAndUndoes() {

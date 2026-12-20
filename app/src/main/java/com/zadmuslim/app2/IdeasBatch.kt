@@ -78,28 +78,30 @@ fun StreakScreen() {
 @Composable
 fun TawafCounterScreen() {
     val haptic = LocalHapticFeedback.current
-    var round by remember { mutableIntStateOf(0) }
-    var sai by remember { mutableIntStateOf(0) }
+    var steps by remember { mutableIntStateOf(0) }   // ٠..٧ طواف ثم ٨..١٤ سعي
+    val inTawaf = steps < 7
+    val round = if (inTawaf) steps % 7 else 7
+    val sai = if (inTawaf) 0 else (steps - 7).coerceAtMost(7)
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("tawaf_root")) {
         Text("عدّاد الطواف والسعي", style = MaterialTheme.typography.titleLarge)
-        Text("اضغط عند كل شوط — الاهتزاز بيأكد الضغطة، ومفيش صوت ولا صلاحية اهتزاز.",
-            style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("tawaf_rule"))
-        Row(Modifier.fillMaxWidth().padding(vertical = Pad.s8), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("الطواف: " + ar((round % 7 + 1).toString()) + " من ٧ · أكملت " + ar((round / 7).toString()) + " طوف",
-                Modifier.testTag("tawaf_out"))
-        }
+        Text(
+            "فعل واحد: اضغط عند كل شوط — بعد الشوط السابع بيدخل السعي لوحده. الاهتزاز بيأكد الضغطة بلا صلاحية.",
+            style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("tawaf_rule"),
+        )
+        Text(
+            if (inTawaf) "الطواف: " + ar((round + 1).toString()) + " من ٧" else "السعي: " + ar(sai.toString()) + " من ٧",
+            Modifier.padding(vertical = Pad.s8).testTag("tawaf_out"),
+        )
+        // **فعل بطل واحد** (راتشيت A4): الزرار بيعمل الخطوة اللي إحنا فيها، مش فعلين على الشاشة.
         ZadTextButton({
-            round++
+            if (steps < 14) steps++
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-        }, Modifier.testTag("tawaf_tap")) { Text("شوط") }
-        Row(Modifier.fillMaxWidth().padding(vertical = Pad.s8)) {
-            Text("السعي: " + ar((sai % 7).toString()) + " من ٧", Modifier.testTag("sai_out"))
+        }, Modifier.testTag("tawaf_tap")) { Text(if (inTawaf) "شوط طوف" else "شوط سعي") }
+        if (steps > 0) {
+            ZadTextButton({ steps = 0 }, Modifier.testTag("tawaf_reset")) { Text("تصفير") }
         }
-        ZadTextButton({
-            if (sai < 7) sai++
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-        }, Modifier.testTag("sai_tap")) { Text("شوط سعي") }
-        ZadTextButton({ round = 0; sai = 0 }, Modifier.testTag("tawaf_reset")) { Text("تصفير") }
+        Text("خلصت الطواف والسعي؟ ارجع من زرار الرجوع فوق.", style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.testTag("tawaf_exit"))
     }
 }
 
