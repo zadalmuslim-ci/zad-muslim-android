@@ -1409,6 +1409,11 @@ e7d06fdfce83c74f9809f1ef23e3103e39059d62b18649eaa264de83fe6ea778  ./app/src/main
 d8a364304e7e017336bb084af8b3615a8cc4e9d9d490c0298b6bf4295f7c9b4c  ./app/src/main/assets/world_z0_3.js
 be109f1cf053ad7827be0c6c39f9c2a43ba1eafd50cd5e4837d306bc9b447a89  ./app/src/main/assets/world_z4_6.js
 153e42da6f93521001b6e984bd8d1c6b3656c536c8610efe92154d11644c6965  ./app/src/main/assets/world_z7_9.js
+3ce7fbdad4710faa060e9eeb0f79f7510236bc840384e954d5ca492c916c3c35  ./app/src/main/java/com/zad/mawarith/Engine.kt
+2b13d7233b9c072e743829dcdc9881ba1686d575f7dc282494ac4b84b74cbbaa  ./app/src/main/java/com/zad/mawarith/Layers.kt
+4b01b79a6cc517aa9fbaa935093e8ebef2e8466ca3b51eed412470adc1607786  ./app/src/main/java/com/zad/mawarith/MawarithScreens.kt
+594e59daaf01156f0c428ecb1b214727c1e92eae320431e37b0a6d4695c41bd1  ./app/src/main/java/com/zad/mawarith/Model.kt
+9a3d927b037964eedc5b54b14cd5bcdd3fdddab458ab74c8de463de9772003e8  ./app/src/main/java/com/zad/mawarith/Sources.kt
 b12533079ab07a3ceaf2909f180e13d356659df04dc1d7a9ece3defc66b24029  ./app/src/main/java/com/zadmuslim/app2/AboutApp.kt
 301a888eb307b6c7536256f34472586ec3c66e5cb78edaea0791c2caa4c291c9  ./app/src/main/java/com/zadmuslim/app2/AboutPermissions.kt
 ce86ccb7974766402ebc94c8dde20a17d7efb69c755198ad96e0468c025897ed  ./app/src/main/java/com/zadmuslim/app2/AdhanPrefs.kt
@@ -1554,6 +1559,7 @@ b147eda998babf0bfe7586b2086c9ac6d8a6430693f551e7038e98fa0ecbd693  ./app/src/main
 8ea470151ce176a88435b9efa55e50293e7cbdbff895bb042120c6bca36cbb69  ./app/src/main/java/com/zadmuslim/app2/Markers.kt
 ae90817df5326620e20e5b8b52ded575ecf6645518d2e962df9b8720a1e5e733  ./app/src/main/java/com/zadmuslim/app2/Masjid.kt
 7e562fcf38fc523192b78086c1e99d8d766e955e14c51c557f7d3a55209ab48f  ./app/src/main/java/com/zadmuslim/app2/MasjidScreen.kt
+3719646e4e35c2be9958371b134bdccc8e1def7bc84df415b593bcd1c0b35b03  ./app/src/main/java/com/zadmuslim/app2/MawarithUi.kt
 d998178439fa9998aa48377490d8130fe65ee0d6bcce77bbc4c5f4e1c8bf7ab3  ./app/src/main/java/com/zadmuslim/app2/MonthChallenge.kt
 e490d8db79d2b5b687a2e6aa175aaeb927e417328352b0892d9a3159fd3b8700  ./app/src/main/java/com/zadmuslim/app2/MonthChallengeScreen.kt
 2b56e1a14687d8846b6c014cb08ab6e27ef5c749322a369495c9a443940a8a0e  ./app/src/main/java/com/zadmuslim/app2/MonthGrid.kt
@@ -1685,7 +1691,7 @@ fe2946211bec252e89a0ccd2c2fa0fab2973560fa87ec38e2ecddc1122d46abd  ./app/src/main
 0d838f536ff9766e3d41ab841b5ba28842240341f03e67067ea84976bca85b2b  ./app/src/main/java/com/zadmuslim/app2/UdNeedsSource.kt
 a361fcf907ff927ce1edee0d792ad324bdfbde76901c50a145f02e73173c94e3  ./app/src/main/java/com/zadmuslim/app2/UdSummary.kt
 b289798f9d73ab76dfa3696f1b676c5faccfa33f944f5d77eb9bdb4f453e3be9  ./app/src/main/java/com/zadmuslim/app2/UiUnits.kt
-40548a3870314a91e733178c0b59062e0bf4298bd3da90d2eba82013f3763489  ./app/src/main/java/com/zadmuslim/app2/UnifiedSearchScreen.kt
+735460a220d4aff448f36fd19311fee61e79c9b6c42c1ec7a83bf01970bc285e  ./app/src/main/java/com/zadmuslim/app2/UnifiedSearchScreen.kt
 c06d13e70c435b3780bcbe53aad1e8481f0d3696e6f96c39ac51c2994db0675f  ./app/src/main/java/com/zadmuslim/app2/UserData.kt
 729babff9d236a59a66fa51035d39617cf0d1cb73ec271f0c8a7fda8f19cfca4  ./app/src/main/java/com/zadmuslim/app2/UserDataDigest.kt
 a1570fbc8834427cca3863bd03b20cbd41288ba00be75bdbdb90f57b4ca1be1b  ./app/src/main/java/com/zadmuslim/app2/UserDataScreens.kt
@@ -2000,6 +2006,8 @@ a7fa74fdf361fbe397c55054589074895fe0cd17b8eba2279c3082ea5186a403  ./app/src/main
 aa69dee11d5211a70d6965116be8f6b547e0b6e4b268cefb202f27bfbc3c7b1e  ./app/src/main/res/xml/widget_ramadan_info.xml
 e1d268cd9f0e9e0dedcef493c3adb2692e7389158eed042862e156a6623c9b5b  ./app/src/main/res/xml/widget_zad_info.xml
 58cf3183dc7e634ed3365dbd46e2ad4524b236d1615bdfdc4addf259af97c24b  ./app/src/main/res/xml/zad_share_paths.xml
+bf58eeac035af177ea552feaf73960eae1d5cbe4f8fea55c5b753c0bd9ad068c  ./app/src/test/java/com/zad/mawarith/Cases.kt
+b95829f79cfa40dc9e87f23452671bec68fefa1969b861f3f3c439892f22a4f3  ./app/src/test/java/com/zad/mawarith/MawarithCasesTest.kt
 c140018d2bf0bb19879cf5ef790c5472a620015fa9c5e47dbc45b3bde7b2893e  ./app/src/test/java/com/zadmuslim/app2/AboutAppTest.kt
 8eacebb849df46e78f254ffc53e3dc7b6276277ed57f301f21105b2a5162db6f  ./app/src/test/java/com/zadmuslim/app2/AdhanChannelUsageTest.kt
 80d61a3a1ff94f0a9b14911d2625c0249e9870df78d10483895f41eee02018d1  ./app/src/test/java/com/zadmuslim/app2/AdhanIntegrityTest.kt

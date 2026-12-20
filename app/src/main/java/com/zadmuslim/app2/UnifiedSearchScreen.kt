@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import com.zad.search.LexicalSearch
 import zadcore.search.SearchHit
 import zadcore.search.SearchResult
 import zadcore.search.Snippet
@@ -68,6 +70,17 @@ fun UnifiedSearchScreen() {
         // 2026-12-13: الفهرس خرج من الـAPK — مفيش نص بنستناه، فالحلقة اللي كانت بتدوّر ١٥ ثانية اتشالت.
         val js = Assets.oiIndexOrStart()
         withContext(Dispatchers.IO) { CorpusSearchIndex.ensure(Oi.load(Assets.oi), js) }
+    }
+
+    // 2026-12-20: الطبقة اللفظية فوق البحث القديم — الفهرس بيتبني مرة واحدة (`LexicalLayer.ensure`).
+    // لو رجّعت نتايج تتعرض، ولو رجّعت صفر البحث القديم بيفضل زي ما هو.
+    val lexCtx = androidx.compose.ui.platform.LocalContext.current
+    var lexHits by remember { mutableStateOf<List<LexicalSearch.Hit>>(emptyList()) }
+    var lexReady by remember { mutableStateOf(false) }
+    var lexFault by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        lexReady = withContext(Dispatchers.IO) { LexicalLayer.ensure(lexCtx) }
+        if (!lexReady) lexFault = LexicalLayer.faultReason()
     }
 
     // بحث الكتب
@@ -103,6 +116,11 @@ fun UnifiedSearchScreen() {
         corpusFault = CorpusSearchIndex.lastQueryFault ?: threw?.let { it.javaClass.simpleName + (it.message?.let { m -> ": " + m.take(80) } ?: "") }
         corpusBusy = false
     }
+    LaunchedEffect(q, tab, lexReady) {
+        if (!lexReady || tab != 0 || q.trim().length < 2) { lexHits = emptyList(); return@LaunchedEffect }
+        lexHits = withContext(Dispatchers.IO) { LexicalLayer.search(q) }
+    }
+
     // نص الفصل بيتقرأ من الحزمة على خيط خلفي وقت فتح الموضع بس (فك ضغط جزء مش شغل الـmain).
     LaunchedEffect(open) {
         val h = open
@@ -177,6 +195,39 @@ fun UnifiedSearchScreen() {
             )
         }
         if (tab == 0) {
+            // الطبقة اللفظية: أقرب العناوين لكلام المستخدم (عامية → فصحى + تصحيح إملائي).
+            if (lexHits.isNotEmpty()) {
+                item(key = "lexh") {
+                    Text(
+                        "بحث لفظي — أقرب العناوين لكلامك:",
+                        color = p.inkMuted,
+                        fontSize = spx(ScreenTokens.SEARCH_LABEL_SP),
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(2)))
+                            .testTag("unified_lexical"),
+                    )
+                }
+                itemsIndexed(lexHits) { i, h ->
+                    Text(
+                        "• " + h.title.text + (if (h.title.book.isNotBlank()) " — " + h.title.book else ""),
+                        color = p.ink,
+                        fontSize = spx(ScreenTokens.SEARCH_LABEL_SP),
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(1)))
+                            .testTag("unified_lex_row_$i"),
+                    )
+                }
+            }
+            if (lexFault != null) {
+                item(key = "lexf") {
+                    Text(
+                        "الطبقة اللفظية مش شغالة: " + lexFault,
+                        color = p.inkMuted,
+                        fontSize = spx(ScreenTokens.SEARCH_LABEL_SP),
+                        modifier = Modifier.fillMaxWidth().testTag("unified_lex_fault"),
+                    )
+                }
+            }
             item(key = "cstatus") { CorpusStatus(q, corpusBusy, corpusResult, corpusFault, indexState, p) }
             // سؤال عددي: الكتب بتحكي مش بتعدّ — تتقال بدل نتيجة رقمية مضلّلة.
             if (q.trim().length >= 2 && CorpusSearchIndex.isCountQuestion(q)) {
