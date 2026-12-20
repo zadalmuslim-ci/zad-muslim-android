@@ -134,14 +134,18 @@ class ContentCycleSuite {
     // ───── تحميل وتحليل ─────
     /** يجرّب الاسم كما هو، ثم تحت vol/، ثم تحت data/ (سواء كانت الأصول مجلدة أو مفكوكة من الباك). */
     private fun readAsset(name: String): String {
-        for (cand in listOf(name, "vol/$name", "data/$name")) {
+        // 2026-12-21: `assetPathOf` بيحط `vol/` قدام كل مسار، وبعض ملفات الكتالوج (riyad.js) ساكنة
+        // في جذر assets مش تحت vol/ — فكانت بتتحسب «missing» وهي موجودة.
+        for (cand in listOf(name, "vol/$name", "data/$name", name.removePrefix("vol/"))) {
             val f = File(assetsDir, cand)
             if (f.isFile) return f.readText(Charsets.UTF_8)
         }
         throw java.io.FileNotFoundException(File(assetsDir, name).path)
     }
 
-    private val assign = Regex("DB\\.[A-Za-z_][A-Za-z0-9_.]*(\\[[0-9]+\\])?\\s*=")
+    // 2026-12-21: ملفات `DB.dp["rijal_taqrib_1"]=` بمفتاح **نصي** كانت مش داخلة التحليل خالص،
+    // فـ11 ملفًا في الكتالوج كانوا بيتقرأوا «unparsed» وهم موجودين وسليمين. النمط بقى يقبل المفتاح النصي.
+    private val assign = Regex("DB\\.[A-Za-z_][A-Za-z0-9_.]*(\\[[0-9]+\\]|\\[\"[^\"]+\"\\])?\\s*=")
 
     /** يرجّع خريطة: اسم المسار (بعد DB.) → القيمة المحللة. */
     private fun parseAssignments(text: String): Map<String, Any?> {
