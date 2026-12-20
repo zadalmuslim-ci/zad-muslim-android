@@ -608,7 +608,8 @@ fun Prayer() {
                     V2Type(names.first { it.first == nk }.second, V2.Role.H2, v.gold, modifier = Modifier.alignByBaseline())
                     Spacer(Modifier.width(v2space(1)))
                     V2Type(
-                        rows.first { it.first == nk }.third,
+                        // ٣٠sp: أرقام لاتينية (وقت الصلاة البطل).
+                        Digits.at(rows.first { it.first == nk }.third, V2.Role.DISPLAY.size),
                         V2.Role.DISPLAY, v.ink,
                         modifier = Modifier.alignByBaseline(),
                         tag = "prayer_next_time",
@@ -750,7 +751,8 @@ object Data { val ready = androidx.compose.runtime.mutableStateOf(false); val lo
 fun HijriScreen() {
     val t = AppClock.hijriToday()
     val line = HijriLabel.of(Data.hijOrNull(), t.year, t.monthValue, t.dayOfMonth)
-    Column(Modifier.fillMaxSize().padding(Pad.s16)) { Text(line, style = MaterialTheme.typography.headlineMedium) }
+    // ٢٨sp: فوق ٢٤، فأرقام لاتينية (التاريخ الهجري فيه يوم وشهر وسنة).
+    Column(Modifier.fillMaxSize().padding(Pad.s16)) { Text(Digits.at(line, MaterialTheme.typography.headlineMedium.fontSize.value), style = MaterialTheme.typography.headlineMedium) }
 }
 
 

@@ -81,6 +81,14 @@ jobs:
         run: python3 tools/gate_ktsrc_use.py .
       - name: Every book has a display name
         run: python3 tools/gate_names_cover.py .
+      # 2026-12-20: نظام التصميم — سبعة توكنز ومصدر واحد. البوابة بتقيس إن كل صف سمة بيعلن السبعة
+      # بس، وإن الاشتقاق (حد/حبر ثانوي/ذهبي) في ThemeTokens.kt وحده، وإن الذهبي ≥٤٫٥:١ على أرضية
+      # كل سمة (البند اللي كان بيخلي الذهبي غير مقروء في الوضع الفاتح)، وإن أي رقم فوق ٢٤sp ملفوف
+      # في Digits.at. الكاناري بيفشل لو البوابة نفسها ضعفت.
+      - name: Design system — seven tokens, one source
+        run: |
+          python3 tools/gate_tokens7.py .
+          python3 tools/gate_tokens7.py --selftest
       - name: Upload the gate log
         if: always()
         uses: actions/upload-artifact@v4

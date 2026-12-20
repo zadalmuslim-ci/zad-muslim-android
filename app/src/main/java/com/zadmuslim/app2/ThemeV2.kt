@@ -133,7 +133,10 @@ object V2 {
             val accent = hex(t.accent)
             // اللكنة بتبقى الذهبي بتاع v2 بس لو عدّت ٤٫٥:١ على أغمق أرضية في السمة.
             val ground = if (luminance(bottom) < luminance(top)) bottom else top
-            val gold = if (contrast(accent, ground) >= Rules.CONTRAST_INK) accent else Color(goldHex)
+            // 2026-12-20: وإلا، الذهبي من **التوكن** ([ThemeTokens.goldOf]) — درجة الوضع (غامق/فاتح) مقيسة
+            // على أرضية السمة نفسها — مش من لوحة v2 الثابتة اللي كانت بتدي درجة الليل على ورق النهار.
+            val gold = if (contrast(accent, ground) >= Rules.CONTRAST_INK) accent
+            else Color(hex(ThemeTokens.goldOf(hexOf(ground), t.mode == "dark")))
             // أطقم الحبر كانت بتتاخت من نص الوضع (`t.mode`) — وسمة مكتوب عليها "light" وخلفيتها خضراء
             // غامقة كانت بتاخد حبر النهار الغامق على أرضية غامقة: مقيس بالبكسل على شاشة التشغيل التلقائي
             // ‏١٫٢٣:١ لعناوين المجموعات. القرار بقى بالقياس: نختار الطقم على سطوع الأرضية الفعلي،
@@ -368,6 +371,9 @@ object V2 {
         fun ch(v: Float): Long = (v.coerceIn(0f, 1f) * 255f + 0.5f).toLong().coerceIn(0L, 255L)
         return 0xFF000000L or (ch(c.red) shl 16) or (ch(c.green) shl 8) or ch(c.blue)
     }
+
+    /** Color → «#RRGGBB»: التوكنز بتتكلم hex، واللوحة المشتقة مرسومة بـ[Color]. */
+    fun hexOf(c: Color): String = "#%06X".format(argb(c) and 0xFFFFFFL)
 
     /** `#RRGGBB` → Color بلا أي API أندرويد (الملف ده بيترندر على JVM كمان). */
     fun hex(s: String): Color {

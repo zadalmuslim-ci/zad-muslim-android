@@ -81,14 +81,21 @@ object SkinC {
      */
     fun pal(dark: Boolean): Pal = fromTheme(Theme22Material.active())
 
-    fun fromTheme(t: Themes22.Theme22): Pal = Pal(
-        paper = hex(t.bgTop), paperEdge = hex(t.bgBottom),
-        ink = hex(Themes22.inkOn(t.text, t.background, 4.5)),
-        inkSoft = hex(Themes22.inkOn(t.text, t.background, 3.0)),
-        gold = hex(Themes22.inkOn(t.primary, t.background, 3.0)),
-        goldSoft = hex(t.accent), lapis = hex(t.blob),
-        bg = hex(t.background), surface = hex(t.surface),
-    )
+    fun fromTheme(t: Themes22.Theme22): Pal {
+        // 2026-12-20: اللوحة بقت من **الأدوار السبعة** ([ThemeTokens.roles]) بدل ما تعيد الاشتقاق بحسابها.
+        // اللي اتغيّر بالعين: `gold` كان بياخد حد **٣٫٠:١** (حد الرقم الكبير)، وبيترسم نص تسمية ١٢sp في
+        // `HajjGuideUi` و`AdhanSettingsUi`. تلات سمات فاتحة (ليمون ٣٫٠١ · ربيع ٣٫٣٩ · يشم ٣٫٥١) كانت
+        // بتطلع لكنتها على ٣:١ — وده الذهبي اللي كان «غير مقروء على خلفية فاتحة». دلوقتي ٤٫٥:١.
+        val r = ThemeTokens.roles(t)
+        return Pal(
+            paper = hex(r.bg.top), paperEdge = hex(r.bg.bottom),
+            ink = hex(ThemeTokens.inkOf(r.text, r.bg.flat, ThemeTokens.FLOOR_TEXT)),
+            inkSoft = hex(r.muted),
+            gold = hex(r.accentInk),
+            goldSoft = hex(r.accentSoft), lapis = hex(t.blob),
+            bg = hex(r.bg.flat), surface = hex(r.surface),
+        )
+    }
 
     private fun hex(h: String): Color = Color(android.graphics.Color.parseColor(h))
 
@@ -225,9 +232,11 @@ object SkinC {
             .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
     }
 
-    fun num(n: Int): String = n.toString().map {
-        if (it in '0'..'9') "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"[it - '0'] else it
-    }.joinToString("")
+    /** الأرقام في (ج): تعريف واحد للتحويل — نفس [Digits]، فمفيش نسخة تانية من الجدول. */
+    fun num(n: Int): String = Digits.at(n, DesignTokens.TYPE_A[0])
+
+    /** رقم بمقاس الدور اللي بيترسم بيه: فوق ٢٤sp لاتيني، وإلا عربي-هندي. */
+    fun num(n: Int, role: Role): String = Digits.at(n, sizeSp(role))
 
     // ============================== مكوّنات مشتركة ==============================
 
@@ -355,7 +364,8 @@ object SkinC {
             Spacer(Modifier.height(S.g20))
             // البطل: الصلاة القادمة — رقم كبير ومعه اسمه، مش بلاطة وسط بلاطات.
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(nextTime, style = style(Role.DISPLAY, p.ink, fonts), maxLines = 1)
+                // الرقم البطل ٣٤sp: فوق ٢٤، فأرقام لاتينية (الصفر العربي بيتقرى نقطة عند الحجم ده).
+                Text(Digits.at(nextTime, sizeSp(Role.DISPLAY)), style = style(Role.DISPLAY, p.ink, fonts), maxLines = 1)
                 Spacer(Modifier.width(S.g12))
                 Column(Modifier.padding(bottom = S.g6)) {
                     Text(nextLabel, style = style(Role.CAPTION, p.inkSoft, fonts), maxLines = 1)

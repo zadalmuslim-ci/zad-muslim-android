@@ -24,24 +24,34 @@ object Theme22Material {
             ?: Themes22.byName(Themes22.Chosen.name)
             ?: Themes22.SPEC[0]
 
+    /**
+     * 2026-12-20: المخطط بقى من **الأدوار السبعة** ([ThemeTokens.roles]) مش من الألوان الخام.
+     *
+     * الفرق مش تجميلي: قبل كده `onSurfaceVariant` كان بياخد نص السمة زي `onSurface` بالظبط، و`outline`
+     * مكانش متحدد خالص، فـMaterial كان بيرسم حدوده بلونه الافتراضي (رمادي من مكتبته) وسط نظام ملوّن.
+     * دلوقتي الحبر الثانوي والحد بييجوا من نفس التوكنز اللي الشاشات بتقرا منها.
+     */
     fun scheme(t: Themes22.Theme22): ColorScheme {
-        val primary = hex(t.primary)
-        val accent = hex(t.accent)
-        val background = hex(t.background)
-        val surface = hex(t.surface)
-        val onSurface = hex(t.text)
-        return if (t.mode == "dark") darkColorScheme(
+        val r = ThemeTokens.roles(t)
+        val primary = hex(r.accent)
+        val accentSoft = hex(r.accentSoft)
+        val background = hex(r.bg.flat)
+        val surface = hex(r.surface)
+        val onSurface = hex(r.text)
+        return if (r.dark) darkColorScheme(
             primary = primary, onPrimary = hex(Themes22.onPrimary(t)),
-            secondary = accent, onSecondary = onSurface,
+            secondary = accentSoft, onSecondary = onSurface,
             background = background, onBackground = onSurface,
             surface = surface, onSurface = onSurface,
-            surfaceVariant = hex(t.bgBottom), onSurfaceVariant = onSurface,
+            surfaceVariant = hex(r.bg.bottom), onSurfaceVariant = hex(r.muted),
+            outline = hex(r.line),
         ) else lightColorScheme(
             primary = primary, onPrimary = hex(Themes22.onPrimary(t)),
-            secondary = accent, onSecondary = onSurface,
+            secondary = accentSoft, onSecondary = onSurface,
             background = background, onBackground = onSurface,
             surface = surface, onSurface = onSurface,
-            surfaceVariant = hex(t.bgBottom), onSurfaceVariant = onSurface,
+            surfaceVariant = hex(r.bg.bottom), onSurfaceVariant = hex(r.muted),
+            outline = hex(r.line),
         )
     }
 

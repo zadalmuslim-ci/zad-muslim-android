@@ -59,7 +59,9 @@ fun TasbihCounterScreen() {
     var target by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize().padding(dpx(ZadIdentity.space(5))), verticalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(4)))) {
         Text("السبحة الإلكترونية", style = MaterialTheme.typography.headlineSmall)
-        Text(ar(count), style = MaterialTheme.typography.displayLarge, modifier = Modifier.testTag("tasbih_count"))
+        // 2026-12-20: العدّاد ٥٧sp — فوق ٢٤ بكسل، فأرقام لاتينية. الصفر العربي «٠» بيتقرى نقطة،
+        // فعدّاد التسبيح على صفر كان بيبان فاضي (صفر المحتوى مش صفر الرقم).
+        Text(Digits.at(count, MaterialTheme.typography.displayLarge.fontSize.value), style = MaterialTheme.typography.displayLarge, modifier = Modifier.testTag("tasbih_count"))
         Text(
             when {
                 target <= 0 -> "بلا هدف محدد"

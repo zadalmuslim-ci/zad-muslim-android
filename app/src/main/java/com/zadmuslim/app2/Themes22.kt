@@ -27,7 +27,25 @@ object Themes22 {
         val cardShape: String = "",
         val cardRadiusDp: Int = 16,
         val layout: String = "",
-    )
+    ) {
+        /**
+         * التوكن ٣ — **الحد**. مشتق من الحبر على أرضية السمة بنسبة [DesignTokens.DIVIDER_ALPHA]،
+         * فمفيش سمة بتختار حدها بالإيد، وأي تعديل على نسبة الحد بيتعمل مرة واحدة.
+         */
+        val line: String get() = ThemeTokens.lineOf(text, background)
+
+        /**
+         * التوكن ٥ — **الحبر الثانوي**. راجع [ThemeTokens.Roles7.muted]: بيرجع النص الأساسي النهاردة
+         * (نفس اللي SkinC كان بيعمله بحد ٣٫٠)، وتخفيفه قرار صاحب التطبيق مش قرار إصلاح.
+         */
+        val muted: String get() = ThemeTokens.mutedOf(text, background)
+
+        /**
+         * التوكن ٧ — **اللكنة الفاتحة**. لو السمة معلنة لكنة خفيفة ([accent] مختلفة عن [primary] — زي
+         * ذهبي «الحرم»)، دي هي؛ وإلا البلوب. الاتنين موجودين في الكتالوج، والدور واحد.
+         */
+        val accentSoft: String get() = if (accent != primary) accent else blob
+    }
 
     val ALL: List<Theme22> = listOf(
         Theme22("الزمرد", "#22774D", "#F5FAF7", "#E8F3ED"),

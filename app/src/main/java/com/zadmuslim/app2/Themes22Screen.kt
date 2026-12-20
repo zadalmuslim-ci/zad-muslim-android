@@ -32,6 +32,10 @@ fun Themes22Screen(tag: String = "themes22") {
             Column(Modifier.padding(dpx(ZadIdentity.space(4)))) {
                 Text("السمات", fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.TITLE)), modifier = Modifier.testTag("${tag}_head"))
                 Text("الحالية: ${Themes22.Chosen.name}", fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.LABEL)), modifier = Modifier.testTag("${tag}_now"))
+                // مواصفة التصميم (٢٢ سمة بخطوطها وأشكالها) + الكتالوج المعروض (٣٧). الرقمان مقروءان هنا
+                // عشان يبان الفرق لو أي واحد اتغيّر — مش تزيين.
+                Text("المواصفة ${Themes22.SPEC.size} · الكتالوج ${Themes37.all().size}",
+                    fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)), modifier = Modifier.testTag("${tag}_counts"))
             }
         }
         items(list.size, key = { "t" + list[it].name }) { i ->
@@ -53,7 +57,7 @@ fun Themes22Screen(tag: String = "themes22") {
             ) {
                 Row {
                     Text(t.name, color = hex(t.text), fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.BODY)), modifier = Modifier.testTag("${tag}_name_$i"))
-                    Text("  ·  ${sh.fontKey} · نصف قطر ${sh.radiusDp} · إطار ${sh.borderDp} · ${sh.buttonStyle} · ${t.mode}",
+                    Text("  ·  ${sh.fontKey} · نصف قطر ${sh.radiusDp} · إطار ${sh.borderDp} · ${sh.buttonStyle} · ${t.mode} · صبغة ${t.hueDeg}°",
                         color = hex(t.text), fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)), modifier = Modifier.testTag("${tag}_shape_$i"))
                 }
                 Row(Modifier.padding(top = dpx(ZadIdentity.space(2)))) {
@@ -61,10 +65,19 @@ fun Themes22Screen(tag: String = "themes22") {
                     Box(surface, shape, "${tag}_sw_s_$i")
                     Box(hex(t.accent), shape, "${tag}_sw_a_$i")
                     Box(hex(t.blob), shape, "${tag}_sw_b_$i")
+                    // 2026-12-20: التوكنين اللي كانوا بيتحسبوا جوّه كل مستهلك لوحده — الحد والحبر الثانوي.
+                    // بقوا توكنز مقروءة من السمة، والشاشة بتعرضهم زي باقي الخمسة.
+                    Box(hex(t.line), shape, "${tag}_sw_l_$i")
+                    Box(hex(t.muted), shape, "${tag}_sw_m_$i")
                     Text("  تباين " + ar("%.2f / %.2f / %.2f".format(
                         Themes22.ratioOnPrimary(t), Themes22.ratioOnBackground(t), Themes22.ratioOnSurface(t))),
                         color = hex(t.text), fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)), modifier = Modifier.testTag("${tag}_ct_$i"))
                 }
+                // سبعة توكنز، سطر واحد: الحد والحبر الثانوي واللكنة-كنص مقيسين على أرضية السمة.
+                Text("توكنز ٧ · حد " + ar("%.1f".format(Themes22.contrast(t.line, t.background))) +
+                    " · لكنة-نص " + ar("%.1f".format(Themes22.contrast(t.accentSoft, t.background))) +
+                    " · ذهبي " + ar("%.1f".format(Themes22.contrast(ThemeTokens.goldOf(t.background, t.mode == "dark"), t.background))),
+                    color = hex(t.text), fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)), modifier = Modifier.testTag("${tag}_tok_$i"))
                 // 2026-12-12: سطر `t.layout` **رجّع** بعد ما اتشال بالغلط. النص ده مش لافتة: 
                 // `HomeScreen.kt:98` بيمرّره على `HomeLayout.of(...)` اللي بيرسمه فعلًا،
                 // و`HomeLayoutTest` بيثبّت التخطيط المتوقّع لكل سمة بالاسم.
@@ -82,7 +95,9 @@ fun Themes22Screen(tag: String = "themes22") {
                         .border(if (sh.buttonStyle == "outlined") dpx(ZadIdentity.space(0)) else dpx(ZadIdentity.NO_BORDER_DP.toFloat()), primary, shape)
                         .padding(horizontal = dpx(ZadIdentity.space(4))),
                 ) {
-                    Text("زر السمة · ${t.buttonShape}", color = if (sh.buttonStyle == "outlined") primary else Color.White,
+                    // 2026-12-20: حبر الزرار من السمة نفسها ([Themes22.onPrimary]) مش أبيض ثابت.
+                    // على لكنة فاتحة (ملاكيت #65ECDA مثلًا) الأبيض ١٫٤:١ — يعني نص الزرار مش مقروء.
+                    Text("زر السمة · ${t.buttonShape}", color = if (sh.buttonStyle == "outlined") primary else hex(Themes22.onPrimary(t)),
                         fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.LABEL)), modifier = Modifier.testTag("${tag}_btn_$i"))
                 }
             }
