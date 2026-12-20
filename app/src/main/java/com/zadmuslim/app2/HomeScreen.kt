@@ -989,7 +989,9 @@ private fun dayStartMillis(ctx: android.content.Context): Long = Calendar.getIns
 /** الوقت «HH:MM» من اللحظة المحلية. */
 private fun clock(at: Long): String {
     val cal = Calendar.getInstance().apply { timeInMillis = at }
-    return "%02d:%02d".format(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
+    // 2026-12-20: الوقت كان بيطلع بأرقام لاتينية (16:22) جنب تاريخ عربي-هندي في نفس الشاشة.
+    // `ar()` هي نفس الدالة اللي باقي الشاشات بتستخدمها — صفر نظام جديد.
+    return ar("%02d:%02d".format(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE)))
 }
 
 /** التاريخ الهجري من الجدول المشحون؛ لو الجدول مش متحمّل السطر بيقول كده ومش بيفبرك تاريخ. */
