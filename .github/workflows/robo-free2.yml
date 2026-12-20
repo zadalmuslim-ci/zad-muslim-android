@@ -1,0 +1,127 @@
+name: robo-free2
+
+# The free stand-in for Firebase Test Lab's Robo test: a real emulator on a GitHub runner,
+# the shipped APK, an Arabic (ar-EG) locale, a monkey crawl, screenshots while it walks,
+# and the crash buffers. No Google project, no model, no key, no money.
+# API 34 is required: the app declares minSdk 33 (app/build.gradle.kts:454), so an API 30 AVD cannot install it.
+on:
+  push:
+    branches: [probe/models]
+    paths: ['.ci/run-robo2.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: the shipped APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p apk
+          gh release download deliver-20261213-13926a1-49084861564 --pattern 'zad-ship.apk' --dir apk --clobber
+          ls -l apk
+      - name: enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: crawl on the emulator (ar-EG)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -prop persist.sys.locale=ar-EG
+          script: |
+            set +e
+            mkdir -p out/shots
+            adb install -r -g apk/zad-ship.apk > out/install.txt 2>&1
+            tail -3 out/install.txt
+            adb shell settings put system system_locales ar-EG
+            adb shell pm list packages | grep -i zadmuslim >> out/packages.txt
+            adb shell monkey -p com.zadmuslim.app2 -c android.intent.category.LAUNCHER 1 > out/launch.txt 2>&1
+            sleep 15
+            ( for i in $(seq -w 1 60); do
+                adb exec-out screencap -p > "out/shots/$i.png" 2>/dev/null
+                adb shell dumpsys window 2>/dev/null | grep -E 'mCurrentFocus|mFocusedApp' >> out/focus.txt
+                sleep 5
+              done ) &
+            SHOT_PID=$!
+            adb shell monkey -p com.zadmuslim.app2 --throttle 400 --pct-syskeys 0 --pct-anyevent 5 -v 600 > out/monkey.txt 2>&1
+            wait $SHOT_PID
+            adb logcat -b crash -d > out/crash.txt 2>&1
+            adb logcat -d | grep -iE "FATAL EXCEPTION|ANR in|Force finishing" | tail -200 > out/fatal.txt
+            adb shell dumpsys activity activities | grep -E "ActivityRecord" > out/activities.txt
+            adb shell dumpsys dropbox --print 2>/dev/null | grep -iE "crash|anr" | head -100 > out/dropbox.txt
+            echo "--- monkey tail"; tail -12 out/monkey.txt
+      - name: what it saw
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import os, re, collections
+          focus = 'out/focus.txt'
+          names = []
+          if os.path.exists(focus):
+              for line in open(focus, encoding='utf-8', errors='replace'):
+                  m = re.search(r'(?:mCurrentFocus|mFocusedApp)=.*?([A-Za-z0-9_.]+/[A-Za-z0-9_.$]+)', line)
+                  if m: names.append(m.group(1))
+          counts = collections.Counter(names)
+          with open('screens.tsv', 'w', encoding='utf-8') as f:
+              f.write('screen\tframes\n')
+              for k, v in counts.most_common():
+                  f.write('%s\t%d\n' % (k, v))
+          shots = sorted(os.listdir('out/shots')) if os.path.isdir('out/shots') else []
+          big = [s for s in shots if os.path.getsize(os.path.join('out/shots', s)) > 20000]
+          crash = open('out/crash.txt', encoding='utf-8', errors='replace').read() if os.path.exists('out/crash.txt') else ''
+          fatal = open('out/fatal.txt', encoding='utf-8', errors='replace').read() if os.path.exists('out/fatal.txt') else ''
+          with open('coverage.txt', 'w', encoding='utf-8') as f:
+              f.write('distinct_screens\t%d\n' % len(counts))
+              f.write('screenshots\t%d\n' % len(shots))
+              f.write('screenshots_over_20k\t%d\n' % len(big))
+              f.write('crash_buffer_bytes\t%d\n' % len(crash))
+              f.write('fatal_lines\t%d\n' % len([l for l in fatal.splitlines() if l.strip()]))
+              f.write('\n--- screens ---\n')
+              for k, v in counts.most_common():
+                  f.write('%s\t%d\n' % (k, v))
+          print(open('coverage.txt', encoding='utf-8').read()[:2000])
+          PY
+          cp -r out/shots shots 2>/dev/null || true
+          ls shots 2>/dev/null | head -5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: robo-free-${{ github.run_id }}
+          path: |
+            coverage.txt
+            screens.tsv
+            out/crash.txt
+            out/fatal.txt
+            out/monkey.txt
+            out/activities.txt
+            shots/*.png
+      - name: commit the numbers
+        if: always()
+        run: |
+          git config user.name "zad-ci"
+          git config user.email "ci@users.noreply.github.com"
+          mkdir -p ci-results/robo
+          cp coverage.txt screens.tsv ci-results/robo/ 2>/dev/null || true
+          cp out/crash.txt out/fatal.txt out/monkey.txt ci-results/robo/ 2>/dev/null || true
+          git add ci-results/robo
+          git commit -m "robo-free: emulator crawl numbers [skip ci]" || true
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin probe/models || true
+            git push origin HEAD:probe/models && break
+            sleep 5
+          done
