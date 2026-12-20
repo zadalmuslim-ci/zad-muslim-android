@@ -47,17 +47,42 @@ jobs:
           test -f "$P" || { echo "::error::الباك مش موجود"; exit 1; }
           echo "ZAD_CORPUS=$P" >> "$GITHUB_ENV"
           ls -l "$P"
-      - name: build a debug APK from this branch
+      - name: the CI signing key (same one verify.yml uses)
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KS_B64:-}" ] || [ -z "${KS_PW:-}" ]; then
+            echo "::error::ZAD_KEYSTORE_B64 / ZAD_STORE_PASSWORD مش مضبوطين — مفيش بناء موقّع"; exit 1
+          fi
+          mkdir -p .ci/ci-key
+          KS="$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks"
+          printf '%s' "$KS_B64" | base64 -d > "$KS"
+          printf '%s' "$KS_PW" > .ci/ci-key/store.pw
+          chmod 600 "$KS" .ci/ci-key/store.pw
+          PIN="$(keytool -exportcert -keystore "$KS" -alias zad-ci -storepass "$KS_PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          {
+            echo "CI_CERT_SHA=$PIN"
+            echo "ZAD_STORE_FILE=$KS"
+            echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw"
+            echo "ZAD_CI_STORE_FILE=$KS"
+            echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw"
+          } >> "$GITHUB_ENV"
+          echo "CI_CERT_SHA=$PIN"
+      - name: build the release-like ciTest APK from this branch
         run: |
           set -o pipefail
           start=$SECONDS
           rc=0
-          gradle :app:assembleDebug -Pzad.embedCorpus=YES --no-daemon --stacktrace > build.log 2>&1 || rc=$?
+          gradle :app:assembleCiTest -x packageDebugUnitTestForUnitTest -x packageReleaseUnitTestForUnitTest \
+            -x :app:testDebugUnitTest -Pzad.embedCorpus=YES -Pzad.ciCertSha="$CI_CERT_SHA" \
+            --no-daemon --stacktrace > build.log 2>&1 || rc=$?
           echo "BUILD_RC=$rc BUILD_SECONDS=$((SECONDS-start))"
           tail -40 build.log
           echo "$rc" > build_rc.txt
-          ls -l app/build/outputs/apk/debug/ || true
-          cp app/build/outputs/apk/debug/*.apk apk-zad-debug.apk 2>/dev/null || true
+          ls -l app/build/outputs/apk/ciTest/ || true
+          cp app/build/outputs/apk/ciTest/*.apk apk-zad-debug.apk 2>/dev/null || true
       - name: commit the build log, then fail if the compile failed
         if: always()
         run: |
