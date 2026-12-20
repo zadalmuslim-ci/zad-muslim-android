@@ -1347,8 +1347,6 @@ object Integrity {
      * pinned here and not in FILES. The variant order is the one AssetSource and Guard.assetVariants also use.
      * Test integrityVolMatchesAssets walks src/main/assets/vol recursively and fails if this map and the tree disagree.
      */
-        val VOL_FILES: Map<String, Pair<String, Long>> = mapOf(
-    )
 
     /**
      * 2026-12-11 (V128): مجلدات الحديث المشحونة في `assets/data/` — بصمة بلا نسخ.
@@ -1362,8 +1360,6 @@ object Integrity {
      * وهو بيتقرا، صفر كتابة وصفر String، والنتيجة بتتخزّن في `AssetPins` لعمر العملية. `deepRepair` ما بيلمسهمش
      * لأن مفيش نسخة على القرص تتصلح.
      */
-    val HADITH_FILES: Map<String, Pair<String, Long>> = mapOf(
-    )
 
     /**
      * Names this tree pins but does not ship. The four sealed packs and keys.bin belong to the sealed corpus
