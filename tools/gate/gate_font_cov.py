@@ -93,7 +93,13 @@ def looks_binary(head):
     return 'nul' if b'\x00' in head else ''
 
 # Formatting characters have no glyph of their own and take the face of the character before them.
-SKIP_CPS = {0x200C, 0x200D, 0xFEFF, 0x00AD, 0x2066, 0x2067, 0x2068, 0x2069, 0x202A, 0x202B, 0x202C, 0x202D, 0x202E}
+# محارف مش بتترسم بوش من الخط: علامات ربط/اتجاه (زي ما AppFont.FORMAT بيستثنيها)،
+# ومعاها **فراغات التحكم** — التبويب والسطر الجديد والرجوع. السطر الجديد مش محرف ليه شكل:
+# التخطيط هو اللي بيكسره سطر، ومفيش خط في الدنيا عنده glyph ليه. اتلقط هنا من نص متعدد
+# الأسطر جوّا ZadWorldMap.kt (سطر ٢٢٥: `if (i < s.length && s[i] == '}') { i++; break }`
+# جوّا literal عربي)، وكان بيطلع FAIL وهمي على كل سمة.
+SKIP_CPS = {0x200C, 0x200D, 0xFEFF, 0x00AD, 0x2066, 0x2067, 0x2068, 0x2069, 0x202A, 0x202B, 0x202C, 0x202D, 0x202E,
+            0x0009, 0x000A, 0x000B, 0x000C, 0x000D, 0x0085, 0x2028, 0x2029}
 
 # Emoji are pictures, not text: no text font in this app carries them and none should. Android draws them from the
 # platform emoji font on every device. They are counted and listed, and they are not a text coverage failure.

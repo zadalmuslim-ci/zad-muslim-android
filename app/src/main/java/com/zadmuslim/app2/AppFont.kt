@@ -44,8 +44,10 @@ object AppFont {
         SANS("fonts/ReadexProVar.ttf", "fonts/ReadexProVar.ttf", true),
         SANS_COND("fonts/ReadexProVar.ttf", "fonts/ReadexProVar.ttf", true),
         QURAN("fonts/NotoNaskhArabicVar.ttf", "fonts/NotoNaskhArabicVar.ttf", true),
-        // الرموز اللي المحتوى بيستعملها ومالهاش غطاء في الخطين المتغيرين (أسهم · أشكال · فراغات):
-        // مجموعة مقتطعة من DejaVuSans، ٢٫٨ كيلو بدل ١٫٤ ميجا، ونفس اسم العائلة عشان سلسلة الاحتياط ما تتغيّرش.
+        // الرموز اللي المحتوى بيستعملها ومالهاش غطاء في الخطين المتغيرين (أسهم · أشكال · فراغات)،
+        // ومعاها ٨ حروف لاتينية موسّعة بعلامات (فيتنامية: ạ ả ẩ ệ ị ồ ờ ṭ) و≈ اللي المحتوى بيستعملهم
+        // ومفيش في الخطوط العربية غطاء لهم: مجموعة مقتطعة من DejaVuSans (٤٫٢ كيلو بدل ٧٤٠ كيلو)،
+        // ونفس اسم العائلة عشان سلسلة الاحتياط ما تتغيّرش. تبديل وقت العرض ممنوع هنا: دي حروف، مش علامات.
         LATIN("fonts/DejaVuSans-Subset.ttf", "fonts/DejaVuSans-Subset.ttf"),
         /** الهيروغليفي: سبع علامات أرقام بس، مقتطعة من Noto Sans Egyptian Hieroglyphs (OFL). مش في سلسلة الاحتياط. */
         HIERO("fonts/NotoSansEgyptianHieroglyphs-Subset.ttf", "fonts/NotoSansEgyptianHieroglyphs-Subset.ttf"),
