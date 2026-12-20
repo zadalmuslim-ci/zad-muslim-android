@@ -60,3 +60,5 @@ tools/gate/gate_sources_pin.py	ci	بوابة تثبيت الأصول
 tools/gate_cities.py	ci	بوابة المدن
 corpus/archive/	content	أرشيف المصادر الخام — مرجع التنقية، مش بيتشحن في الـAPK
 testdata/	content	مراجع التستات (manifest الحزمة)
+corpus/index/	content	قرار main 2026-12-20: فهرس الكوربس ملك وكيل المحتوى — ٢٧٤ ملف كانوا بلا مالك
+.pipeline_state/	ci	قرار main 2026-12-20: حالة خط البناء ملك خط البناء (CI)
