@@ -1,0 +1,85 @@
+name: spell-pin
+
+# تثبيت بوابة G84: تدقيق كامل ← تثبيت البصمات ← البوابة.
+# مفيش `|| true` في أي خطوة: تدقيق ناقص أو تثبيت مرفوض أو بوابة حمرا = الـjob يفشل.
+# البصمات بتطلع كأرتفاكت ومش بتتكتب على الفرع — الفرع بيتغيّر تحتنا.
+# التريجر: `.ci/run-pin.txt` بس (أو تشغيل يدوي). الملف ده متتعملش إلا لما المحتوى يثبت.
+
+on:
+  push:
+    branches: [audit/fixes-20261220]
+    paths: ['.ci/run-pin.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: audit/fixes-20261220
+
+      - name: ١ · تدقيق كامل للكوربس (بلا سقف زمني مصطنع)
+        run: |
+          set -o pipefail
+          rm -rf /tmp/spell && mkdir -p /tmp/spell
+          start=$SECONDS
+          python3 tools/spell_audit.py audit . --out /tmp/spell --jobs 4 2>&1 | tail -40
+          echo "AUDIT_SECONDS=$((SECONDS-start))"
+
+      - name: ٢ · الأرقام قبل التثبيت (من spell_summary.json)
+        if: always()
+        run: |
+          set -o pipefail
+          python3 - <<'PY'
+          import json, os, shutil
+          p = '/tmp/spell/spell_summary.json'
+          if not os.path.isfile(p):
+              raise SystemExit('::error::مفيش spell_summary.json — التدقيق ما خلصش: مفيش أرقام ومفيش تثبيت')
+          shutil.copy2(p, 'spell_summary.json')
+          d = json.load(open(p, encoding='utf-8'))
+          for k in ('units_total', 'units_audited', 'sections', 'words', 'fix_total',
+                    'fix_editable', 'fix_in_titles', 'fix_exempt_packs', 'review_total'):
+              print('%s=%s' % (k, d.get(k)))
+          print('::notice::SPELL fix_editable=%s review_total=%s units=%s/%s'
+                % (d.get('fix_editable'), d.get('review_total'),
+                   d.get('units_audited'), d.get('units_total')))
+          PY
+
+      - name: ٣ · التثبيت — بيرفض لو فيه خطأ إملائي باقي
+        run: python3 tools/spell_audit.py pin . --out /tmp/spell --write
+
+      - name: ٤ · بوابة G84 — لازم PASS، وأي حاجة تانية تفشل الـjob
+        run: |
+          set -o pipefail
+          python3 tools/spell_audit.py gate . 2>&1 | tee gate.txt
+          if ! grep -q '^PASS ' gate.txt; then
+            echo '::error::G84 مش PASS — التثبيت مش صالح، والـjob بيفشل'
+            python3 - <<'PY'
+          import json, os
+          p = 'spell_summary.json'
+          if os.path.isfile(p):
+              d = json.load(open(p, encoding='utf-8'))
+              print('fix_editable=%s fix_total=%s review_total=%s units_audited=%s/%s'
+                    % (d.get('fix_editable'), d.get('fix_total'), d.get('review_total'),
+                       d.get('units_audited'), d.get('units_total')))
+          else:
+              print('مفيش spell_summary.json — الأرقام مش متاحة')
+          PY
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spell-pin
+          path: |
+            tools/spell_pins.json
+            spell_summary.json
+            gate.txt
+          if-no-files-found: warn
+          retention-days: 14
