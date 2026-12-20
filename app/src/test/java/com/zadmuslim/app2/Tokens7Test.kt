@@ -71,6 +71,20 @@ class Tokens7Test {
         println("ACCENT-INK worst=%.2f at %s".format(worst, worstAt))
     }
 
+    /** الحبر الثانوي ثانوي فعلًا: أفتح من الأساسي، ومظبوط على ٤٫٥:١ في الـ٣٧. */
+    @Test fun mutedIsActuallySecondaryAndStillReadable() {
+        var worst = 99.0
+        var worstAt = ""
+        for (t in catalogue) {
+            val r = ThemeTokens.roles(t)
+            val ratio = Themes22.contrast(r.muted, r.bg.flat)
+            if (ratio < worst) { worst = ratio; worstAt = t.name }
+            assertTrue("الحبر الثانوي على «${t.name}» = %.2f:1".format(ratio), ratio >= ThemeTokens.FLOOR_TEXT)
+            assertTrue("الحبر الثانوي = الحبر الأساسي في «${t.name}»", r.muted != r.text)
+        }
+        println("MUTED worst=%.2f at %s".format(worst, worstAt))
+    }
+
     @Test fun everyInkOnItsGroundClearsTheBodyFloor() {
         val bad = catalogue.filter { Themes22.contrast(it.text, it.background) < 4.5 }.map { it.name }
         assertTrue("حبر تحت ٤٫٥ على أرضيته: $bad", bad.isEmpty())

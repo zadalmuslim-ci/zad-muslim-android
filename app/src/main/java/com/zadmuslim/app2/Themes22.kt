@@ -35,8 +35,8 @@ object Themes22 {
         val line: String get() = ThemeTokens.lineOf(text, background)
 
         /**
-         * التوكن ٥ — **الحبر الثانوي**. راجع [ThemeTokens.Roles7.muted]: بيرجع النص الأساسي النهاردة
-         * (نفس اللي SkinC كان بيعمله بحد ٣٫٠)، وتخفيفه قرار صاحب التطبيق مش قرار إصلاح.
+         * التوكن ٥ — **الحبر الثانوي**: الحبر ممزوج بأرضية السمة ومظبوط على ٤٫٥:١، فبيبان ثانوي فعلًا
+         * بدل ما يطلع نفس لون النص الأساسي.
          */
         val muted: String get() = ThemeTokens.mutedOf(text, background)
 

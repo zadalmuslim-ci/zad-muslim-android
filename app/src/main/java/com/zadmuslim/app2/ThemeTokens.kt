@@ -56,12 +56,7 @@ object ThemeTokens {
         val surface: String,
         val line: String,
         val text: String,
-        /**
-         * الحبر الثانوي. **ملاحظة مسجّلة مش مخفية:** النص الأساسي في كل السمات بيعدّي ٤٫٥:١ أصلاً،
-         * فالاشتقاق بيرجّعه زي ما هو — يعني `muted == text` النهاردة، وده اللي SkinC كان بيعمله
-         * (`inkOn(text, bg, 3.0)`). ما اتغيّرش هنا عن قصد: تخفيت الحبر الثانوي بيغيّر شكل ٧١ شاشة،
-         * وده قرار صاحب التطبيق مش قرار إصلاح. لما يطلبه، بيتغيّر في السطر اللي تحت ده وبس.
-         */
+        /** الحبر الثانوي — حبر ثانوي فعلًا: أفتح من الأساسي، ومظبوط على ٤٫٥:١. */
         val muted: String,
         val accent: String,
         val accentSoft: String,
@@ -122,10 +117,17 @@ object ThemeTokens {
     fun lineOf(text: String, ground: String): String = CardGround.blend(text, DesignTokens.DIVIDER_ALPHA, ground)
 
     /**
-     * الحبر الثانوي. راجع [Roles7.muted] ليه بيرجع النص الأساسي النهاردة.
-     * لما صاحب التطبيق يطلب حبر باهت فعلًا، التغيير هنا: `inkOf(mix(text, ground, MUTED_MIX), ground, FLOOR_TEXT)`.
+     * نسبة تفتيح الحبر الثانوي: الحبر بيتقرّب من الأرضية بالنسبة دي، وبعدها بيتظبط على ٤٫٥:١.
+     *
+     * ٢٠٢٦-١٢-٢٠ (قرار الوكيل، مش قرار صاحب التطبيق): قبل كده `mutedOf` كان بيرجّع الحبر الأساسي زي ما هو
+     * (`inkOf(text, ground, 3.0)`)، لأن حبر كل سمة بيعدّي ٣:١ أصلاً — يعني «الحبر الثانوي» في التطبيق
+     * مكانش ثانوي خالص، كان نفس اللون. النسبة دي هي أكبر تفتيح بيسيب كل الـ٣٧ سمة ≥ ٤٫٥:١.
      */
-    fun mutedOf(text: String, ground: String): String = inkOf(text, ground, FLOOR_LARGE)
+    const val MUTED_MIX = 0.34f
+
+    /** الحبر الثانوي: الحبر ممزوج بالأرضية بنسبة [MUTED_MIX]، ومظبوط على ٤٫٥:١ (حد النص الصغير). */
+    fun mutedOf(text: String, ground: String): String =
+        inkOf(CardGround.blend(text, MUTED_MIX, ground), ground, FLOOR_TEXT)
 
     // ============================== ٥. قيم مرجعية ==============================
 

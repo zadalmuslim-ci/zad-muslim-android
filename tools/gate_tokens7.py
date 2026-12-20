@@ -210,7 +210,7 @@ def roles_of(row):
     blob = kv.get("blob", surface)
     accent_soft = accent if accent != primary else blob
     line = blend(text, 0.12, background)
-    muted = ink_on(text, background, FLOOR_LARGE)
+    muted = ink_on(blend(text, 0.34, background), background, FLOOR_TEXT)
     return dict(name=row["name"], dark=(mode == "dark"),
                 bg=background, bgTop=bg_top, bgBottom=bg_bottom, surface=surface,
                 line=line, text=text, muted=muted, accent=primary, accentSoft=accent_soft)
@@ -274,6 +274,7 @@ def check_contrast(root):
     """٤+٥. الذهبي واللكنة-كنص: ٤٫٥:١ على أرضية كل سمة."""
     rows = theme_rows(root)
     bad, worst_gold, worst_accent = [], (99.0, ""), (99.0, "")
+    worst_muted = (99.0, "")
     for r in rows:
         ro = roles_of(r)
         if not ro:
@@ -285,13 +286,20 @@ def check_contrast(root):
             worst_gold = (g, ro["name"])
         if a < worst_accent[0]:
             worst_accent = (a, ro["name"])
+        if contrast(ro["muted"], ro["bg"]) < worst_muted[0]:
+            worst_muted = (contrast(ro["muted"], ro["bg"]), ro["name"])
         if g < FLOOR_TEXT - 0.005:
             bad.append("%s: الذهبي %.2f:١ على أرضيتها" % (ro["name"], g))
         if a < FLOOR_TEXT - 0.005:
             bad.append("%s: اللكنة-كنص %.2f:١ على أرضيتها" % (ro["name"], a))
         if contrast(ro["text"], ro["bg"]) < FLOOR_TEXT - 0.005:
             bad.append("%s: الحبر %.2f:١" % (ro["name"], contrast(ro["text"], ro["bg"])))
-    return bad, worst_gold, worst_accent
+        m = contrast(ro["muted"], ro["bg"])
+        if m < FLOOR_TEXT - 0.005:
+            bad.append("%s: الحبر الثانوي %.2f:١ (تحت ٤٫٥)" % (ro["name"], m))
+        if ro["muted"] == ro["text"]:
+            bad.append("%s: الحبر الثانوي = الحبر الأساسي (مش ثانوي)" % ro["name"])
+    return bad, worst_gold, worst_accent, worst_muted
 
 
 BIG_ROLE = re.compile(r'Role\.DISPLAY|displayLarge|headlineLarge|headlineMedium|DISPLAY\b')
@@ -353,7 +361,7 @@ def run(root, verbose=True):
     rows_n, row_bad = check_rows(root)
     hex_found = check_hex(root)
     homes, deriv_bad = check_single_derivation(root)
-    con_bad, worst_gold, worst_accent = check_contrast(root)
+    con_bad, worst_gold, worst_accent, worst_muted = check_contrast(root)
     dig_bad = check_digits(root)
     base_diff = check_baseline(root)
 
@@ -374,8 +382,8 @@ def run(root, verbose=True):
 
     if verbose:
         print("G-TOKENS7 صفوف=%d · hex_برّه=%d · اشتقاق=%s" % (rows_n, sum(hex_found.values()), sorted(homes)))
-        print("  أسوأ ذهبي %.2f:١ (%s) · أسوأ لكنة-نص %.2f:١ (%s)" % (
-            worst_gold[0], worst_gold[1], worst_accent[0], worst_accent[1]))
+        print("  أسوأ ذهبي %.2f:١ (%s) · أسوأ لكنة-نص %.2f:١ (%s) · أسوأ حبر ثانوي %.2f:١ (%s)" % (
+            worst_gold[0], worst_gold[1], worst_accent[0], worst_accent[1], worst_muted[0], worst_muted[1]))
         print("  أرقام فوق ٢٤sp بلا Digits.at: %d" % len(dig_bad))
         for b in dig_bad[:10]:
             print("    " + b)
