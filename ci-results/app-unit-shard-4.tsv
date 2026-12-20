@@ -1,0 +1,685 @@
+class	test	status	message
+com.zadmuslim.app2.AdhanSelfRepairTest	aCorruptFileFailsQuietlyAndTheNextVoiceIsUsed[33]	pass	
+com.zadmuslim.app2.AdhanSelfRepairTest	aCorruptFileFailsQuietlyAndTheNextVoiceIsUsed	pass	
+com.zadmuslim.app2.AdhanSelfRepairTest	aFileWithNoEntryIsReportedAsOrphanAndIgnored[33]	pass	
+com.zadmuslim.app2.AdhanSelfRepairTest	aFileWithNoEntryIsReportedAsOrphanAndIgnored	pass	
+com.zadmuslim.app2.AdhanSelfRepairTest	whenEveryVoiceIsBrokenItFallsBackToTheSystemSound[33]	pass	
+com.zadmuslim.app2.AdhanSelfRepairTest	whenEveryVoiceIsBrokenItFallsBackToTheSystemSound	pass	
+com.zadmuslim.app2.AdhanSelfRepairTest	duplicateKeysAndBrokenJsonAreHandledWithoutThrowing[33]	pass	
+com.zadmuslim.app2.AdhanSelfRepairTest	duplicateKeysAndBrokenJsonAreHandledWithoutThrowing	pass	
+com.zadmuslim.app2.AdhanSelfRepairTest	anEntryWithNoFileIsDroppedAndTheRestStillWorks[33]	pass	
+com.zadmuslim.app2.AdhanSelfRepairTest	anEntryWithNoFileIsDroppedAndTheRestStillWorks	pass	
+com.zadmuslim.app2.Adversarial20kTest	twentyThousandCycles	pass	
+com.zadmuslim.app2.Adversarial20kTest	nestingBombIsRefusedNotFatal	pass	
+com.zadmuslim.app2.AlarmSchedulerTest	grantedPathSchedulesExact[33]	pass	
+com.zadmuslim.app2.AlarmSchedulerTest	grantedPathSchedulesExact	pass	
+com.zadmuslim.app2.AlarmSchedulerTest	decisionLogicExactOnlyWithGrant[33]	pass	
+com.zadmuslim.app2.AlarmSchedulerTest	decisionLogicExactOnlyWithGrant	pass	
+com.zadmuslim.app2.AlarmSchedulerTest	ungrantedPathFallsBackToInexactWithoutCrash[33]	pass	
+com.zadmuslim.app2.AlarmSchedulerTest	ungrantedPathFallsBackToInexactWithoutCrash	pass	
+com.zadmuslim.app2.AppClockTest	labelReadsAsArabicText	pass	
+com.zadmuslim.app2.AppClockTest	dayCorrectionRangeIsTwoDaysEitherWay	pass	
+com.zadmuslim.app2.AppClockTest	shiftMovesTheInstantOnly	pass	
+com.zadmuslim.app2.AppClockTest	clockLabelIsTwentyFourHour	pass	
+com.zadmuslim.app2.AppClockTest	rangeIsThreeHoursAndClamps	pass	
+com.zadmuslim.app2.ArchiveFingerprintTest	soundManifestIsAccepted	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.ArchiveFingerprintTest	tamperedManifestIsRefused	fail	java.lang.AssertionError: input missing: /home/runner/work/zad-muslim-android/zad-muslim-android/final_pack/zad_corpus.manifest
+com.zadmuslim.app2.AskRealAssetsTest	everyRequiredSourceIsReadableOnTheShippedAssets	pass	
+com.zadmuslim.app2.AtomicIoRootTest	aTargetInsideTheRootIsWritten	pass	
+com.zadmuslim.app2.AtomicIoRootTest	aTargetOutsideTheRootIsRefused	pass	
+com.zadmuslim.app2.AtomicIoRootTest	aTraversalTargetIsRefused	pass	
+com.zadmuslim.app2.AtomicIoRootTest	withoutARootTheOldBehaviourStands	pass	
+com.zadmuslim.app2.AtomicIoTest	sourceHasNoDirectWrites	fail	java.lang.AssertionError: expected:<[]> but was:<[PerfJank.kt, MushafPack.kt, KeyGen.kt, ZsiIndex.kt]>
+com.zadmuslim.app2.AtomicIoTest	relativeNameWithNoParentIsWrittenInTheWorkingDirectory	pass	
+com.zadmuslim.app2.AtomicIoTest	refusesADirectoryTargetAndLeavesItIntact	pass	
+com.zadmuslim.app2.AtomicIoTest	sourceHasNoBannedApis	pass	
+com.zadmuslim.app2.AtomicIoTest	replacesExistingFile	pass	
+com.zadmuslim.app2.AtomicIoTest	leftoverTempDoesNotCorruptTarget	pass	
+com.zadmuslim.app2.AyahCardRenderTest	anImpossibleAyahFailsLoudly	pass	
+com.zadmuslim.app2.AyahCardRenderTest	aShortAyahAlsoRenders	pass	
+com.zadmuslim.app2.AyahCardRenderTest	renderRealCard	fail	java.lang.AssertionError: آخر حبر عند 2184 — النص مقطوع عند الفوتر 1930
+com.zadmuslim.app2.BackupFormatTest	emptyFileIsRejected	pass	
+com.zadmuslim.app2.BackupFormatTest	singleCharacterTamperIsCaught	pass	
+com.zadmuslim.app2.BackupFormatTest	passwordLayerRoundTripsAndRefusesWithoutIt	fail	java.lang.AssertionError: البنية زي ما هي
+com.zadmuslim.app2.BackupFormatTest	wrongChecksumLineIsCaught	pass	
+com.zadmuslim.app2.BackupFormatTest	olderVersionIsReadWithMigration	pass	
+com.zadmuslim.app2.BackupFormatTest	missingSectionIsRejectedEvenWithAGoodChecksum	fail	java.lang.AssertionError: لازم يقول القسم الناقص: الملف مش نسخة احتياطية مظبوطة — المحتوى اللي جواه مش بيتقرأ. مفيش أي حاجة اتغيّرت في بياناتك. (رقم الإصدار جوه المحتوى مش مطابق)
+com.zadmuslim.app2.BackupFormatTest	olderVersionWithACorruptHifzItemIsRejected	pass	
+com.zadmuslim.app2.BackupFormatTest	bookmarksOutsideTheRangeAreDroppedOnApply	pass	
+com.zadmuslim.app2.BackupFormatTest	exportIsDeterministic	pass	
+com.zadmuslim.app2.BackupFormatTest	newerVersionIsRejected	fail	java.lang.ClassCastException: class com.zadmuslim.app2.Backup$Outcome$Ok cannot be cast to class com.zadmuslim.app2.Backup$Outcome$Rejected (com.zadmuslim.app2.Backup$Outcome$Ok and com.zadmuslim.app2.Backup$Outcome$Rejected are in unnamed module of loader org.robolectric.internal.AndroidSandbox$Sdk
+com.zadmuslim.app2.BackupFormatTest	crlfAndBomAreTolerated	pass	
+com.zadmuslim.app2.BackupFormatTest	versionZeroIsRejectedWithItsOwnMessage	pass	
+com.zadmuslim.app2.BackupFormatTest	arabicTextOverByteCapIsRejected	pass	
+com.zadmuslim.app2.BackupFormatTest	jsonRoundTripsNumbersAndArabic	pass	
+com.zadmuslim.app2.BackupFormatTest	olderVersionWithoutASectionKeepsTheRest	pass	
+com.zadmuslim.app2.BackupFormatTest	duplicateKeyIsRejectedNotSilentlyOverwritten	pass	
+com.zadmuslim.app2.BackupFormatTest	fileCutRightAfterTheHeaderIsRejected	pass	
+com.zadmuslim.app2.BackupFormatTest	passwordFileTamperIsCaughtBeforeDecryption	pass	
+com.zadmuslim.app2.BackupFormatTest	truncatedFileIsRejected	pass	
+com.zadmuslim.app2.BackupFormatTest	arrayOverItemCapIsRejected	pass	
+com.zadmuslim.app2.BackupFormatTest	jsonParserRejectsJunk	pass	
+com.zadmuslim.app2.BackupFormatTest	exportThenImportGivesTheExactSameState	pass	
+com.zadmuslim.app2.BackupFormatTest	foreignFilesAreRejected	pass	
+com.zadmuslim.app2.BackupFormatTest	fileCarriesMagicVersionAndChecksum	fail	org.junit.ComparisonFailure: expected:<ZADMUSLIM-BACKUP [3]> but was:<ZADMUSLIM-BACKUP [4]>
+com.zadmuslim.app2.BackupFormatTest	readerNeverThrowsOnRandomInput	pass	
+com.zadmuslim.app2.BackupMergeTest	bookmarksAreCappedAtTheAppLimit	pass	
+com.zadmuslim.app2.BackupMergeTest	mergingAFileIntoItselfChangesNothing	pass	
+com.zadmuslim.app2.BackupMergeTest	mergingNullPlanAndNullPrayerIsSafe	pass	
+com.zadmuslim.app2.BackupMergeTest	memorizationNeverGoesBackwards	pass	
+com.zadmuslim.app2.BackupMergeTest	khatmaIsTakenWhenTheDeviceHasNoPlan	pass	
+com.zadmuslim.app2.BackupMergeTest	outOfRangeBookmarksAreIgnored	pass	
+com.zadmuslim.app2.BackupMergeTest	readerSettingsAreUnitedAndLocalWins	pass	
+com.zadmuslim.app2.BackupMergeTest	mergeNeverLosesAnythingLocal	pass	
+com.zadmuslim.app2.BackupMergeTest	khatmaPlanAdvancesOnlyWithinTheSameTarget	pass	
+com.zadmuslim.app2.BackupMergeTest	freshDeviceTakesEverythingFromTheFile	pass	
+com.zadmuslim.app2.BackupMergeTest	bookmarksAreUnitedNotReplaced	pass	
+com.zadmuslim.app2.BackupMergeTest	lastReadIsKeptUnlessTheDeviceHasNone	pass	
+com.zadmuslim.app2.BackupMergeTest	resumeKeepsTheFurtherPosition	pass	
+com.zadmuslim.app2.BackupMergeTest	memorizationKeepsTheCardReviewedLater	pass	
+com.zadmuslim.app2.BackupMergeTest	notesAreUnitedAndLocalWinsOnConflict	pass	
+com.zadmuslim.app2.BackupMergeTest	settingsKeepTheLocalChoiceButFillTheUntouchedOnes	pass	
+com.zadmuslim.app2.BackupMergeTest	prayerSettingsMergeFieldByField	pass	
+com.zadmuslim.app2.BatteryPlanTest	canaryCounterOverTheCapFailsTheCheck	pass	
+com.zadmuslim.app2.BatteryPlanTest	prayerPlanCountsEveryScheduledPrayer	pass	
+com.zadmuslim.app2.BatteryPlanTest	counterEqualsScheduledPrayers	pass	
+com.zadmuslim.app2.BatteryPlanTest	everyPrayerRowPointsAtArmAll	pass	
+com.zadmuslim.app2.BatteryPlanTest	prayerPlanIsFive	pass	
+com.zadmuslim.app2.BatteryPlanTest	canaryExactCounterIncludingFridayFails	pass	
+com.zadmuslim.app2.BatteryPlanTest	canaryCounterReadingOneFailsTheCheck	pass	
+com.zadmuslim.app2.BatteryPlanTest	exactWakesAreExactlyThePrayers	pass	
+com.zadmuslim.app2.BatteryPlanTest	capExactRejectsAnyNumberThatIsNotTheScheduledCount	pass	
+com.zadmuslim.app2.BatteryPlanTest	planStaysUnderTheCap	pass	
+com.zadmuslim.app2.BatteryPlanTest	realCounterPassesTheCheck	pass	
+com.zadmuslim.app2.BigClearRestartTest	bigclearSurvivesRestart[33]	pass	
+com.zadmuslim.app2.BigClearRestartTest	bigclearSurvivesRestart	pass	
+com.zadmuslim.app2.BiometricLockFailClosedTest	noStoredRequestMeansTheShippedDefault[33]	pass	
+com.zadmuslim.app2.BiometricLockFailClosedTest	noStoredRequestMeansTheShippedDefault	pass	
+com.zadmuslim.app2.BiometricLockFailClosedTest	aBlobCopiedFromAnotherPreferenceDoesNotOpenTheLock[33]	pass	
+com.zadmuslim.app2.BiometricLockFailClosedTest	aBlobCopiedFromAnotherPreferenceDoesNotOpenTheLock	pass	
+com.zadmuslim.app2.BiometricLockFailClosedTest	anUnreadableRequestKeepsTheReaderLocked[33]	pass	
+com.zadmuslim.app2.BiometricLockFailClosedTest	anUnreadableRequestKeepsTheReaderLocked	pass	
+com.zadmuslim.app2.BiometricLockFailClosedTest	aStoredOffStaysOff[33]	pass	
+com.zadmuslim.app2.BiometricLockFailClosedTest	aStoredOffStaysOff	pass	
+com.zadmuslim.app2.BiometricLockFailClosedTest	aStoredOnStaysOn[33]	pass	
+com.zadmuslim.app2.BiometricLockFailClosedTest	aStoredOnStaysOn	pass	
+com.zadmuslim.app2.BookLabelsMatchShippedNamesTest	everyReaderLabelIsTheNameInsideTheShippedFile	pass	
+com.zadmuslim.app2.BooksJoinHeadingsTest	emptyHeadingJoinsTheNextSectionAndKeepsItsText	pass	
+com.zadmuslim.app2.BooksJoinHeadingsTest	twoHeadingsInARowKeepBothTitlesAsOneHeadingWithSubheading	pass	
+com.zadmuslim.app2.BooksJoinHeadingsTest	sectionsWithTextAreUntouched	pass	
+com.zadmuslim.app2.BooksJoinHeadingsTest	noEmptySectionSurvivesWhenABodyFollows	pass	
+com.zadmuslim.app2.BooksJoinHeadingsTest	trailingHeadingsAreKeptNotDeleted	pass	
+com.zadmuslim.app2.BooksPack20261206Test	fortyEntriesMatchTheManifest	skip	
+com.zadmuslim.app2.BooksPack20261206Test	aFlippedByteInTheIndexIsRefused	skip	
+com.zadmuslim.app2.BooksPack20261206Test	aFlippedByteInsideAChunkIsRefused	skip	
+com.zadmuslim.app2.BootCounterTest	corruptPrimaryFallsBackToBackup	pass	
+com.zadmuslim.app2.BootCounterTest	retryButtonThenSuccessfulBootLeavesSafeMode	pass	
+com.zadmuslim.app2.BootCounterTest	successfulBootClearsCounter	pass	
+com.zadmuslim.app2.BootCounterTest	counterStaysBumpedWhenBootDiesBeforeHome	pass	
+com.zadmuslim.app2.BootCounterTest	twoIncompleteBootsEnterSafeMode	pass	
+com.zadmuslim.app2.BootCounterTest	noSecondEntryWhenSafeModeAlreadyOn	pass	
+com.zadmuslim.app2.BootCounterTest	corruptCounterCountsAsZero	pass	
+com.zadmuslim.app2.BundledCorpusTest	bundledCorpusOpensWithoutTheImportScreen[33]	fail	java.lang.AssertionError: الهدف «TestTag = 'home_quran'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.BundledCorpusTest	bundledCorpusOpensWithoutTheImportScreen	fail	java.lang.AssertionError: الهدف «TestTag = 'home_quran'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.CalendarAllKeysTest	gregorianOfficialStays	pass	
+com.zadmuslim.app2.CalendarAllKeysTest	hijriToGregorianRoundTrips	pass	
+com.zadmuslim.app2.CalendarAllKeysTest	hijriHolidayIsInTheUpcomingList	pass	
+com.zadmuslim.app2.CalendarAllKeysTest	copticHolidayIsInTheUpcomingList	pass	
+com.zadmuslim.app2.ClockAlarmsTest	cancellingRemovesBothTheAlarmAndTheSavedState	pass	
+com.zadmuslim.app2.ClockAlarmsTest	armingATimerSetsTheAlarmOnTheComputedInstant	pass	
+com.zadmuslim.app2.ClockAlarmsTest	theStateSurvivesAProcessRestart	pass	
+com.zadmuslim.app2.ClockAlarmsTest	firingPostsANotificationAndClearsTheState	pass	
+com.zadmuslim.app2.ClockAlarmsTest	aRestartRearmsWhatIsStillAheadAndDropsWhatPassed	pass	
+com.zadmuslim.app2.ClockAlarmsTest	anInvalidDurationIsRejectedWithAReasonAndNothingIsArmed	pass	
+com.zadmuslim.app2.ContentBundleDeferredTest	deferredIsTheFiveBundleFiles	fail	java.lang.AssertionError: gap252.pack مش مبصوم ومش مؤجل
+com.zadmuslim.app2.ContentBundleDeferredTest	aLookalikeNameIsNotExcused	pass	
+com.zadmuslim.app2.ContentBundleDeferredTest	everyDeferredNameIsAPinnedFile	pass	
+com.zadmuslim.app2.ContentLayerProbeTest	theAppOpensTheContentItShips	pass	
+com.zadmuslim.app2.CorpusImportCheckTest	aUserWhoSkippedIsNotAskedAgainEvenWhenTheFileIsRefused[33]	pass	
+com.zadmuslim.app2.CorpusImportCheckTest	aUserWhoSkippedIsNotAskedAgainEvenWhenTheFileIsRefused	pass	
+com.zadmuslim.app2.CorpusImportCheckTest	aReadyCorpusKeepsTheScreenAway[33]	pass	
+com.zadmuslim.app2.CorpusImportCheckTest	aReadyCorpusKeepsTheScreenAway	pass	
+com.zadmuslim.app2.CorpusImportCheckTest	contentInTheApkTreeMeansNoImportScreenEvenWithNoPack[33]	pass	
+com.zadmuslim.app2.CorpusImportCheckTest	contentInTheApkTreeMeansNoImportScreenEvenWithNoPack	pass	
+com.zadmuslim.app2.CorpusImportCheckTest	aChangedFileBringsTheScreenBackWithTheHashReason[33]	pass	
+com.zadmuslim.app2.CorpusImportCheckTest	aChangedFileBringsTheScreenBackWithTheHashReason	pass	
+com.zadmuslim.app2.CorpusImportCheckTest	aVerifiedFileThatFailsToOpenIsNotReportedAsTampering[33]	pass	
+com.zadmuslim.app2.CorpusImportCheckTest	aVerifiedFileThatFailsToOpenIsNotReportedAsTampering	pass	
+com.zadmuslim.app2.CorpusImportCheckTest	aRefusedPackDoesNotBlockTheAppWhenTheTreeHasContent[33]	pass	
+com.zadmuslim.app2.CorpusImportCheckTest	aRefusedPackDoesNotBlockTheAppWhenTheTreeHasContent	pass	
+com.zadmuslim.app2.CorpusImportCheckTest	withNoFileTheScreenIsShownAndSaysNothingAlarming[33]	pass	
+com.zadmuslim.app2.CorpusImportCheckTest	withNoFileTheScreenIsShownAndSaysNothingAlarming	pass	
+com.zadmuslim.app2.CorpusImportCheckTest	aFileWithNoStampBringsTheScreenBackWithAReason[33]	pass	
+com.zadmuslim.app2.CorpusImportCheckTest	aFileWithNoStampBringsTheScreenBackWithAReason	pass	
+com.zadmuslim.app2.CorpusImportSizeTest	theShaConstantEqualsTheShippedPack	pass	
+com.zadmuslim.app2.CorpusImportSizeTest	aStaleLowerConstantStillLetsTheRealFileThrough	pass	
+com.zadmuslim.app2.CorpusImportSizeTest	theSizeLineIsDerivedFromTheSameConstant	fail	java.lang.AssertionError: سطر الحجم مش محسوب من الثابت: ١١٢.٦ ميجابايت (١١٨,٠٤٣,٩٣٩ بايت)
+com.zadmuslim.app2.CorpusImportSizeTest	theByteConstantEqualsTheShippedPack	pass	
+com.zadmuslim.app2.CryptoOpenTest	encryptedPacksOpenAndTheCostIsMeasured[33]	pass	
+com.zadmuslim.app2.CryptoOpenTest	encryptedPacksOpenAndTheCostIsMeasured	fail	java.lang.AssertionError: a wrong certificate must not unwrap any DEK
+com.zadmuslim.app2.CryptoStoreHardeningTest	aBlobCopiedFromAnotherNameStillDoesNotOpen[33]	pass	
+com.zadmuslim.app2.CryptoStoreHardeningTest	aBlobCopiedFromAnotherNameStillDoesNotOpen	pass	
+com.zadmuslim.app2.CryptoStoreHardeningTest	theLedgerIsWrittenAndSigned[33]	pass	
+com.zadmuslim.app2.CryptoStoreHardeningTest	theLedgerIsWrittenAndSigned	pass	
+com.zadmuslim.app2.CryptoStoreHardeningTest	anOlderBlobIsRefusedAndKept[33]	pass	
+com.zadmuslim.app2.CryptoStoreHardeningTest	anOlderBlobIsRefusedAndKept	pass	
+com.zadmuslim.app2.CryptoStoreHardeningTest	aKeyChangeKeepsTheOldBytesAsideAndSaysSo[33]	pass	
+com.zadmuslim.app2.CryptoStoreHardeningTest	aKeyChangeKeepsTheOldBytesAsideAndSaysSo	pass	
+com.zadmuslim.app2.DailyHadithTest	search_matchesNormalizedArabicInTextAndBab	pass	
+com.zadmuslim.app2.DailyHadithTest	parse_readsEveryField	pass	
+com.zadmuslim.app2.DailyHadithTest	fortyTwoConsecutiveDays_noRepeat	pass	
+com.zadmuslim.app2.DailyHadithTest	cardBody_computedOnceForHundredDraws_andKeyedByValue	pass	
+com.zadmuslim.app2.DailyHadithTest	todayEpoch_followsTheUserZone	pass	
+com.zadmuslim.app2.DailyHadithTest	cardBody_isTheSameTextEveryTime	pass	
+com.zadmuslim.app2.DailyHadithTest	archive_isNewestFirst_andBoundedByContent	pass	
+com.zadmuslim.app2.DailyHadithTest	shippedContent_isVerbatimFromTheShippedPack	pass	
+com.zadmuslim.app2.DailyHadithTest	afterFullCycle_returnsToTheFirst	pass	
+com.zadmuslim.app2.DailyHadithTest	ofDay_isDeterministic_andCyclesThroughEveryEntry	pass	
+com.zadmuslim.app2.DailyHadithTest	matn_isPartOfTheText_neverRewritten	pass	
+com.zadmuslim.app2.DailyHadithTest	sameDay_oneHundredReadsSameHadith	pass	
+com.zadmuslim.app2.DailyHadithTest	cycleAnchorIsAFixedDayNotNow	pass	
+com.zadmuslim.app2.DailyHadithTest	dailyHadithArchiveAndSearchComeFromTheShippedAsset	pass	
+com.zadmuslim.app2.DataStoreInjectionTest	aReadWithoutInjectionFailsOnJvm	pass	
+com.zadmuslim.app2.DataStoreInjectionTest	injectedTextComesBackVerbatim	pass	
+com.zadmuslim.app2.DataStoreInjectionTest	theShippedSurahMapParsesTheWayTheScreenReadsIt	pass	
+com.zadmuslim.app2.DirectionShotsTest	minimalA	pass	
+com.zadmuslim.app2.DirectionShotsTest	minimalB	pass	
+com.zadmuslim.app2.DirectionShotsTest	directionA	pass	
+com.zadmuslim.app2.DirectionShotsTest	directionB	pass	
+com.zadmuslim.app2.DirectionShotsTest	minimalPixels	pass	
+com.zadmuslim.app2.DirectionShotsTest	directionPixels	pass	
+com.zadmuslim.app2.EgyptDstWiringTest	summerEndsOnTheLastThursdayOfOctober	pass	
+com.zadmuslim.app2.EgyptDstWiringTest	theRuleIsForEgyptOnly	pass	
+com.zadmuslim.app2.EgyptDstWiringTest	winterIsQuietInsideEgypt	pass	
+com.zadmuslim.app2.EgyptDstWiringTest	summerStartsOnTheLastFridayOfApril	pass	
+com.zadmuslim.app2.EgyptHolidaysTest	theEmbeddedTableIsComparedWithTheComputedOne	pass	
+com.zadmuslim.app2.EgyptHolidaysTest	everyOfficialRowCarriesItsSource	pass	
+com.zadmuslim.app2.ElderVoiceTest	turningItOffSilencesAndClearsTheFlag	pass	
+com.zadmuslim.app2.ElderVoiceTest	blankTextIsNotSpoken	pass	
+com.zadmuslim.app2.ElderVoiceTest	turningItOnStoresTheFlagAndSpeaks	pass	
+com.zadmuslim.app2.ElderVoiceTest	aClosedSwitchNeverSpeaks	pass	
+com.zadmuslim.app2.ElderVoiceTest	theScreenPathReachesTheVoiceWithTheRealText	pass	
+com.zadmuslim.app2.FeelingsTest	everyStateHasAnAyahAHadithAndADuaEachWithItsSource	pass	
+com.zadmuslim.app2.FeelingsTest	everyAyahIsTheShippedMushafTextAtItsReference	pass	
+com.zadmuslim.app2.FeelingsTest	noTextIsRepeatedAcrossStates	pass	
+com.zadmuslim.app2.FeelingsTest	anEmptyAssetGivesNothingInsteadOfInventing	pass	
+com.zadmuslim.app2.GharibStatusTest	theTwoMessagesAreDifferent	pass	
+com.zadmuslim.app2.GharibStatusTest	notLoadedSaysSoInsteadOfPretendingTheWordIsMissing	pass	
+com.zadmuslim.app2.GharibStatusTest	aLoadedDictionaryDistinguishesFoundFromMissing	pass	
+com.zadmuslim.app2.GlassV2Test	batterySaverTurnsTheGlassSolid[33]	pass	
+com.zadmuslim.app2.GlassV2Test	batterySaverTurnsTheGlassSolid	pass	
+com.zadmuslim.app2.GlassV2Test	theThirdNestedSurfaceFlattensAndTheProbeSaysSo[33]	pass	
+com.zadmuslim.app2.GlassV2Test	theThirdNestedSurfaceFlattensAndTheProbeSaysSo	pass	
+com.zadmuslim.app2.GlassV2Test	normalBatteryKeepsTheGlassOn[33]	pass	
+com.zadmuslim.app2.GlassV2Test	normalBatteryKeepsTheGlassOn	pass	
+com.zadmuslim.app2.GoldenScreensTest	everyRegisteredScreenRendersToAPng	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms
+com.zadmuslim.app2.GuideScreenTest	theGuideScreenRendersAndLinks[33]	pass	
+com.zadmuslim.app2.GuideScreenTest	theGuideScreenRendersAndLinks	pass	
+com.zadmuslim.app2.GuideTest	sixSectionsAndEveryTargetIsReal[33]	pass	
+com.zadmuslim.app2.GuideTest	sixSectionsAndEveryTargetIsReal	pass	
+com.zadmuslim.app2.GuideTest	everyNamedScreenReallyOpens[33]	pass	
+com.zadmuslim.app2.GuideTest	everyNamedScreenReallyOpens	pass	
+com.zadmuslim.app2.HapticWiringTest	theImportCanaryCatchesBothDirections	pass	
+com.zadmuslim.app2.HapticWiringTest	aDeadClickableImportIsAlsoAFailure	pass	
+com.zadmuslim.app2.HapticWiringTest	theWrapperFiresBeforeTheAction	pass	
+com.zadmuslim.app2.HapticWiringTest	noButtonBypassesTheHapticHelper	pass	
+com.zadmuslim.app2.HapticWiringTest	theWiredButtonCountDoesNotFall	pass	
+com.zadmuslim.app2.HapticWiringTest	theSystemSettingIsReadBeforeVibrating	pass	
+com.zadmuslim.app2.HapticWiringTest	canaryARealRawCallIsCaught	pass	
+com.zadmuslim.app2.HapticWiringTest	noVibratorAndNoPermissionAreUsed	pass	
+com.zadmuslim.app2.HapticWiringTest	canaryCommentsAndImportsAreNotCode	pass	
+com.zadmuslim.app2.HapticWiringTest	thePhysicalButtonAndEverySurfaceFire	pass	
+com.zadmuslim.app2.HapticWiringTest	theDeadImportCanaryCatchesAllThreeCases	pass	
+com.zadmuslim.app2.HapticWiringTest	criticalActionsUseADifferentPattern	pass	
+com.zadmuslim.app2.HapticWiringTest	aFileThatStillCallsClickableKeepsItsImport	pass	
+com.zadmuslim.app2.HolidayFallbackTest	aYearWithoutAnnouncementStillShowsTheFixedDates	pass	
+com.zadmuslim.app2.HolidayFallbackTest	missingDeclaredTableFallsBackToTheStatutoryDates	pass	
+com.zadmuslim.app2.HolidayFallbackTest	theAnnouncedTableStillWins	fail	java.lang.AssertionError: الجدول المعلن مش بيتخلط بصفوف القانون: [law, law, law, law, law]
+com.zadmuslim.app2.IconMockupTest	render	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms
+com.zadmuslim.app2.ImportOrderTest	a_importScreenWithPacksOpen[33]	pass	
+com.zadmuslim.app2.ImportOrderTest	a_importScreenWithPacksOpen	pass	
+com.zadmuslim.app2.ImportOrderTest	b_skipAfterTheImportScreenInTheSameJvm[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 4275020 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ImportOrderTest	b_skipAfterTheImportScreenInTheSameJvm	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 6134175 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ImportSkipTest	skippingTheImportLandsOnHome[33]	fail	java.lang.AssertionError: الهدف «TestTag = 'home_quran'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.ImportSkipTest	skippingTheImportLandsOnHome	fail	java.lang.AssertionError: الهدف «TestTag = 'home_quran'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.InjectionPointsTest	rowsFor_goodRow_carriesBookId	pass	
+com.zadmuslim.app2.InjectionPointsTest	hitFor_missingKeyAndNumbers_degradeToEmptyNotCrash	pass	
+com.zadmuslim.app2.InjectionPointsTest	rowsFor_mapsEveryRowInOrder	pass	
+com.zadmuslim.app2.InjectionPointsTest	rowsFor_emptyInput_returnsEmpty	pass	
+com.zadmuslim.app2.InjectionPointsTest	hitFor_goodRow_buildsHit	pass	
+com.zadmuslim.app2.InjectionPointsTest	hitFor_secondTermMissing_isNull	pass	
+com.zadmuslim.app2.InjectionPointsTest	hitFor_termNotInText_isNull	pass	
+com.zadmuslim.app2.JsonErrorContractTest	twentyThreeFormerCrashingCallsAreNowJsonError	pass	
+com.zadmuslim.app2.JsonErrorContractTest	everyMalformedInputRaisesJsonErrorOnly	pass	
+com.zadmuslim.app2.JsonErrorContractTest	validInputStillParses	pass	
+com.zadmuslim.app2.KeyGenTest	anOldFileWithoutAGenerationIsGenerationZero	pass	
+com.zadmuslim.app2.KeyGenTest	olderIsRewrittenAndNewerIsRefused	pass	
+com.zadmuslim.app2.KeyGenTest	theGenerationRoundTrips	pass	
+com.zadmuslim.app2.KeyGenTest	aBrokenGenerationLineIsTreatedAsZero	pass	
+com.zadmuslim.app2.LazyDataFullTest	allLzmaFilesMatchReference	pass	
+com.zadmuslim.app2.LibTabsPersistenceTest	textThatIsNotANumberReadsAsTheFirstTab[33]	pass	
+com.zadmuslim.app2.LibTabsPersistenceTest	textThatIsNotANumberReadsAsTheFirstTab	pass	
+com.zadmuslim.app2.LibTabsPersistenceTest	whatGetsWrittenIsAlreadyInsideTheThreeTabs[33]	pass	
+com.zadmuslim.app2.LibTabsPersistenceTest	whatGetsWrittenIsAlreadyInsideTheThreeTabs	pass	
+com.zadmuslim.app2.LibTabsPersistenceTest	aNegativeStoredNumberReadsAsTheFirstTab[33]	pass	
+com.zadmuslim.app2.LibTabsPersistenceTest	aNegativeStoredNumberReadsAsTheFirstTab	pass	
+com.zadmuslim.app2.LibTabsPersistenceTest	anEmptyStoreReadsTheFirstTab[33]	pass	
+com.zadmuslim.app2.LibTabsPersistenceTest	anEmptyStoreReadsTheFirstTab	pass	
+com.zadmuslim.app2.LibTabsPersistenceTest	aStoredChoiceComesBackAsItWas[33]	pass	
+com.zadmuslim.app2.LibTabsPersistenceTest	aStoredChoiceComesBackAsItWas	pass	
+com.zadmuslim.app2.LibTabsPersistenceTest	aStoredNumberAboveTheLastTabIsClampedToTheLastTab[33]	pass	
+com.zadmuslim.app2.LibTabsPersistenceTest	aStoredNumberAboveTheLastTabIsClampedToTheLastTab	pass	
+com.zadmuslim.app2.LibraryScreenCountTest	libraryScreenPrintsItsBookCount[33]	fail	java.lang.AssertionError: Failed: performScrollToIndex(0) Reason: Expected exactly '1' node but found '2' nodes that satisfy: (ScrollBy is defined) Nodes found: 1) Node #46 at (l=4.0, t=0.0, r=316.0, b=62.0)px IsTraversalGroup = 'true' HorizontalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue
+com.zadmuslim.app2.LibraryScreenCountTest	libraryScreenPrintsItsBookCount	fail	java.lang.AssertionError: Failed: performScrollToIndex(0) Reason: Expected exactly '1' node but found '2' nodes that satisfy: (ScrollBy is defined) Nodes found: 1) Node #46 at (l=4.0, t=0.0, r=316.0, b=62.0)px IsTraversalGroup = 'true' HorizontalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue
+com.zadmuslim.app2.LicencesTest	theLibraryIsTheCatalogueMinusAliasesAndEverySourceStaysNamed[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 6104188 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.LicencesTest	theLibraryIsTheCatalogueMinusAliasesAndEverySourceStaysNamed	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5700628 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.LicencesTest	theLicenceFileTravelsInsideTheApp[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 7007967 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.LicencesTest	theLicenceFileTravelsInsideTheApp	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8395006 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.LicencesTest	everyVisibleBookHasANamedLicence[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8508183 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.LicencesTest	everyVisibleBookHasANamedLicence	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8393018 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.LicencesTest	theScreenListsTheBooksAndTheFreeStatement[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8482362 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.LicencesTest	theScreenListsTheBooksAndTheFreeStatement	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8249217 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.LicencesTest	theLicenceFileGivesEveryVisibleBookAnAttributionLine[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 7772166 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.LicencesTest	theLicenceFileGivesEveryVisibleBookAnAttributionLine	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8293439 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.MaqamWordCardTest	fiveKnownWordsCarryTheSourceTag	fail	java.lang.AssertionError: «وحد» مش موجودة في ٢:٦١
+com.zadmuslim.app2.MaqamWordCardTest	verseTextIsByteIdenticalBeforeAndAfterTheCard	fail	java.lang.AssertionError: البطاقة ما سألتش على ولا كلمة
+com.zadmuslim.app2.MaqamWordCardTest	displayedTagCoverageIsMeasuredNotEstimated	pass	
+com.zadmuslim.app2.MaqamWordCardTest	theLineIsTheSourceTextAndNothingElse	pass	
+com.zadmuslim.app2.MaqamWordCardTest	noCaseLabelOnAnyPronoun	pass	
+com.zadmuslim.app2.MaqamWordCardTest	everyRealWordInTheMushafFindsItsTag	pass	
+com.zadmuslim.app2.MasjidScreenTest	thePlusButtonStoresTheOffsetImmediately	pass	
+com.zadmuslim.app2.MasjidScreenTest	withoutAMasjidEveryIqamaRowSaysUnknown	fail	java.lang.AssertionError: Failed: assertExists. Reason: Expected exactly '1' node but found '5' nodes that satisfy: (Text + EditableText contains 'مش معروفة' (ignoreCase: false)) Nodes found: 1) Node #347 at (l=538.0, t=312.0, r=768.0, b=360.0)px, Tag: 'masjid_iqama_fajr' Text = '[مش معروفة]' Action
+com.zadmuslim.app2.MasjidScreenTest	aMosqueThatIsNotInTheListCanBeAddedByName	pass	
+com.zadmuslim.app2.MasjidScreenTest	aKnownOffsetShowsTheIqamaTimeNextToTheAdhan	pass	
+com.zadmuslim.app2.MuezzinFallbackTest	اختيار عام تالف بيرجع للافتراضي[33]	pass	
+com.zadmuslim.app2.MuezzinFallbackTest	اختيار عام تالف بيرجع للافتراضي	pass	
+com.zadmuslim.app2.MuezzinFallbackTest	الاختيار العام بيوصل للمنبّه لو مفيش صوت مخصص[33]	pass	
+com.zadmuslim.app2.MuezzinFallbackTest	الاختيار العام بيوصل للمنبّه لو مفيش صوت مخصص	pass	
+com.zadmuslim.app2.MuezzinFallbackTest	الصوت المخصص بيغلب الاختيار العام[33]	pass	
+com.zadmuslim.app2.MuezzinFallbackTest	الصوت المخصص بيغلب الاختيار العام	pass	
+com.zadmuslim.app2.MushafHeaderTest	goodHeader_isAccepted	fail	java.lang.AssertionError
+com.zadmuslim.app2.MushafHeaderTest	corruptedCrc_isRejected	pass	
+com.zadmuslim.app2.MushafHeaderTest	missingFile_isRejectedNotThrown	pass	
+com.zadmuslim.app2.MushafHeaderTest	unknownVersion_isRejected	pass	
+com.zadmuslim.app2.MushafHeaderTest	tooFewPages_isRejected	pass	
+com.zadmuslim.app2.MushafHeaderTest	badMagic_isRejected	pass	
+com.zadmuslim.app2.MushafHeaderTest	truncatedFile_isRejected	pass	
+com.zadmuslim.app2.MushafPackInstallTest	aFailedFirstInstallLeavesNothing	pass	
+com.zadmuslim.app2.MushafPackInstallTest	aFailedInstallKeepsTheOldPack	pass	
+com.zadmuslim.app2.MushafPackInstallTest	aSuccessfulInstallReplacesTheOldPackAndLeavesNoPrev	fail	java.lang.AssertionError
+com.zadmuslim.app2.MushafRealPageTest	pageOneDecodesAndItsPixelSizeIsReadFromTheFile	pass	
+com.zadmuslim.app2.MushafRealPageTest	page604OpensAndTheSourceCountsAllSixHundredFour	pass	
+com.zadmuslim.app2.NarratorEmptyStateTest	readableIndex_showsNoReason[33]	pass	
+com.zadmuslim.app2.NarratorEmptyStateTest	readableIndex_showsNoReason	pass	
+com.zadmuslim.app2.NarratorEmptyStateTest	unreadableIndex_showsTheReasonAboveTheEmptyList[33]	fail	java.lang.AssertionError: Assert failed: The component is not displayed!
+com.zadmuslim.app2.NarratorEmptyStateTest	unreadableIndex_showsTheReasonAboveTheEmptyList	fail	java.lang.AssertionError: Assert failed: The component is not displayed!
+com.zadmuslim.app2.NarratorIndexGateTest	theShippedIndexMatchesAGenerationFromTheShippedBooks	pass	
+com.zadmuslim.app2.NarratorsTest	aMissingIndexSaysSoInsteadOfShowingAnEmptyList	pass	
+com.zadmuslim.app2.NarratorsTest	aShippedIndexAnswersWithTheHadithsOfANarrator	pass	
+com.zadmuslim.app2.NarratorsTest	aCorruptIndexIsRefusedNotHalfRead	pass	
+com.zadmuslim.app2.NotifyDeadEndTest	grantedNeedsNothing	pass	
+com.zadmuslim.app2.NotifyDeadEndTest	firstTimeStillAsksAndRecordsTheAttempt	pass	
+com.zadmuslim.app2.NotifyDeadEndTest	permanentDenialHidesTheDeadRequestOnTheHomeLine	pass	
+com.zadmuslim.app2.NotifyDeadEndTest	openingThePrayerScreenAsksOnceOnly	pass	
+com.zadmuslim.app2.NotifyDeadEndTest	permanentDenialOpensSystemSettingsFromTheAdhanScreen	fail	java.lang.AssertionError: الزرار لازم يفتح شاشة نظام، مش يفضل مكانه
+com.zadmuslim.app2.NotifyDeadEndTest	askedIsOneBooleanNotACounter	pass	
+com.zadmuslim.app2.NotifyDeadEndTest	stepTable	pass	
+com.zadmuslim.app2.NotifyDeadEndTest	thePrayerScreenDoesNotAskTwice	pass	
+com.zadmuslim.app2.NotifyDeniedLineTest	aRealSilencedAdhanIsNamedOnTheLine	pass	
+com.zadmuslim.app2.NotifyDeniedLineTest	lineDisappearsWhenThePermissionComesBack	pass	
+com.zadmuslim.app2.NotifyDeniedLineTest	grantedShowsNoLine	pass	
+com.zadmuslim.app2.NotifyDeniedLineTest	deniedShowsThePermissionByNameTheLossAndBothButtons	pass	
+com.zadmuslim.app2.NotifyDeniedLineTest	theAllowButtonAsksTheSystemForThePermission	pass	
+com.zadmuslim.app2.OiBooksShapeTest	theLoaderOpensTheWholeCatalogue	pass	
+com.zadmuslim.app2.OiBooksShapeTest	everyEntryHasTheTypesTheLoaderRequires	pass	
+com.zadmuslim.app2.OiKeyDistinctTest	multiVolumeDbKeysNeverOffersTheBareKey	pass	
+com.zadmuslim.app2.OiKeyDistinctTest	singleVolumeBookMayKeepBareKey	pass	
+com.zadmuslim.app2.OiKeyDistinctTest	bareKeyInMultiVolumeBookIsFaultedForEveryVolume	pass	
+com.zadmuslim.app2.OiKeyDistinctTest	distinctKeyPassesForEveryVolume	pass	
+com.zadmuslim.app2.OiSectionJoinTest	عنوان ومتن فاضيين بيفضلوا فاضيين ومش بيتشالوا	pass	
+com.zadmuslim.app2.OiSectionJoinTest	عنوان ثلاثين حرفًا بيفتتح ب وكان يتعرض متن	pass	
+com.zadmuslim.app2.OiSectionJoinTest	صفر حرف ناقص في كل الحالات	pass	
+com.zadmuslim.app2.OiSectionJoinTest	عنوان في آخر الكتاب بيتعرض لوحده	pass	
+com.zadmuslim.app2.OiSectionJoinTest	عنوان طويل بيتعرض كنص مش كعنوان	fail	java.lang.AssertionError: expected:<2> but was:<3>
+com.zadmuslim.app2.OiSectionJoinTest	عنوان ثلاثين حرفًا بيفتتح ب ووفاة يفضل عنوان	pass	
+com.zadmuslim.app2.OiSectionJoinTest	سلسلة عناوين بتتضم لمتنها في قسم واحد	fail	java.lang.AssertionError: expected:<2> but was:<3>
+com.zadmuslim.app2.OiSectionJoinTest	قسم بمتن عادي بيفضل قسم واحد زي ما هو	pass	
+com.zadmuslim.app2.OiSectionJoinTest	الترتيب الأصلي ما بيتقلبش	pass	
+com.zadmuslim.app2.PackManifestPathRegressionTest	extractedAndOpenedManifestUseTheSameCanonicalName	pass	
+com.zadmuslim.app2.PackReasonTest	the_three_pack_failures_are_distinguishable	pass	
+com.zadmuslim.app2.PackReasonTest	an_unknown_failure_still_carries_its_type	fail	java.lang.AssertionError: لازم يبان نوع الاستثناء: مش قادرة تتفتح — اقفل التطبيق وافتحه تاني
+com.zadmuslim.app2.PackReasonTest	seal_failure_names_both_causes	pass	
+com.zadmuslim.app2.PackReasonTest	corrupt_pack_is_named_corrupt	pass	
+com.zadmuslim.app2.PackReasonTest	no_key_says_the_content_is_fine	pass	
+com.zadmuslim.app2.ParitySizeTest	paritySizeAndCoverageAreMeasured[33]	fail	java.lang.AssertionError: التكافؤ ما قدرش يعيد بناء شريحة واحدة تالفة
+com.zadmuslim.app2.ParitySizeTest	paritySizeAndCoverageAreMeasured	fail	java.lang.AssertionError: التكافؤ ما قدرش يعيد بناء شريحة واحدة تالفة
+com.zadmuslim.app2.PeriodicCheckTest	corruptPrimaryFallsBackToBackup	pass	
+com.zadmuslim.app2.PeriodicCheckTest	corruptStampMeansRun	fail	java.lang.AssertionError: التالف ⇒ افحص (عكس العدّاد)
+com.zadmuslim.app2.PeriodicCheckTest	routineCoversEssentialOnlyWithoutPacks	pass	
+com.zadmuslim.app2.PeriodicCheckTest	stampedRunWaitsTwentyFourHours	pass	
+com.zadmuslim.app2.PeriodicCheckTest	noStampMeansDue	fail	java.lang.AssertionError
+com.zadmuslim.app2.PeriodicCheckTest	powerSaveWithLowBatterySkips	pass	
+com.zadmuslim.app2.PlaceItemScreenTest	ayahBoxesMatchTheDataNotAHardcodedCount	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5178943 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.PlaceItemScreenTest	unknownKeyStillSaysSoInsteadOfCrashing	pass	
+com.zadmuslim.app2.PlaceItemScreenTest	screenOpensOnTheNamedPlaceNotOnTheMissingState	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5262303 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.PlaceItemScreenTest	probeIsTheSameTitleTheScreenDraws	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5913801 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.PlacesScreenBehaviourTest	theListIsLoadedFromTheShippedAssetAndTheCountComesFromTheData	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8466408 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.PlacesScreenBehaviourTest	searchFindsThePlaceByItsOwnName	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8551210 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.PlacesScreenBehaviourTest	aSearchThatMatchesNothingSaysWhyInsteadOfAnEmptyList	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8429906 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.PracticalScreensRegressionTest	archivedIndexOpensItsDestination[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 3855064 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.PracticalScreensRegressionTest	archivedIndexOpensItsDestination	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5914520 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.PracticalScreensRegressionTest	settingsReallyNavigates[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5936619 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.PracticalScreensRegressionTest	settingsReallyNavigates	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 5027351 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.PracticalScreensRegressionTest	routesPointAtRegisteredNativeScreens[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 6587665 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.PracticalScreensRegressionTest	routesPointAtRegisteredNativeScreens	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8562367 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.PracticalScreensRegressionTest	tasbihHasWorkingCountAndReset[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 7977270 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.PracticalScreensRegressionTest	tasbihHasWorkingCountAndReset	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8531202 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.PracticalScreensRegressionTest	calculatorActuallyAddsArabicInput[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 7974739 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.PracticalScreensRegressionTest	calculatorActuallyAddsArabicInput	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8571037 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.PrayerAlarmsTest	deniedExactAlarmStillSchedules[33]	pass	
+com.zadmuslim.app2.PrayerAlarmsTest	deniedExactAlarmStillSchedules	pass	
+com.zadmuslim.app2.PrayerAlarmsTest	everyCityNeverFiresEarly[33]	fail	java.lang.AssertionError: cairo: منبّه fajr متأخر 46629 مللي — أكتر من ثانية
+com.zadmuslim.app2.PrayerAlarmsTest	everyCityNeverFiresEarly	fail	java.lang.AssertionError: cairo: منبّه fajr متأخر 46629 مللي — أكتر من ثانية
+com.zadmuslim.app2.PrayerAlarmsTest	fiveAlarmsWithPrayerCalcTimes[33]	fail	java.lang.AssertionError: cairo: منبّه fajr متأخر 46629 مللي — أكتر من ثانية
+com.zadmuslim.app2.PrayerAlarmsTest	fiveAlarmsWithPrayerCalcTimes	fail	java.lang.AssertionError: cairo: منبّه fajr متأخر 46629 مللي — أكتر من ثانية
+com.zadmuslim.app2.PrayerAlarmsTest	gateRejectsAnAlarmOneMillisecondEarly[33]	fail	java.lang.AssertionError: لازم نلاقي منبّه الفجر في المجموعة: [1796439900000, 1796463960000, 1796474160000, 1796482500000, 1796487480000]
+com.zadmuslim.app2.PrayerAlarmsTest	gateRejectsAnAlarmOneMillisecondEarly	fail	java.lang.AssertionError: لازم نلاقي منبّه الفجر في المجموعة: [1796439900000, 1796463960000, 1796474160000, 1796482500000, 1796487480000]
+com.zadmuslim.app2.PrayerAlarmsTest	cityChangeReschedules[33]	fail	java.lang.AssertionError: makkah: منبّه fajr متأخر 13125 مللي — أكتر من ثانية
+com.zadmuslim.app2.PrayerAlarmsTest	cityChangeReschedules	fail	java.lang.AssertionError: makkah: منبّه fajr متأخر 13125 مللي — أكتر من ثانية
+com.zadmuslim.app2.PrayerAlarmsTest	allowedNotificationUsesAdhanSound[33]	pass	
+com.zadmuslim.app2.PrayerAlarmsTest	allowedNotificationUsesAdhanSound	pass	
+com.zadmuslim.app2.PrayerAlarmsTest	deniedNotificationsNoCrashAndClearStatus[33]	pass	
+com.zadmuslim.app2.PrayerAlarmsTest	deniedNotificationsNoCrashAndClearStatus	pass	
+com.zadmuslim.app2.PrayerAlarmsTest	bootReschedulesTheSameFive[33]	pass	
+com.zadmuslim.app2.PrayerAlarmsTest	bootReschedulesTheSameFive	pass	
+com.zadmuslim.app2.PrayerAlarmsTest	disablingOnePrayerLeavesFour[33]	pass	
+com.zadmuslim.app2.PrayerAlarmsTest	disablingOnePrayerLeavesFour	pass	
+com.zadmuslim.app2.QToolsTableTest	cardSkipsTheBadRowAndReadsTheGoodOne	pass	
+com.zadmuslim.app2.QToolsTableTest	shippedPagesTableHasNoRejectedRow	pass	
+com.zadmuslim.app2.QToolsTableTest	tableRejectsShortAndNonNumericRows	pass	
+com.zadmuslim.app2.QToolsTableTest	juzWithShortRowReturnsEmptyCard	pass	
+com.zadmuslim.app2.QToolsTableTest	cardWithShortRowReturnsNullNotCrash	pass	
+com.zadmuslim.app2.RamadanWidgetShotTest	theCounterNamesTheRightPhaseFromFixedTimes	pass	
+com.zadmuslim.app2.RamadanWidgetShotTest	theRamadanWidgetRendersWithoutClipping	pass	
+com.zadmuslim.app2.ReaderEntryPointsTest	scanningIsNotShippedWhileThereIsNoPageSource	pass	
+com.zadmuslim.app2.ReaderEntryPointsTest	everyShippedEntryPointOpensSomethingThatRenders	pass	
+com.zadmuslim.app2.ReaderEntryPointsTest	theCheckerCatchesTheScanEntryThatShippedUntilToday	pass	
+com.zadmuslim.app2.ReaderSpacingTest	spaceIsClampedToItsRange	pass	
+com.zadmuslim.app2.ReaderSpacingTest	moreSpaceMeansTallerLinesAndMoreMarginMeansWiderInset	pass	
+com.zadmuslim.app2.ReaderSpacingTest	atHundredPercentTheReaderLooksLikeItDidBefore	pass	
+com.zadmuslim.app2.ReaderSpacingTest	marginIsClampedToItsRange	pass	
+com.zadmuslim.app2.ReaderWiringTest	allShippedToolsAreWired	pass	
+com.zadmuslim.app2.ReaderWiringTest	noToolIsWiredOnlyInsideItsOwnFile	pass	
+com.zadmuslim.app2.ReaderWiringTest	everyToolHasAVisibleEntryPoint	pass	
+com.zadmuslim.app2.ReaderWiringTest	bothScreensRenderTheOneToolbar	pass	
+com.zadmuslim.app2.ReaderWiringTest	theVoiceToolReallyUsesTheSystemEngine	pass	
+com.zadmuslim.app2.ReaderWiringTest	theLockIsOptionalAndNeverBlocksReading	pass	
+com.zadmuslim.app2.ReaderWiringTest	everyEntryPointHasASwitch	pass	
+com.zadmuslim.app2.ReaderWordTapTest	knownWordOpensWithItsMeaning[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8474986 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ReaderWordTapTest	knownWordOpensWithItsMeaning	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8336983 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ReaderWordTapTest	tappingAWordInTheBookReaderOpensTheSameDialog[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8506158 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ReaderWordTapTest	tappingAWordInTheBookReaderOpensTheSameDialog	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8375276 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ReaderWordTapTest	unknownWordSaysItIsNotInTheDictionaryAndInventsNothing[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8446993 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ReaderWordTapTest	unknownWordSaysItIsNotInTheDictionaryAndInventsNothing	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8357688 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.RemindersTest	nextAtIsTodayWhenTheTimeHasNotPassed	pass	
+com.zadmuslim.app2.RemindersTest	nextAtRollsToTomorrowWhenTheTimePassed	pass	
+com.zadmuslim.app2.RemindersTest	nextAtIsStrictlyInTheFutureWhenNowIsExactlyTheTime	pass	
+com.zadmuslim.app2.RemindersTest	theNameLosesTheTime	pass	
+com.zadmuslim.app2.RemindersTest	turningItOffCancelsEveryAlarmAndClearsTheFlag	pass	
+com.zadmuslim.app2.RemindersTest	bothMedStoresAreRead	pass	
+com.zadmuslim.app2.RemindersTest	aClosedSwitchDoesNotNotifyAndClearsTheAlarm	pass	
+com.zadmuslim.app2.RemindersTest	aLineWithoutATimeGetsTheDeclaredDefault	pass	
+com.zadmuslim.app2.RemindersTest	aTimeIsReadFromTheLine	pass	
+com.zadmuslim.app2.RemindersTest	addingAMedArmsARealAlarmAtItsTime	pass	
+com.zadmuslim.app2.RemindersTest	firingPostsTheNotificationAndRearmsTomorrow	pass	
+com.zadmuslim.app2.RemindersTest	theGentleOneArrivesInTheDay	pass	
+com.zadmuslim.app2.RemindersTest	theGentleOneStaysSilentInsideQuietHours	pass	
+com.zadmuslim.app2.RemindersTest	quietHoursWrapAroundMidnight	pass	
+com.zadmuslim.app2.RemindersTest	aMedAlarmNotifiesWithTheStoredName	pass	
+com.zadmuslim.app2.RemindersTest	bootRearmsOnlyWhatIsOn	pass	
+com.zadmuslim.app2.RemindersTest	turningAdhkarOnArmsBothDailyAlarms	pass	
+com.zadmuslim.app2.RemindersTest	anEmptyMedListSaysSoInsteadOfArmingNothingSilently	pass	
+com.zadmuslim.app2.RemindersTest	refusedPermissionKeepsTheSwitchOffAndSaysWhy	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	seededChecksDoNotCountAsReaderChecks[33]	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	seededChecksDoNotCountAsReaderChecks	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	errorLogCapIsInBytes[33]	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	errorLogCapIsInBytes	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	deepPassRunsOnlyAfterAnUncleanShutdown[33]	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	deepPassRunsOnlyAfterAnUncleanShutdown	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	bootCountsOnlyRepairsItCanProve[33]	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	bootCountsOnlyRepairsItCanProve	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	damageTheLightStartCannotSeeIsRepaired[33]	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	damageTheLightStartCannotSeeIsRepaired	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	failedWriteLeavesNoTempFile[33]	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	failedWriteLeavesNoTempFile	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	bootStepsCountOnlyRealSteps[33]	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	bootStepsCountOnlyRealSteps	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	readRepairsBeforeServing[33]	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	readRepairsBeforeServing	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	skippedFoldersAreCountedAndReported[33]	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	skippedFoldersAreCountedAndReported	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	everyRepairPathHasACaller[33]	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	everyRepairPathHasACaller	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	crashHandlerHandsTheExceptionToThePlatform[33]	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	crashHandlerHandsTheExceptionToThePlatform	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	bootQuarantinesTheScreenThatCrashed[33]	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	bootQuarantinesTheScreenThatCrashed	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	pinnedDirectoryIsNotAStrayFile[33]	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	pinnedDirectoryIsNotAStrayFile	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	securityRepairNeverTouchesTheContentStore[33]	pass	
+com.zadmuslim.app2.RepairLayerAuditTest	securityRepairNeverTouchesTheContentStore	pass	
+com.zadmuslim.app2.Review1000Test	oneThousandPassesSameFingerprint	pass	
+com.zadmuslim.app2.ReviveSingleCallTest	theAutomaticReviveRunsTheEngineExactlyOnce	pass	
+com.zadmuslim.app2.ReviveSingleCallTest	mainActivityHasOneReviveCallAndNoSecondEngineCall	pass	
+com.zadmuslim.app2.ReviveSingleCallTest	theUserStateListNeverIncludesBookkeepingFiles	pass	
+com.zadmuslim.app2.RowDurabilityKillTest	killingTheWriterKeepsExactlyTheCompletedRows	pass	
+com.zadmuslim.app2.RowDurabilityKillTest	aFailedRowIsReportedAndNotCounted	pass	
+com.zadmuslim.app2.SafeStateTest	theFileNeverGrowsPastTheCap	pass	
+com.zadmuslim.app2.SafeStateTest	aVeryLongReasonIsCut	pass	
+com.zadmuslim.app2.SafeStateTest	aMissingFileMeansNoState	pass	
+com.zadmuslim.app2.SafeStateTest	blankReasonsAreDropped	pass	
+com.zadmuslim.app2.SafeStateTest	duplicatesAreWrittenOnce	pass	
+com.zadmuslim.app2.SafeStateTest	aReasonWithANewlineStaysOneLine	pass	
+com.zadmuslim.app2.SafeStateTest	theStateIsKeptOnlyWhenAFreshReasonIsThere	pass	
+com.zadmuslim.app2.SafeStateTest	aReasonSurvivesEncodeAndDecode	pass	
+com.zadmuslim.app2.SchemaGateTest	aFileWithNoSchemaIsNotRefusedAndIsReported	pass	
+com.zadmuslim.app2.SchemaGateTest	everyNewSchemaRejectsADamagedFile	fail	java.lang.IllegalStateException: asset not found in the tree: 'bid_index.js'
+com.zadmuslim.app2.SchemaGateTest	everyFileLoadAllReadsHasADecisionAndNoneIsRefused	pass	
+com.zadmuslim.app2.SchemaGateTest	theEightNewSchemasAcceptTheRealShippedFile	fail	java.lang.IllegalStateException: asset not found in the tree: 'bid_index.js'
+com.zadmuslim.app2.SearchHonestyTest	كل_النتايج_قوية_مفيش_رسالة	pass	
+com.zadmuslim.app2.SearchHonestyTest	كاناري_مدخلات_فاضية_بلا_كراش	pass	
+com.zadmuslim.app2.SearchHonestyTest	صفر_نتايج_بيطلع_نفس_الرسالة_مش_مفيش_نتايج	pass	
+com.zadmuslim.app2.SearchHonestyTest	مفيش_قوية_بيطلع_رسالة_واقتراحات_من_النص	pass	
+com.zadmuslim.app2.SearchHonestyTest	mixedStrongAndWeakPassesWithoutMessage	pass	
+com.zadmuslim.app2.SelfCheck30CyclesJvmTest	thirtyCyclesCompleteInTheJvmAndReportFourNumbers	pass	
+com.zadmuslim.app2.SelfCheckContractTest	theConstantIsOneCycle	pass	
+com.zadmuslim.app2.SelfCheckContractTest	theButtonRunsOneCycleAndTheFivePointsAreThere	pass	
+com.zadmuslim.app2.SelfRepairTest	artificialDataDamageScenariosAreAllRepaired[33]	fail	java.lang.AssertionError: expected:<[]> but was:<[truncated_half: unrecoverable [oi_search.idx.gz], truncated_to_1000: unrecoverable [oi_search.idx.gz], one_byte_flipped: unrecoverable [oi_search.idx.gz], empty_file: unrecoverable [oi_search.idx.gz], corrupt_json: unrecoverable [oi_search.idx.gz], m
+com.zadmuslim.app2.SelfRepairTest	artificialDataDamageScenariosAreAllRepaired	fail	java.lang.AssertionError: expected:<[]> but was:<[truncated_half: unrecoverable [oi_search.idx.gz], truncated_to_1000: unrecoverable [oi_search.idx.gz], one_byte_flipped: unrecoverable [oi_search.idx.gz], empty_file: unrecoverable [oi_search.idx.gz], corrupt_json: unrecoverable [oi_search.idx.gz], m
+com.zadmuslim.app2.SelfRepairTest	readOnlyStorageServesTheOriginal[33]	fail	java.lang.AssertionError: expected:<[cities.js]> but was:<[]>
+com.zadmuslim.app2.SelfRepairTest	readOnlyStorageServesTheOriginal	fail	java.lang.AssertionError: expected:<[cities.js]> but was:<[]>
+com.zadmuslim.app2.SelfRepairTest	essentialSourceMismatchEntersSafeModeWithoutReinstallLine[33]	fail	java.lang.AssertionError: expected:<[]> but was:<[oi_search.idx.gz]>
+com.zadmuslim.app2.SelfRepairTest	essentialSourceMismatchEntersSafeModeWithoutReinstallLine	fail	java.lang.AssertionError: expected:<[]> but was:<[oi_search.idx.gz]>
+com.zadmuslim.app2.SelfRepairTest	derivedDamageScenarios[33]	pass	
+com.zadmuslim.app2.SelfRepairTest	derivedDamageScenarios	pass	
+com.zadmuslim.app2.SelfRepairTest	damagedDerivedFileIsRebuilt[33]	pass	
+com.zadmuslim.app2.SelfRepairTest	damagedDerivedFileIsRebuilt	pass	
+com.zadmuslim.app2.SelfRepairTest	everyScreenIsCoveredByTheFullCheck[33]	fail	java.lang.AssertionError: expected:<[]> but was:<[honor, wd117, dailyHadith]>
+com.zadmuslim.app2.SelfRepairTest	everyScreenIsCoveredByTheFullCheck	fail	java.lang.AssertionError: expected:<[]> but was:<[honor, wd117, dailyHadith]>
+com.zadmuslim.app2.SelfRepairTest	brokenSnapshotDataDoesNotCloseTheApp[33]	fail	java.lang.AssertionError
+com.zadmuslim.app2.SelfRepairTest	brokenSnapshotDataDoesNotCloseTheApp	fail	java.lang.AssertionError
+com.zadmuslim.app2.SelfRepairTest	deferredBundleLineIsInSettingsNotOnHome[33]	fail	java.lang.AssertionError: الشجرة دي بتؤجل حزمة المحتوى (٥ ملفات) — لو اتحمّلت، التست ده لازم يتغير
+com.zadmuslim.app2.SelfRepairTest	deferredBundleLineIsInSettingsNotOnHome	fail	java.lang.AssertionError: الشجرة دي بتؤجل حزمة المحتوى (٥ ملفات) — لو اتحمّلت، التست ده لازم يتغير
+com.zadmuslim.app2.SelfRepairTest	slowOperationsAreLoggedAndFastOnesAreNot[33]	pass	
+com.zadmuslim.app2.SelfRepairTest	slowOperationsAreLoggedAndFastOnesAreNot	pass	
+com.zadmuslim.app2.SelfRepairTest	selfCheck30Cycles[33]	fail	java.lang.AssertionError: الهدف «TestTag = 'home_selfcheck'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.SelfRepairTest	selfCheck30Cycles	fail	java.lang.AssertionError: الهدف «TestTag = 'home_selfcheck'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.SelfRepairTest	errorLogSurvivesItsOwnDamage[33]	pass	
+com.zadmuslim.app2.SelfRepairTest	errorLogSurvivesItsOwnDamage	pass	
+com.zadmuslim.app2.SelfRepairTest	damagedAndMissingAndTruncatedFilesAreRestored[33]	fail	java.lang.AssertionError: expected:<[cities.js, asma.js, quran.js]> but was:<[HADITH_CODE_MAP.tsv, LICENSES.txt, MISSING_BOOKS.txt, adhan/muezzins.json, adhkar_hisn61.json, ar-stems.tsv, asma.js, azkar.js, basmala.txt, bz_index.js, bzd_index.js, bzj_index.js, bzn_index.js, cities.js, content1.js, co
+com.zadmuslim.app2.SelfRepairTest	damagedAndMissingAndTruncatedFilesAreRestored	fail	java.lang.AssertionError: expected:<[cities.js, asma.js, quran.js]> but was:<[HADITH_CODE_MAP.tsv, LICENSES.txt, MISSING_BOOKS.txt, adhan/muezzins.json, adhkar_hisn61.json, ar-stems.tsv, asma.js, azkar.js, basmala.txt, bz_index.js, bzd_index.js, bzj_index.js, bzn_index.js, cities.js, content1.js, co
+com.zadmuslim.app2.SelfRepairTest	integrityVolMatchesAssets[33]	fail	java.lang.AssertionError: expected:<[vol/data/arbaeen_sharh.js, vol/data/arbaeen_sharh.js.xz, vol/data/asbab.js, vol/data/asbab.js.xz, vol/data/dp/burda_busiri.js, vol/data/dp/burda_busiri.js.xz, vol/data/dp/rijal_tahdhib_1.js, vol/data/dp/rijal_tahdhib_1.js.xz, vol/data/dp/rijal_tahdhib_2.js, vol/d
+com.zadmuslim.app2.SelfRepairTest	integrityVolMatchesAssets	fail	java.lang.AssertionError: expected:<[vol/data/arbaeen_sharh.js, vol/data/arbaeen_sharh.js.xz, vol/data/asbab.js, vol/data/asbab.js.xz, vol/data/dp/burda_busiri.js, vol/data/dp/burda_busiri.js.xz, vol/data/dp/rijal_tahdhib_1.js, vol/data/dp/rijal_tahdhib_1.js.xz, vol/data/dp/rijal_tahdhib_2.js, vol/d
+com.zadmuslim.app2.SelfRepairTest	integrityListMatchesAssets[33]	fail	java.lang.AssertionError: expected:<[oem_autostart.json, places_hist.js, events.js.xz, had_arbaeen.js.xz, facts.json.xz, dua_jami107.js.xz, screens_snap.json, oi_index.js, feelings_states.js, onthisday.json, bzn_index.js.xz, fatawa_plain.pack, bzn_index.js, bzj_index.js, footnote_spans.bin, oi_index
+com.zadmuslim.app2.SelfRepairTest	integrityListMatchesAssets	fail	java.lang.AssertionError: expected:<[oem_autostart.json, places_hist.js, events.js.xz, had_arbaeen.js.xz, facts.json.xz, dua_jami107.js.xz, screens_snap.json, oi_index.js, feelings_states.js, onthisday.json, bzn_index.js.xz, fatawa_plain.pack, bzn_index.js, bzj_index.js, footnote_spans.bin, oi_index
+com.zadmuslim.app2.SelfRepairTest	startupIsCleanWhenNothingIsDamaged[33]	fail	java.lang.AssertionError: expected:<[]> but was:<[HADITH_CODE_MAP.tsv, LICENSES.txt, MISSING_BOOKS.txt, adhan/muezzins.json, adhkar_hisn61.json, ar-stems.tsv, asma.js, azkar.js, basmala.txt, bz_index.js, bzd_index.js, bzj_index.js, bzn_index.js, cities.js, content1.js, content2.js, content3.js, cont
+com.zadmuslim.app2.SelfRepairTest	startupIsCleanWhenNothingIsDamaged	fail	java.lang.AssertionError: expected:<[]> but was:<[HADITH_CODE_MAP.tsv, LICENSES.txt, MISSING_BOOKS.txt, adhan/muezzins.json, adhkar_hisn61.json, ar-stems.tsv, asma.js, azkar.js, basmala.txt, bz_index.js, bzd_index.js, bzj_index.js, bzn_index.js, cities.js, content1.js, content2.js, content3.js, cont
+com.zadmuslim.app2.SelfRepairTest	failingScreenDoesNotCloseTheApp[33]	fail	java.lang.AssertionError: الهدف «TestTag = 'home_boom'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.SelfRepairTest	failingScreenDoesNotCloseTheApp	fail	java.lang.AssertionError: الهدف «TestTag = 'home_boom'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشجرة كلها 0. لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه.
+com.zadmuslim.app2.SelfRepairTest	errorLogIsCappedOnDisk[33]	pass	
+com.zadmuslim.app2.SelfRepairTest	errorLogIsCappedOnDisk	pass	
+com.zadmuslim.app2.SelfRepairTest	everyDataAssetParses[33]	pass	
+com.zadmuslim.app2.SelfRepairTest	everyDataAssetParses	pass	
+com.zadmuslim.app2.SelfRepairTest	selfCheckCanaryDetectsCorruption[33]	fail	java.lang.AssertionError: expected:<0> but was:<10>
+com.zadmuslim.app2.SelfRepairTest	selfCheckCanaryDetectsCorruption	fail	java.lang.AssertionError: expected:<0> but was:<10>
+com.zadmuslim.app2.SigBlockedTest	aWrongCertificateShowsOneScreenAndNoContent[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8502923 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.SigBlockedTest	aWrongCertificateShowsOneScreenAndNoContent	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8416832 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.SigBlockedTest	theSignatureCheckComesBeforeAnyContentState[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8514994 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.SigBlockedTest	theSignatureCheckComesBeforeAnyContentState	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8276254 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.SilentWriteIsVisibleTest	aReadOnlyKeySaveNamesTheKey[33]	pass	
+com.zadmuslim.app2.SilentWriteIsVisibleTest	aReadOnlyKeySaveNamesTheKey	pass	
+com.zadmuslim.app2.SilentWriteIsVisibleTest	aSafeModeSaveSaysWhyItDidNotHappen[33]	pass	
+com.zadmuslim.app2.SilentWriteIsVisibleTest	aSafeModeSaveSaysWhyItDidNotHappen	pass	
+com.zadmuslim.app2.SilentWriteIsVisibleTest	aNormalSaveReturnsNoLineAndWrites[33]	pass	
+com.zadmuslim.app2.SilentWriteIsVisibleTest	aNormalSaveReturnsNoLineAndWrites	pass	
+com.zadmuslim.app2.SmoothnessRulesTest	ruleCCatchesPerItemAllocation	pass	
+com.zadmuslim.app2.SmoothnessRulesTest	aStaleExemptionFailsTheGate	pass	
+com.zadmuslim.app2.SmoothnessRulesTest	aNullFallbackIsNotPerItemWork	pass	
+com.zadmuslim.app2.SmoothnessRulesTest	anEmptyScanFailsTheGate	pass	
+com.zadmuslim.app2.SmoothnessRulesTest	workInsideALambdaIsNotRuleA	pass	
+com.zadmuslim.app2.SmoothnessRulesTest	noNewWorkRepeatsEveryRecomposition	fail	java.lang.AssertionError: مخالفات سلاسة جديدة: AdhkarScreen.kt:86 [AdhkarScreen] rule B (items) FeelingsScreen.kt:109 [FeelingsScreen] rule B (items) MyGroup.kt:132 [MyGroupScreen] rule B (itemsIndexed) RecoveryGuide.kt:166 [RecoveryScreen] rule B (itemsIndexed) RecoveryGuide.kt:193 [RecoveryScreen]
+com.zadmuslim.app2.SmoothnessRulesTest	ruleBCatchesMissingKeys	pass	
+com.zadmuslim.app2.SmoothnessRulesTest	ruleACatchesWorkOutsideRemember	pass	
+com.zadmuslim.app2.SpecRegistryTest	everySpecIsComplete	fail	java.lang.AssertionError: probe فاضي: emergency
+com.zadmuslim.app2.SpecRegistryTest	everySpecKeepsItsSearchKeyAndTitle	pass	
+com.zadmuslim.app2.SpecRegistryTest	everySpecIsRegisteredOnceWithItsOwnDescription	pass	
+com.zadmuslim.app2.SpecTemplateTest	theFirstSortIsSelectedAndTheOtherSortIsNot	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8796069 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.SpecTemplateTest	tappingTheOtherSortMovesTheSelectionAndKeepsBothSortsOnScreen	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8811634 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.StateNameGuardTest	theStoreRefusesAnyNameThatCanLeaveItsOwnFolder[33]	pass	
+com.zadmuslim.app2.StateNameGuardTest	theStoreRefusesAnyNameThatCanLeaveItsOwnFolder	pass	
+com.zadmuslim.app2.StateNameGuardTest	anImportedBackupCannotWriteOrDeleteOutsideTheStore[33]	pass	
+com.zadmuslim.app2.StateNameGuardTest	anImportedBackupCannotWriteOrDeleteOutsideTheStore	pass	
+com.zadmuslim.app2.StateNameRoundTripTest	everyGeneratedStateNameStillRoundTrips[33]	pass	
+com.zadmuslim.app2.StateNameRoundTripTest	everyGeneratedStateNameStillRoundTrips	pass	
+com.zadmuslim.app2.StateNameRoundTripTest	aLegacyNestedFileIsReadAndMoved[33]	pass	
+com.zadmuslim.app2.StateNameRoundTripTest	aLegacyNestedFileIsReadAndMoved	pass	
+com.zadmuslim.app2.StateNameRoundTripTest	aHundredAndTwentyArabicCharactersStillSaves[33]	pass	
+com.zadmuslim.app2.StateNameRoundTripTest	aHundredAndTwentyArabicCharactersStillSaves	pass	
+com.zadmuslim.app2.StateNameRoundTripTest	aNameWithAControlCharacterIsRefused[33]	pass	
+com.zadmuslim.app2.StateNameRoundTripTest	aNameWithAControlCharacterIsRefused	pass	
+com.zadmuslim.app2.StateNameRoundTripTest	anOverlongNameIsRefusedAndWritesNothing[33]	fail	java.lang.AssertionError
+com.zadmuslim.app2.StateNameRoundTripTest	anOverlongNameIsRefusedAndWritesNothing	fail	java.lang.AssertionError
+com.zadmuslim.app2.StateNameRoundTripTest	aNameWithASlashIsStoredUnderADerivedNameAndReadBack[33]	pass	
+com.zadmuslim.app2.StateNameRoundTripTest	aNameWithASlashIsStoredUnderADerivedNameAndReadBack	pass	
+com.zadmuslim.app2.TafsirHisnTest	jalalaynHasEveryAyah	pass	
+com.zadmuslim.app2.TafsirHisnTest	ayahDialogShowsShippedTafsir	pass	
+com.zadmuslim.app2.TafsirHisnTest	baghawiHasEveryAyah	fail	java.lang.AssertionError: تفسير البغوي مش في الحزمة — UNMEASURED tafsir.baghawi
+com.zadmuslim.app2.TafsirHisnTest	unknownAyahIsEmpty	pass	
+com.zadmuslim.app2.TafsirHisnTest	hisnHasChaptersWithTexts	pass	
+com.zadmuslim.app2.TafsirListScreenTest	listsEveryShippedTafsirAndEachRowOpensItsRegisteredScreen[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8802134 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.TafsirListScreenTest	listsEveryShippedTafsirAndEachRowOpensItsRegisteredScreen	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8691574 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.TagPressTest	everyCuratedRowOpensAndComesBack	fail	java.lang.AssertionError: TAG_PRESS فشل 12 من 13: [wd117: الهدف «TestTag = 'home_wd117'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطابقات في الشج, wiki118: الهدف «TestTag = 'home_wiki118'» مش موجود في الشجرة — بعد 288 محاولة على 1 حاوية (من 1) والسقف 288، وعدد المطاب
+com.zadmuslim.app2.TalqeenTest	oneButtonRepeatsThenMovesOnByItself	pass	
+com.zadmuslim.app2.TalqeenTest	aLongAyahStepsDownUntilItFits	pass	
+com.zadmuslim.app2.TalqeenTest	progressRunsFromZeroToOne	pass	
+com.zadmuslim.app2.TalqeenTest	theLastAyahClosesTheSurah	pass	
+com.zadmuslim.app2.TalqeenTest	lettersCountsWhatTheEyeSeesNotTheMarks	pass	
+com.zadmuslim.app2.TalqeenTest	aShortAyahGetsTheBiggestStep	pass	
+com.zadmuslim.app2.TalqeenTest	aSessionStartsOnTheFirstAyahWithNothingRepeated	pass	
+com.zadmuslim.app2.TalqeenTest	everyLabelUsesArabicDigitsAndNeverBlames	pass	
+com.zadmuslim.app2.TalqeenTest	theScaleNeverGrowsWhenTheTextGetsLonger	pass	
+com.zadmuslim.app2.TalqeenTest	skipMovesOnWithoutCountingTheRepeats	pass	
+com.zadmuslim.app2.TalqeenTest	restartKeepsTheSurahAndTheRepeatTarget	pass	
+com.zadmuslim.app2.TalqeenTest	backGoesOneAyahAndClearsTheCounter	pass	
+com.zadmuslim.app2.TalqeenTest	sillyScreensStillReturnAUsableStep	pass	
+com.zadmuslim.app2.TalqeenTest	theSurahAndTheRepeatTargetAreClampedNotThrown	pass	
+com.zadmuslim.app2.Themes22Test	everyInkPairMeetsWcagAa[33]	pass	
+com.zadmuslim.app2.Themes22Test	everyInkPairMeetsWcagAa	pass	
+com.zadmuslim.app2.Themes22Test	tableHasARowPerTheme[33]	pass	
+com.zadmuslim.app2.Themes22Test	tableHasARowPerTheme	pass	
+com.zadmuslim.app2.Themes22Test	checkerCatchesABadPair[33]	pass	
+com.zadmuslim.app2.Themes22Test	checkerCatchesABadPair	pass	
+com.zadmuslim.app2.Themes22Test	everyThemeIsDistinct[33]	pass	
+com.zadmuslim.app2.Themes22Test	everyThemeIsDistinct	pass	
+com.zadmuslim.app2.Themes22Test	everyOnPrimaryPairMeetsWcagAa[33]	pass	
+com.zadmuslim.app2.Themes22Test	everyOnPrimaryPairMeetsWcagAa	pass	
+com.zadmuslim.app2.TitleMarkerStripTest	canaryTheRawTitleCarriesTheMarker	pass	
+com.zadmuslim.app2.TitleMarkerStripTest	theWordsAreAllStillThere	pass	
+com.zadmuslim.app2.TitleMarkerStripTest	markerBetweenTwoWordsKeepsThemApart	pass	
+com.zadmuslim.app2.TitleMarkerStripTest	sectionsFeedsTheTitleThroughShownTitle	pass	
+com.zadmuslim.app2.TitleMarkerStripTest	shownTitleHasNoScanMarker	pass	
+com.zadmuslim.app2.ToolsTasbihReachTest	toolsAndTasbihAreInTheRealRegistry[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 7771147 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ToolsTasbihReachTest	toolsAndTasbihAreInTheRealRegistry	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8300938 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ToolsTasbihReachTest	tasbihCounterCountsOnTap[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 7621091 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ToolsTasbihReachTest	tasbihCounterCountsOnTap	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8425167 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.TopicScreenBookNameTest	everyHadithBookHasALabelInTheCatalog[33]	pass	
+com.zadmuslim.app2.TopicScreenBookNameTest	everyHadithBookHasALabelInTheCatalog	pass	
+com.zadmuslim.app2.TopicScreenBookNameTest	everyAbwabBookHasANameNotAKey[33]	pass	
+com.zadmuslim.app2.TopicScreenBookNameTest	everyAbwabBookHasANameNotAKey	pass	
+com.zadmuslim.app2.TopicScreenBookNameTest	canaryUnknownKeyIsADashNotTheKey[33]	pass	
+com.zadmuslim.app2.TopicScreenBookNameTest	canaryUnknownKeyIsADashNotTheKey	pass	
+com.zadmuslim.app2.UiTextRulesTest	theDigitCanaryStillSeesUiText	pass	
+com.zadmuslim.app2.UiTextRulesTest	noLatinDigitsInArabicText	fail	java.lang.AssertionError: Latin digits inside Arabic text: [WaveOneScreens.kt:107: التاريخ مش مفهوم — اكتبه بالشكل ده: 2027-03-15, WaveOneScreens.kt:163:  مناسبة مش ظاهرة في القايمة — امسحها وضيفها بالشكل ده: 2027-03-15., Screens.kt:346: طبقة z0-3: , WaveOneRecords5.kt:157: الوقت (مثال: 8:00), Musha
+com.zadmuslim.app2.UiTextRulesTest	noFilePathsOnScreen	fail	java.lang.AssertionError: file path on a screen: [Integrity.kt:321: vol/data/oi_lz/data:الأدب المفرد01.lzma, Integrity.kt:322: vol/data/oi_lz/data:الأدب المفرد_idx.lzma, Integrity.kt:323: vol/data/oi_lz/data:سنن أبي داود01.lzma, Integrity.kt:324: vol/data/oi_lz/data:سنن أبي داود_idx.lzma, Integrity.
+com.zadmuslim.app2.UiTextRulesTest	noAlifMaksuraInsteadOfYaa	pass	
+com.zadmuslim.app2.UserDataTest	tabsAndNewlinesDoNotBreakARow	pass	
+com.zadmuslim.app2.UserDataTest	flagsRoundTrip	pass	
+com.zadmuslim.app2.UserDataTest	emptyStoreIsAValidEmptyList	pass	
+com.zadmuslim.app2.UserDataTest	specsAreUniqueAndSixtyTwo	pass	
+com.zadmuslim.app2.UserDataTest	everyKeyIsInTheDeclaredFamily	pass	
+com.zadmuslim.app2.UserDataTest	rowsRoundTrip	pass	
+com.zadmuslim.app2.UserDataTest	everySpecIsAKnownScreen	pass	
+com.zadmuslim.app2.UserDataWriteFaultTest	addReportsFailureAndStoresNothing	pass	
+com.zadmuslim.app2.UserDataWriteFaultTest	removeAtOutsideTheRangeIsNotAFailure	pass	
+com.zadmuslim.app2.UserDataWriteFaultTest	setInputAndRemoveAtReportFailureToo	pass	
+com.zadmuslim.app2.UserDataWriteFaultTest	setFlagReportsFailureAndKeepsTheStoredValue	pass	
+com.zadmuslim.app2.UserDataWriteFaultTest	theSameWriteSucceedsWhenTheStoreComesBack	pass	
+com.zadmuslim.app2.V2WiringTest	themeV2WrapsTheWholeScreen	pass	
+com.zadmuslim.app2.V2WiringTest	predictiveBackDrivesThePanel	pass	
+com.zadmuslim.app2.V2WiringTest	sharedBoundsKeepsTheCardAsOneElement	pass	
+com.zadmuslim.app2.V2WiringTest	directedSwitchMovesInTheUsersDirection	pass	
+com.zadmuslim.app2.V2WiringTest	spacingComesFromTheGridByName	pass	
+com.zadmuslim.app2.V2WiringTest	glassV2CarriesTheControlsAndNotTheScripture	pass	
+com.zadmuslim.app2.V2WiringTest	backgroundComesFromTheV2Layer	pass	
+com.zadmuslim.app2.V2WiringTest	hadithReaderHasARealDoor	pass	
+com.zadmuslim.app2.V2WiringTest	stateLayerHoldsTheLoadingState	pass	
+com.zadmuslim.app2.VolIntegrityWiringTest	aGoodVolumePassesItsPin	pass	
+com.zadmuslim.app2.VolIntegrityWiringTest	aShortFileFailsBeforeHashing	pass	
+com.zadmuslim.app2.VolIntegrityWiringTest	anUnpinnedPathIsNotChecked	pass	
+com.zadmuslim.app2.VolPackTest	everyVolEntryDecodesToTheOriginalBytes	fail	java.lang.AssertionError: expected:<1064> but was:<97>
+com.zadmuslim.app2.WaveOneRecords2Test	salahLogCountsTodayOutOfFiveAndTheStreak	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 7585692 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.WaveOneRecords2Test	healthShowsTheLastValueAndTheDifference	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 7649149 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.WaveOneRecords2Test	trackerIsMergedIntoTheSalahLogTemplate	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 7696730 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.WaveOneRecords2Test	noteTagsCountsTheChosenTagFromTheStore	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 7817011 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.WaveOneRecords2Test	myGlossCountsWordsAndFiltersToTheQuery	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 7771320 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.WaveOneRecords2Test	marksMergesTheThreeStoresAndWritesOne	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 7822931 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.WaveOneRecords2Test	timetrackTotalsTodaysMinutesAndTheTopProject	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 7828272 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.WaveOneRecords2Test	programCountsTodaysDoneItems	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 7822550 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.WaveOneRecords2Test	deadLogSaysHowLongSinceTheLatestDate	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 7744272 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.WaveOneRecords2Test	sadaqaOpensTheOneCardScreenAndWritesOneStore	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 7710570 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.WordTapTest	theFirstWordIsFoundFromItsSecondLetter	pass	
+com.zadmuslim.app2.WordTapTest	anOrnamentOrANumberIsNotAWord	pass	
+com.zadmuslim.app2.WordTapTest	anEmptyTextHasNoWord	pass	
+com.zadmuslim.app2.WordTapTest	latinOrDigitsAloneAreNotAWord	pass	
+com.zadmuslim.app2.WordTapTest	cleanDropsMarksAtBothEndsAndKeepsTheWord	pass	
+com.zadmuslim.app2.WordTapTest	aTapOnASpaceFallsToTheNeighbouringWord	pass	
+com.zadmuslim.app2.WordTapTest	anOffsetPastTheEndIsClampedNotCrashing	pass	
+com.zadmuslim.app2.WordTapTest	aLetterInsideAWordReturnsTheWholeWord	pass	
+com.zadmuslim.app2.ZWorldDataTest	everyCityOfTheSourceIsThere	pass	
+com.zadmuslim.app2.ZWorldDataTest	theLevelFollowsTheZoomAndTheEmergencySwitchCapsIt	pass	
+com.zadmuslim.app2.ZWorldDataTest	theThreeShippedLevelsParse	pass	
+com.zadmuslim.app2.ZWorldDataTest	theDetailedLevelVertexCountIsTheMeasuredOne	pass	
+com.zadmuslim.app2.ZWorldDataTest	theCaptionCountsComeFromTheLevelItself	pass	
+com.zadmuslim.app2.ZWorldDataTest	egyptHasTwentySevenGovernoratesInTheDetailedLevels	pass	
+com.zadmuslim.app2.ZadDockTest	theDockIsOnTheHomeScreenToo[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8807103 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ZadDockTest	theDockIsOnTheHomeScreenToo	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8697613 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ZadDockTest	theDockFitsInsideTheSpaceListsReserve[33]	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8808195 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ZadDockTest	theDockFitsInsideTheSpaceListsReserve	fail	androidx.test.espresso.AppNotIdleException: Compose did not get idle after 8717025 attempts in 60 SECONDS. Please check your measure/layout lambdas, they may be causing an infinite composition loop. Or set Espresso's master idling policy if you require a longer timeout. The following Idle Conditions
+com.zadmuslim.app2.ZadShotsTest	captureRealScreens	pass	
+com.zadmuslim.app2.ZsiDirectBooksTest	everyDirectBookOpensThroughTheSearchPath[33]	fail	java.lang.AssertionError: omda بيفتح
+com.zadmuslim.app2.ZsiDirectBooksTest	everyDirectBookOpensThroughTheSearchPath	fail	java.lang.AssertionError: omda بيفتح
+zadcore.KhatmaWiringTest	aPassedDeadlineIsReportedWithItsEarliestFinish	pass	
+zadcore.KhatmaWiringTest	aPlanSavedBeforeThreeMissedDaysComesBackWithTheBiggerWard	pass	
+zadcore.KhatmaWiringTest	aFinishedPlanIsDoneNotImpossible	pass	
+zadcore.KhatmaWiringTest	theWardComesFromTheTargetNotFromTheStoredCeiling	pass	
+zadcore.KhatmaWiringTest	aPaceAboveTheCeilingIsReported	pass	
