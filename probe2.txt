@@ -1,0 +1,8 @@
+GET https://models.github.ai/inference/models -> 200 219 ms :: OK 
+
+GET https://models.github.ai/catalog/models -> 200 115 ms :: OK 
+
+POST https://models.github.ai/inference/chat/completions -> 200 115 ms :: OK 
+
+POST https://models.inference.ai.azure.com/chat/completions -> -1 34 ms :: URLError(gaierror(-2, 'Name or service not known'))
+
