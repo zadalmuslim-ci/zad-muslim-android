@@ -4,6 +4,7 @@ package com.zadmuslim.app2
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -18,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import com.zadmuslim.app2.ui.Pad
 
 /**
@@ -50,8 +52,18 @@ private fun FontArchiveScreen() {
     var tick by remember(id) { mutableIntStateOf(0) }
     var fail by remember(id) { mutableStateOf<String?>(null) }
     val rows = remember(id, tick) { UserData.rows(id) }
+    val ctx = LocalContext.current
+    // 2026-12-20 (قرار المالك): الأرشيف المشحون يتقرأ من الـassets — المستخدم مش بيكتب اسم الخط وحجمه.
+    val shipped = remember { ShippedArchive.fonts(ctx) }
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("fontarch_root")) {
         Text("أرشيف الخطوط", style = MaterialTheme.typography.titleLarge)
+        if (shipped.isNotEmpty()) {
+            Text(
+                "مشحون مع التطبيق: " + ar(shipped.size) + " خط · " + ar(shipped.sumOf { it.second }) + " كيلوبايت — " +
+                    shipped.joinToString(" · ") { it.first + " " + ar(it.second) + "ك.ب" },
+                Modifier.testTag("fontarch_shipped"),
+            )
+        }
         WaveField(font, { font = it; fail = null }, "اسم الخط", "fontarch_input")
         WaveField(size, { size = it; fail = null }, "الحجم (كيلوبايت)", "fontarch_size", digits = true)
         ZadTextButton({
@@ -83,8 +95,15 @@ private fun ImageIndexScreen() {
     var tick by remember(id) { mutableIntStateOf(0) }
     var fail by remember(id) { mutableStateOf<String?>(null) }
     val rows = remember(id, tick) { UserData.rows(id) }
+    val ctx = LocalContext.current
+    // 2026-12-20 (قرار المالك): الفهرس يتولّد من المشحون (drawable + مشاهد المصحف) بدل ما المستخدم يكتبه.
+    val shipped = remember { ShippedArchive.images(ctx) }
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("imgindex144_root")) {
         Text("فهرس الصور الداخلية", style = MaterialTheme.typography.titleLarge)
+        Text("مشحون مع التطبيق: " + ar(shipped.size) + " صورة", Modifier.testTag("imgindex144_shipped"))
+        if (shipped.isNotEmpty()) LazyColumn(
+            Modifier.fillMaxWidth().heightIn(max = 220.dp).testTag("imgindex144_shipped_list")
+        ) { itemsIndexed(shipped) { _, n -> Text("• " + n, Modifier.padding(vertical = Pad.s4)) } }
         WaveField(img, { img = it; fail = null }, "اسم الصورة", "imgindex144_input")
         WaveField(caption, { caption = it; fail = null }, "وصفها", "imgindex144_caption")
         ZadTextButton({

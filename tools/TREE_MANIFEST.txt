@@ -1693,7 +1693,7 @@ d499b4bf069215254a804a789d48caf3311d5840a580226d4205675e06fb9851  ./app/src/main
 9d03c399a4be2826b7517d8953baf360c30eaa282963bf5200c63c2baa1cec24  ./app/src/main/java/com/zadmuslim/app2/WaveOneRecords2.kt
 e8a61a97e94df49ae751c4c84d3a3a07454c5e613921beabf13216bfae4c92de  ./app/src/main/java/com/zadmuslim/app2/WaveOneRecords3.kt
 4f1073b94b7c3cdd7bb38b436c4a2db26653a5174adca42bb3909bf55f373d24  ./app/src/main/java/com/zadmuslim/app2/WaveOneRecords4.kt
-e2e59bed706f211f6f2f2f5e065bf1373727303f5b8ba38b44ed9f5d138306fe  ./app/src/main/java/com/zadmuslim/app2/WaveOneRecords5.kt
+42856cb0778d8e03b7f29d9052f9ba8584f882722c219b90368856e63a4fd3f8  ./app/src/main/java/com/zadmuslim/app2/WaveOneRecords5.kt
 f05042c2caf759ab53aad6a534f30f452fef261da76ace903cad4138b689d6a9  ./app/src/main/java/com/zadmuslim/app2/WaveOneScreens.kt
 828a8ab5a0949b93a9ceabec7ea17895f4a98e6247a1c8c186fc8358bdf68bd9  ./app/src/main/java/com/zadmuslim/app2/WhereAmIScreen.kt
 fb2952e57e3d36bacd1ddce7f29c073eeceb8f5cf948275db3c98cc32e3be587  ./app/src/main/java/com/zadmuslim/app2/WirdKhatma.kt
@@ -3659,6 +3659,7 @@ f9d12cdff02ee7c44fd3e87bfe3d15026f94fe8b94e784cba95de9bd64d8f42c  ./tools/strip_
 4d9b82f503906fe3db968d012de73f11d2c499abd06931fe7ea692d996a7883c  ./tools/structbrackets.py
 9925749f9cdb8cac79f0f3f238688284fb7c5a63de16af85ffa4238032901096  ./tools/subset_fonts.py
 a696fa87231534942cf11dba17f6ccd554da847a36599a8ce419c639eab15aa6  ./tools/surah_titles.tsv
+c7d713ba90aa1562a1982b741bfa2042f88adecef4dd7a48e7befd8ff61c2930  ./tools/sweep_report.py
 5a64a83b12b1b14f7530ed289601337e52f77230a199cf3c4223f8a26757496e  ./tools/sync_cert.py
 bb789c201ad0123aaaaad37cae335f7d4850fac7949b7c8022c80884031b17d7  ./tools/sync_hidden_reasons.py
 3ae4ecd19fc7acc5f0f94c8ca6f9f97438ea9ff508d8620c70321ee0246d3203  ./tools/sync_pins.py
