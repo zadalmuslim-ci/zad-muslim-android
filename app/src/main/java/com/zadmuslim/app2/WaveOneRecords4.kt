@@ -1,9 +1,11 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -17,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import com.zadmuslim.app2.ui.Pad
 
 /**
@@ -107,8 +110,32 @@ private fun HifzCardsScreen() {
     var tick by remember(id) { mutableIntStateOf(0) }
     var fail by remember(id) { mutableStateOf<String?>(null) }
     val rows = remember(id, tick) { UserData.rows(id) }
+    // 2026-12-20 (قرار المالك): «جاهزة» معناها جاهزة فعلًا. البطاقة بتتولّد من المصحف المشحون
+    // (`Data.quran` — ١١٤ سورة، `total` = عدد آياتها كما في النص)، والمستخدم بيختار السورة بس.
+    // مفيش قايمة أعداد مكتوبة بإيد: أي تحديث للنص المشحون بيوصل للبطاقة لوحده.
+    val ready = remember { Data.quran.map { it.name to it.total } }
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("hcards_root")) {
         Text("بطاقات الحفظ الجاهزة", style = MaterialTheme.typography.titleLarge)
+        if (ready.isNotEmpty()) {
+            Text(
+                "جاهز من المصحف: " + ar(ready.size) + " سورة · " + ar(ready.sumOf { it.second }) + " آية — دوس على السورة تتضاف بطاقة بعدد آياتها",
+                Modifier.testTag("hcards_ready"),
+            )
+            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 200.dp).testTag("hcards_ready_list")) {
+                itemsIndexed(ready) { _, s ->
+                    Text(
+                        "• " + s.first + " — " + ar(s.second) + " آية",
+                        Modifier.fillMaxWidth()
+                            .clickable {
+                                if (UserData.add(id, UDRow(s.first, s.second.toString(), todayEpoch()))) {
+                                    tick++; fail = null
+                                } else fail = SaveNote.FAILED
+                            }
+                            .padding(vertical = Pad.s6),
+                    )
+                }
+            }
+        }
         WaveField(text, { text = it; fail = null }, "البطاقة", "hcards_input")
         WaveField(ayahs, { ayahs = it; fail = null }, "عدد الآيات", "hcards_ayahs", digits = true)
         ZadTextButton({
