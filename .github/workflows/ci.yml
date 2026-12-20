@@ -15,7 +15,9 @@ on:
     # (CI · Gates · Verify · UI audit · search-index · Emulator · Single test)، والطابور بيأكل
     # الرَنّات اللي بتهمنا. الفروع التانية تتشغّل بـworkflow_dispatch لما حد يحتاجها.
     branches: [main, 'ci/**', 'merge/**']
+  # 2026-12-20 (أمر main): PR من أي فرع كان بيشغّل CI كامل. الفلتر على main بس.
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 # 2026-12-11: cancel-in-progress اتقفل. مجموعة :app كاملة بتاخد وقت طويل، ودَفعة جديدة كانت بتقتلها في نصّها
