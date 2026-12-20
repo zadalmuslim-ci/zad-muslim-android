@@ -1,0 +1,46 @@
+name: robo-shots
+
+# robo-free7 produced 41 real screenshots (all over 200 KB, zero crashes) but they only
+# live in a run artifact, and an artifact cannot be read without an authenticated download.
+# This copies them into the repo so they can be fetched and looked at, and nothing else.
+
+on:
+  push:
+    branches: [probe/models]
+    paths: ['.ci/run-shots.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: download the robo-free7 artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p art
+          gh run download 50640802187 --repo "$GITHUB_REPOSITORY" --pattern 'robo-free7-*' --dir art
+          find art -name '*.png' | wc -l
+      - name: put the shots where they can be read
+        run: |
+          mkdir -p ci-results/robo/shots
+          find art -name '*.png' -exec cp {} ci-results/robo/shots/ \;
+          ls -l ci-results/robo/shots | head -5
+          du -sh ci-results/robo/shots
+      - name: commit
+        run: |
+          git config user.name "zad-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add ci-results/robo/shots
+          git commit -m "robo-free7: the 41 screenshots, so they can be looked at [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin probe/models || true
+            git push origin HEAD:probe/models && break
+            sleep 5
+          done
