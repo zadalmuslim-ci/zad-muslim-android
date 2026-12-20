@@ -147,6 +147,9 @@ jobs:
           tap 540 1200; shot "first-book" "08-reader.png"
           adb shell input keyevent 4; sleep 3
           tap 540 1500; shot "after-back" "09-extra.png"
+          # 2026-12-20 (أمر main): اسم الملف اللي مش مطابق لبصمته، من الجهاز نفسه — مش تخمين.
+          adb shell run-as com.zadmuslim.app2 cat files/errors.log > out/errors.log 2>&1
+          adb shell run-as com.zadmuslim.app2 ls -l files >> out/errors.log 2>&1
           adb logcat -b crash -d > out/crash.txt 2>&1
           adb logcat -d | grep -iE "FATAL EXCEPTION|ANR in|Force finishing" | tail -200 > out/fatal.txt
           adb shell dumpsys activity activities | grep -E "ActivityRecord" > out/activities.txt
