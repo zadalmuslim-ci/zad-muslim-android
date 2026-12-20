@@ -162,7 +162,7 @@ jobs:
 
         mkdir -p final_pack
 
-        gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --clobber
+        gh release download corpus-v2 --pattern zad_corpus.pack --dir final_pack --clobber
 
         WANT=$(grep -oE ''EXPECTED_SHA = "[0-9a-f]{64}"'' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | grep -oE ''[0-9a-f]{64}'')
 

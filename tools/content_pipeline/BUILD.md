@@ -121,12 +121,12 @@ python3 tools/build_pack.py --keys-from-tree /tmp/KEYS_corpus.txt \
 python3 tools/build_pack.py --keys /tmp/KEYS_corpus.txt \
         --src app/src/main/assets --under vol/data/oi_lz/ \
         --out /tmp/zad_corpus.pack --repro \
-        --expect-entries 645 --expect-bytes 114743879 \
-        --expect-sha256 20642dee16bd033b6a4c4c714fda519ceba0166dfda03fb6ccdf6c30f533a12e
+        --expect-entries 896 --expect-bytes 248910141 \
+        --expect-sha256 b71eec5e765dd3417831aea2fa998981243b586cb26ab0b92339ed91ccfe29c5
 ```
 
-**بصمة القياس (2026-12-20 على `content/rebuild-1e4e780c`):** 645 مدخل · 114,743,879 بايت ·
-sha256 `20642dee...a12e` · liblzma 5.2.5 · chunk 2097152 · preset 6.
+**بصمة القياس (2026-12-20 على `content/fix-empty` بعد موجة الإصلاح والتوسعة):** 896 مدخل · 248,910,141 بايت ·
+sha256 `b71eec5e...29c5` (الباك القديم قبل الموجة كان ٦٤٥ مدخل · 114,743,879 بايت · `20642dee...a12e`) · liblzma 5.2.5 · chunk 2097152 · preset 6.
 **الحتمية مقيسة:** نفس الأمر مرتين متتاليتين ⇒ بايت-بايت متطابقين (`cmp` متطابق).
 
 **تحذير مقيس:** `--src app/src/main/assets/vol/data/oi_lz` بدون `--under` بيطلّع المداخل بأسماء
