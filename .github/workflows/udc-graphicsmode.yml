@@ -1,0 +1,107 @@
+name: udc-graphicsmode
+
+# UserDataCoverageTest captures pixels (captureToImage) but never declared
+# @GraphicsMode(NATIVE); every other pixel class in the repo does. All 19 tests failed
+# with ComposeTimeoutException after 2000 ms. This run writes the patched class, runs it,
+# and commits both the patch and the result rows so the before/after is on the record.
+on:
+  push:
+    branches: [wire/wiring-63]
+    paths: ['.github/workflows/udc-graphicsmode.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK (compileSdk 36)
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+      - name: Corpus pack (pinned release asset)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p final_pack
+          gh release download corpus-v1 --pattern 'zad_corpus.pack' --dir final_pack --clobber
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: write the patched test class
+        run: |
+          python3 - <<'PY2'
+          import base64, pathlib
+          data = base64.b64decode("Lyogwqkg2LLYp9ivINin2YTZhdiz2YTZhSDCtyAyMDI2ICovCnBhY2thZ2UgY29tLnphZG11c2xpbS5hcHAyCgppbXBvcnQgYW5kcm9pZC5ncmFwaGljcy5CaXRtYXAKaW1wb3J0IGFuZHJvaWR4LmNvbXBvc2UudWkuZ3JhcGhpY3MuYXNBbmRyb2lkQml0bWFwCmltcG9ydCBhbmRyb2lkeC5jb21wb3NlLnVpLnRlc3QuY2FwdHVyZVRvSW1hZ2UKaW1wb3J0IGFuZHJvaWR4LmNvbXBvc2UudWkudGVzdC5qdW5pdDQuY3JlYXRlQ29tcG9zZVJ1bGUKaW1wb3J0IGFuZHJvaWR4LmNvbXBvc2UudWkudGVzdC5vbk5vZGVXaXRoVGFnCmltcG9ydCBhbmRyb2lkeC5jb21wb3NlLnVpLnRlc3Qub25Sb290CmltcG9ydCBvcmcuanVuaXQuQXNzZXJ0LmFzc2VydEVxdWFscwppbXBvcnQgb3JnLmp1bml0LkFzc2VydC5hc3NlcnRUcnVlCmltcG9ydCBvcmcuanVuaXQuQmVmb3JlCmltcG9ydCBvcmcuanVuaXQuUnVsZQppbXBvcnQgb3JnLmp1bml0LlRlc3QKaW1wb3J0IG9yZy5qdW5pdC5ydW5uZXIuUnVuV2l0aAppbXBvcnQgb3JnLnJvYm9sZWN0cmljLlJvYm9sZWN0cmljVGVzdFJ1bm5lcgppbXBvcnQgb3JnLnJvYm9sZWN0cmljLlJ1bnRpbWVFbnZpcm9ubWVudAppbXBvcnQgb3JnLnJvYm9sZWN0cmljLmFubm90YXRpb24uQ29uZmlnCmltcG9ydCBvcmcucm9ib2xlY3RyaWMuYW5ub3RhdGlvbi5HcmFwaGljc01vZGUKCi8qKgogKiDYp9mE2LTYp9i02KfYqiDYp9mE2YTZiiDZg9in2YbYqiDZgdmKIGBCQVNFX1VOQ09WRVJFRGAg2KjZhNinINiq2LPYqiDYs9mE2YjZgyDigJQgKirYqNmK2KfZhtin2Kog2KfZhNmF2LPYqtiu2K/ZhSoqICjZodmpINi02KfYtNipKS4KICoKICog2YTZitmHINiq2LPYqiDZiNin2K3YryDZhNmD2YQg2LTYp9i02Kkg2YjZg9mEINmI2KfYrdivINio2YrYs9mF2ZHZiiDZhtiv2KfYodmHOiBgQmVoYXZpb3JDb3ZlcmFnZVRlc3RgINio2YrZgtmK2LMg2KfZhNiq2LrYt9mK2Kkg2KjYp9mE2KfYs9mF2IwKICog2YjYqNmK2LTYqtix2Lcg2KXZhiDYrNiz2YUg2KfZhNiq2LPYqiDZitiz2YXZkdmKICoq2KfZhNmG2K/Yp9ihINin2YTZg9in2YXZhCoqINin2YTZhNmKINin2YTYtNin2LTYqSDYqNiq2YLYsdinINio2YrZhyAoYFVzZXJEYXRhLmZsYWdzKCJhZGhrYXJSZW0iKWAp2IwKICog2YXYtCDYp9iz2YUg2KfZhNmD2YTYp9izLiDZiNmD2YQg2KrYs9iqINmH2YbYpyDYqNmK2KvYqNiqINit2KfYrNipINmI2KfYrdiv2Kk6ICoq2KfZhNmE2Yog2LnZhNmJINin2YTYtNin2LTYqSDZh9mIINin2YTZhNmKINmB2Yog2KfZhNmF2K7YstmGKiouCiAqCiAqINin2YTZgtin2LnYr9ipINin2YTZhNmKINmF2LQg2KjYqtiq2LrZitmR2LE6INmC2KfZitmF2Kkg2YHYp9i22YrYqSDYrdin2YTYqSDYtdit2YrYrdipICjCq9mF2YHZiti0INi52YbYp9i12LEg2KjYudivwrsp2Iwg2YXYtCDYtNin2LTYqSDZhdmD2LPZiNix2Kkg4oCUINmB2KfZhNiq2LPYqgogKiDYqNmK2LLYsdi5INi12YEv2YXZgdiq2KfYrSDYp9mE2KPZiNmE2Iwg2YjYqNi52K/ZitmGINmK2KrYo9mD2K8g2KXZhiDYp9mE2LTYp9i02Kkg2LnYsdi22KrZhy4gwqvYp9mE2LTYp9i02Kkg2YHYqtit2KrCuyDZhdi0INmF2YLZitin2LMuCiAqLwpAUnVuV2l0aChSb2JvbGVjdHJpY1Rlc3RSdW5uZXI6OmNsYXNzKQpAR3JhcGhpY3NNb2RlKEdyYXBoaWNzTW9kZS5Nb2RlLk5BVElWRSkKQENvbmZpZyhzZGsgPSBbMzNdKQpjbGFzcyBVc2VyRGF0YUNvdmVyYWdlVGVzdCB7CiAgICBAZ2V0OlJ1bGUgdmFsIHJ1bGUgPSBjcmVhdGVDb21wb3NlUnVsZSgpCgogICAgcHJpdmF0ZSB2YWwgaWRzID0gbGlzdE9mKAogICAgICAgICJhZGhrYXJSZW0iLCAiYjEwZG5kIiwgImIxMlF1aWV0IiwgImZvY3VzIiwgInByb3RlY3Rpb25MaW1pdHMiLAogICAgICAgICJiMTJFbGRlciIsICJzYXZlciIsICJzaWxhdCIsICJzaWxlbmNlIiwgImIyME1hd2FyaXRoIiwgImI3Q2FsYyIsCiAgICAgICAgImI4TWlyYXRoVHJlZSIsICJidWRnZXRQbGFuIiwgImhpanJpYWdlIiwgInFhZGEiLCAiYjJRdW90ZUNhcmQiLAogICAgICAgICJiOFF1b3RlIiwgImIyME1lZHMiLCAicXIiLAogICAgKQoKICAgIC8qKiDYp9mE2YXYrtiy2YYg2KjZitix2YHYtiDYp9mE2YPYqtin2KjYqSDZgtio2YQg2KfZhNiq2YfZitim2Kkg4oCUINmB2KfZhNiq2LXZgdmK2LEg2YfZhtinINi02LHYtyDZhNi12K/ZgiDYo9mKINix2YLZhS4gKi8KICAgIEBCZWZvcmUgZnVuIHNldFVwKCkgewogICAgICAgIHZhbCBjdHggPSBSdW50aW1lRW52aXJvbm1lbnQuZ2V0QXBwbGljYXRpb24oKQogICAgICAgIEFwcC5mb3JnZXQoKTsgQXBwLmJvb3QoY3R4KQogICAgICAgIGZvciAoaWQgaW4gaWRzKSBVc2VyRGF0YS5wdXQoaWQsICIiKQogICAgfQoKICAgIC8qKgogICAgICog2KfZhNi02KfYtNipINin2YTZhdiz2KzZkdmE2Kkg2KjZhtmB2LMg2KfZhNmF2LnYsdmR2YEg2KfZhNmE2Yog2KfZhNmF2LPYqtiu2K/ZhSDYqNmK2YjYtdmE2YcgKNmG2YHYsyDZhdiz2KfYsSBgUmVnaXN0cnkuYWxsYCnYjCAqKtmI2KjYtdmI2LHYqSoqLgogICAgICoKICAgICAqINin2YTYtdmI2LHYqSDZh9mKINin2YTYr9mE2YrZhCDYp9mE2YTZiiDYqNmK2KrYt9mE2Kg6IGBjYXB0dXJlVG9JbWFnZWAg2YXZhiDYp9mE2YByb2902Iwg2KjYqtiq2YPYqtioIFBORyDZgdmKCiAgICAgKiBgYnVpbGQvdGVzdC1vdXQvc2NyZWVucy93aXJlZF88aWQ+LnBuZ2AgKNij2YggYC1EemFkLm91dGAp2Iwg2YjYqNmK2KrYt9io2LkgYFNIT1RfQVJUSUZBQ1QgPNmF2LPYp9ixPmAKICAgICAqINi52LTYp9mGINin2YTZgENJINmK2LHZgdi52YfYpy4g2KfZhNi12YjYsdipINin2YTZgdin2LbZitipINij2Ygg2KjZhNinINit2KjYsSA9INiq2LPYqiDZgdin2LTZhNiMINmF2LQg2LPYt9ixINmB2Yog2KfZhNmE2YjYrC4KICAgICAqLwogICAgcHJpdmF0ZSBmdW4gc2hvdyhpZDogU3RyaW5nKSB7CiAgICAgICAgcnVsZS5zZXRDb250ZW50IHsgVXNlckRhdGFTY3JlZW4oVXNlckRhdGFTcGVjcy5CWV9JRFtpZF0hISkgfQogICAgICAgIHJ1bGUud2FpdEZvcklkbGUoKQogICAgICAgIHZhbCBpbWcgPSBydWxlLm9uUm9vdCgpLmNhcHR1cmVUb0ltYWdlKCkuYXNBbmRyb2lkQml0bWFwKCkKICAgICAgICB2YWwgb3V0ID0gVGVzdFBhdGhzLm91dCgic2NyZWVucy93aXJlZF8kaWQucG5nIikKICAgICAgICBvdXQucGFyZW50RmlsZT8ubWtkaXJzKCkKICAgICAgICBvdXQub3V0cHV0U3RyZWFtKCkudXNlIHsgaW1nLmNvbXByZXNzKEJpdG1hcC5Db21wcmVzc0Zvcm1hdC5QTkcsIDEwMCwgaXQpIH0KICAgICAgICBhc3NlcnRUcnVlKCLYtdmI2LHYqSAkaWQg2YXYpyDYp9iq2YPYqtio2KrYtCDYudmE2Ykg2KfZhNmC2LHYtTogJHtvdXQuYWJzb2x1dGVQYXRofSIsIG91dC5pc0ZpbGUgJiYgb3V0Lmxlbmd0aCgpID4gMTAwMCkKICAgICAgICBQaXhlbFByb29mLmFzc2VydEhhc0luayhpbWcsIGlkKQogICAgICAgIHByaW50bG4oIlNIT1RfQVJUSUZBQ1QgJGlkICR7aW1nLndpZHRofXgke2ltZy5oZWlnaHR9ICR7b3V0Lmxlbmd0aCgpfUIgJHtvdXQuYWJzb2x1dGVQYXRofSIpCiAgICB9CgogICAgQFRlc3QgZnVuIGFkaGthclJlbVNob3dzSXRzU3RvcmVkVG9nZ2xlKCkgewogICAgICAgIFVzZXJEYXRhLnNldEZsYWcoImFkaGthclJlbSIsICLYqti02LrZitmEIiwgdHJ1ZSkKICAgICAgICBzaG93KCJhZGhrYXJSZW0iKQogICAgICAgIHJ1bGUub25Ob2RlV2l0aFRhZygidWRfZmxhZ19hZGhrYXJSZW1f2KrYtNi62YrZhCIpLmFzc2VydEV4aXN0cygpCiAgICAgICAgYXNzZXJ0RXF1YWxzKCLYp9mE2YXZgdiq2KfYrSDYp9mE2YTZiiDYudmE2Ykg2KfZhNi02KfYtNipINmF2LQg2YfZiCDYp9mE2YTZiiDZgdmKINin2YTZhdiu2LLZhiIsIHRydWUsIFVzZXJEYXRhLmZsYWdzKCJhZGhrYXJSZW0iKVsi2KrYtNi62YrZhCJdKQogICAgfQoKICAgIEBUZXN0IGZ1biBiMTBkbmRTaG93c0l0c1N0b3JlZFRvZ2dsZSgpIHsKICAgICAgICBVc2VyRGF0YS5zZXRGbGFnKCJiMTBkbmQiLCAi2KrYtNi62YrZhCIsIHRydWUpCiAgICAgICAgc2hvdygiYjEwZG5kIikKICAgICAgICBydWxlLm9uTm9kZVdpdGhUYWcoInVkX2ZsYWdfYjEwZG5kX9iq2LTYutmK2YQiKS5hc3NlcnRFeGlzdHMoKQogICAgICAgIGFzc2VydEVxdWFscygi2KfZhNmF2YHYqtin2K0g2KfZhNmE2Yog2LnZhNmJINin2YTYtNin2LTYqSDZhdi0INmH2Ygg2KfZhNmE2Yog2YHZiiDYp9mE2YXYrtiy2YYiLCB0cnVlLCBVc2VyRGF0YS5mbGFncygiYjEwZG5kIilbItiq2LTYutmK2YQiXSkKICAgIH0KCiAgICBAVGVzdCBmdW4gYjEyUXVpZXRTaG93c0l0c1N0b3JlZFRvZ2dsZSgpIHsKICAgICAgICBVc2VyRGF0YS5zZXRGbGFnKCJiMTJRdWlldCIsICLYqti02LrZitmEIiwgdHJ1ZSkKICAgICAgICBzaG93KCJiMTJRdWlldCIpCiAgICAgICAgcnVsZS5vbk5vZGVXaXRoVGFnKCJ1ZF9mbGFnX2IxMlF1aWV0X9iq2LTYutmK2YQiKS5hc3NlcnRFeGlzdHMoKQogICAgICAgIGFzc2VydEVxdWFscygi2KfZhNmF2YHYqtin2K0g2KfZhNmE2Yog2LnZhNmJINin2YTYtNin2LTYqSDZhdi0INmH2Ygg2KfZhNmE2Yog2YHZiiDYp9mE2YXYrtiy2YYiLCB0cnVlLCBVc2VyRGF0YS5mbGFncygiYjEyUXVpZXQiKVsi2KrYtNi62YrZhCJdKQogICAgfQoKICAgIEBUZXN0IGZ1biBmb2N1c1Nob3dzSXRzU3RvcmVkVG9nZ2xlKCkgewogICAgICAgIFVzZXJEYXRhLnNldEZsYWcoImZvY3VzIiwgItiq2LTYutmK2YQiLCB0cnVlKQogICAgICAgIHNob3coImZvY3VzIikKICAgICAgICBydWxlLm9uTm9kZVdpdGhUYWcoInVkX2ZsYWdfZm9jdXNf2KrYtNi62YrZhCIpLmFzc2VydEV4aXN0cygpCiAgICAgICAgYXNzZXJ0RXF1YWxzKCLYp9mE2YXZgdiq2KfYrSDYp9mE2YTZiiDYudmE2Ykg2KfZhNi02KfYtNipINmF2LQg2YfZiCDYp9mE2YTZiiDZgdmKINin2YTZhdiu2LLZhiIsIHRydWUsIFVzZXJEYXRhLmZsYWdzKCJmb2N1cyIpWyLYqti02LrZitmEIl0pCiAgICB9CgogICAgQFRlc3QgZnVuIHByb3RlY3Rpb25MaW1pdHNTaG93c0l0c1N0b3JlZFRvZ2dsZSgpIHsKICAgICAgICBVc2VyRGF0YS5zZXRGbGFnKCJwcm90ZWN0aW9uTGltaXRzIiwgItiq2LTYutmK2YQiLCB0cnVlKQogICAgICAgIHNob3coInByb3RlY3Rpb25MaW1pdHMiKQogICAgICAgIHJ1bGUub25Ob2RlV2l0aFRhZygidWRfZmxhZ19wcm90ZWN0aW9uTGltaXRzX9iq2LTYutmK2YQiKS5hc3NlcnRFeGlzdHMoKQogICAgICAgIGFzc2VydEVxdWFscygi2KfZhNmF2YHYqtin2K0g2KfZhNmE2Yog2LnZhNmJINin2YTYtNin2LTYqSDZhdi0INmH2Ygg2KfZhNmE2Yog2YHZiiDYp9mE2YXYrtiy2YYiLCB0cnVlLCBVc2VyRGF0YS5mbGFncygicHJvdGVjdGlvbkxpbWl0cyIpWyLYqti02LrZitmEIl0pCiAgICB9CgogICAgQFRlc3QgZnVuIHNhdmVyU2hvd3NJdHNTdG9yZWRUb2dnbGUoKSB7CiAgICAgICAgVXNlckRhdGEuc2V0RmxhZygic2F2ZXIiLCAi2KrYtNi62YrZhCIsIHRydWUpCiAgICAgICAgc2hvdygic2F2ZXIiKQogICAgICAgIHJ1bGUub25Ob2RlV2l0aFRhZygidWRfZmxhZ19zYXZlcl/Yqti02LrZitmEIikuYXNzZXJ0RXhpc3RzKCkKICAgICAgICBhc3NlcnRFcXVhbHMoItin2YTZhdmB2KrYp9itINin2YTZhNmKINi52YTZiSDYp9mE2LTYp9i02Kkg2YXYtCDZh9mIINin2YTZhNmKINmB2Yog2KfZhNmF2K7YstmGIiwgdHJ1ZSwgVXNlckRhdGEuZmxhZ3MoInNhdmVyIilbItiq2LTYutmK2YQiXSkKICAgIH0KCiAgICBAVGVzdCBmdW4gc2lsYXRTaG93c0l0c1N0b3JlZFRvZ2dsZSgpIHsKICAgICAgICBVc2VyRGF0YS5zZXRGbGFnKCJzaWxhdCIsICLYqti02LrZitmEIiwgdHJ1ZSkKICAgICAgICBzaG93KCJzaWxhdCIpCiAgICAgICAgcnVsZS5vbk5vZGVXaXRoVGFnKCJ1ZF9mbGFnX3NpbGF0X9iq2LTYutmK2YQiKS5hc3NlcnRFeGlzdHMoKQogICAgICAgIGFzc2VydEVxdWFscygi2KfZhNmF2YHYqtin2K0g2KfZhNmE2Yog2LnZhNmJINin2YTYtNin2LTYqSDZhdi0INmH2Ygg2KfZhNmE2Yog2YHZiiDYp9mE2YXYrtiy2YYiLCB0cnVlLCBVc2VyRGF0YS5mbGFncygic2lsYXQiKVsi2KrYtNi62YrZhCJdKQogICAgfQoKICAgIEBUZXN0IGZ1biBzaWxlbmNlU2hvd3NJdHNTdG9yZWRUb2dnbGUoKSB7CiAgICAgICAgVXNlckRhdGEuc2V0RmxhZygic2lsZW5jZSIsICLYqti02LrZitmEIiwgdHJ1ZSkKICAgICAgICBzaG93KCJzaWxlbmNlIikKICAgICAgICBydWxlLm9uTm9kZVdpdGhUYWcoInVkX2ZsYWdfc2lsZW5jZV/Yqti02LrZitmEIikuYXNzZXJ0RXhpc3RzKCkKICAgICAgICBhc3NlcnRFcXVhbHMoItin2YTZhdmB2KrYp9itINin2YTZhNmKINi52YTZiSDYp9mE2LTYp9i02Kkg2YXYtCDZh9mIINin2YTZhNmKINmB2Yog2KfZhNmF2K7YstmGIiwgdHJ1ZSwgVXNlckRhdGEuZmxhZ3MoInNpbGVuY2UiKVsi2KrYtNi62YrZhCJdKQogICAgfQoKICAgIC8qKiDZiNi22Lkg2YPYqNin2LEg2KfZhNiz2YYg2KjZitmG2LfZgiDYp9iz2YXZhyDZhNmF2Kcg2KfZhNmF2YHYqtin2K0g2YXZgdiq2YjYrSDigJQg2KfZhNiq2LPYqiDYqNmK2YHYqtit2Ycg2YXZgtmB2YjZhCDYudmGINmC2LXYr9iMINmI2KjZitmC2YrYsyDYp9mE2YLYsdin2KHYqSDYqNizLiAqLwogICAgQFRlc3QgZnVuIGIxMkVsZGVyU2hvd3NJdHNUb2dnbGVGcm9tVGhlU3RvcmUoKSB7CiAgICAgICAgc2hvdygiYjEyRWxkZXIiKQogICAgICAgIHJ1bGUub25Ob2RlV2l0aFRhZygidWRfZmxhZ19iMTJFbGRlcl/Yqti02LrZitmEIikuYXNzZXJ0RXhpc3RzKCkKICAgICAgICBhc3NlcnRUcnVlKCLYp9mE2YXZgdiq2KfYrSDZhdi0INmF2YLYsdmI2KEg2YXZhiDYp9mE2YXYrtiy2YYiLCBVc2VyRGF0YS5mbGFncygiYjEyRWxkZXIiKS5pc0VtcHR5KCkpCiAgICB9CgogICAgQFRlc3QgZnVuIGIyME1hd2FyaXRoU2F5c0l0TmVlZHNBbkFwcHJvdmVkU291cmNlKCkgewogICAgICAgIHNob3coImIyME1hd2FyaXRoIikKICAgICAgICBydWxlLm9uTm9kZVdpdGhUYWcoInVkX25lZWRzX3NvdXJjZV9iMjBNYXdhcml0aCIpLmFzc2VydEV4aXN0cygpCiAgICAgICAgYXNzZXJ0VHJ1ZSgi2KfZhNi02KfYtNipINio2KrYrdiz2Kgg2KjZhNinINmF2LXYr9ixINmF2LnYqtmF2K8iLCBVZE5lZWRzU291cmNlLm1lc3NhZ2UoImIyME1hd2FyaXRoIikgIT0gbnVsbCkKICAgIH0KCiAgICBAVGVzdCBmdW4gYjdDYWxjU2F5c0l0TmVlZHNBbkFwcHJvdmVkU291cmNlKCkgewogICAgICAgIHNob3coImI3Q2FsYyIpCiAgICAgICAgcnVsZS5vbk5vZGVXaXRoVGFnKCJ1ZF9uZWVkc19zb3VyY2VfYjdDYWxjIikuYXNzZXJ0RXhpc3RzKCkKICAgICAgICBhc3NlcnRUcnVlKCLYp9mE2LTYp9i02Kkg2KjYqtit2LPYqCDYqNmE2Kcg2YXYtdiv2LEg2YXYudiq2YXYryIsIFVkTmVlZHNTb3VyY2UubWVzc2FnZSgiYjdDYWxjIikgIT0gbnVsbCkKICAgIH0KCiAgICBAVGVzdCBmdW4gYjhNaXJhdGhUcmVlU2F5c0l0TmVlZHNBbkFwcHJvdmVkU291cmNlKCkgewogICAgICAgIHNob3coImI4TWlyYXRoVHJlZSIpCiAgICAgICAgcnVsZS5vbk5vZGVXaXRoVGFnKCJ1ZF9uZWVkc19zb3VyY2VfYjhNaXJhdGhUcmVlIikuYXNzZXJ0RXhpc3RzKCkKICAgICAgICBhc3NlcnRUcnVlKCLYp9mE2LTYp9i02Kkg2KjYqtit2LPYqCDYqNmE2Kcg2YXYtdiv2LEg2YXYudiq2YXYryIsIFVkTmVlZHNTb3VyY2UubWVzc2FnZSgiYjhNaXJhdGhUcmVlIikgIT0gbnVsbCkKICAgIH0KCiAgICBAVGVzdCBmdW4gYnVkZ2V0UGxhblNob3dzSXRzRGVjbGFyZWRSdWxlQW5kU3RvcmVkSW5wdXQoKSB7CiAgICAgICAgVXNlckRhdGEuc2V0SW5wdXQoImJ1ZGdldFBsYW4iLCAi2KfZhNmF2K/YrtmEIiwgMzBMKQogICAgICAgIHNob3coImJ1ZGdldFBsYW4iKQogICAgICAgIHJ1bGUub25Ob2RlV2l0aFRhZygidWRfcnVsZV9idWRnZXRQbGFuIikuYXNzZXJ0RXhpc3RzKCkKICAgICAgICBhc3NlcnRFcXVhbHMoItin2YTZhdiv2K7ZhCDYp9mE2YTZiiDYudmE2Ykg2KfZhNi02KfYtNipINmF2LQg2YfZiCDYp9mE2YTZiiDZgdmKINin2YTZhdiu2LLZhiIsIDMwTCwgVXNlckRhdGEuaW5wdXRzKCJidWRnZXRQbGFuIilbItin2YTZhdiv2K7ZhCJdKQogICAgfQoKICAgIEBUZXN0IGZ1biBoaWpyaWFnZVNob3dzSXRzRGVjbGFyZWRSdWxlQW5kU3RvcmVkSW5wdXQoKSB7CiAgICAgICAgVXNlckRhdGEuc2V0SW5wdXQoImhpanJpYWdlIiwgItin2YTZhdiv2K7ZhCIsIDMwTCkKICAgICAgICBzaG93KCJoaWpyaWFnZSIpCiAgICAgICAgcnVsZS5vbk5vZGVXaXRoVGFnKCJ1ZF9ydWxlX2hpanJpYWdlIikuYXNzZXJ0RXhpc3RzKCkKICAgICAgICBhc3NlcnRFcXVhbHMoItin2YTZhdiv2K7ZhCDYp9mE2YTZiiDYudmE2Ykg2KfZhNi02KfYtNipINmF2LQg2YfZiCDYp9mE2YTZiiDZgdmKINin2YTZhdiu2LLZhiIsIDMwTCwgVXNlckRhdGEuaW5wdXRzKCJoaWpyaWFnZSIpWyLYp9mE2YXYr9iu2YQiXSkKICAgIH0KCiAgICBAVGVzdCBmdW4gcWFkYVNob3dzSXRzRGVjbGFyZWRSdWxlQW5kU3RvcmVkSW5wdXQoKSB7CiAgICAgICAgVXNlckRhdGEuc2V0SW5wdXQoInFhZGEiLCAi2KfZhNmF2K/YrtmEIiwgMzBMKQogICAgICAgIHNob3coInFhZGEiKQogICAgICAgIHJ1bGUub25Ob2RlV2l0aFRhZygidWRfcnVsZV9xYWRhIikuYXNzZXJ0RXhpc3RzKCkKICAgICAgICBhc3NlcnRFcXVhbHMoItin2YTZhdiv2K7ZhCDYp9mE2YTZiiDYudmE2Ykg2KfZhNi02KfYtNipINmF2LQg2YfZiCDYp9mE2YTZiiDZgdmKINin2YTZhdiu2LLZhiIsIDMwTCwgVXNlckRhdGEuaW5wdXRzKCJxYWRhIilbItin2YTZhdiv2K7ZhCJdKQogICAgfQoKICAgIEBUZXN0IGZ1biBiMlF1b3RlQ2FyZFNob3dzVGhlU3RvcmVkQ2FyZCgpIHsKICAgICAgICBVc2VyRGF0YS5wdXQoImIyUXVvdGVDYXJkIiwgItio2LfYp9mC2Kkg2KfYrtiq2KjYp9ixIikKICAgICAgICBzaG93KCJiMlF1b3RlQ2FyZCIpCiAgICAgICAgcnVsZS5vbk5vZGVXaXRoVGFnKCJ1ZF9jYXJkX2IyUXVvdGVDYXJkIikuYXNzZXJ0RXhpc3RzKCkKICAgICAgICBhc3NlcnRFcXVhbHMoItio2LfYp9mC2Kkg2KfYrtiq2KjYp9ixIiwgVXNlckRhdGEucmF3KCJiMlF1b3RlQ2FyZCIpKQogICAgfQoKICAgIEBUZXN0IGZ1biBiOFF1b3RlU2hvd3NUaGVTdG9yZWRDYXJkKCkgewogICAgICAgIFVzZXJEYXRhLnB1dCgiYjhRdW90ZSIsICLYqNi32KfZgtipINin2K7Yqtio2KfYsSIpCiAgICAgICAgc2hvdygiYjhRdW90ZSIpCiAgICAgICAgcnVsZS5vbk5vZGVXaXRoVGFnKCJ1ZF9jYXJkX2I4UXVvdGUiKS5hc3NlcnRFeGlzdHMoKQogICAgICAgIGFzc2VydEVxdWFscygi2KjYt9in2YLYqSDYp9iu2KrYqNin2LEiLCBVc2VyRGF0YS5yYXcoImI4UXVvdGUiKSkKICAgIH0KCiAgICBAVGVzdCBmdW4gYjIwTWVkc1Nob3dzVGhlU3RvcmVkUm93KCkgewogICAgICAgIFVzZXJEYXRhLmFkZCgibWVkcyIsIFVEUm93KCLYudmG2LXYsSDYp9mE2KfYrtiq2KjYp9ixIiwgIiIsIDBMKSkKICAgICAgICBzaG93KCJiMjBNZWRzIikKICAgICAgICBydWxlLm9uTm9kZVdpdGhUYWcoInVkX2xpc3RfbWVkcyIpLmFzc2VydEV4aXN0cygpCiAgICAgICAgYXNzZXJ0RXF1YWxzKCLYp9mE2LXZgSDYp9mE2YTZiiDYudmE2Ykg2KfZhNi02KfYtNipINmF2LQg2YfZiCDYp9mE2YTZiiDZgdmKINin2YTZhdiu2LLZhiIsIDEsIFVzZXJEYXRhLnJvd3MoIm1lZHMiKS5zaXplKQogICAgfQoKICAgIEBUZXN0IGZ1biBxclNob3dzVGhlU3RvcmVkUm93KCkgewogICAgICAgIFVzZXJEYXRhLmFkZCgicXIiLCBVRFJvdygi2LnZhti12LEg2KfZhNin2K7Yqtio2KfYsSIsICIiLCAwTCkpCiAgICAgICAgc2hvdygicXIiKQogICAgICAgIHJ1bGUub25Ob2RlV2l0aFRhZygidWRfbGlzdF9xciIpLmFzc2VydEV4aXN0cygpCiAgICAgICAgYXNzZXJ0RXF1YWxzKCLYp9mE2LXZgSDYp9mE2YTZiiDYudmE2Ykg2KfZhNi02KfYtNipINmF2LQg2YfZiCDYp9mE2YTZiiDZgdmKINin2YTZhdiu2LLZhiIsIDEsIFVzZXJEYXRhLnJvd3MoInFyIikuc2l6ZSkKICAgIH0KCn0K")
+          p = pathlib.Path('app/src/test/java/com/zadmuslim/app2/UserDataCoverageTest.kt')
+          p.write_bytes(data)
+          t = p.read_text(encoding='utf-8')
+          print('bytes', len(data), 'hasGraphicsMode', '@GraphicsMode(GraphicsMode.Mode.NATIVE)' in t)
+          PY2
+          git diff --stat
+      - name: targeted unit tests (UserDataCoverageTest only)
+        env:
+          ZAD_CORPUS: ${{ github.workspace }}/final_pack/zad_corpus.pack
+        run: |
+          set +e
+          gradle :app:testDebugUnitTest --tests '*UserDataCoverageTest*' -PtestTimeoutMin=40 --no-daemon --continue > /tmp/g.log 2>&1
+          echo "GRADLE_RC=$?"
+          tail -40 /tmp/g.log
+      - name: Collect results
+        if: always()
+        run: |
+          mkdir -p ci-results
+          python3 - "ci-results/udc-after.tsv" <<'PY3'
+          import glob, sys, xml.etree.ElementTree as ET
+          out = open(sys.argv[1], 'w', encoding='utf-8')
+          out.write("class\ttest\tstatus\tmessage\n")
+          n = 0
+          for p in sorted(glob.glob('app/build/test-results/testDebugUnitTest/*.xml')):
+              try:
+                  root = ET.parse(p).getroot()
+              except Exception:
+                  continue
+              for tc in root.iter('testcase'):
+                  bad = [c for c in tc if c.tag in ('failure', 'error')]
+                  sk = [c for c in tc if c.tag == 'skipped']
+                  st = 'fail' if bad else ('skip' if sk else 'pass')
+                  msg = (bad[0].get('message') or '').replace('\n', ' ').replace('\t', ' ')[:300] if bad else ''
+                  out.write('%s\t%s\t%s\t%s\n' % (tc.get('classname'), tc.get('name'), st, msg))
+                  n += 1
+          out.close()
+          print('rows', n)
+          PY3
+          cat ci-results/udc-after.tsv | head -25
+      - name: keep the gradle log tail
+        if: always()
+        run: |
+          mkdir -p ci-results
+          tail -c 30000 /tmp/g.log > ci-results/udc-after.log || true
+          ls -l ci-results
+      - name: commit the patch and the results
+        if: always()
+        run: |
+          git config user.name "zad-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add app/src/test/java/com/zadmuslim/app2/UserDataCoverageTest.kt ci-results
+          git commit -m "test: UserDataCoverageTest declares @GraphicsMode(NATIVE) + after-rows [skip ci]" || true
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+            git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            sleep 5
+          done
+x
