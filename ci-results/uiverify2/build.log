@@ -1,0 +1,100 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.7/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app
+ZAD: الكوربس جوّه APK الإثبات (-Pzad.embedCorpus=YES) — النسخة دي فوق سقف المية ميجا ومش نسخة تسليم
+
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :zpk:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:processResources NO-SOURCE
+> Task :app:buildKotlinToolingMetadata
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preCiTestBuild UP-TO-DATE
+> Task :zpk:compileKotlin FROM-CACHE
+> Task :zpk:compileJava NO-SOURCE
+> Task :zpk:processResources NO-SOURCE
+> Task :zpk:classes UP-TO-DATE
+> Task :app:generateCiTestBuildConfig
+> Task :core:compileKotlin FROM-CACHE
+> Task :core:compileJava NO-SOURCE
+> Task :core:processResources NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :zpk:jar
+> Task :core:jar
+> Task :content:compileKotlin
+> Task :content:compileJava NO-SOURCE
+> Task :content:classes UP-TO-DATE
+> Task :content:jar
+> Task :app:generateCiTestResValues
+> Task :app:checkCiTestAarMetadata
+> Task :app:mapCiTestSourceSetPaths
+> Task :app:generateCiTestResources
+> Task :app:packageCiTestResources
+> Task :app:createCiTestCompatibleScreenManifests
+> Task :app:extractDeepLinksCiTest
+> Task :app:parseCiTestLocalResources
+> Task :app:processCiTestMainManifest
+> Task :app:processCiTestManifest
+
+> Task :app:stagePacks
+stagePacks: الباكات مختومة بالفعل (--check READY) — الختم اتخطى، الشجرة ما اتغيّرتش
+
+> Task :app:javaPreCompileCiTest
+> Task :app:extractProguardFiles
+> Task :app:mergeCiTestResources
+> Task :app:stageCorpus
+> Task :app:mergeCiTestJniLibFolders
+> Task :app:processCiTestManifestForPackage
+> Task :app:mergeCiTestNativeLibs
+
+> Task :app:stripCiTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
+
+> Task :app:mergeCiTestArtProfile
+> Task :app:desugarCiTestFileDependencies
+> Task :app:extractCiTestNativeSymbolTables
+> Task :app:processCiTestResources
+> Task :app:checkCiTestDuplicateClasses
+> Task :app:mergeCiTestNativeDebugMetadata NO-SOURCE
+> Task :app:mergeCiTestStartupProfile
+> Task :app:compileCiTestKotlin
+> Task :app:mergeExtDexCiTest
+> Task :app:mergeCiTestShaders
+> Task :app:compileCiTestShaders NO-SOURCE
+> Task :app:generateCiTestAssets UP-TO-DATE
+> Task :app:mergeCiTestAssets
+> Task :app:extractCiTestVersionControlInfo
+> Task :app:optimizeCiTestResources
+> Task :app:collectCiTestDependencies
+> Task :app:sdkCiTestDependencyData
+> Task :app:validateSigningCiTest
+> Task :app:writeCiTestAppMetadata
+> Task :app:writeCiTestSigningConfigVersions
+> Task :app:compressCiTestAssets
+
+> Task :app:compileCiTestKotlin
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/Jumua.kt:26:88 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/PrayerTrackUi.kt:133:53 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ReaderTools.kt:91:98 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ZadHaptic.kt:63:41 'static field HAPTIC_FEEDBACK_ENABLED: String' is deprecated. Deprecated in Java.
+
+> Task :app:compileCiTestJavaWithJavac
+> Task :app:generateCiTestLintVitalReportModel
+> Task :app:dexBuilderCiTest
+> Task :app:mergeCiTestGlobalSynthetics
+> Task :app:processCiTestJavaRes
+> Task :app:mergeCiTestJavaResource
+> Task :app:mergeDexCiTest
+> Task :app:compileCiTestArtProfile
+> Task :app:packageCiTest
+> Task :app:createCiTestApkListingFileRedirect
+> Task :app:lintVitalAnalyzeCiTest
+> Task :app:lintVitalReportCiTest
+> Task :app:lintVitalCiTest
+> Task :app:assembleCiTest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1797782459833.json
+
+BUILD SUCCESSFUL in 3m 13s
+59 actionable tasks: 57 executed, 2 from cache
