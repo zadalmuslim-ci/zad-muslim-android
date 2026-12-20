@@ -1,3 +1,4 @@
+/* جميع الحقوق محفوظة — دار حمزة للنشر والتوزيع */
 /* © زاد المسلم · 2026 */
 import zadcore.BookSearch
 import zadcore.LibSearch
