@@ -945,6 +945,7 @@ d7ed5dd16ec36fde5c9e2897f9e9e1f898a4c086c127e3d72d278a02c6f496ca  ./app/src/main
 e51e23e6c41561c233d4aac021f174ce877c2eaca1118591897d885b1163a249  ./app/src/main/java/com/zadmuslim/app2/AppText.kt
 7f8c8bd28dcc8cc4e0558e4569b0ca428c6a2d5b14ebc1a25618dbb08dce48de  ./app/src/main/java/com/zadmuslim/app2/AskCatalog.kt
 3030ca6d04bea3409606b66d27c804ed6583d0468ddc434f8d5628824436e0e2  ./app/src/main/java/com/zadmuslim/app2/AskComputed.kt
+a7c0df01fdb83f07e2c5be2a82f3a8b8da46f8bf48bf3ed16d5fa68513d6d4d4  ./app/src/main/java/com/zadmuslim/app2/AssetIo.kt
 8a4df1fe236fc6916099d1cf2a894f70aab517bfe1dc6d36f36ae75c54aa769f  ./app/src/main/java/com/zadmuslim/app2/AssetPaths.kt
 eaa5a81beb719c40f8029abbda2ffd844fb55d6e5ef84d55fd185ed4083d8b9f  ./app/src/main/java/com/zadmuslim/app2/AssetSource.kt
 6a1570597712ada3db449fb24d9a4a88d38371b23bc9dbbf83edb1b53ef9e698  ./app/src/main/java/com/zadmuslim/app2/AtomicIo.kt
