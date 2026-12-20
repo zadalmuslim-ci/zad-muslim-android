@@ -1,0 +1,44 @@
+name: publish-fix
+
+# spell-fix5's chain finished every step; its publish job failed because download-artifact
+# without merge-multiple puts the files in a subfolder, so the cp found nothing and the
+# push had nothing to push. This pulls that run's artifacts with gh and commits them.
+on:
+  push:
+    branches: [tools-spell-fix]
+    paths: ['.ci/run-publish.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: tools-spell-fix
+      - name: download the run artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p /tmp/out
+          gh run download 50628266099 --dir /tmp/out --repo "$GITHUB_REPOSITORY" || true
+          find /tmp/out -type f | head -20
+      - name: commit them
+        run: |
+          mkdir -p ci-results/spell
+          find /tmp/out -type f -name '*.txt' -exec cp {} ci-results/spell/ \;
+          ls -l ci-results/spell
+          git config user.name "zad-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add ci-results/spell
+          git commit -m "ci: spell-fix5 outputs (republished) [skip ci]" || true
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin tools-spell-fix || true
+            git push origin HEAD:tools-spell-fix && break
+            sleep 5
+          done
