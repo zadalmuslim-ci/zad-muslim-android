@@ -1,0 +1,98 @@
+name: app-tests-shards
+
+on:
+  push:
+    branches: [audit/fixes-20261220]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app-shards-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  shard:
+    name: "app tests shard ${{ matrix.shard }}/4"
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK (compileSdk 36)
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+      - name: Corpus pack (pinned release asset)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p final_pack
+          gh release download corpus-v1 --pattern 'zad_corpus.pack' --dir final_pack --clobber
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Plan the shards
+        run: |
+          python3 tools/app_test_shards.py --shards 4 --out-dir /tmp/shards
+          wc -l /tmp/shards/shard-${{ matrix.shard }}.txt
+      - name: ":app unit tests (this shard)"
+        env:
+          ZAD_CORPUS: ${{ github.workspace }}/final_pack/zad_corpus.pack
+        run: |
+          ARGS=""
+          while read -r cls; do
+            [ -z "$cls" ] && continue
+            ARGS="$ARGS --tests $cls"
+          done < /tmp/shards/shard-${{ matrix.shard }}.txt
+          gradle :app:testDebugUnitTest $ARGS -PtestTimeoutMin=40 --no-daemon --continue || true
+      - name: Collect this shard's results
+        if: always()
+        run: |
+          mkdir -p ci-results
+          python3 - "ci-results/app-unit-shard-${{ matrix.shard }}.tsv" <<'PY'
+          import glob, sys, xml.etree.ElementTree as ET
+          out = open(sys.argv[1], 'w', encoding='utf-8')
+          out.write("class\ttest\tstatus\tmessage\n")
+          n = 0
+          for p in sorted(glob.glob('app/build/test-results/testDebugUnitTest/*.xml')):
+              try:
+                  root = ET.parse(p).getroot()
+              except Exception:
+                  continue
+              for tc in root.iter('testcase'):
+                  bad = [c for c in tc if c.tag in ('failure', 'error')]
+                  sk = [c for c in tc if c.tag == 'skipped']
+                  st = 'fail' if bad else ('skip' if sk else 'pass')
+                  msg = (bad[0].get('message') or '').replace('\n', ' ').replace('\t', ' ')[:300] if bad else ''
+                  out.write('%s\t%s\t%s\t%s\n' % (tc.get('classname'), tc.get('name'), st, msg))
+                  n += 1
+          out.close()
+          print('rows', n)
+          PY
+      - name: Commit this shard's results into the branch
+        if: always()
+        run: |
+          git config user.name "zad-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add ci-results
+          git commit -m "ci: app unit results shard ${{ matrix.shard }} [skip ci]" || true
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+            git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            sleep 5
+          done
