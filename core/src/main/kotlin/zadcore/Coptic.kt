@@ -30,7 +30,16 @@ object Coptic {
     private val EPOCH: LocalDate = LocalDate.of(2026, 9, 11)
     private const val BASE_YEAR = 1743
 
-    /** Days from 1 Thout 1 A.M. to 1 Thout [y]: 365 per year plus one for every leap year before y (y % 4 == 0). */
+    /**
+     * Days from 1 Thout 1 A.M. to 1 Thout [y]: 365 per year plus one for every leap year before y.
+     *
+     * 2026-12-14 (عيب مقيس: CalendarTest.leapBoundaryAndNayrouz — متوقع 2027-09-12 وجايب 2027-09-11):
+     * السنة الكبيسة القبطية هي اللي `y % 4 == 3` (اللي قبل السنة الكبيسة اليوليانية، وليها ٦ أيام نسئ)،
+     * مش اللي `y % 4 == 0`. العدّاد القديم `(y - 1) / 4` كان بيعدّ مضاعفات الـ٤ اللي **قبل** y، فكان
+     * بيسقط يوم كامل من كل سنة كبيسة: ١٧٤٣ % ٤ = ٣ (كبيسة) و`daysOfYear(1744)` كان بيطلع ٣٦٥ يوم بدل ٣٦٦،
+     * فنيروز ١٧٤٤ كان يوم قبل ميعاده. `y / 4` (قسمة صحيحة = أرضية) بيعدّ الأعداد ≡ ٣ (mod 4) لحد y−1:
+     * لـ١٧٤٤ = ٤٣٦ (فيه ١٧٤٣)، ولـ١٧٤٣ = ٤٣٥ — يعني مرتكز ١٧٤٣ اللي `EPOCH` مثبّت عليه ما بيتغيّرش.
+     */
     fun daysOfYear(y: Int): Long = 365L * (y - 1) + (y - 1) / 4
 
     private val baseDays: Long = daysOfYear(BASE_YEAR)
