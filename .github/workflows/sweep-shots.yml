@@ -1,0 +1,96 @@
+name: sweep-shots
+
+# يشغّل ScreenSweepShotsTest على integration/wiring-63 (15a0df2): بيرسم كل الشاشات ويطبع SWEEP +
+# SWEEP_TEXT لكل واحدة. البناء بـ`gradle` مش `./gradlew` — الريبو مفيهوش gradle/wrapper/.
+# بيولّد gradle/wrapper/ كمان (gradle wrapper) عشان النقص ده يتقفل.
+# مفيش || true على حكم: التست بيفشل لو أقل من 50 شاشة رسمت، والـrc هو الحكم.
+
+on:
+  push:
+    branches: [probe/models]
+    paths: ['.ci/run-sweep.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/wiring-63
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: the corpus pack
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p final_pack
+          gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"
+          P="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
+          test -f "$P" || { echo "::error::الباك مش موجود"; exit 1; }
+          echo "ZAD_CORPUS=$P" >> "$GITHUB_ENV"
+          stat -c%s "$P"; sha256sum "$P"
+      - name: run the screen sweep
+        run: |
+          set -o pipefail
+          rc=0
+          gradle --no-daemon :app:testDebugUnitTest --tests '*ScreenSweepShotsTest*' \
+            -Pzad.embedCorpus=YES --info > /tmp/sweep.log 2>&1 || rc=$?
+          echo "SWEEP_RC=$rc"
+          echo "SWEEP_LINES=$(wc -l < /tmp/sweep.log)"
+          echo "SWEEP_MARKS=$(grep -c 'SWEEP' /tmp/sweep.log || true)"
+          grep -m5 "SWEEP" /tmp/sweep.log || true
+          echo "$rc" > /tmp/sweep_rc.txt
+          mkdir -p /tmp/sweepout
+          find . /tmp -name '*.png' -newer settings.gradle.kts 2>/dev/null | head -400 | while read -r f; do cp "$f" /tmp/sweepout/ 2>/dev/null || true; done
+          ls /tmp/sweepout | wc -l
+          du -sh /tmp/sweepout || true
+      - name: generate the missing gradle wrapper
+        if: always()
+        run: |
+          gradle --no-daemon wrapper --gradle-version 8.9 || true
+          ls -l gradle/wrapper/ gradlew gradlew.bat 2>&1 | head -10
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sweep
+          path: |
+            /tmp/sweep.log
+            /tmp/sweep_rc.txt
+            /tmp/sweepout/*.png
+          if-no-files-found: warn
+      - name: push the log, the shots and the wrapper to their own branch
+        if: always()
+        run: |
+          set -o pipefail
+          git config user.name "zad-ci"
+          git config user.email "ci@users.noreply.github.com"
+          mkdir -p ci-results/sweep/shots
+          cp /tmp/sweep.log ci-results/sweep/sweep.log 2>/dev/null || true
+          cp /tmp/sweep_rc.txt ci-results/sweep/rc.txt 2>/dev/null || true
+          cp /tmp/sweepout/*.png ci-results/sweep/shots/ 2>/dev/null || true
+          ls -l ci-results/sweep | head -5
+          ls ci-results/sweep/shots | wc -l
+          git add -f ci-results/sweep
+          if [ -d gradle/wrapper ]; then git add -f gradle/wrapper gradlew gradlew.bat 2>/dev/null || true; fi
+          git commit -m "sweep: ScreenSweepShotsTest log + shots + gradle wrapper [skip ci]" || true
+          git push origin HEAD:refs/heads/ci/sweep
+          echo pushed
