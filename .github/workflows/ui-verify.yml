@@ -165,6 +165,7 @@ jobs:
           name: ui-verify-shots
           path: |
             out/*.txt
+            out/errors.log
             out/shots/*.png
             out/shotmap.tsv
           if-no-files-found: warn
@@ -174,7 +175,7 @@ jobs:
           git config user.name "zad-ci"
           git config user.email "ci@users.noreply.github.com"
           mkdir -p ci-results/uiverify
-          cp out/debug.txt out/crash.txt out/fatal.txt out/shotmap.tsv ci-results/uiverify/ 2>/dev/null || true
+          cp out/debug.txt out/crash.txt out/fatal.txt out/errors.log out/shotmap.tsv ci-results/uiverify/ 2>/dev/null || true
           mkdir -p ci-results/uiverify/shots
           cp out/shots/*.png ci-results/uiverify/shots/ 2>/dev/null || true
           git add ci-results/uiverify
