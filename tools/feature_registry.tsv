@@ -129,7 +129,7 @@
 ترتيب الأسماء	asmaOrder	core/src/main/kotlin/zadcore/AsmaOrder.kt::fun byLetters	app/src/main/java/com/zadmuslim/app2/SpecRegistry.kt::asma_sort_letters	wired	شريط ترتيب فوق قائمة الأسماء: المصحف · الحروف · المعنى
 صفحة الموضوع المصوّرة	-	-	-	missing	صفر: الپاتش topic_pages في الطابور ومش على الشجرة
 قبلة بالكاميرا	-	-	-	missing	صفر: مفيش Camera/CameraX/Camera2 في أي ملف Kotlin
-OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف Kotlin
+OCR عربي	-	-	-	queued	مؤجل بقرار main 2026-12-21 بسبب الحجم: tess-two AAR = 11,115,048 بايت + ara.traineddata fast = 1,432,056 (المجموع ≈ 12.5 ميجا لمعمارية واحدة؛ best = 12,603,724 ⇒ ≈ 23.7 ميجا). مفيش كود OCR في الشجرة.
 تصحيح التلاوة	-	-	-	missing	صفر: مفيش TilawaCorrect/Tarteel ولا نص «تصحيح التلاوة»
 الألعاب	-	-	-	missing	صفر: مفيش لعبة/ألعاب/MiniGame في التطبيق
 تسجيل صوتي	-	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · صفر أثر في الشجرة · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
