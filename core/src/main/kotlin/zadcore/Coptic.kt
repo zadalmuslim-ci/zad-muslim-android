@@ -40,7 +40,7 @@ object Coptic {
      * فنيروز ١٧٤٤ كان يوم قبل ميعاده. `y / 4` (قسمة صحيحة = أرضية) بيعدّ الأعداد ≡ ٣ (mod 4) لحد y−1:
      * لـ١٧٤٤ = ٤٣٦ (فيه ١٧٤٣)، ولـ١٧٤٣ = ٤٣٥ — يعني مرتكز ١٧٤٣ اللي `EPOCH` مثبّت عليه ما بيتغيّرش.
      */
-    fun daysOfYear(y: Int): Long = 365L * (y - 1) + y / 4
+    fun daysOfYear(y: Int): Long = 365L * (y - 1) + (y - 1) / 4
 
     private val baseDays: Long = daysOfYear(BASE_YEAR)
 
