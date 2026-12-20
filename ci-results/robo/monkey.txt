@@ -1,1 +1,168 @@
-/home/runner/work/_temp/328e2063-8fee-4ab5-a936-7a7b3b1c8c2d.sh: line 15: adb: command not found
+  bash arg: -p
+  bash arg: com.zadmuslim.app2
+  bash arg: --throttle
+  bash arg: 400
+  bash arg: --pct-syskeys
+  bash arg: 0
+  bash arg: --pct-anyevent
+  bash arg: 5
+  bash arg: -v
+  bash arg: 400
+args: [-p, com.zadmuslim.app2, --throttle, 400, --pct-syskeys, 0, --pct-anyevent, 5, -v, 400]
+ arg: "-p"
+ arg: "com.zadmuslim.app2"
+ arg: "--throttle"
+ arg: "400"
+ arg: "--pct-syskeys"
+ arg: "0"
+ arg: "--pct-anyevent"
+ arg: "5"
+ arg: "-v"
+ arg: "400"
+data="com.zadmuslim.app2"
+arg="--throttle" mCurArgData="null" mNextArg=3 argwas="--throttle" nextarg="400"
+data="400"
+arg="--pct-syskeys" mCurArgData="null" mNextArg=5 argwas="--pct-syskeys" nextarg="0"
+data="0"
+arg="--pct-anyevent" mCurArgData="null" mNextArg=7 argwas="--pct-anyevent" nextarg="5"
+data="5"
+:Monkey: seed=1797984853270 count=400
+:AllowPackage: com.zadmuslim.app2
+:IncludeCategory: android.intent.category.LAUNCHER
+:IncludeCategory: android.intent.category.MONKEY
+// Warning: no activities found for category android.intent.category.MONKEY
+// Event percentages:
+//   0: 16.764706%
+//   1: 11.176471%
+//   2: 2.235294%
+//   3: 16.764706%
+//   4: -0.0%
+//   5: -0.0%
+//   6: 27.941175%
+//   7: 16.764706%
+//   8: -0.0%
+//   9: 2.235294%
+//   10: 1.117647%
+//   11: 5.0%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.zadmuslim.app2/.LauncherDefault;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.zadmuslim.app2/.LauncherDefault } in package com.zadmuslim.app2
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.zadmuslim.app2/.LauncherDefault;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.zadmuslim.app2/.LauncherDefault } in package com.zadmuslim.app2
+:Sending Trackball (ACTION_MOVE): 0:(4.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(261.0,936.0)
+:Sending Touch (ACTION_UP): 0:(260.43066,946.2422)
+:Sending Touch (ACTION_DOWN): 0:(138.0,1462.0)
+:Sending Touch (ACTION_UP): 0:(191.59375,1399.2275)
+:Sending Touch (ACTION_DOWN): 0:(585.0,392.0)
+:Sending Touch (ACTION_UP): 0:(575.47754,443.86328)
+:Sending Touch (ACTION_DOWN): 0:(596.0,1480.0)
+:Sending Touch (ACTION_UP): 0:(612.29395,1546.4639)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,4.0)
+:Sending Touch (ACTION_DOWN): 0:(833.0,589.0)
+:Sending Touch (ACTION_UP): 0:(860.8447,649.4951)
+:Sending Touch (ACTION_DOWN): 0:(131.0,543.0)
+:Sending Touch (ACTION_UP): 0:(134.83594,541.8135)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,3.0)
+    //[calendar_time:2026-12-20 14:47:50.526  system_uptime:55796]
+    // Sending event #100
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(683.0,1080.0)
+:Sending Touch (ACTION_UP): 0:(673.13477,1083.1289)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.zadmuslim.app2/.LauncherDefault;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.zadmuslim.app2/.LauncherDefault } in package com.zadmuslim.app2
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(115.0,1434.0)
+:Sending Touch (ACTION_UP): 0:(115.40918,1527.0889)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(389.0,1516.0)
+:Sending Touch (ACTION_UP): 0:(379.00293,1538.9707)
+:Sending Touch (ACTION_DOWN): 0:(171.0,1446.0)
+:Sending Touch (ACTION_UP): 0:(170.12793,1443.8887)
+:Sending Touch (ACTION_DOWN): 0:(944.0,2084.0)
+:Sending Touch (ACTION_UP): 0:(943.874,2070.0293)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(187.0,731.0)
+:Sending Touch (ACTION_UP): 0:(240.9248,793.0088)
+:Sending Touch (ACTION_DOWN): 0:(1078.0,1904.0)
+:Sending Touch (ACTION_UP): 0:(1073.1221,1904.1289)
+:Sending Touch (ACTION_DOWN): 0:(527.0,687.0)
+:Sending Touch (ACTION_UP): 0:(516.3711,687.9912)
+    //[calendar_time:2026-12-20 14:47:56.980  system_uptime:62242]
+    // Sending event #200
+    //[calendar_time:2026-12-20 14:47:57.380  system_uptime:62642]
+    // Sending event #200
+:Sending Trackball (ACTION_MOVE): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(781.0,1820.0)
+:Sending Touch (ACTION_UP): 0:(787.36523,1816.2803)
+:Sending Touch (ACTION_DOWN): 0:(74.0,198.0)
+:Sending Touch (ACTION_UP): 0:(67.64258,205.98633)
+:Sending Touch (ACTION_DOWN): 0:(488.0,2233.0)
+:Sending Touch (ACTION_UP): 0:(499.68848,2215.4385)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,3.0)
+:Sending Touch (ACTION_DOWN): 0:(188.0,2159.0)
+:Sending Touch (ACTION_UP): 0:(193.13672,2159.9248)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.zadmuslim.app2/.LauncherDefault;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.zadmuslim.app2/.LauncherDefault } in package com.zadmuslim.app2
+:Sending Touch (ACTION_DOWN): 0:(801.0,2221.0)
+:Sending Touch (ACTION_UP): 0:(811.91895,2206.5264)
+:Sending Touch (ACTION_DOWN): 0:(388.0,728.0)
+:Sending Touch (ACTION_UP): 0:(380.9209,729.3672)
+:Sending Touch (ACTION_DOWN): 0:(57.0,1321.0)
+:Sending Touch (ACTION_UP): 0:(60.304688,1308.1719)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-2.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.zadmuslim.app2/.LauncherDefault;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.zadmuslim.app2/.LauncherDefault } in package com.zadmuslim.app2
+:Sending Touch (ACTION_DOWN): 0:(90.0,777.0)
+:Sending Touch (ACTION_UP): 0:(97.02246,779.0166)
+:Sending Touch (ACTION_DOWN): 0:(183.0,648.0)
+:Sending Touch (ACTION_UP): 0:(234.6084,627.43066)
+:Sending Touch (ACTION_DOWN): 0:(519.0,1229.0)
+:Sending Touch (ACTION_UP): 0:(509.98535,1224.5469)
+:Sending Touch (ACTION_DOWN): 0:(201.0,1313.0)
+:Sending Touch (ACTION_UP): 0:(201.86621,1312.0625)
+    //[calendar_time:2026-12-20 14:48:10.678  system_uptime:75940]
+    // Sending event #300
+    //[calendar_time:2026-12-20 14:48:11.078  system_uptime:76340]
+    // Sending event #300
+:Sending Touch (ACTION_DOWN): 0:(408.0,2223.0)
+:Sending Touch (ACTION_UP): 0:(404.1963,2219.3496)
+:Sending Touch (ACTION_DOWN): 0:(33.0,2161.0)
+:Sending Touch (ACTION_UP): 0:(44.302734,2158.8145)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,4.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.zadmuslim.app2/.LauncherDefault;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.zadmuslim.app2/.LauncherDefault } in package com.zadmuslim.app2
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-4.0)
+:Sending Touch (ACTION_DOWN): 0:(577.0,162.0)
+:Sending Touch (ACTION_UP): 0:(572.791,152.08496)
+:Sending Touch (ACTION_DOWN): 0:(615.0,110.0)
+:Sending Touch (ACTION_UP): 0:(620.167,109.12988)
+:Sending Touch (ACTION_DOWN): 0:(99.0,189.0)
+:Sending Touch (ACTION_UP): 0:(83.21387,184.45117)
+:Sending Touch (ACTION_DOWN): 0:(200.0,494.0)
+:Sending Touch (ACTION_UP): 0:(205.95605,488.4297)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(208.0,1107.0)
+:Sending Touch (ACTION_UP): 0:(216.85059,1106.6211)
+:Sending Touch (ACTION_DOWN): 0:(415.0,1229.0)
+:Sending Touch (ACTION_UP): 0:(419.72754,1228.5479)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,0.0)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.zadmuslim.app2/.LauncherDefault;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.zadmuslim.app2/.LauncherDefault } in package com.zadmuslim.app2
+:Sending Touch (ACTION_DOWN): 0:(136.0,433.0)
+:Sending Touch (ACTION_UP): 0:(122.43652,431.67285)
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.zadmuslim.app2/.LauncherDefault;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.zadmuslim.app2/.LauncherDefault } in package com.zadmuslim.app2
+:Sending Touch (ACTION_DOWN): 0:(922.0,1852.0)
+:Sending Touch (ACTION_UP): 0:(906.5137,1846.3027)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-3.0)
+Events injected: 400
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=1 rotations=0
+## Network stats: elapsed time=36690ms (0ms mobile, 0ms wifi, 36690ms not connected)
+// Monkey finished

@@ -1,1 +1,0 @@
-/home/runner/work/_temp/328e2063-8fee-4ab5-a936-7a7b3b1c8c2d.sh: line 18: adb: command not found
