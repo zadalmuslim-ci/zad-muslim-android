@@ -183,6 +183,27 @@ private fun TogglesScreen(spec: UDSpec) {
                 flags.value = UserData.flags(spec.id)
             }, Modifier.testTag("ud_flag_${spec.id}_$k")) { Text((if (on) "✓ " else "✗ ") + k) }
         }
+        // 2026-12-20 (عيب مقيس: «الكتم التلقائي وقت الصلاة» بتفتح فاضية): مفتاح واحد على شاشة بيضا
+        // مش بيقول للمستخدم لا وصول النظام موجود ولا إيه اللي المفتاح بيعمله. الحالتين بقوا معروضين.
+        if (spec.id == "b10dnd") {
+            val access = remember(spec.id, flags.value["تشغيل"]) { SystemFlags.dndAccess(context) }
+            Text(
+                if (access) "الوصول لعدم الإزعاج: ممنوح — المفتاح بيشتغل من غير خطوة زيادة"
+                else "الوصول لعدم الإزعاج: مش ممنوح — المفتاح بيرجع مقفول لحد ما تسمح",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.testTag("ud_dnd_access"),
+            )
+            if (!access) {
+                ZadTextButton({ SystemFlags.openDndSettings(context) }, Modifier.testTag("ud_dnd_open")) {
+                    Text("افتح إعدادات عدم الإزعاج")
+                }
+            }
+            Text(
+                "الميزة: كتم الإشعارات وقت الصلاة. المفتاح بيتحفظ في الجهاز، والوصول بيتطلب وقت التشغيل.",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.testTag("ud_dnd_what"),
+            )
+        }
         // كبار السن: زرار يسمعهم الشاشة الحالية بصوت عالي — نفس مسار [ElderVoice] اللي المفتاح بيقيسه.
         if (spec.id == "b12Elder") {
             ZadTextButton({
