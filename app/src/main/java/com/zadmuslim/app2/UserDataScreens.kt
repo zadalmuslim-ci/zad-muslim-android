@@ -1,6 +1,7 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -10,6 +11,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.zadmuslim.app2.ui.Pad
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 /**
  * القوالب الأربعة لشاشات بيانات المستخدم.
@@ -63,6 +66,47 @@ private fun RecordsScreen(spec: UDSpec) {
     }
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("ud_root_${spec.id}")) {
         Text(spec.title, style = MaterialTheme.typography.titleLarge)
+        // 2026-12-20 (قرار المالك): دفتر المناسبات بيفتح على المناسبات الهجرية المحسوبة من الجدول المشحون،
+        // وبرنامجك اليومي بيفتح على بنود من الأذكار المشحونة — الاتنين من المشحون، مش من إدخال المستخدم.
+        if (spec.id == "dates") {
+            val tbl = remember { Data.hijOrNull() }
+            val occ = remember(tbl) { if (tbl == null) emptyList() else HijriOccasions.next(tbl, LocalDate.now(), 5) }
+            if (occ.isNotEmpty()) {
+                Text("محسوبة من التقويم الهجري المشحون:", Modifier.testTag("ud_dates_hijri"))
+                occ.forEach { (n, d) ->
+                    Text(
+                        "• " + n + " — " + d.toString() + " · باقي " +
+                            ar(ChronoUnit.DAYS.between(LocalDate.now(), d).toString()) + " يوم",
+                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = Pad.s3),
+                    )
+                }
+            }
+        }
+        if (spec.id == "program") {
+            val chapters = remember {
+                runCatching {
+                    val js = DataStore.txtG("adhkar_hisn61.json") ?: ""
+                    if (js.isBlank()) emptyList() else
+                        AdhkarData.chapters(AdhkarData.parse(js)).map { it.first to it.second.size }
+                }.getOrDefault(emptyList())
+            }
+            if (chapters.isNotEmpty()) {
+                Text("بنود جاهزة من الأذكار المشحونة — دوس يتضاف للبرنامج:", Modifier.testTag("ud_program_ready"))
+                chapters.forEach { (name, n) ->
+                    Text(
+                        "• " + name + " — " + ar(n.toString()) + " ذكر",
+                        Modifier.fillMaxWidth()
+                            .clickable {
+                                if (UserData.add(spec.id, UDRow(name, n.toString(), todayEpoch()))) { tick++; note = null }
+                                else note = SaveNote.FAILED
+                            }
+                            .padding(vertical = Pad.s6),
+                    )
+                }
+                Text(AdhkarData.LICENSE_NOTE, style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.testTag("ud_program_license"))
+            }
+        }
         // 2026-12-13: سطر الملخّص — قراءة حقيقية من السجل لنفس المعرّف (عدّاد + آخر سطر)،
         // فتقرا الشاشة اللي بتخزّن. `null` = الشاشة مش على القايمة، صفر تغيير في سلوكها.
         UdSummary.of(spec.id)?.let { s ->

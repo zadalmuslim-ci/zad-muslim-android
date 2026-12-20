@@ -1,6 +1,7 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -170,8 +171,32 @@ private fun PlansScreen() {
     var tick by remember(id) { mutableIntStateOf(0) }
     var fail by remember(id) { mutableStateOf<String?>(null) }
     val rows = remember(id, tick) { UserData.rows(id) }
+    // 2026-12-20 (قرار المالك): «قوالب» معناها قوالب جاهزة. الأرقام من المصحف المشحون
+    // (`Data.pages` — ٦٠٤ صفحة)، مش رقم مكتوب بإيد: أي تغيير في المصحف بيغيّر القوالب معاه.
+    val pages = remember { Data.pages.size }
+    val templates = remember(pages) {
+        if (pages <= 0) emptyList() else listOf(
+            Triple("ختمة ٣٠ يوم", 30L, "≈ " + ar(((pages + 29) / 30).toString()) + " صفحة/يوم"),
+            Triple("ختمة ٦٠ يوم", 60L, "≈ " + ar(((pages + 59) / 60).toString()) + " صفحة/يوم"),
+            Triple("حفظ جزء", (pages / 30).coerceAtLeast(1).toLong(), "جزء = " + ar((pages / 30).toString()) + " صفحة"),
+        )
+    }
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("plans_root")) {
         Text("قوالب الخطط", style = MaterialTheme.typography.titleLarge)
+        if (templates.isNotEmpty()) {
+            Text("جاهز من المصحف المشحون (" + ar(pages.toString()) + " صفحة):", Modifier.testTag("plans_ready"))
+            templates.forEach { (name, steps, note2) ->
+                Text(
+                    "• " + name + " — " + ar(steps.toString()) + " خطوة · " + note2,
+                    Modifier.fillMaxWidth()
+                        .clickable {
+                            if (UserData.add(id, UDRow(name, steps.toString(), todayEpoch()))) { tick++; fail = null }
+                            else fail = SaveNote.FAILED
+                        }
+                        .padding(vertical = Pad.s6),
+                )
+            }
+        }
         WaveField(text, { text = it; fail = null }, "اسم الخطة", "plans_input")
         WaveField(steps, { steps = it; fail = null }, "عدد الخطوات", "plans_steps", digits = true)
         ZadTextButton({
