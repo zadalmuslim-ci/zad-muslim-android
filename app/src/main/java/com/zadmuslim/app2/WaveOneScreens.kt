@@ -132,12 +132,28 @@ private fun CountdownScreen() {
     val badDates = countdownBadDateCount(rows)
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("countdown_root")) {
         Text("المناسبات الهجرية", style = MaterialTheme.typography.titleLarge)
+        // 2026-12-20 (قرار المالك): الشاشة اسمها «هجرية» وكانت بتاخد ميلادي بس. المناسبات الثابتة
+        // بقت محسوبة من جدول أم القرى المشحون، والمستخدم مش مطالب يكتبها بإيده.
+        val hijriTable = remember { Data.hijOrNull() }
+        val upcoming = remember(hijriTable) {
+            if (hijriTable == null) emptyList() else HijriOccasions.next(hijriTable, LocalDate.now())
+        }
+        if (upcoming.isNotEmpty()) {
+            Text("محسوبة من التقويم الهجري المشحون:", Modifier.testTag("countdown_hijri"))
+            upcoming.forEach { (n, d) ->
+                Text(
+                    "• " + n + " — " + d.toString() + " · باقي " +
+                        ar(ChronoUnit.DAYS.between(LocalDate.now(), d).toString()) + " يوم",
+                    Modifier.padding(vertical = Pad.s3),
+                )
+            }
+        }
         OutlinedTextField(
             value = name, onValueChange = { name = it; fail = null }, label = { Text("اسم المناسبة") }, singleLine = true,
             modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("countdown_name"),
         )
         OutlinedTextField(
-            value = date, onValueChange = { date = it; fail = null }, label = { Text("التاريخ (سنة-شهر-يوم)") }, singleLine = true,
+            value = date, onValueChange = { date = it; fail = null }, label = { Text("تاريخ ميلادي (سنة-شهر-يوم)") }, singleLine = true,
             modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("countdown_date"),
         )
         // 2026-12-14 (سويب ٣٣٠ صف): الضغطة كانت بتتبلع في صمت — اسم فاضي أو تاريخ مش مفهوم = مفيش أي رد

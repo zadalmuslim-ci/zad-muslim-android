@@ -1695,7 +1695,7 @@ d499b4bf069215254a804a789d48caf3311d5840a580226d4205675e06fb9851  ./app/src/main
 e8a61a97e94df49ae751c4c84d3a3a07454c5e613921beabf13216bfae4c92de  ./app/src/main/java/com/zadmuslim/app2/WaveOneRecords3.kt
 81fb06d50ff3d302d98fd8df4812e818873925aa0631e94bbec86753b837d57f  ./app/src/main/java/com/zadmuslim/app2/WaveOneRecords4.kt
 42856cb0778d8e03b7f29d9052f9ba8584f882722c219b90368856e63a4fd3f8  ./app/src/main/java/com/zadmuslim/app2/WaveOneRecords5.kt
-f05042c2caf759ab53aad6a534f30f452fef261da76ace903cad4138b689d6a9  ./app/src/main/java/com/zadmuslim/app2/WaveOneScreens.kt
+b798538997c2bdf308e5a98a6cc68301adabb989ac9e460892d494e608a6bf9d  ./app/src/main/java/com/zadmuslim/app2/WaveOneScreens.kt
 828a8ab5a0949b93a9ceabec7ea17895f4a98e6247a1c8c186fc8358bdf68bd9  ./app/src/main/java/com/zadmuslim/app2/WhereAmIScreen.kt
 fb2952e57e3d36bacd1ddce7f29c073eeceb8f5cf948275db3c98cc32e3be587  ./app/src/main/java/com/zadmuslim/app2/WirdKhatma.kt
 be9be5175d05e11fd7fdb7d9cf56bce7cdf4fd8643b2913202e95819f86b764b  ./app/src/main/java/com/zadmuslim/app2/WisdomText.kt
@@ -2154,6 +2154,7 @@ b01b8ebd31cf4f7e0a88c67f056528571b42a8d42e8a06723f12d55d86297f1b  ./app/src/test
 201e16951d14162d5f2ae7f150e768fc5a19ce64ed0a2d37e37551c19b409627  ./app/src/test/java/com/zadmuslim/app2/HadithKeyTest.kt
 a423e0b7fefc8202d15c2b53deace5124e476e0c7857562d241cea124ac58550  ./app/src/test/java/com/zadmuslim/app2/HadithOiReaderTest.kt
 55d569fee1de7ec93d170bcb8ba18d31928211da2b52785ba762912e50a6dc41  ./app/src/test/java/com/zadmuslim/app2/HapticWiringTest.kt
+0127c74262efbd356821522e7d98cfe6e7160a292e0adec1e9b1759e20a1832e  ./app/src/test/java/com/zadmuslim/app2/HifzCardsReadyTest.kt
 0de7f2c005a6d0c277583e052309c6f0d87431401cc1d5c9a5702b48ce724cb5  ./app/src/test/java/com/zadmuslim/app2/HifzHideBodyTest.kt
 414b20fc1eb2b14302d09dc92f68f3fb326421fe66fcc58c7a42c9ef521e09b9  ./app/src/test/java/com/zadmuslim/app2/HifzHideScreenTest.kt
 dfd7d856e9502f01f8cd173f90d54904b34408bdeef0917054376b33a7bfd548  ./app/src/test/java/com/zadmuslim/app2/HifzReviewWiringTest.kt
