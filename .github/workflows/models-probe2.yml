@@ -1,0 +1,70 @@
+name: models-probe2
+
+on:
+  push:
+    branches: [probe/models]
+    paths: ['.ci/run-probe2.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  models: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: probe endpoints
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY' > probe2.txt 2>&1
+          import json, os, time, urllib.request, urllib.error
+          tok = os.environ["GITHUB_TOKEN"]
+          def call(url, body=None, extra=None):
+              h = {"Authorization": "Bearer " + tok, "Accept": "application/json",
+                   "Content-Type": "application/json"}
+              if extra: h.update(extra)
+              data = json.dumps(body).encode() if body is not None else None
+              req = urllib.request.Request(url, data=data, headers=h, method="POST" if data else "GET")
+              t0 = time.time()
+              try:
+                  with urllib.request.urlopen(req, timeout=90) as r:
+                      return r.status, r.read().decode("utf-8", "replace"), int((time.time()-t0)*1000)
+              except urllib.error.HTTPError as e:
+                  return e.code, e.read().decode("utf-8", "replace"), int((time.time()-t0)*1000)
+              except Exception as e:
+                  return -1, repr(e), int((time.time()-t0)*1000)
+
+          for url in ["https://models.github.ai/inference/models",
+                      "https://models.github.ai/catalog/models"]:
+              s, b, ms = call(url)
+              print("GET", url, "->", s, ms, "ms ::", b[:300].replace("\n", " "))
+              print()
+
+          body = {"model": "openai/gpt-4o-mini", "max_tokens": 60,
+                  "messages": [{"role": "user", "content": "Say OK and nothing else."}]}
+          for url in ["https://models.github.ai/inference/chat/completions",
+                      "https://models.inference.ai.azure.com/chat/completions"]:
+              s, b, ms = call(url, body)
+              print("POST", url, "->", s, ms, "ms ::", b[:400].replace("\n", " "))
+              print()
+          PY
+          cat probe2.txt
+      - name: commit
+        if: always()
+        run: |
+          git config user.name "zad-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add probe2.txt
+          git commit -m "probe2: endpoint matrix [skip ci]" || true
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin probe/models || true
+            git push origin HEAD:probe/models && break
+            sleep 5
+          done
