@@ -979,7 +979,7 @@ ceb3701fb3c2ef270e5b0e030161bad280b2a256ff3c0f06583deb9b53997696  ./app/src/main
 56c85ea4c5d30df57374caa2458b726003740ae9e0db77bd8893c014e5c587f2  ./app/src/main/java/com/zadmuslim/app2/ContentScreen.kt
 83dd060d0b16f9211191cf308cd55d8a0ed5b9e36b180338585aab8eda0ad3d4  ./app/src/main/java/com/zadmuslim/app2/ContentSources.kt
 e89f56793a545ca5090d6a963a3fef1ce94cb8925f1d047a889d633e742d2ba2  ./app/src/main/java/com/zadmuslim/app2/CorpusFastPath.kt
-1419c962561dc50d382e2e910a320310cc23b0988a2e77e70b217bb5adf3f9bf  ./app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
+25dec1ad7c348117dca7a99dcd4ec763004f89e42ce3261640011fb5e7bd1ba5  ./app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
 6a7d589ec705af0b6b7f9a6c924c9ecb17695105535be5226abae4a30a609eb2  ./app/src/main/java/com/zadmuslim/app2/CorpusImportPolicy.kt
 865804bce5611d0d0ac874d781311c6dc9b65554fba002cbe8b449ab8d5b304e  ./app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt
 b52e32b595276d7c089dcb420f5905eac31000a6601a0a9fffd33a743a383494  ./app/src/main/java/com/zadmuslim/app2/CorpusStamp.kt
@@ -2360,7 +2360,7 @@ dc568d7cf2da69955b4d8004cf2b7500195f369a6a2778d6b3f786ba72e60676  ./tools/conten
 8fa42cbfebc0aa8c9ce60b74b7a72e53e5fc26c9e4c9780ac9391cadbd9b4e8c  ./tools/content_fix_log/titles_log.csv
 572a1ccb02cd93ea29f332827fe304b060f3b52f3e7bd81ae0dd02fe4cd8c4fd  ./tools/content_fix_log/titles_rules_log.csv
 acbe6b346c2ba1f0919e923e3b3e8e5bc23c48b5800c8c7e9e774ff55ac79501  ./tools/content_hero.py
-5988ad44ea48fae977dcee4cd396bd83cb7e1e04d8e5438ed43ef4c5a291c4c6  ./tools/content_pipeline/BUILD.md
+715627e5742707cc2811cb78f9660dc1f28b3316d825a138e0d6a2b1f9b4a996  ./tools/content_pipeline/BUILD.md
 aafec60c3e5930bb41084a755128b71c57dfd5deda9793da7bc9813fbafd9f7c  ./tools/content_pipeline/HEADINGS_ibnhs.tsv
 c8cd39addb808e51a90acd5fc3eaa00912fdc8a2eb97470983447aa6a286bc62  ./tools/content_pipeline/SOURCES_PIN.txt
 4b1f9dbb76faa7733b3ff441d53c3768c493e9d3d47e7eaeac3b2042dc9f31f8  ./tools/content_pipeline/SPELL_REVIEW_57.tsv
