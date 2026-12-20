@@ -75,12 +75,8 @@ def c17(fx):  # بوابة المساحة: مكرر + كتاب ناقص
     finally:
         shutil.rmtree(root, ignore_errors=True)
 
-def c18(fx):  # ٩٩٫٥٪ بلا تصنيف
-    import dedup_rule as D
-    a = {'key': 'A', 'a_in_b': 99.5, 'b_in_a': 99.5}
-    b = {'key': 'B'}
-    w, why = D.decide(a, b)
-    return (w is None and 'غير مصنّف' in why, why)
+# 2026-12-14: الحالة ١٨ (قاعدة الدمج `dedup_rule`) اتشالت مع القاعدة نفسها — القرار
+# `dedupe-isnad-matn` = مرفوض (قياس ١٣ ديسمبر: +٤٠٦٬٣٢٩ بايت deflate). مفيش حاجة تختبر.
 
 def c19(fx):  # سطر ميثاق بلا رقم
     return ('applied=' not in fx['line'], 'سطر CHARTER بلا applied=')
@@ -109,7 +105,7 @@ FX = {
  15: {'report': 'تقرير نصى بلا جداول'},
  16: {'moves': 0},
  17: {},
- 18: {},
+
  19: {'line': 'CHARTER: الميثاق مطبق'},
  20: {'forecast': {'id': 'fX', 'eta': '2026-12-05T09:00:00+02:00', 'status': 'مفتوح'}},
  29: {'defect': {'n': 171, 'file': '', 'scope': ''}},
@@ -125,7 +121,7 @@ FX = {
  39: {'evidence': {'class_mtime': 1764900000, 'src_mtime': 1764910000, 'stack': [(159, 139)]}},
 }
 FN = {1: c1, 2: c2, 3: c3, 4: c4, 5: c5, 6: c6, 7: c7, 8: c8, 9: c9, 10: c10,
-      11: c11, 12: c12, 13: c13, 14: c14, 15: c15, 16: c16, 17: c17, 18: c18, 19: c19, 20: c20}
+      11: c11, 12: c12, 13: c13, 14: c14, 15: c15, 16: c16, 17: c17, 19: c19, 20: c20}
 
 
 # ===== مخالفات البنود ٢٩-٣٨ =====

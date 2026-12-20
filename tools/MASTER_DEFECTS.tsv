@@ -1,0 +1,451 @@
+# MASTER_DEFECTS — سجل واحد · head=5551c07
+id	type	title	owner	state	evidence	gate
+D-001	error	AboutAppTest.pageCarriesVersionDedicationSourcesAndChanges — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:2	
+D-002	error	AboutAppTest.pageCarriesVersionDedicationSourcesAndChanges[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:3	
+D-003	error	AllContentReachableTest.everyContentFileOutsideTheMainPackIsReadableFromTheApp — ENV-TESTPACK	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:4	
+D-004	error	AllContentReachableTest.everyContentFileOutsideTheMainPackIsReadableFromTheApp[33] — ENV-TESTPACK	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:5	
+D-005	error	AsmaSortTest.canarySortChipsReorderAndRenumber — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:6	
+D-006	error	AtomicIoTest.sourceHasNoDirectWrites — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:7	
+D-007	error	AyahCardPixelsTest.cardIsARealImageNotAnEmptyRectangle — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:8	
+D-008	error	AyahCardPixelsTest.differentAyahsProduceDifferentImages — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:9	
+D-009	error	AyahCardRenderTest.renderRealCard — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:10	
+D-010	error	AyahCardTest.onlyThreeFailurePaths — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:11	
+D-011	error	AyahTapSlopTest.theRowKeepsItsVisualHeightAndEveryPixelResolvesToTheNearestRow — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:12	
+D-012	error	AyahTapSlopTest.theRowKeepsItsVisualHeightAndEveryPixelResolvesToTheNearestRow[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:13	
+D-013	error	BackupCoverageTest.everyStoredKeyHasADecisionInBackupSchema — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:14	
+D-014	error	BackupCoverageTest.theCeilingOnlyFalls — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:15	
+D-015	error	BackupCrossDeviceTest.passwordFileOpensElsewhereAndAsksForThePassword — ENV-ROBOLECTRIC	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:16	
+D-016	error	BackupExportImportTest.exportWipeImportGivesTheSameStateBack — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:17	
+D-017	error	BackupExportImportTest.exportWipeImportGivesTheSameStateBack[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:18	
+D-018	error	BackupFormatTest.fileCarriesMagicVersionAndChecksum — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:19	
+D-019	error	BackupFormatTest.missingSectionIsRejectedEvenWithAGoodChecksum — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:20	
+D-020	error	BackupFormatTest.newerVersionIsRejected — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:21	
+D-021	error	BackupFormatTest.passwordFileTamperIsCaughtBeforeDecryption — ENV-ROBOLECTRIC	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:22	
+D-022	error	BackupFormatTest.passwordLayerRoundTripsAndRefusesWithoutIt — ENV-ROBOLECTRIC	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:23	
+D-023	error	BigClearToggleTest.pressingTheToggleFlipsTheStateLineRightAway — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:24	
+D-024	error	BigClearToggleTest.pressingTheToggleFlipsTheStateLineRightAway[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:25	
+D-025	error	BookCoverTest.authorAndYearsComeFromTheCatalogueOnly — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:26	
+D-026	error	BookCoverTest.everyCoverIsReadableInLightAndDark — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:27	
+D-027	error	BookCoverTest.everyIlmHasItsOwnColour — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:28	
+D-028	error	BookOpenMatrixTest.everyVisibleBookSaysWhetherItOpens — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:29	
+D-029	error	BookOpenMatrixTest.everyVisibleBookSaysWhetherItOpens[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:30	
+D-030	error	BooksDiffTest.bidayaMatchesNodeReferenceFromPack — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:31	
+D-031	error	BooksPack20261206Test.aFlippedByteInTheIndexIsRefused — ENV-TESTPACK	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:32	
+D-032	error	BooksPack20261206Test.aFlippedByteInsideAChunkIsRefused — ENV-TESTPACK	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:33	
+D-033	error	BooksPack20261206Test.fortyEntriesMatchTheManifest — ENV-TESTPACK	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:34	
+D-034	error	BootCounterTest.counterStaysBumpedWhenBootDiesBeforeHome — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:35	
+D-035	error	BootCounterTest.successfulBootClearsCounter — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:36	
+D-036	error	BundledCorpusTest.bundledCorpusOpensWithoutTheImportScreen — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:37	
+D-037	error	BundledCorpusTest.bundledCorpusOpensWithoutTheImportScreen[33] — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:38	
+D-038	error	CalendarTest.leapBoundaryAndNayrouz — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:39	
+D-039	error	CalendarTest.leapBoundaryAndNayrouz[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:40	
+D-040	error	CastRatchetTest.castsDoNotGrow — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:41	
+D-041	error	ComposeStateThreadTest.initializationError — ENV-ROBOLECTRIC	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:42	
+D-042	error	ContentBundleDeferredTest.deferredIsTheFiveBundleFiles — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:43	
+D-043	error	ContentCheckTest.countWithTheShippedLayout — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:44	
+D-044	error	ContentCheckTest.countWithTheShippedLayout[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:45	
+D-045	error	ContentCheckTest.everyContentFileIsReachable — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:46	
+D-046	error	ContentCheckTest.everyContentFileIsReachable[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:47	
+D-047	error	ContentCheckTest.shaSpotCheckOnEverySourceKind — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:48	
+D-048	error	ContentCheckTest.shaSpotCheckOnEverySourceKind[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:49	
+D-049	error	ContentCycleSuite.k014_azkarBalancedBrackets — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:50	
+D-050	error	ContentCycleSuite.k035_catalogueNamesNoLatin — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:51	
+D-051	error	ContentCycleSuite.k040_books_parse — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:52	
+D-052	error	ContentCycleSuite.k059_books_catalogueNMatchesFiles — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:53	
+D-053	error	ContentCycleSuite.k060_books_everyDiskFileCatalogued — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:54	
+D-054	error	ContentCycleSuite.k062_books_perBookTable — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:55	
+D-055	error	ContentCycleSuite.k065_index_files_parse — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:56	
+D-056	error	ContentCycleSuite.k066_index_files_no_latin — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:57	
+D-057	error	ContentCycleSuite.k067_index_files_no_ascii_digits — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:58	
+D-058	error	ContentCycleSuite.k068_azkar_and_content_no_tatweel — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:59	
+D-059	error	ContentCycleSuite.k075_catalogueNamesNoTatweelOrDoubleSpace — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:60	
+D-060	error	ContentGateTest.sealedBuildSaysDownloadTheOriginal — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:61	
+D-061	error	ContentScreenTest.contentScreenShowsSearchesBookmarksAndCopies — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:62	
+D-062	error	ContentScreenTest.everyGeneratedScreenHasText — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:63	
+D-063	error	ContentScreenTest.everyGeneratedScreenHasText[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:64	
+D-064	error	CorpusImportPolicyTest.anUnexpectedFailureTellsTheUserItDidNotFinish — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:65	
+D-065	error	CorpusImportPolicyTest.everyRealRefusalReasonGetsAnActionableLine — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:66	
+D-066	error	CorpusSearchGateTest.firstHitAndFullScanAreMeasured — ENV-TESTPACK	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:67	
+D-067	error	CorpusSearchGateTest.firstHitAndFullScanAreMeasured[33] — ENV-TESTPACK	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:68	
+D-068	error	CryptoOpenTest.encryptedPacksOpenAndTheCostIsMeasured — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:69	
+D-069	error	CryptoOpenTest.encryptedPacksOpenAndTheCostIsMeasured[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:70	
+D-070	error	CryptoStoreHardeningTest.aBlobCopiedFromAnotherNameStillDoesNotOpen[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:71	
+D-071	error	DedicationTest.changelogListsEveryVersionWithItsDateAndLines — DEF-OOM	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:72	
+D-072	error	DedicationTest.changelogListsEveryVersionWithItsDateAndLines[33] — DEF-OOM	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:73	
+D-073	error	DedicationTest.dedicationPageShowsTheBrandLineAndTheDeceased — DEF-OOM	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:74	
+D-074	error	DedicationTest.dedicationPageShowsTheBrandLineAndTheDeceased[33] — DEF-OOM	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:75	
+D-075	error	DedicationTest.footerIsOnHomeAndOnSampleScreens — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:76	
+D-076	error	DedicationTest.footerIsOnHomeAndOnSampleScreens[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:77	
+D-077	error	DesignRulesTest.lazyItemsWithoutKeyDoNotGrow — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:78	
+D-078	error	DesignRulesTest.lineHeightLiteralsAreCountedSeparately — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:79	
+D-079	error	DesignSpecTest.twentyTwoThemesWithTwentyTwoDistinctCombos — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:80	
+D-080	error	DesignV2Test.bridgeKeepsTheStrictestDirectionInkFloor — ENV-ROBOLECTRIC	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:81	
+D-081	error	DirectBooksResolvableTest.everyDirectBookHasAtLeastOneReadableFile — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:82	
+D-082	error	DirectionShotsTest.directionA — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:83	
+D-083	error	DirectionShotsTest.directionB — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:84	
+D-084	error	DirectionShotsTest.directionPixels — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:85	
+D-085	error	DirectionShotsTest.minimalA — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:86	
+D-086	error	DirectionShotsTest.minimalB — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:87	
+D-087	error	DirectionShotsTest.minimalPixels — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:88	
+D-088	error	EmergencyV3Test.displayedIsExactlyTheFilteredTruth — ENV-ROBOLECTRIC	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:89	
+D-089	error	EmergencyV3Test.theFileIsTheSourceAndItIsComplete — ENV-ROBOLECTRIC	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:90	
+D-090	error	ExactAlarmContractTest.theExactPathIsTakenAndTheInstantIsKept — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:91	
+D-091	error	FaultLineTest.everyReaderFailureReachesTheReader — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:92	
+D-092	error	FaultLineTest.everyReaderFailureReachesTheReader[33] — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:93	
+D-093	error	FiqhTopicsTest.screenShowsTopicsAndOpensTheBook — ENV-TESTPACK	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:94	
+D-094	error	FiqhTopicsTest.screenShowsTopicsAndOpensTheBook[33] — ENV-TESTPACK	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:95	
+D-095	error	FiqhTopicsTest.topicsCoverEveryIdentifiedExtract — ENV-TESTPACK	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:96	
+D-096	error	FiqhTopicsTest.topicsCoverEveryIdentifiedExtract[33] — ENV-TESTPACK	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:97	
+D-097	error	FiqhTopicsTest.unidentifiedStayOut — ENV-TESTPACK	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:98	
+D-098	error	FiqhTopicsTest.unidentifiedStayOut[33] — ENV-TESTPACK	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:99	
+D-099	error	FolkSiraTest.theUnavailableBannerIsTheApprovedText — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:100	
+D-100	error	FullDayAlarmTest.aFullDayFiresTenExactAlarmsInTheirMinute — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:101	
+D-101	error	FullDayAlarmTest.aRebootMidDayRearmsAndTheDayStillFiresTen — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:102	
+D-102	error	FullDayAlarmTest.theDayThatCrossesTheDstChangeStillFiresTenOnTime — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:103	
+D-103	error	GenScreensRegisteredTest.aGeneratedScreenOpensAndShowsTextFromItsSnap — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:104	
+D-104	error	GenScreensRegisteredTest.aGeneratedScreenOpensAndShowsTextFromItsSnap[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:105	
+D-105	error	GenScreensRegisteredTest.noRegisteredScreenDrawsTheFallbackLine — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:106	
+D-106	error	GenScreensRegisteredTest.noRegisteredScreenDrawsTheFallbackLine[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:107	
+D-107	error	GharibCoverageTest.measuresTheShippedGharibAgainstTheWholeQuran — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:108	
+D-108	error	GharibCoverageTest.measuresTheShippedGharibAgainstTheWholeQuran[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:109	
+D-109	error	GoldenScreensTest.everyRegisteredScreenRendersToAPng — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:110	
+D-110	error	HadithKeyTest.keysAreUniquePerChapterAndRepeatsAreLabelled — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:111	
+D-111	error	HadithKeyTest.keysAreUniquePerChapterAndRepeatsAreLabelled[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:112	
+D-112	error	HifzSrsTapTest.saveAndForgetAreTappableAndMeetTheTouchTarget — DEF-OOM	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:113	
+D-113	error	HolidayFallbackTest.theAnnouncedTableStillWins — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:114	
+D-114	error	HomeLayoutTest.theCatalogueDeclaresAllTenLayouts — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:115	
+D-115	error	IconAccessibilityTest.everyIconCallCarriesADescription — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:116	
+D-116	error	IconDistinctTest.everyHandScreenHasADrawable — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:117	
+D-117	error	IconDistinctTest.generatedChipsAreDistinctEnough — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:118	
+D-118	error	IconMockupTest.render — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:119	
+D-119	error	ImportOrderTest.b_skipAfterTheImportScreenInTheSameJvm — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:120	
+D-120	error	ImportOrderTest.b_skipAfterTheImportScreenInTheSameJvm[33] — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:121	
+D-121	error	ImportSkipTest.skippingTheImportLandsOnHome — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:122	
+D-122	error	ImportSkipTest.skippingTheImportLandsOnHome[33] — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:123	
+D-123	error	ImportWarmToggleTest.a_homeWithoutTheImportScreen — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:124	
+D-124	error	ImportWarmToggleTest.a_homeWithoutTheImportScreen[33] — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:125	
+D-125	error	ImportWarmToggleTest.b_importScreenInSecondPosition — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:126	
+D-126	error	IsnadCorpusMeasureTest.measuresIsnadAndTakhrijOverTheShippedCorpus — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:127	
+D-127	error	KBankStreamTest.batchesArriveBeforeTheEnd — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:128	
+D-128	error	KBankStreamTest.batchesArriveBeforeTheEnd[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:129	
+D-129	error	KBankStreamTest.cancelStopsBetweenShards — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:130	
+D-130	error	KBankStreamTest.cancelStopsBetweenShards[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:131	
+D-131	error	KBankStreamTest.capStopsAndSaysCapped — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:132	
+D-132	error	KBankStreamTest.capStopsAndSaysCapped[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:133	
+D-133	error	KBankStreamTest.progressReachesEveryShard — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:134	
+D-134	error	KBankStreamTest.progressReachesEveryShard[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:135	
+D-135	error	KBankTest.indexComesFromTheShippedManifest — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:136	
+D-136	error	KBankTest.indexComesFromTheShippedManifest[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:137	
+D-137	error	KBankTest.searchReturnsLocalPassages — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:138	
+D-138	error	KBankTest.searchReturnsLocalPassages[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:139	
+D-139	error	KMapLayersTest.aParentInheritsItsParentsPointAndName — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:140	
+D-140	error	KMapLayersTest.theShippedPlacesAssetMatchesItsManifest — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:141	
+D-141	error	KMapLayersTest.theWorldPathsCoverEveryCountryAndSimplify — ENV-ROBOLECTRIC	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:142	
+D-142	error	KMapZoomPanTest.theMapIsDrawnFromTheShippedDataAndPinchZoomsAndDragPans — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:143	
+D-143	error	KeyStoreOnlyTest.keystoreFailureIsReadOnlyVisibleAndBlocksEveryPreferenceWrite — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:144	
+D-144	error	LedgerOrderTest.deletingEveryCounterCopyLocksTheState — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:145	
+D-145	error	LedgerOrderTest.deletingEveryCounterCopyLocksTheState[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:146	
+D-146	error	LedgerOrderTest.reinitRestoresWritingAndTheLedger — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:147	
+D-147	error	LedgerOrderTest.reinitRestoresWritingAndTheLedger[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:148	
+D-148	error	LibDocsTest.aBookWithNoVolumesIsSkipped — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:149	
+D-149	error	LibDocsTest.everyBookInTheLibraryIsWalked — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:150	
+D-150	error	LibDocsTest.everyParagraphOfEverySectionBecomesADocument — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:151	
+D-151	error	LibraryAltTest.folkEpicAlternativeIsInTheShippedLibrary — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:152	
+D-152	error	LibraryAltTest.folkEpicAlternativeIsInTheShippedLibrary[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:153	
+D-153	error	LibraryAltTest.licensedAlternativesAreInTheShippedLibrary — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:154	
+D-154	error	LibraryAltTest.licensedAlternativesAreInTheShippedLibrary[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:155	
+D-155	error	LibraryCountTest.libraryScreenShowsItsBookCount — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:156	
+D-156	error	LibraryCountTest.libraryScreenShowsItsBookCount[33] — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:157	
+D-157	error	LicencesTest.everyVisibleBookHasANamedLicence — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:158	
+D-158	error	LicencesTest.everyVisibleBookHasANamedLicence[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:159	
+D-159	error	LicencesTest.theLibraryIsTheCatalogueMinusAliasesAndEverySourceStaysNamed — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:160	
+D-160	error	LicencesTest.theLibraryIsTheCatalogueMinusAliasesAndEverySourceStaysNamed[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:161	
+D-161	error	LicencesTest.theLicenceFileGivesEveryVisibleBookAnAttributionLine — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:162	
+D-162	error	LicencesTest.theLicenceFileGivesEveryVisibleBookAnAttributionLine[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:163	
+D-163	error	MasjidScreenTest.withoutAMasjidEveryIqamaRowSaysUnknown — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:164	
+D-164	error	MotionBehaviorTest.initializationError — ENV-ROBOLECTRIC	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:165	
+D-165	error	MuhasabaTest.muhasabaAnswersScoreAndReviewListMissed — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:166	
+D-166	error	MushafFlowTest.basmalaTakesItsOwnLineWhenASurahStarts — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:167	
+D-167	error	MushafFlowTest.breakLinesNeverSplitsAWord — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:168	
+D-168	error	MushafFlowTest.kashidaSitesSkipLettersThatDoNotConnectForward — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:169	
+D-169	error	MushafFlowTest.mapLoadsAndPaginates — ENV-ROBOLECTRIC	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:170	
+D-170	error	MushafPageCacheTest.initializationError — ENV-ROBOLECTRIC	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:171	
+D-171	error	MushafSourceCloseTest.everyNewSourceGetsItsOwnClose — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:172	
+D-172	error	MushafSourceCloseTest.everyNewSourceGetsItsOwnClose[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:173	
+D-173	error	MushafSourceCloseTest.theSourceIsClosedWhenItLeavesComposition — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:174	
+D-174	error	MushafSourceCloseTest.theSourceIsClosedWhenItLeavesComposition[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:175	
+D-175	error	MushafToneRenderTest.everyToneLevelRendersAndChangesThePage — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:176	
+D-176	error	MushafToneRenderTest.marginShrinksThePrintedPage — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:177	
+D-177	error	MushafToneRenderTest.theRenderedPageClearsTheReadableFloor — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:178	
+D-178	error	MushafViewPrefsTest.aBrokenStoredLevelFallsBackToTheOriginal — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:179	
+D-179	error	MushafViewPrefsTest.aBrokenStoredLevelFallsBackToTheOriginal[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:180	
+D-180	error	MushafWordIntegrityTest.initializationError — ENV-ROBOLECTRIC	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:181	
+D-181	error	MyGroupTest.theScreenIsShownInTheRegistryWithItsRealBody — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:182	
+D-182	error	NavDiagTest.printHomeTree — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:183	
+D-183	error	NavDiagTest.printHomeTree[33] — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:184	
+D-184	error	NavDiagTest.printLibraryTree — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:185	
+D-185	error	NavDiagTest.printLibraryTree[33] — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:186	
+D-186	error	NavShapeTest.allThirtySevenThemesArePinnedByName — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:187	
+D-187	error	NavTargetsTest.everyNavigationTargetResolvesInOneOfTheThreeLayers — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:188	
+D-188	error	NotifyPathsTest.adhanThroughTheReceiverIsSilencedAndReported — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:189	
+D-189	error	OiBooksAssetTest.everyRowNamesItsBookAndItsLicence — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:190	
+D-190	error	OiBooksShapeTest.theLoaderOpensTheWholeCatalogue — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:191	
+D-191	error	OiSectionJoinTest.سلسلة عناوين بتتضم لمتنها في قسم واحد — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:192	
+D-192	error	OiSectionJoinTest.عنوان طويل بيتعرض كنص مش كعنوان — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:193	
+D-193	error	PackPinTest.verdictAcceptsOnlyAMatch — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:194	
+D-194	error	PackPinTest.verdictRecordsTheFirstExtractOfAnUnpinnedPack — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:195	
+D-195	error	PaperToneTest.pressingChangesTheToneAndItSurvivesAReread — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:196	
+D-196	error	PaperToneTest.pressingChangesTheToneAndItSurvivesAReread[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:197	
+D-197	error	ParityHealTest.diskFileWithOneBadChunkIsHealedFromDiskParity — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:198	
+D-198	error	ParityHealTest.oneBadChunkIsHealed — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:199	
+D-199	error	ParitySizeTest.paritySizeAndCoverageAreMeasured — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:200	
+D-200	error	ParitySizeTest.paritySizeAndCoverageAreMeasured[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:201	
+D-201	error	PerfJankAttachTest.attachBeforeDecorViewDoesNotThrow — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:202	
+D-202	error	PerfJankAttachTest.attachBeforeDecorViewDoesNotThrow[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:203	
+D-203	error	PeriodicCheckTest.corruptStampMeansRun — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:204	
+D-204	error	PeriodicCheckTest.noStampMeansDue — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:205	
+D-205	error	PermissionsRulesTest.canaryThePermissionScanCatchesAPlantedPermission — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:206	
+D-206	error	PermissionsRulesTest.manifestHasOnlyTheAdhanPermissions — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:207	
+D-207	error	PlaceContentTest.everyContentRowAndEveryRelatedIdExistsInThePlacesList — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:208	
+D-208	error	PlaceContentTest.theShippedContentKeepsItsContract — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:209	
+D-209	error	PowerBudgetTest.everyComponentThatWakesTheAppHasADeclaredCause — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:210	
+D-210	error	PowerBudgetTest.runtimeReceiversAreBalanced — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:211	
+D-211	error	PracticalScreensRegressionTest.calculatorActuallyAddsArabicInput — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:212	
+D-212	error	PracticalScreensRegressionTest.calculatorActuallyAddsArabicInput[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:213	
+D-213	error	PracticalScreensRegressionTest.settingsReallyNavigates — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:214	
+D-214	error	PracticalScreensRegressionTest.settingsReallyNavigates[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:215	
+D-215	error	PracticalScreensRegressionTest.tasbihHasWorkingCountAndReset — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:216	
+D-216	error	PracticalScreensRegressionTest.tasbihHasWorkingCountAndReset[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:217	
+D-217	error	PrayerAlarmsTest.allowedNotificationUsesAdhanSound — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:218	
+D-218	error	PrayerAlarmsTest.allowedNotificationUsesAdhanSound[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:219	
+D-219	error	PrayerAlarmsTest.cityChangeReschedules — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:220	
+D-220	error	PrayerAlarmsTest.cityChangeReschedules[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:221	
+D-221	error	PrayerAlarmsTest.deniedNotificationsNoCrashAndClearStatus — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:222	
+D-222	error	PrayerAlarmsTest.deniedNotificationsNoCrashAndClearStatus[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:223	
+D-223	error	PrayerAlarmsTest.fiveAlarmsWithPrayerCalcTimes — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:224	
+D-224	error	PrayerAlarmsTest.fiveAlarmsWithPrayerCalcTimes[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:225	
+D-225	error	PrayerLineRenderTest.kufiThemeMatchesTheReviewedImage — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:226	
+D-226	error	PrayerLineRenderTest.naskhThemeMatchesTheReviewedImage — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:227	
+D-227	error	PrayerWeekScreenTest.theScreenOpensAndShowsTheRealWeekFromTheTracker — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:228	
+D-228	error	PrayerWeekScreenTest.theScreenOpensAndShowsTheRealWeekFromTheTracker[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:229	
+D-229	error	QuranQuoteDisplayTest.aNegationWordBeforeTheQuoteMovesInsideTheBrackets — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:230	
+D-230	error	ReaderHighlightTest.anOffsetBeyondTheEndFallsInTheLastSentence — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:231	
+D-231	error	ReaderHighlightTest.theSentenceRangeCoversTheSentenceUnderTheOffset — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:232	
+D-232	error	RegistrySearchWiringTest.everyRegisteredScreenIsInTheSearchIndex — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:233	
+D-233	error	RepairLayerAuditTest.errorLogCapIsInBytes — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:234	
+D-234	error	RepairLayerAuditTest.errorLogCapIsInBytes[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:235	
+D-235	error	RepairLayerAuditTest.pinnedDirectoryIsNotAStrayFile — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:236	
+D-236	error	RepairLayerAuditTest.pinnedDirectoryIsNotAStrayFile[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:237	
+D-237	error	RepairLayerAuditTest.skippedFoldersAreCountedAndReported — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:238	
+D-238	error	RepairLayerAuditTest.skippedFoldersAreCountedAndReported[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:239	
+D-239	error	RepairOnePackGateTest.everyRepairCallIsGuardedAgainstSealedPacks — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:240	
+D-240	error	RepairPassLineTest.theFinalReportSaysTheCyclesAndWhetherItStopped — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:241	
+D-241	error	RijalTest.readsEveryNumberedEntryInTheShippedTaqrib — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:242	
+D-242	error	RouteGuardTest.everyDockEntryAndIconPointsAtARegisteredScreen — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:243	
+D-243	error	ScreenContentGateTest.noRegisteredScreenOpensOnTheFailureLine — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:244	
+D-244	error	ScreenContentGateTest.noRegisteredScreenOpensOnTheFailureLine[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:245	
+D-245	error	ScreenPressCensusTest.homeScreenCensus — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:246	
+D-246	error	ScreenProbeDataTest.everyHandScreenProbeIsCalledAndCounted — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:247	
+D-247	error	ScreenRenderTest.themes22Screen — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:248	
+D-248	error	ScreensSnapPinRemovedTest.integrityHasNoPinEntryForIt — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:249	
+D-249	error	ScreensSnapPinRemovedTest.noManifestPinsTheRenderCache — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:250	
+D-250	error	SecurityAuditShippedTest.theShippedSurfaceIsMeasuredNotAssumed — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:251	
+D-251	error	SecurityAuditShippedTest.theShippedSurfaceIsMeasuredNotAssumed[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:252	
+D-252	error	SecurityFixesTest.aHealthyRingStillPasses — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:253	
+D-253	error	SecurityTest.codeFilesAppearingInStorageAreRemovedAndSourcesHaveNoDynamicCode — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:254	
+D-254	error	SecurityTest.codeFilesAppearingInStorageAreRemovedAndSourcesHaveNoDynamicCode[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:255	
+D-255	error	SecurityTest.forgedFingerprintCacheIsRejectedAndTheFileRepaired — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:256	
+D-256	error	SecurityTest.forgedFingerprintCacheIsRejectedAndTheFileRepaired[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:257	
+D-257	error	SecurityTest.schemaGuardRejectsBrokenJsonAndTamperedStructure — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:258	
+D-258	error	SecurityTest.schemaGuardRejectsBrokenJsonAndTamperedStructure[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:259	
+D-259	error	SecurityTest.signatureMismatchEntersSafeModeAndRightCertDoesNot — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:260	
+D-260	error	SecurityTest.signatureMismatchEntersSafeModeAndRightCertDoesNot[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:261	
+D-261	error	SecurityTest.unknownFileInDataFolderIsIsolatedRemovedAndLogged — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:262	
+D-262	error	SecurityTest.unknownFileInDataFolderIsIsolatedRemovedAndLogged[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:263	
+D-263	error	SelfCheckButtonsTest.threeButtonsExistAndTheReportCoversSixAxes — DEF-OOM	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:264	
+D-264	error	SelfCheckButtonsTest.threeButtonsExistAndTheReportCoversSixAxes[33] — DEF-OOM	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:265	
+D-265	error	SelfCheckPacksTest.packsAreCheckedInPlaceAndNeverCopiedToTheDevice — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:266	
+D-266	error	SelfCheckPacksTest.packsAreCheckedInPlaceAndNeverCopiedToTheDevice[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:267	
+D-267	error	SelfCheckTrialButtonsTest.initializationError — ENV-ROBOLECTRIC	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:268	
+D-268	error	SelfRepairSourceTest.sourceHashMismatchSameSizeDoesNotShowFailure — DEF-SELFREPAIR	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:269	
+D-269	error	SelfRepairSourceTest.sourceHashMismatchSameSizeDoesNotShowFailure[33] — DEF-SELFREPAIR	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:270	
+D-270	error	SelfRepairSourceTest.sourceMissingFromApkIsOneCalmLine — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:271	
+D-271	error	SelfRepairSourceTest.sourceMissingFromApkIsOneCalmLine[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:272	
+D-272	error	SelfRepairSourceTest.sourceOlderVersionDoesNotShowFailure — DEF-SELFREPAIR	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:273	
+D-273	error	SelfRepairSourceTest.sourceOlderVersionDoesNotShowFailure[33] — DEF-SELFREPAIR	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:274	
+D-274	error	SelfRepairSourceTest.sourceTruncatedDoesNotShowFailure — DEF-SELFREPAIR	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:275	
+D-275	error	SelfRepairSourceTest.sourceTruncatedDoesNotShowFailure[33] — DEF-SELFREPAIR	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:276	
+D-276	error	SelfRepairTest.artificialDataDamageScenariosAreAllRepaired — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:277	
+D-277	error	SelfRepairTest.artificialDataDamageScenariosAreAllRepaired[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:278	
+D-278	error	SelfRepairTest.brokenSnapshotDataDoesNotCloseTheApp — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:279	
+D-279	error	SelfRepairTest.brokenSnapshotDataDoesNotCloseTheApp[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:280	
+D-280	error	SelfRepairTest.damagedAndMissingAndTruncatedFilesAreRestored — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:281	
+D-281	error	SelfRepairTest.damagedAndMissingAndTruncatedFilesAreRestored[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:282	
+D-282	error	SelfRepairTest.deferredBundleLineIsInSettingsNotOnHome — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:283	
+D-283	error	SelfRepairTest.deferredBundleLineIsInSettingsNotOnHome[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:284	
+D-284	error	SelfRepairTest.essentialSourceMismatchEntersSafeModeWithoutReinstallLine — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:285	
+D-285	error	SelfRepairTest.essentialSourceMismatchEntersSafeModeWithoutReinstallLine[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:286	
+D-286	error	SelfRepairTest.failingScreenDoesNotCloseTheApp — DEF-OOM	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:287	
+D-287	error	SelfRepairTest.failingScreenDoesNotCloseTheApp[33] — DEF-OOM	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:288	
+D-288	error	SelfRepairTest.integrityListMatchesAssets — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:289	
+D-289	error	SelfRepairTest.integrityListMatchesAssets[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:290	
+D-290	error	SelfRepairTest.readOnlyStorageServesTheOriginal — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:291	
+D-291	error	SelfRepairTest.readOnlyStorageServesTheOriginal[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:292	
+D-292	error	SelfRepairTest.selfCheck30Cycles — DEF-OOM	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:293	
+D-293	error	SelfRepairTest.selfCheck30Cycles[33] — DEF-OOM	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:294	
+D-294	error	SelfRepairTest.selfCheckCanaryDetectsCorruption — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:295	
+D-295	error	SelfRepairTest.selfCheckCanaryDetectsCorruption[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:296	
+D-296	error	SelfRepairTest.startupIsCleanWhenNothingIsDamaged — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:297	
+D-297	error	SelfRepairTest.startupIsCleanWhenNothingIsDamaged[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:298	
+D-298	error	SettingsPressTest.everySettingsButtonIsPressedAndMeasured — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:299	
+D-299	error	ShotTest.licencesScreenShot — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:300	
+D-300	error	SignatureNotMeasuredTest.aWrongCertificateIsStillRefusedAndIsNotCalledNotMeasured — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:301	
+D-301	error	SignatureNotMeasuredTest.aWrongCertificateIsStillRefusedAndIsNotCalledNotMeasured[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:302	
+D-302	error	SiraAnchorStripTest.doubleSpacesLeftBehindAreCollapsed — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:303	
+D-303	error	SituationAnswerTest.aKeyInsideALongerWordDoesNotOpenTheSituation — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:304	
+D-304	error	SmoothnessRulesTest.noNewWorkRepeatsEveryRecomposition — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:305	
+D-305	error	StartupTest.startupFullCheckRunsAutomaticallyAndStatusIsReadable — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:306	
+D-306	error	StartupTest.startupFullCheckRunsAutomaticallyAndStatusIsReadable[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:307	
+D-307	error	StateNameGuardTest.theStoreRefusesAnyNameThatCanLeaveItsOwnFolder — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:308	
+D-308	error	StateNameGuardTest.theStoreRefusesAnyNameThatCanLeaveItsOwnFolder[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:309	
+D-309	error	StateNameRoundTripTest.anOverlongNameIsRefusedAndWritesNothing — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:310	
+D-310	error	StateNameRoundTripTest.anOverlongNameIsRefusedAndWritesNothing[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:311	
+D-311	error	StateReadWiringTest.theReaderTakesItsFirstAyahFromThePendingRequest — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:312	
+D-312	error	StateReadWiringTest.theStoryEntryPointUsesTheSameRequest — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:313	
+D-313	error	StoryTimelineTest.theShippedStoriesAssetMatchesItsManifest — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:314	
+D-314	error	SurahMapTest.shippedMapsCarryAVerifyLevelForEveryTopic — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:315	
+D-315	error	SurahMapTest.shippedMapsCarryAVerifyLevelForEveryTopic[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:316	
+D-316	error	SurahMapTest.shippedMapsParseWithExpectedCounts — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:317	
+D-317	error	SurahMapTest.shippedMapsParseWithExpectedCounts[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:318	
+D-318	error	SurahMapTest.shippedTitlesComeFromInsideTheirOwnRange — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:319	
+D-319	error	SurahMapTest.shippedTitlesComeFromInsideTheirOwnRange[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:320	
+D-320	error	SystemFlagsTest.theBatteryKeyAsksForTheExemptionNotASilentFlag — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:321	
+D-321	error	SystemFlagsTest.theBatteryKeyAsksForTheExemptionNotASilentFlag[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:322	
+D-322	error	TafsirHisnTest.ayahDialogShowsShippedTafsir — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:323	
+D-323	error	TafsirHisnTest.baghawiHasEveryAyah — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:324	
+D-324	error	TafsirHisnTest.hisnHasChaptersWithTexts — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:325	
+D-325	error	TafsirHisnTest.jalalaynHasEveryAyah — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:326	
+D-326	error	TagPressTest.everyCuratedRowOpensAndComesBack — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:327	
+D-327	error	TemplatesEmptyStateTest.repeatedTitlesDoNotBreakTheList — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:328	
+D-328	error	Themes22ScreenTest.screenListsTwentyTwoAndTakesATap — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:329	
+D-329	error	Themes22ScreenTest.screenListsTwentyTwoAndTakesATap[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:330	
+D-330	error	TopicAyahNumberTest.noShippedHitCarriesAyahZero — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:331	
+D-331	error	TopicAyahNumberTest.noShippedHitCarriesAyahZero[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:332	
+D-332	error	TopicIndexMergeTest.firstPassageOpensTheFirstSectionOfARealBook — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:333	
+D-333	error	TopicIndexMergeTest.loadFromTheShippedTextIsTheSamePathAsLoad — DEF-ASSETLOAD	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:334	
+D-334	error	TopicIndexMergeTest.loadFromTheShippedTextIsTheSamePathAsLoad[33] — DEF-ASSETLOAD	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:335	
+D-335	error	TopicIndexMergeTest.reachableBooksIsMeasuredFromThePostings — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:336	
+D-336	error	TopicIndexMergeTest.reachableBooksIsMeasuredFromThePostings[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:337	
+D-337	error	TopicIndexMergeTest.searchGroupsStaySeparateAndTheCountsMatchTheLists — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:338	
+D-338	error	TopicIndexMergeTest.searchGroupsStaySeparateAndTheCountsMatchTheLists[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:339	
+D-339	error	TopicIndexMergeTest.topicCountByQueryCountsOnlyMatchingTopics — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:340	
+D-340	error	TopicIndexMergeTest.topicCountByQueryCountsOnlyMatchingTopics[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:341	
+D-341	error	TopicIndexReadableTest.canaryWithoutALibraryEveryAbwabHitIsDropped — DEF-ASSETLOAD	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:342	
+D-342	error	TopicIndexReadableTest.canaryWithoutALibraryEveryAbwabHitIsDropped[33] — DEF-ASSETLOAD	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:343	
+D-343	error	TopicIndexReadableTest.everyCuratedRowResolvesToAReadableSection — DEF-ASSETLOAD	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:344	
+D-344	error	TopicIndexReadableTest.everyCuratedRowResolvesToAReadableSection[33] — DEF-ASSETLOAD	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:345	
+D-345	error	TopicIndexReadableTest.everyCuratedTopicIsEitherFoundOrExplained — DEF-ASSETLOAD	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:346	
+D-346	error	TopicIndexReadableTest.everyCuratedTopicIsEitherFoundOrExplained[33] — DEF-ASSETLOAD	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:347	
+D-347	error	TopicIndexReadableTest.everyShownAbwabHitOpensAPassage — DEF-ASSETLOAD	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:348	
+D-348	error	TopicIndexReadableTest.everyShownAbwabHitOpensAPassage[33] — DEF-ASSETLOAD	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:349	
+D-349	error	TopicIndexReadableTest.nothingIsDroppedSilently — DEF-ASSETLOAD	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:350	
+D-350	error	TopicIndexReadableTest.nothingIsDroppedSilently[33] — DEF-ASSETLOAD	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:351	
+D-351	error	TopicIndexReadableTest.theShownCapIsAppliedAfterTheFilter — DEF-ASSETLOAD	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:352	
+D-352	error	TopicIndexReadableTest.theShownCapIsAppliedAfterTheFilter[33] — DEF-ASSETLOAD	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:353	
+D-353	error	TopicIndexTest.everySampledPostingResolvesToARealLocus — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:354	
+D-354	error	TopicIndexTest.everyTopicReturnsPostings — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:355	
+D-355	error	TopicIndexTest.searchReturnsThreeSeparateGroups — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:356	
+D-356	error	TopicIndexTest.worstQueryTimeIsMeasured — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:357	
+D-357	error	TopicScreenBookNameTest.canaryUnknownKeyIsADashNotTheKey — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:358	
+D-358	error	TopicScreenBookNameTest.canaryUnknownKeyIsADashNotTheKey[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:359	
+D-359	error	TopicScreenBookNameTest.everyAbwabBookHasANameNotAKey — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:360	
+D-360	error	TopicScreenBookNameTest.everyAbwabBookHasANameNotAKey[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:361	
+D-361	error	TopicScreenBookNameTest.everyHadithBookHasALabelInTheCatalog — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:362	
+D-362	error	TopicScreenBookNameTest.everyHadithBookHasALabelInTheCatalog[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:363	
+D-363	error	TopicScreenTest.modelSplitsIntoThreeGroupsWithTheirOwnCounters — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:364	
+D-364	error	TopicTiersTest.hiddenCounterEqualsWhatWideningWouldShow — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:365	
+D-365	error	TopicTiersTest.hiddenCounterEqualsWhatWideningWouldShow[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:366	
+D-366	error	TopicTiersTest.noPostingIsLeftWithoutATier — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:367	
+D-367	error	TopicTiersTest.noPostingIsLeftWithoutATier[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:368	
+D-368	error	TzOffsetWiringTest.summerTimeShiftsThePrayerExactlyOnce — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:369	
+D-369	error	UserDataReadPathTest.everyWiredIdIsReadFromAScreenFile — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:370	
+D-370	error	VolIntegrityTest.volFilesEqualTheShippedVolumeAssets — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:371	
+D-371	error	VolPackTest.everyVolEntryDecodesToTheOriginalBytes — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:372	
+D-372	error	ZadDesignTest.everyHandWrittenScreenHasAnIconAndTheUnlinkedCountIsPinned — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:373	
+D-373	error	ZadDesignTest.everyHandWrittenScreenHasAnIconAndTheUnlinkedCountIsPinned[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:374	
+D-374	error	ZadDockTest.theDockFitsInsideTheSpaceListsReserve — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:375	
+D-375	error	ZadDockTest.theDockFitsInsideTheSpaceListsReserve[33] — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:376	
+D-376	error	ZadDockTest.theDockIsOnTheHomeScreenToo — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:377	
+D-377	error	ZadDockTest.theDockIsOnTheHomeScreenToo[33] — DEF-TIMEOUT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:378	
+D-378	error	ZadSettingsUiTest.eightRowsFitOnAn891Screen — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:379	
+D-379	error	ZadSettingsUiTest.eightRowsFitOnAn891Screen[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:380	
+D-380	error	ZadSettingsUiTest.oneCardPerGroupSoRowsTouchInsideAndGapBetweenGroups — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:381	
+D-381	error	ZadSettingsUiTest.oneCardPerGroupSoRowsTouchInsideAndGapBetweenGroups[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:382	
+D-382	error	ZadSettingsUiTest.rowHeightIsIosHeightNotBlocks — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:383	
+D-383	error	ZadSettingsUiTest.rowHeightIsIosHeightNotBlocks[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:384	
+D-384	error	ZadSettingsUiTest.titleOnlyRowIs48AndTwoLineRowIs60 — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:385	
+D-385	error	ZadSettingsUiTest.titleOnlyRowIs48AndTwoLineRowIs60[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:386	
+D-386	error	ZadStatesTest.initializationError — ENV-ROBOLECTRIC	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:387	
+D-387	error	ZsiDirectBooksTest.everyDirectBookOpensThroughTheSearchPath — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:388	
+D-388	error	ZsiDirectBooksTest.everyDirectBookOpensThroughTheSearchPath[33] — DEF-ASSERT	ci-agent	open	docs/DEFECTS_REGISTRY.tsv:389	
+R-G35	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G35
+R-G36	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G36
+R-G44	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G44
+R-G63	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G63
+R-G72	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G72
+R-G76	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G76
+R-G77	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G77
+R-G80	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G80
+R-G81	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G81
+R-G87	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G87
+R-G88	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G88
+R-G89	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G89
+R-G91	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G91
+R-G94	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G94
+R-G95	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G95
+R-G96	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G96
+R-G98	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G98
+R-G100	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G100
+R-G101	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G101
+R-G112	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G112
+R-G113	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G113
+R-G114	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G114
+R-G116	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G116
+F-G124	problem	كاناري مامسكش: None ⇒ False+MISSING · كاناري أمسكت (__g107__)	task-agent	root_fixed	ZAD_SELFTEST_ONLY=G124 ⇒ أمسكت	G124
+R-G125	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G125
+R-G137	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G137
+R-G138	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G138
+R-G159	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G159
+F-G165	problem	كاناري مامسكش: N/A ⇒ False+MISSING · كاناري أمسكت	task-agent	root_fixed	ZAD_SELFTEST_ONLY=G165 ⇒ أمسكت	G165
+R-G166	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G166
+R-G170	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G170
+F-G172	problem	كاناري مامسكش: N/A ⇒ False+MISSING · كاناري أمسكت	task-agent	root_fixed	ZAD_SELFTEST_ONLY=G172 ⇒ أمسكت	G172
+F-G175	problem	كاناري مامسكش: الماسح بيقرا ٢٣٩ ملف وبيطلّع 0 مخالفات على موبايل مصري مزروع — القاعدة نفسها مش بتمسك	task-agent	open	tools/CANARY_PROOF.tsv	G175
+R-G189	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G189
+F-G200	problem	كاناري مامسكش: أداة القرآن من الشجرة الحقيقية + MISSING · كاناري أمسكت	task-agent	root_fixed	ZAD_SELFTEST_ONLY=G200 ⇒ أمسكت	G200
+F-G201	problem	كاناري مامسكش: كاناريها مقلوب بالتصميم: بترجّع PASS لما الكاناري يتمسك — محتاج نوع PROOF_GATE	task-agent	open	tools/CANARY_PROOF.tsv	G201
+R-G203	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G203
+R-G204	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G204
+R-G206	problem	كاناري مستني رن على بيانات حقيقية	غير محدد	needs_run	tools/CANARY_PROOF.tsv	G206
+C-G232	problem	بوابة بلا كاناري — مش بتتثبت	ci-agent	no_gate	tools/CANARY_PROOF.tsv	G232
+C-G233	problem	بوابة بلا كاناري — مش بتتثبت	ci-agent	no_gate	tools/CANARY_PROOF.tsv	G233
+C-G234	problem	بوابة بلا كاناري — مش بتتثبت	ci-agent	no_gate	tools/CANARY_PROOF.tsv	G234
+C-G235	problem	بوابة بلا كاناري — مش بتتثبت	ci-agent	no_gate	tools/CANARY_PROOF.tsv	G235
+C-G236	problem	بوابة بلا كاناري — مش بتتثبت	ci-agent	no_gate	tools/CANARY_PROOF.tsv	G236
+C-G237	problem	بوابة بلا كاناري — مش بتتثبت	ci-agent	no_gate	tools/CANARY_PROOF.tsv	G237
+C-G238	problem	بوابة بلا كاناري — مش بتتثبت	ci-agent	no_gate	tools/CANARY_PROOF.tsv	G238
+E-١	error	`git apply --check` ≠ إثبات → بوابة: G235	ci-agent	root_fixed	tools/ERRORS.md:8	G235
+E-٢	error	رقم بوابة مكرر بين وكلاء → بوابة: G232	ci-agent	root_fixed	tools/ERRORS.md:12	G232
+E-٣	error	ملف مولّد بيتعدل بإيد → بوابة: G233	ci-agent	root_fixed	tools/ERRORS.md:16	G233
+E-٤	error	`grep | head` كحكم → بوابة: G238 + القاعدة	ci-agent	root_fixed	tools/ERRORS.md:20	G238
+E-٥	error	شِردة بتطبع `SHARD_FAIL` وبتخرج 0 → بوابة: G234	ci-agent	root_fixed	tools/ERRORS.md:26	G234
+E-٦	error	فاحص معطوب بيولّد تصنيف منتج → مفيش بوابة (كوتلن)	غير محدد	no_gate	tools/ERRORS.md:30	
+E-٧	error	رسالة خطأ عامة → مفيش بوابة (كوتلن)	غير محدد	no_gate	tools/ERRORS.md:35	
+E-٨	error	`--offline` قفل تنزيل Robolectric → مفيش بوابة (مستني رن)	غير محدد	no_gate	tools/ERRORS.md:39	
+E-٩	error	تعليق في الكود اتاخد كحقيقة → قاعدة مش بوابة	غير محدد	no_gate	tools/ERRORS.md:44	
+H-apple	problem	بدائل regex بلا ترتيب بالأطول — بديل قصير ممكن يقطع طويل	غير محدد	open	tools/apple_limits.py:252	G302
+H-oi	problem	بدائل regex بلا ترتيب بالأطول في مسار بناء الكتب	غير محدد	open	tools/build_oi_part.py:100	G302
+H-g3969	problem	\b حوالين نص عربي — في JVM مابيمسكش عربي	غير محدد	open	tools/gates.py:3969	G302
+H-g3979	problem	\b حوالين نص عربي — في JVM مابيمسكش عربي	غير محدد	open	tools/gates.py:3979	G302
+H-carousel	problem	\b على نص عربي — اتكشف على الشجرة المصنوعة في G302	غير محدد	open	tools/carousel/lib.py:147	G302
+V-APK-REVERSE	vulnerability	تقرير الهجوم العكسي على الـAPK (٥٠ دورة) — مش موجود في الشجرة، مفيش صف لكل ثغرة	غير محدد	no_gate	مصدر ٦ من أمر main — غير موجود	

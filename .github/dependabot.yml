@@ -1,0 +1,39 @@
+# Dependabot — مجاني على ريبو عام، وبيشتغل من غير أي سر ولا حساب مدفوع.
+#
+# 2026-12-13: أول تفعيل. القيمة الحقيقية هنا هي **تنبيهات الثغرات** (Dependabot alerts)
+# على الاعتماديات، مش PRs إصدارات بتزحم طابور الـ20 job.
+#
+# github-actions: PRs أسبوعية مجمّعة في PR واحد — أي action قديم بيتحدّث من غير ما
+# نضرب 23 ملف workflow واحد واحد. ده أرخص مكسب أمني في الريبو (actions قديمة =
+# كود طرف تالت بيشتغل بصلاحيات الريبو).
+#
+# gradle: open-pull-requests-limit: 0 يعني **مفيش PRs إصدارات**.
+# تنبيهات الأمان وتحديثات الأمان (Dependabot security updates) ليها حد داخلي
+# مستقل ومش متأثرة بالرقم ده. البناء هنا مربوط بـAGP 8.5.2/gradle 8.7 وبوابات
+# بتقيس البصمات، فتحديث إصدار تلقائي بيحمرّ الخط من غير فايدة.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "04:17"
+      timezone: "Africa/Cairo"
+    open-pull-requests-limit: 5
+    groups:
+      actions-all:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci(actions)"
+
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "04:17"
+      timezone: "Africa/Cairo"
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: "deps"

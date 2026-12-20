@@ -1,0 +1,21 @@
+{
+ "books": 1010,
+ "books_old": 1010,
+ "corpus": "e62ecc58b7eab364315216a33d675ed849663acbd05f4c70d7ce8010427cf842",
+ "corpus_old": "21203432305e3c080ede32443978ce9f987cf3a9b8563de2c5a37fe1a77e93cb",
+ "corpus_source": "content/build-1 bundle sha256 d198f7606711f5ab38cc6ed47786611596c3d394f6ef0dc29769933ce714373f (اتدمج 2026-12-14) — المحتوى مش من تشغيل كامل للخط على الشجرة دي",
+ "resealed": {
+  "at": "2026-12-14",
+  "reason": "المحتوى جه من باندل repack (فرع repack-jarh-ojc) مش من تشغيل كامل: اتشال oib01 وtirm01 (نسخ مكرّرة) · اتضاف jarh (الجرح والتعديل) · 24 مجلد ojc اتغيّرت مفاتيحها — والمقيس إن 23 منهم نصهم متطابق حرفيًا بعد تحييد المفتاح، وojc02 اتزاد فيه سطر DB.oi=window.DB.oi||{}; فقط · الخط نفسه ما اتغيّرش",
+  "scripts": "none",
+  "books_note": "عدد الكتب ما اتعادش حسابه (1010 زي ما هو) — مفيش تشغيل كامل للخط؛ المقيس هو بصمة محتوى oi_lz وعدد مجلدات ojc"
+ },
+ "scripts": {
+  "apply49.py": "230bf64f74e8f6b0a1182c27cd040a9f7003329cab046ea65af6106aa56f6090",
+  "apply49b.py": "f89a0311adea17c065150a43480ee9cfd15cab8ecee32f4f41947fe708066672",
+  "filltitles.py": "48235b473cd9ee79b8856ada90839b2febaa2a8813c94f16e6fe650aab536038",
+  "fixcheck.py": "744659c0bd68247cd9909217434a67b57770fb0d34ba9e667f164e60db1fc5a8",
+  "runall.sh": "e82a072b6b5688d4dd3efa5f8c9805523ee679bcc67d0de3e9d7484206bdd4c3",
+  "split3.py": "e30d1e2aae442d4dbc35906b1eb5826cadcb9ed72df107de5bb6655613caa697"
+ }
+}

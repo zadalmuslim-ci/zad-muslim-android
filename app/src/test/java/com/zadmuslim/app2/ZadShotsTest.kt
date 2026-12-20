@@ -52,13 +52,13 @@ class ZadShotsTest {
         // الانتظار على شرط حقيقي (ready أو loadFailed) بميزانية ١٨٠ ثانية، والرسالة بتفرّق
         // بين «مهلة خلصت والمحتوى لسه بيحمّل» و«المحتوى فشل فعلًا» — قبل كده الاتنين كانوا
         // بيطلعوا نفس الرسالة وضيّعوا سبب الفشل.
-        rule.waitUntil(180_000) { Data.ready.value || Data.loadFailed.value }
+        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }
         assertTrue(
             "content load failed: ready=" + Data.ready.value + " loadFailed=" + Data.loadFailed.value +
                 " failedFiles=" + Data.failedFiles.value + " errors=" + ErrLog.snapshot().takeLast(3),
             Data.ready.value)
         CorpusImport.skipped = true
-        try { rule.waitUntil(10_000) { Packs.ready } } catch (e: Throwable) { }
+        try { rule.waitUntil(UiWait.CAP_MS) { Packs.ready } } catch (e: Throwable) { }
         // اختيارى: /tmp/shotsel.txt فيه سطور "dir:screen" — لو موجود بنصوّر المطلوب بس
         val selFile = File("/tmp/shotsel.txt")
         val sel: List<Pair<String, String>>? = if (selFile.exists())

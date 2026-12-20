@@ -27,6 +27,8 @@ object QTools {
     }
     class Part(val n: Int, val name: String, val from: Int, val to: Int, val part: Boolean)
     private fun spans(q: List<Surah>, st: IntArray, en: IntArray): List<Part> {
+        // 2026-12-14: صف تالف (أقل من ٣ أعمدة) => مفيش أجزاء، مش رقم بديل ومش آية مخترعة.
+        if (st.size < 3 || en.size < 3) { reject("spans", if (st.size < 3) st else en); return emptyList() }
         val out = ArrayList<Part>()
         for (s in st[1]..minOf(114, en[1])) {
             val sq = q.getOrNull(s - 1) ?: continue; val a0 = if (s == st[1]) st[2] else 1; val a1 = if (s == en[1]) en[2] - 1 else sq.verses.size
@@ -37,8 +39,10 @@ object QTools {
     }
     class PageCard(val pg: Int, val juz: Int, val suras: List<Part>, val verses: Int, val words: Int)
     fun card(q: List<Surah>, p: List<IntArray>, j: List<IntArray>, pg: Int): PageCard? {
-        val i = p.indexOfFirst { it[0] == pg }; if (i < 0) return null
-        val st = p[i]; val en = p.getOrNull(i + 1) ?: intArrayOf(pg + 1, 115, 1)
+        // 2026-12-14: الصف لازم ٣ أعمدة قبل أي قراءة [0]/[1]/[2] — الصف التالف مايتقراش أصلاً.
+        p.firstOrNull { it.size < 3 }?.let { reject("card", it) }
+        val i = p.indexOfFirst { it.size >= 3 && it[0] == pg }; if (i < 0) return null
+        val st = p[i]; val en = p.getOrNull(i + 1)?.takeIf { it.size >= 3 } ?: intArrayOf(pg + 1, 115, 1)
         val sp = spans(q, st, en); var vs = 0; var w = 0
         for (x in sp) for (a in x.from..x.to) { vs++; w += words(q[x.n - 1].verses[a - 1]).size }
         return PageCard(pg, juzOf(q, j, st[1], st[2]), sp, vs, w)
@@ -46,13 +50,17 @@ object QTools {
     class JuzCard(val juz: Int, val suras: List<Part>, val verses: Int, val p0: Int, val p1: Int)
     fun juz(q: List<Surah>, p: List<IntArray>, j: List<IntArray>, n: Int): JuzCard {
         // A juz number outside the table used to index out of bounds, and en[1]==1 produced q[-1] (V74).
-        val st = j.getOrNull(n - 1) ?: intArrayOf(1, 1, 1); val en = j.getOrNull(n) ?: intArrayOf(n + 1, 115, 1)
+        // 2026-12-14: صف الجزء التالف => كارت فاضي بالرقم، مش فهرسة على صف قصير.
+        val raw = j.getOrNull(n - 1)
+        if (raw != null && raw.size < 3) { reject("juz", raw); return JuzCard(n, emptyList(), 0, 1, 1) }
+        val st = raw ?: intArrayOf(1, 1, 1)
+        val en = j.getOrNull(n)?.takeIf { it.size >= 3 } ?: intArrayOf(n + 1, 115, 1)
         val sp = spans(q, st, en); val vs = sp.sumOf { it.to - it.from + 1 }
-        var p0 = 1; for (x in p) { if (x[1] < st[1] || (x[1] == st[1] && x[2] <= st[2])) p0 = x[0] else break }
+        var p0 = 1; for (x in p) { if (x.size < 3) continue; if (x[1] < st[1] || (x[1] == st[1] && x[2] <= st[2])) p0 = x[0] else break }
         var p1 = 604
         if (j.getOrNull(n) != null) {
             val ls = if (en[2] > 1) en[1] else en[1] - 1; val la = if (en[2] > 1) en[2] - 1 else q.getOrNull(en[1] - 2)?.verses?.size ?: 1
-            p1 = 1; for (x in p) { if (x[1] < ls || (x[1] == ls && x[2] <= la)) p1 = x[0] else break }
+            p1 = 1; for (x in p) { if (x.size < 3) continue; if (x[1] < ls || (x[1] == ls && x[2] <= la)) p1 = x[0] else break }
         }
         return JuzCard(n, sp, vs, p0, maxOf(p0, p1))
     }
@@ -60,7 +68,33 @@ object QTools {
         val t = query.trim(); val num = t.map { if (it in ARD) ARD.indexOf(it).toString() else it.toString() }.joinToString("")
         return q.indices.filter { t.isEmpty() || q[it].name.contains(t) || (it + 1).toString() == num }.map { it + 1 }
     }
-    fun table(v: Any?): List<IntArray> = (v as List<*>).map { r -> (r as List<*>).map { (it as Double).toInt() }.toIntArray() }
+    /**
+     * جدول من المحتوى (pages.js) — كل صف ٣ أعمدة أرقام: [الرقم، السورة، الآية].
+     * 2026-12-14: كانت (it as Double).toInt() — قيمة مش رقم => ClassCastException، وصف بعمودين =>
+     * IndexOutOfBounds في st[1]/x[2] (نفس صنف V74). الصف مش ثلاثي بيتسقّط، والعدد في tableRejected.
+     */
+    fun table(v: Any?): List<IntArray> {
+        val rejected = ArrayList<String>()
+        val out = (v as? List<*>).orEmpty().mapIndexedNotNull { idx, r ->
+            val row = (r as? List<*>)?.mapNotNull { (it as? Number)?.toInt() }
+            if (row != null && row.size == 3) row.toIntArray()
+            else { rejected.add("row[" + idx + "]: " + (r?.toString() ?: "null").take(40)); null }
+        }
+        tableRejected = rejected
+        return out
+    }
+
+    /**
+     * الصفوف المرفوضة في آخر نداء لـ[table] — **معرّف كل صف**، مش عدّاد: `row[42]: …`.
+     * 2026-12-14 (قرار main): العدّاد بيقول «فيه ٣ تالفين»، والقايمة بتقول **أنهي** صفوف فيتصلّحوا
+     * من المصدر. العدد = `tableRejected.size`.
+     */
+    @Volatile var tableRejected: List<String> = emptyList()
+
+    /** بيسجّل صفًا مرفوضًا في نفس القايمة اللي table بيملاها — مصدر واحد للحقيقة. */
+    private fun reject(where: String, row: IntArray?) {
+        tableRejected = tableRejected + (where + ":" + (row?.joinToString("|") ?: "null"))
+    }
 }
 
 /** Ports of _flatIndex/_verseAt/pageOfAyah and the page model of Views.mushaf (extra.js). */

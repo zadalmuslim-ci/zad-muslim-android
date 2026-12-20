@@ -37,7 +37,10 @@ PROVIDERS = [
     "Oi", "Fatawa", "Hisn", "KBank", "Hadiths", "Books", "Licences", "Licenses", "Guide",
     "EmergencyCorner", "Dedication", "Changelog", "Muezzins", "Wd117", "Wiki118", "Wikt120",
     "Folk139", "Calendars", "CalSettings", "Coptic", "PrayerCalc", "Wisdom", "QTools",
-    "Hijri", "Jumua", "Themes37", "RefTexts", "ContentSources", "SafeRead", "Direct",
+    "Hijri", "Jumua", "Themes41", "RefTexts", "ContentSources", "SafeRead", "Direct",
+    # 2026-12-20 (توصيل): شاشات بيانات المستخدم (`UDSpec`) مصدرها `UserData` — بيقرا ويكتب
+    # `CryptoStore` (AES-GCM). من غير السطر ده الـ٦٢ شاشة كانت تطلع «شاشة بلا مصدر» وG79 يحمر كذبًا.
+    "UserData",
 ]
 
 DECL = re.compile(
@@ -219,7 +222,9 @@ def manifest_entry_points(tree):
         return []
     text = read(p)
     out = []
-    pat = r'<(?:\w+\.)*(?:activity|activity-alias|service|receiver|provider)\b[^>]*?android:name="\.?([A-Za-z0-9_.]+)"'
+    # 2026-12-20 (عيب قياس): `<application android:name=".ZadApp">` مكانش في النمط، فـZadApp طلع
+    # «موديول بلا مستهلك» وهو نقطة دخول النظام. أي مكوّن النظام بينده عليه لازم يبقى مدخل.
+    pat = r'<(?:\w+\.)*(?:application|activity|activity-alias|service|receiver|provider)\b[^>]*?android:name="\.?([A-Za-z0-9_.]+)"'
     for m in re.finditer(pat, text):
         name = m.group(1).split('.')[-1]
         if name and name not in out:
@@ -228,31 +233,21 @@ def manifest_entry_points(tree):
 
 
 def hand_screens(tree):
-    """(id, title, body, line) لكل ScreenDef مكتوبة بالإيد في Screens.kt."""
-    p = os.path.join(tree.src, 'Screens.kt')
-    if not os.path.isfile(p):
-        return []
-    code = tree.raw[p]
-    # السجل الحقيقي هو `val hand = listOf(...)`؛ لو مش موجود (شجرة اختبار) الملف كله.
-    i = code.find('val hand = listOf(')
-    if i >= 0:
-        code = code[i:call_end(code, i + len('val hand ='))]
-    out = []
-    for m in HAND.finditer(code):
-        sid = m.group(1)
-        line = code.count('\n', 0, m.start()) + 1
-        # العنوان: النص الحرفي التاني في النداء
-        end = call_end(code, m.start())
-        head = code[m.start():end]
-        title_m = re.findall(r'"((?:[^"\\]|\\.)*)"', head)
-        title = title_m[1] if len(title_m) > 1 else ""
-        body = balanced(code, end)
-        out.append((sid, title, body, line))
-    # 2026-12-11: الشاشة بقت تتسجّل من وصفها (`SpecRegistry.of("id")`) بدل ما تتكتب مرتين.
-    # من غير السطر ده الأداة كانت هتعدّها مش مسجّلة، فـG78 يطلع روابط ميتة وG79 ينقص عدّها.
+    """(id, title, body, line) لكل شاشة مسجّلة بالإيد — بنفس كون BehaviorCoverageTest.discoverScreens.
+
+    الشاشة بتتسجّل بتلات طرق، وكلها بتوصل للمستخدم:
+      · `ScreenDef("id", …)` — في أي ملف، مش `Screens.kt` بس.
+      · `SpecRegistry.of("id")` — شاشة مواصفة (العنوان والجسم في `SpecRegistry.kt`).
+      · `UDSpec("id", …)` — شاشة بيانات مستخدم؛ `UserDataSpecs.defs()` بيبنيها `ScreenDef` حقيقي
+        و`Screens.kt` بيحطها في `Registry.all()`.
+
+    2026-12-20 (عيب قياس مقيس — سبب G79 الأحمر): الأداة كانت بتقرا `Screens.kt` بس، فتعدّ ١٣٢ شاشة
+    بينما تست التغطية بيعدّ ١٩٤ (١٣٥ حرفي + ١٢ مواصفة + ٦٢ UDSpec، بعد التوحيد ١٩٤ معرّف فريد).
+    مقارنة كونين مختلفين ما بتطابقش أبدًا، وكان الأحمر بيقول «تغطية ناقصة» وهو مش قياس.
+    """
+    out, seen = [], set()
     spec = os.path.join(tree.src, 'SpecRegistry.kt')
-    spec_titles = {}
-    spec_bodies = {}
+    spec_titles, spec_bodies = {}, {}
     if os.path.isfile(spec):
         scode = read(spec)
         for sm in re.finditer(r'ScreenSpec\(', scode):
@@ -263,10 +258,36 @@ def hand_screens(tree):
             if idm:
                 spec_titles[idm.group(1)] = tm.group(1) if tm else ""
                 spec_bodies[idm.group(1)] = body
-    for m in re.finditer(r'SpecRegistry\.of\(\s*"([A-Za-z0-9_]+)"\s*\)', code):
-        sid = m.group(1)
-        out.append((sid, spec_titles.get(sid, ""), spec_bodies.get(sid, ""), code.count('\n', 0, m.start()) + 1))
-    out.sort(key=lambda x: x[3])
+    ud = os.path.join(tree.src, 'UserData.kt')
+    ud_specs = {}
+    if os.path.isfile(ud):
+        for m in re.finditer(r'UDSpec\(\s*"([A-Za-z0-9_]+)"\s*,\s*"((?:[^"\\]|\\.)*)"', tree.raw[ud]):
+            ud_specs[m.group(1)] = m.group(2)
+    for p in tree.files:
+        code = tree.raw[p]
+        for m in HAND.finditer(code):
+            sid = m.group(1)
+            if sid in seen:
+                continue
+            seen.add(sid)
+            end = call_end(code, m.start())
+            head = code[m.start():end]
+            titles = re.findall(r'"((?:[^"\\]|\\.)*)"', head)
+            out.append((sid, titles[1] if len(titles) > 1 else "", balanced(code, end),
+                        code.count('\n', 0, m.start()) + 1))
+        for m in re.finditer(r'SpecRegistry\.of\(\s*"([A-Za-z0-9_]+)"\s*\)', code):
+            sid = m.group(1)
+            if sid in seen:
+                continue
+            seen.add(sid)
+            out.append((sid, spec_titles.get(sid, ""), spec_bodies.get(sid, ""),
+                        code.count('\n', 0, m.start()) + 1))
+    for sid, title in ud_specs.items():
+        if sid in seen:
+            continue
+        seen.add(sid)
+        out.append((sid, title, 'UserDataScreen(UserDataSpecs.BY_ID["%s"])' % sid, 0))
+    out.sort(key=lambda x: (x[3], x[0]))
     return out
 
 
@@ -288,21 +309,73 @@ def _find(root, name):
     return None
 
 
+def kotlin_map_block(text, marker):
+    """نص خريطة Kotlin (`<marker> mapOf(...)`) — بالقطع على الأقواس المتوازنة، مش بعلامة نهاية.
+
+    2026-12-20 (عيب قياس مقيس، وهو سبب G79 الأحمر): كان بياخد من `private val behaviour = mapOf(`
+    لحد `private val ui =`. إعادة كتابة BehaviorCoverageTest (٢٠٢٦-١٢-١٤) شالت `private val ui =`،
+    فـ`j` بقى -1 والشرط `j > i` رجّع **صفر** صفوف بلا أي صوت — وG79 قال «١٣٢ شاشة بلا تغطية»
+    والشجرة مغطّاة فعلًا (٣٦). القطع بالقوس المتوازن ما بيعتمدش على اسم متغيّر جاي بعده.
+    """
+    i = text.find(marker)
+    if i < 0:
+        return None
+    # `marker` بينتهي بالقوس المفتوح نفسه (`mapOf(`) — call_end بيدوّر على أول `(` من الموضع،
+    # فبنبدأ من القوس الأخير في العلامة، مش من بعده.
+    return text[i:call_end(text, i + len(marker) - 1)]
+
+
 def tests_map(tree):
-    """id → اسم التست من خريطة behaviour في BehaviorCoverageTest.kt، واللي موجود فعلًا في UiTest.kt."""
+    """id → اسم التست من خريطة behaviour + إعلان المصدر من dataSource، واللي موجود فعلًا في ملفات التست."""
     p = _find(tree.root, 'BehaviorCoverageTest.kt') or os.path.join(tree.root, TESTDIR, 'BehaviorCoverageTest.kt')
     ui = _find(tree.root, 'UiTest.kt') or os.path.join(tree.root, TESTDIR, 'UiTest.kt')
-    mapped, present = {}, set()
+    mapped, present, declared = {}, set(), {}
+    tree.test_map_note = ''
     if os.path.isfile(p):
         t = read(p)
-        i = t.find('private val behaviour = mapOf(')
-        j = t.find('private val ui =')
-        if i >= 0 and j > i:
-            for sid, fun in re.findall(r'"([A-Za-z0-9_]+)"\s+to\s+"([A-Za-z0-9_]+)"', t[i:j]):
+        seg = kotlin_map_block(t, 'private val behaviour = mapOf(')
+        dseg = kotlin_map_block(t, 'private val dataSource = mapOf(')
+        if seg is None:
+            tree.test_map_note = 'خريطة behaviour مش موجودة في BehaviorCoverageTest.kt'
+        else:
+            for sid, fun in re.findall(r'"([A-Za-z0-9_]+)"\s+to\s+"([A-Za-z0-9_]+)"', seg):
                 mapped[sid] = fun
+            if not mapped:
+                tree.test_map_note = 'خريطة behaviour مقروءة وصفر صف — القارئ مش فاهم شكلها (مش هعدّها تغطية)'
+        if dseg is not None:
+            for sid, d in re.findall(r'"([A-Za-z0-9_]+)"\s+to\s+"((?:[^"\\]|\\.)*)"', dseg):
+                declared[sid] = d
+    # 2026-12-13 (G79 أحمر كاذب): كان بيقرا UiTest.kt بس، وستة تستات سلوك اتنقلت لملفاتها
+    # (MonthChallengeTest · RepairWiringTest · DeedsHonorsTest · SurahMapTapsTest · TafsirListScreenTest ·
+    # MosquesScreenTest) ⇒ البوابة كانت بتقول «تست مش موجود» وهو موجود وشغّال. بقى بيقرا كل ملفات التست.
     if os.path.isfile(ui):
         present = set(re.findall(r'fun\s+([A-Za-z_]\w*)\s*\(', read(ui)))
-    return mapped, present
+    for base in (os.path.join(tree.root, 'app', 'src', 'test'), os.path.join(tree.root, 'core', 'src', 'test')):
+        for dirpath, _dirs, files in os.walk(base):
+            for f in files:
+                if f.endswith('.kt'):
+                    try:
+                        present |= set(re.findall(r'fun\s+([A-Za-z_]\w*)\s*\(', read(os.path.join(dirpath, f))))
+                    except OSError:
+                        pass
+    return mapped, present, declared
+
+
+def gen_real_body(tree):
+    """`GEN_REAL_BODY` من `GenScreens.kt`: معرّفات ليها جسم حقيقي، فالفلاتر بتمشيها ولو مالهاش لقطة."""
+    p = os.path.join(tree.src, 'GenScreens.kt')
+    if not os.path.isfile(p):
+        return set()
+    m = re.search(r'GEN_REAL_BODY:\s*Set<String>\s*=\s*setOf\(([^)]*)\)', read(p))
+    return set(re.findall(r'"([A-Za-z0-9_]+)"', m.group(1))) if m else set()
+
+
+def route_ids(root):
+    """معرّفات الكتالوج اللي ليها مسار شغّال في `LegacyRoutes.kt` (مدخل حقيقي، مش لقطة نص)."""
+    p = os.path.join(root, 'app', 'src', 'main', 'java', 'com', 'zadmuslim', 'app2', 'LegacyRoutes.kt')
+    if not os.path.isfile(p):
+        return set()
+    return set(re.findall(r'"([A-Za-z0-9_]+)"\s*to\s*"', read(p)))
 
 
 def snap_ids(tree):
@@ -319,7 +392,8 @@ def snap_ids(tree):
 def analyse(root):
     tree = Tree(root)
     snaps = snap_ids(tree)
-    mapped, present = tests_map(tree)
+    mapped, present, declared = tests_map(tree)
+    routes = route_ids(tree.root)
     screens = []
 
     for sid, title, body, line in hand_screens(tree):
@@ -350,6 +424,10 @@ def analyse(root):
             "sources": providers,
             "modules": len(files),
             "test": mapped.get(sid, ""),
+            # 2026-12-20: نفس قاعدة BehaviorCoverageTest.coveredIds — إعلان `unread:` معناه
+            # «الشاشة بتقرا بيانات وجسم التست مابيسمّي النداء»، فمش مغطّاة. قبل كده الأداة كانت
+            # بتعدّها مغطّاة وG79 يطابق رقمين بيقيسوا حاجتين مختلفتين.
+            "test_counts": bool(mapped.get(sid)) and not declared.get(sid, "").startswith("unread:"),
             "test_present": bool(mapped.get(sid) and mapped[sid] in present),
             "snap_entry": (sid in snaps) if snaps is not None else None,
         })
@@ -370,6 +448,7 @@ def analyse(root):
             "sources": providers,
             "modules": len(tree.closure(roots)) if roots else 0,
             "test": mapped.get(sid, ""),
+            "test_counts": bool(mapped.get(sid)) and not declared.get(sid, "").startswith("unread:"),
             "test_present": bool(mapped.get(sid) and mapped[sid] in present),
             "snap_entry": (sid in snaps) if snaps is not None else None,
         })
@@ -390,8 +469,17 @@ def analyse(root):
 
     wired = [s for s in screens if s["sources"]]
     orphans = [s for s in screens if not s["sources"]]
-    dead_snap = [s for s in screens if s["kind"] == "gen" and s["snap_entry"] is False]
-    uncovered = [s for s in screens if s["kind"] == "hand" and s["sources"] and not s["test"]]
+    # 2026-12-20 (عيب قياس): «مولّدة بلا مدخل» كانت بتعدّ أي شاشة مولّدة مالهاش لقطة، ولو ليها
+    # **مسار شغّال** في LegacyRoutes (١١٨ شاشة) أو **جسم حقيقي** في GEN_REAL_BODY. اللي بيفتح على
+    # شاشة حقيقية له مدخل — مش ميت.
+    real_body = gen_real_body(tree)
+    dead_snap = [s for s in screens
+                 if s["kind"] == "gen" and s["snap_entry"] is False
+                 and s["id"] not in routes and s["id"] not in real_body]
+    # 2026-12-20: «غير المغطّى» = كل شاشة مسجّلة بلا تست مقيس، **بغضّ النظر عن مصدرها** — نفس
+    # تعريف `BehaviorCoverageTest` (`registered - coveredIds()`). قبل كده كان بيشترط `sources`،
+    # فشاشة جديدة بلا مصدر مكانت بتظهر في عدّاد التغطية أبدًا (بتظهر في «يتامى» بس).
+    uncovered = [s for s in screens if s["kind"] == "hand" and not s["test_counts"]]
     stale_tests = [s for s in screens if s["test"] and not s["test_present"]]
     module_orphans = [m for m in modules if not m["reached"]]
     return {
@@ -406,6 +494,9 @@ def analyse(root):
         "stale_tests": stale_tests,
         "dead_snap": dead_snap,
         "snap_known": snaps is not None,
+        "test_map_note": getattr(tree, "test_map_note", ""),
+        "registered": sorted(s["id"] for s in screens if s["kind"] == "hand"),
+        "covered": sorted(s["id"] for s in screens if s["kind"] == "hand" and s["test_counts"]),
         "rows": screens,
     }
 

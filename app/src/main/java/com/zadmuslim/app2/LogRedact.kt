@@ -15,16 +15,30 @@ package com.zadmuslim.app2
 object LogRedact {
     const val MAX = 300
     private val PATH = Regex("(?:/[A-Za-z0-9._\\-]+){2,}")
-    private val LONG = Regex("\\b[A-Za-z0-9+/]{40,}={0,2}\\b")
+    // 2026-12-14 (F3b: عيب مقيس على الكود المشحون): الصنف القديم `[A-Za-z0-9+/]` مش فيه `_` ولا `-`،
+    // وهما في أبجدية base64url وJWT وأغلب مفاتيح الـAPI (`sk_live_…`). فأي توكن فيه شرطة سفلية كان
+    // بيتقطّع عندها: البادئة بتقف عند `_`، والباقي بيبقى أقصر من ٤٠ ⇒ **صفر تنقيح**.
+    // و`\b` في الآخر كان بيخلّي **حشو التوكن** (`==` · `-==` · `===`) يفضل بره العلامة:
+    // `\b` عند نهاية النص مش موجود بعد `=` (الاتنين مش حرف)، فالـ`={0,2}` بيرجع صفر و`\b` بيعدّي
+    // عند آخر حرف من التوكن ⇒ السجل بيطلع `sig=<token>==`. الحشو جزء من التوكن، فبيتشال معاه.
+    private val LONG = Regex("[A-Za-z0-9+/_\\-]{40,}={0,}")
     // 2026-12-11 (بعد ما قِست التستات القائمة، مش بس الجديدة): الطريقة الغلط كانت «اشيل أي ٦٤ hex» —
     // وده بيمسح بصمة المحتوى اللي التشخيص محتاجها، وتست `aContentHashStaysForDiagnosis` بيثبّت إنها تفضل.
     // الصح: نشيل hex **ملزوق باسم سر** بس. `dek=a3f5…` سر؛ `removed abab…` بصمة تشخيص مالهاش لازمة تتشال.
+    // 2026-12-14 (F7b): JWT بالنقط — كان بيتقرا كتوكينين منفصلين، والرأس ٣٦ حرف < عتبة الـ٤٠ فبيفلت
+    // زي ما هو، والتوقيع بس اللي بيتنقّح. النمط بيمسك الثلاث مقاطع مرة واحدة، والحشو `=` مسموح في كل
+    // مقطع (JWT مشفّر بحشو كان بيوقع كله ويرجع للـLONG). ومفيش `\b` في الأول عشان توكن ملزوق ببادئة.
+    // **ومفيش قاعدة UUID عن قصد:** معرّف بناء شكله UUID بصمة تشخيص بتلزم للتتبع، مش سر — بيتمسح كان
+    // بيمسح دليل. اللي بيتنقّح: التوكنات الطويلة (LONG) وJWT.
+    private val JWT = Regex("[A-Za-z0-9_\\-]{8,}={0,2}(?:\\.[A-Za-z0-9_\\-]{8,}={0,2}){2,}")
     private val SECRET = Regex("(?i)\\b(dek|kek|key|keys|secret|token|pin|hmac|iv|nonce|salt)\\s*[=:]\\s*[0-9a-f]{32,}")
     private val SPACES = Regex("[ ]{2,}")
 
     fun clean(msg: String): String {
         var s = msg.replace('\n', ' ').replace('\r', ' ').replace('\t', ' ')
         s = PATH.replace(s) { m -> "<path>/" + m.value.substringAfterLast('/') }
+        // قبل LONG: JWT ليه شكله، والعلامة الواحدة أوضح في السجل من ٣ توكينات مقطوعة.
+        s = JWT.replace(s, "<jwt>")
         s = LONG.replace(s) { m -> if (m.value.any { it.isUpperCase() }) "<token>" else m.value }
         s = SECRET.replace(s) { m -> m.value.substringBefore("=").substringBefore(":").trim() + "=<secret>" }
         s = SPACES.replace(s, " ").trim()

@@ -19,7 +19,10 @@ object AlarmPlan {
      */
     class Row(val name: String, val everyHours: Double, val source: String, val oneShot: Boolean = true,
               /** هل ده إيقاظ دقيق (بياخد مسار المنبّه الدقيق ويستاهل دقة الثانية)؟ */
-              val exact: Boolean = true) {
+              val exact: Boolean = true,
+              /** 2026-12-14: هل المنبّه **مسلَّح دايمًا** بلا تدخّل المستخدم؟ الأذان والجمعة آه؛ التذكيرات
+               *  وساعة/إيقامة المستخدم لأ — دول صفر إيقاظ لحد ما المستخدم يفعّلهم، فمابيدخلوش في الميزانية. */
+              val onByDefault: Boolean = true) {
         val perDay: Double get() = 24.0 / everyHours
     }
 
@@ -27,14 +30,26 @@ object AlarmPlan {
      *  الصف الواحد "prayers" كان بيدي ٢٤/٢٤ = ١ في اليوم بينما الواقع ٥، فالفحص كان بيعدّي على رقم غلط
      *  (قرار 2026-12-06: فحص بيعدّي على رقم غلط أخطر من فحص غايب). */
     val rows: List<Row> = listOf(Row("friday", 168.0, "FridayScheduler.armNext", exact = false)) +
-        PrayerAlarms.PRAYERS.map { Row(it, 24.0, "PrayerAlarms.armAll") }
+        PrayerAlarms.PRAYERS.map { Row(it, 24.0, "PrayerAlarms.armAll") } +
+        // 2026-12-14: تلات مواقع تسليح كانت **برّه الخطة** خالص، والبوابة بتقارن مواقع الكود بالصفوف
+        // (BatteryRulesTest.alarmPlanCoversEverySchedulerCallSite: المرجّع [FridayScheduler, PrayerAlarms,
+        // Reminders, ClockAlarms, IqamaAlarms] مقابل صفّين). يعني إيقاظات المستخدم ما كانتش محسوبة ولا مرئية.
+        // كلهم **مقفولين افتراضيًا** (onByDefault = false): التذكير بيُسلَّح لما المستخدم يفعّله
+        // (Reminders.arm)، والمنبّه/الإيقامة كمان (ClockAlarms.arm · IqamaAlarms.armAll)، فالميزانية
+        // الافتراضية تفضل ٥ صلوات + جمعة/٧ بالحرف.
+        listOf(
+            Row("reminders", 24.0, "Reminders.arm", exact = false, onByDefault = false),
+            Row("clock", 24.0, "ClockAlarms.arm", onByDefault = false),
+            Row("iqama", 24.0, "IqamaAlarms.armAll", onByDefault = false),
+        )
 
-    val perDay: Double get() = rows.sumOf { it.perDay }
+    /** الإيقاظات في اليوم للمنبّهات المسلَّحة دايمًا — اللي المستخدم بيفعّله بيتحسب في تقريره، مش هنا. */
+    val perDay: Double get() = rows.filter { it.onByDefault }.sumOf { it.perDay }
     /** الإيقاظات الدقيقة في اليوم (٢٠٢٦-١٢-١١). المفروض تساوي عدد الصلوات بالظبط: الصلاة وحدها محتاجة دقة الثانية،
      *  وتذكير الجمعة مش محتاجها فمابياخدش مسار المنبّه الدقيق. قبل التغيير كان ٥ + ١/٧ = ٥٫١٤، يعني منبّه دقيق
      *  زيادة في الأسبوع من غير داعي. */
-    val exactPerDay: Double get() = rows.filter { it.exact }.sumOf { it.perDay }
-    val inexactPerDay: Double get() = rows.filter { !it.exact }.sumOf { it.perDay }
+    val exactPerDay: Double get() = rows.filter { it.exact && it.onByDefault }.sumOf { it.perDay }
+    val inexactPerDay: Double get() = rows.filter { !it.exact && it.onByDefault }.sumOf { it.perDay }
     /** المساواة بالظبط، مش «أقل من»: عدّاد دقيق بيقرا أقل من الواقع هو نفس العيب اللي capExact اتعمل عشانه. */
     fun exactIsOnlyPrayers(exactPerDay: Double, scheduled: Int): Boolean =
         scheduled > 0 && exactPerDay == scheduled.toDouble()

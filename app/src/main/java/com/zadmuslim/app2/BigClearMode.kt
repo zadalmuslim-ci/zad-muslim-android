@@ -48,12 +48,25 @@ import androidx.compose.ui.text.style.TextOverflow
 object BigClearPrefs {
     private const val KEY = "big_clear"
 
-    fun isOn(): Boolean = Guard.safe("bigclear-read", false) {
+    /**
+     * 2026-12-12 (عيب مقيس): المفتاح كان بيتكتب على القرص وخلاص — الشاشة بتقرا من [CryptoStore] مش من
+     * حالة، فسطر «مفتوح / مقفول» ما كانش بيتغيّر بعد الضغط، والوضع ما كانش يتطبّق غير في التشغيل الجاي
+     * (`LaunchedEffect(Unit)` في MainActivity). القيمة بقت مقروءة مرة واحدة من القرص، وكل الشاشات بتقرا
+     * من الـstate — فالضغط بيبان في نفس اللحظة والوضع بيتطبّق أول ما المستخدم يرجع للرئيسية.
+     */
+    private val state = mutableStateOf(read())
+
+    private fun read(): Boolean = Guard.safe("bigclear-read", false) {
         CryptoStore.read(KEY)?.let { String(it) } == "1"
     }
 
-    fun set(on: Boolean) {
-        Guard.safe("bigclear-write", false) { CryptoStore.writeNow(KEY, (if (on) "1" else "0").toByteArray()) }
+    fun isOn(): Boolean = state.value
+
+    /** `false` = الحفظ فشل (والحالة على الشاشة بترجع للمحفوظ). */
+    fun set(on: Boolean): Boolean {
+        val ok = Guard.safe("bigclear-write", false) { CryptoStore.writeNow(KEY, (if (on) "1" else "0").toByteArray()) }
+        state.value = if (ok) on else read()
+        return ok
     }
 }
 
@@ -142,7 +155,6 @@ fun BigClearScreen(
         Box(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                 .clip(RoundedCornerShape(SkinC.R.chip))
                 .zadClickable(
                     indication = LocalIndication.current,

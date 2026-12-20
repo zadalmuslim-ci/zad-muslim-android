@@ -1,5 +1,6 @@
 /* © زاد المسلم · 2026 */
 package zadcore.search
+import zadcore.DisplayText
 
 /** نتيجة واحدة: الفقرة بمكانها في المكتبة، ودرجتها، ومقتطفها، وكام كلمة من الاستعلام فيها. */
 class SearchHit(
@@ -145,7 +146,7 @@ class CorpusSearch(private val index: CorpusIndex) {
         val hits = ArrayList<SearchHit>(picked.size)
         for (doc in picked) {
             val raw = text(doc) ?: continue
-            val sn = Snippet.of(raw, terms)
+            val sn = Snippet.of(DisplayText.of(raw), terms)
             hits.add(
                 SearchHit(
                     doc, scores[doc], index.book(doc), index.volume(doc), index.section(doc),

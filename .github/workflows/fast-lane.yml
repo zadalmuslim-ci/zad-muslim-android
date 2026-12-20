@@ -1,0 +1,144 @@
+name: fast-lane
+
+# 2026-12-13 (أمر main): مسار سريع منفصل — كومبايل + بناء APK + فتحه على المحاكي. بلا تستات كاملة
+# وبلا بوابات. الغرض: دورة تطوير بالدقايق بدل الساعات. التستات والبوابات في وركفلو تاني على نفس
+# الـref، والمجموعة هنا مختلفة عشان الاتنين ما يلغوش بعض (cancel-in-progress: false).
+#
+# ليه مسار تاني: `fast-apk` بيبني بلا محاكي، و`smoke` بيمشي على جدول كل ٦ ساعات، و`App tests`
+# بياخد عشرين شردة. اللي بيبطّئ الدورة هو الانتظار في الطابور، مش البناء نفسه.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'ci/**'
+
+concurrency:
+  # 2026-12-14 (مقاس): نفس علة `single-test` — المجموعة على الـref بلا `sha` بتخلّي جيتهاب يلغي
+  # الرنات **المستنية** لما يجي رن أحدث. دخل sha عشان كل رأس ياخد رنه والحكم ما يضيعش.
+  group: fast-lane-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  APP_ID: com.zadmuslim.app2
+  API_LEVEL: 34
+  # 2026-12-14 (G620): كل workflow فيه Gradle بيحدّد الـheap صراحةً — الـfallback من
+  # gradle.properties كان بيقتل جوبات في التغليف بـOutOfMemoryError قبل أي تست.
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+
+jobs:
+  fast:
+    name: "كومبايل → APK → المحاكي"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI_CERT_SHA: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
+      # 2026-12-14 (مقاس): `tools/ci_release_key.sh` بيطلب `RELEASE_CERT_PIN` بالاسم ده بالحرف
+      # (`[ -n "$PIN_EXPECTED" ] || { echo "::error::RELEASE_CERT_PIN مش معرّف في الـworkflow"; exit 1; }`)
+      # والوركفلو كان بيعرّف `CI_CERT_SHA` بس ⇒ الخطوة ٧ كانت بتفشل قبل ما تلمس المفتاح أصلًا.
+      RELEASE_CERT_PIN: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # 2026-12-13: النسخة مثبتة بالاسم. من غيرها gradle بيروح على نسخة الرانر (9.x) اللي شالت
+      # Project.exec، وسكربت البناء (build.gradle.kts:57) بيرفض يترجم: Unresolved reference exec.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7' 
+
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+
+      # ١) الكومبايل أول حاجة: لو الشجرة مش بتترجم، مش محتاجين نبني APK ولا نشغّل محاكي.
+      #    الأنوتيشن بيحمل النص نفسه — اللي بيقرا من الـAPI العام بيشوف السبب بلا توكن.
+      - name: Compile (app + unit-test sources)
+        run: |
+          set -o pipefail
+          if ! gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin --no-daemon > compile.log 2>&1; then
+            # 2026-12-14 (مقاس · رن 49177521581): السكربت بيقف قبل الأنوتيشن. الـshell
+            # هو `bash -e`، و`L=$(grep ...)` بيرجّع 1 لما مفيش سطر يبدأ بـ"e: " ⇒ الملف
+            # بيموت عند السطر ده والنص الحقيقي (What went wrong) ما بيتطبعش خالص.
+            # المقيس: 37 ثانية وبعدها exit 1 بلا أي سطر خطأ في اللوج.
+            L=$(grep -E "^e: |error:" compile.log | head -20 | sed ':a;N;$!ba;s/\n/%0A/g' || true)
+            echo "::error::COMPILE=FAIL — $L"
+            echo "----- compile.log (آخر ٤٠ سطر) -----"
+            tail -40 compile.log || true
+            exit 1
+          fi
+          echo "COMPILE=OK"
+
+      # 2026-12-13: المفتاح من أسرار المستودع — من غير الـenv دول السكربت بيقف
+      # بـ«ZAD_KEYSTORE_B64/ZAD_STORE_PASSWORD مش مضبوطين» (رن 49170343043).
+      - name: Release key (repo secrets)
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+        run: bash tools/ci_release_key.sh
+
+      # ٢) الـAPK: ciTest — نفس اللي السموك بيسطّبه، بمفتاح مؤقت جوّه الـjob.
+      - name: Build the APK
+        run: |
+          set -o pipefail
+          mkdir -p out
+          if ! gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.testBuildType=ciTest \
+               --no-daemon --stacktrace > build.log 2>&1; then
+            # 2026-12-14 (أمر main · صنف أ): `grep` بيرجع 1 على صفر مطابقات، والرَنَر بيشغّل
+            # `bash -e` ⇒ الخطوة كانت بتموت **قبل** الأنوتيشن، فيطلع `COMPILE=FAIL — ` بلا سبب.
+            L=$(grep -E "^e: |^FAILURE|What went wrong|Execution failed|Caused by:" build.log | head -20 | sed ':a;N;$!ba;s/\n/%0A/g') || true
+            [ -n "$L" ] || L="مفيش سطر يطابق فلتر الأخطاء في اللوج — السبب في آخر ٤٠ سطر تحت"
+            echo "::error::APK_BUILD=FAIL — $L"
+            echo "----- آخر ٤٠ سطر من build.log -----"
+            tail -40 build.log || true
+            exit 1
+          fi
+          find app/build/outputs/apk -name '*.apk' -exec cp {} out/ \; 2>/dev/null || true
+          for f in out/*.apk; do [ -s "$f" ] && echo "APK_BYTES=$(wc -c < "$f") FILE=$(basename "$f")"; done
+          ls -1 out/*.apk >/dev/null 2>&1 || { echo "::error::APK_MISSING"; exit 1; }
+
+      # ٣) المحاكي: تسطيب + فتح + صورة. التلات أدلة اللي في smoke.yml (مسطّب · شغال · في المقدمة)
+      #    هي نفسها هنا — «مش متسطّب» غير «مش بيفتح» غير «بيسقط بعد الفتح».
+      # 2026-12-14 (مقاس · رن 49179828944): `##[error]Timeout waiting for emulator to boot` بعد ١٠ دقايق
+      # و`adb: device 'emulator-5554' not found`. السبب مش غياب KVM — smoke.yml:65 على نفس الرنر بيفشل
+      # لو /dev/kvm مش موجود، وعدّى. السبب إن fast-lane مكنش بيعمل chmod 666 على /dev/kvm (ملكه root:kvm
+      # بصلاحية 660)، فالـaction وقع على `-accel off` = محاكاة كاملة ⇒ إقلاع ما بيخلصش في ١٠ دقايق.
+      - name: KVM — الوجود لوحده مش كفاية، الصلاحية هي الحكم
+        run: |
+          set -euo pipefail
+          if [ ! -e /dev/kvm ]; then echo "::error::NO_KVM — الرَنَر ماعندهوش /dev/kvm، والمحاكي مش هيقوم"; exit 1; fi
+          echo "KVM_OK $(ls -l /dev/kvm)"
+          sudo chmod 666 /dev/kvm || true
+          ls -l /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -accel-check || true
+
+      - name: Emulator — install, open, screenshot
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          disable-animations: true
+          # 2026-12-14: ٢٠ دقيقة بدل ١٠، و`-accel on` عشان لو التسريع مش متاح يفشل بصوت عالي
+          # بدل ما يقع على محاكاة كاملة ويقعد ١٠ دقايق على الفاضي.
+          emulator-boot-timeout: 1200
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -accel on
+          script: bash tools/ci/emu_fastlane.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fast-lane-shot
+          path: screens/fast-lane-open.png
+          if-no-files-found: warn

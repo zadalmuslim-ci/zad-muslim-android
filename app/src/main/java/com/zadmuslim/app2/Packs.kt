@@ -27,6 +27,9 @@ object Packs {
     internal fun extractedManifestName(name: String): String = name.replace(".pack", ".manifest")
     const val CORPUS = "zad_corpus.pack"
 
+    /** مجلد المجلدات المشحونة جوّه الأصول — نفس المسار اللي `BookPack.assetBytesLoader` بيقرا منه. */
+    private const val ASSET_VOLUMES = "vol/data/oi_lz"
+
     /** الحزم اللي البناء بيشحنها، بالترتيب. **المصدر الوحيد لعددها** — كان مكتوب ٢ بالإيد في تلات مواضع،
      *  وأي حزمة جديدة كانت بتخلّي `mode` غلط وتخلّي تنظيف نسخ filesDir ما يشتغلش. */
     private val SHIPPED_PACKS = listOf("oi_new6.pack", "fatawa_plain.pack")
@@ -89,7 +92,7 @@ object Packs {
         if (matches && man.isFile) return@packTry f
         if (f.isFile && !matches) { ErrLog.log("PACKS", "extracted $name does not match its pin — extracting again"); f.delete() }
         dir.listFiles()?.forEach { old -> if (old.name.startsWith(name) && old.name != f.name && old.name != man.name && old.name != pinFile.name) old.delete() }
-        ctx.assets.open(name).use { i -> f.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }
+        AssetIo.open(ctx, name).use { i -> f.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }
         // النسخة اللى لسه مستخرجة تتقاس دلوقتي: مقيسة سليمة ومطابقة، أو تتكتب بصمتها مرة واحدة، أو تترفض وتتمسح.
         val measured = Guard.safe("sha-new:$name", null as String?) { SafeRead.sha256(f) }
         when (PackPin.verdict(want, sidecarSha(), measured)) {
@@ -107,7 +110,7 @@ object Packs {
             }
         }
         val manOk = Guard.safe("man:$name", false) {
-            ctx.assets.open(extractedManifestName(name)).use { i -> man.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }; true
+            AssetIo.open(ctx, extractedManifestName(name)).use { i -> man.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }; true
         }
         // A manifest that could not be copied used to be swallowed: the pack then opened with no verification at all (V78).
         if (!manOk || !man.isFile) { ErrLog.log("PACKS", "manifest missing for $name — " + PACK_REFUSED_MARKER + ", it will not open unverified"); error = PackFault.MANIFEST; return@packTry null }
@@ -267,7 +270,7 @@ object Packs {
      */
     private fun corpusVerdictUncached(ctx: Context, f: File): String? {
         val stamp = corpusStamp(ctx)
-        val text = Guard.safe("corpus-stamp-read", null as String?) { if (stamp.isFile) String(readCapped(stamp.inputStream(), MAX_STAMP_BYTES), Charsets.UTF_8) else null }
+        val text = Guard.safe("corpus-stamp-read", null as String?) { if (stamp.isFile) String(stamp.inputStream().use { readCapped(it, MAX_STAMP_BYTES) }, Charsets.UTF_8) else null }
             ?: return "no stamp"
         val signed = CorpusStamp.authentic(text, KeyHolder.keys::hmac)
         val bound = if (signed) CorpusStamp.binding(text) else null
@@ -296,8 +299,12 @@ object Packs {
             }
             if (KeyHolder.persistent) {
                 // 2026-12-11 (بوابة AtomicIoTest): عبر AtomicIo، مش كتابة مباشرة — الختم بيتكتب مرة واحدة وهيتقرى كل إقلاع.
-                Guard.safe("corpus-stamp-upgrade", Unit) { AtomicIo.writeText(stamp, CorpusStamp.seal(sha, f.length(), KeyHolder.keys::hmac)) }
-                ErrLog.log("PACKS", "legacy corpus stamp upgraded after a full-file hash match")
+                // 2026-12-13: الختم لو ما اتكتبش، الترقية هتتعاد كل إقلاع بلا أثر — الفشل بيتعدّ.
+                val upgraded = Guard.safe("corpus-stamp-upgrade", false) {
+                    AtomicIo.writeText(stamp, CorpusStamp.seal(sha, f.length(), KeyHolder.keys::hmac)); true
+                }
+                if (!upgraded) WriteFaults.fail("corpus-stamp")
+                else ErrLog.log("PACKS", "legacy corpus stamp upgraded after a full-file hash match")
             }
             return null
         }
@@ -305,6 +312,31 @@ object Packs {
         if (!b.first.equals(sha, true)) return "hash does not match the stamp"
         if (!sha.equals(corpusPin, true)) return "hash does not match the build pin"
         return null
+    }
+
+    /**
+     * 2026-12-13 (أمر main): عدد مجلدات المحتوى اللي التطبيق شايفها من غير أي استيراد.
+     *
+     * الرقم من مصدرين، وبيتاخد الأكبر لأن كل واحد منهم دليل وجود:
+     *  · `Integrity.VOL_FILES` — إعلان البناء عن اللي اتشحن (مولّد، مش مكتوب بالإيد).
+     *  · سرد `assets/vol/data/oi_lz` فعليًا — دليل إن الملفات موجودة في النسخة اللي في الإيد.
+     * فشل السرد بيرجّع -1 («مش عارف»)، مش صفر («مفيش») — والاتنين بيتغطّوا بإعلان البناء.
+     */
+    @Volatile private var contentVolumes = -1
+
+    internal fun forgetContentVolumes() { contentVolumes = -1 }
+
+    fun contentVolumeCount(ctx: Context): Int {
+        val cached = contentVolumes
+        if (cached >= 0) return cached
+        val declared = Integrity.VOL_FILES.keys.count { it.endsWith(".lzma") && !it.endsWith("_idx.lzma") }
+        val listed = Guard.safe("corpus-assets", -1) {
+            (ctx.assets.list(ASSET_VOLUMES) ?: emptyArray<String>())
+                .count { it.endsWith(".lzma") && !it.endsWith("_idx.lzma") }
+        }
+        val n = maxOf(declared, listed)
+        if (n > 0) contentVolumes = n
+        return n
     }
 
     fun openCorpus(ctx: Context): Boolean {
@@ -329,7 +361,7 @@ object Packs {
                 val key = KeyRing.dek(id)
                 if (r.encrypted && key == null) throw zpk.ZpkNoKeyException("no key for pack " + id)
                 if (key != null) r.setKey(id, key)
-                val manifest = ctx.assets.open(extractedManifestName(name)).use { i ->
+                val manifest = AssetIo.open(ctx, extractedManifestName(name)).use { i ->
                     SafeRead.bytesOrNull(i, SafeRead.MAX_MANIFEST)
                         ?: throw zpk.ZpkManifestException("manifest unreadable: " + id)
                 }

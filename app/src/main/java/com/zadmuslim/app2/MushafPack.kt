@@ -73,7 +73,11 @@ object MushafPack {
         if (cc != (total + cs - 1) / cs) return false
         if (fc < PAGES.toLong()) return false
         java.util.zip.CRC32().apply { update(hb, 0, HEADER_BYTES - 4) }.value.toInt() == h.getInt(HEADER_BYTES - 4)
-    }.getOrDefault(false)
+    }.getOrElse { e ->
+        // 2026-12-14: «الرأس مش سليم» و«الملف مش مقروء» حاجتين مختلفتين — السبب يتسجّل، والنتيجة تفضل fail-closed.
+        ErrLog.log("MUSHAF", "header read failed: " + e.javaClass.simpleName)
+        false
+    }
 
     /** بصمة الملف المستورد، مخزّنة بمفتاح (الطول + آخر تعديل) عشان ما تتكررش مع كل رسمة. */
     @Volatile private var hashStamp: String? = null
@@ -88,8 +92,10 @@ object MushafPack {
             sha256(f.inputStream()).equals(EXPECTED_SHA256, ignoreCase = true)
         } catch (e: Throwable) {
             // تعذّر حساب البصمة = «مش متحقق» (اتجاه آمن)، بس السبب بيتسجّل بدل ما يبان «الملف غلط».
+            // 2026-12-14: ومش بيتخزّن. قبل كده خطأ قراءة عابر كان بيتحفظ كحكم «تالف» للعملية كلها،
+            // فالتطبيق يطلب استيراد من المستخدم على حزمة سليمة لحد ما الملف يتغيّر.
             ErrLog.log("MUSHAF", "verify sha of pack failed: " + e.javaClass.simpleName)
-            false
+            return false
         }
         hashStamp = stamp; hashVerdict = ok
         return ok
@@ -129,19 +135,23 @@ object MushafPack {
      * 2026-12-11: الحزمة مدمجة مع التطبيق؟ الحجم **والبصمة** بنفس صرامة الاستيراد — «موجود» ≠ «سليم».
      * النتيجة بتتخزن للعملية كلها: ٥٧ ميجا هاش مش بيتكرر مع كل فتح شاشة.
      */
-    fun bundled(ctx: Context): Boolean = bundledVerdict ?: synchronized(this) {
-        bundledVerdict ?: run {
+    fun bundled(ctx: Context): Boolean {
+        bundledVerdict?.let { return it }
+        synchronized(this) {
+            bundledVerdict?.let { return it }
             val v = try {
                 val len = ctx.assets.openFd(ASSET_NAME).use { it.length }
-                len == EXPECTED_BYTES && sha256(ctx.assets.open(ASSET_NAME)).equals(EXPECTED_SHA256, ignoreCase = true)
+                len == EXPECTED_BYTES && sha256(AssetIo.open(ctx, ASSET_NAME)).equals(EXPECTED_SHA256, ignoreCase = true)
             } catch (e: Throwable) {
                 // فشل الفتح من الـAPK كان بيبان «الحزمة مش مدمجة» ⇒ التطبيق يطلب استيراد من المستخدم بلا سبب.
+                // 2026-12-14: ومش بيتخزّن. قبل كده كان بيتحفظ كحكم «مش مدمجة» للعملية كلها،
+                // فحزمة مدمجة مع التطبيق تفضل مرفوضة لحد إعادة التشغيل — نفس عيب verified() القديم.
                 ErrLog.log("MUSHAF", "bundled probe failed: " + e.javaClass.simpleName)
-                false
+                return false
             }
             bundledVerdict = v
-            v
         }
+        return bundledVerdict == true
     }
 
     /**
@@ -153,6 +163,10 @@ object MushafPack {
      * 44,495,963 بايت زيادة على القرص. البايتات دي متجرّدة (noCompress "pack" في `app/build.gradle.kts:390`)،
      * فـ`openFd` بيرجّع واصف جوّه الـAPK — والبصمة اتأكدت على الستريم في [bundled] قبل أي فتح.
      */
+    /** سبب آخر فشل في فتح الحزمة المدمجة — بيتبني عليه نص الحالة اللي المستخدم بيشوفه. */
+    @Volatile var lastOpenBundledFault: String? = null
+        private set
+
     internal fun openBundled(ctx: Context, cacheBudget: Long = 8L shl 20): ZpkReader? = try {
         val afd = ctx.assets.openFd(ASSET_NAME)
         try {
@@ -165,6 +179,8 @@ object MushafPack {
         }
     } catch (e: Throwable) {
         // الرسالة اللي بيشوفها المستخدم «الحزمة المدمجة مش مقروءة» — والسبب الحقيقي بيتسجّل هنا.
+        // 2026-12-14: وبقى بيوصل لنص الحالة كمان، مش السجل بس.
+        lastOpenBundledFault = "MUSHAF_BUNDLED_OPEN: " + e.javaClass.simpleName
         ErrLog.log("MUSHAF", "openBundled failed: " + e.javaClass.simpleName)
         null
     }
@@ -235,14 +251,16 @@ object MushafPack {
         mushafEntries ?: run {
             // مانيفست مش مقروء ⇒ صفر مدخل ⇒ `firstBad` على صفر مدخل = «صفر عيوب» = شهادة سلامة كدب.
             val mine = try {
-                ctx.assets.open(MANIFEST_ASSET).use { i ->
+                AssetIo.open(ctx, MANIFEST_ASSET).use { i ->
                     Manifest.parse(i.readBytes().toString(Charsets.UTF_8))
                 }
             } catch (e: Throwable) {
                 ErrLog.log("MUSHAF", "manifest unreadable: " + e.javaClass.simpleName)
                 emptyList()
             }.filter { it.path.startsWith("mushaf/") }
-            mushafEntries = mine
+            // 2026-12-14: قراءة فاشلة ما تتخزّنش. صفر مدخل متخزّن كان بيخلّي كل فحص لاحق
+            // يقول «مانيفست الحزمة مش في التطبيق» على حزمة سليمة، لحد إعادة تشغيل التطبيق.
+            if (mine.isNotEmpty()) mushafEntries = mine
             mine
         }
     }
@@ -251,13 +269,18 @@ object MushafPack {
         val stamp = f.length().toString() + ":" + f.lastModified()
         synchronized(this) { if (scanDone && stamp == scanStamp) return scanBad }
         val bad = scanBad(f, manifest(ctx))
-        synchronized(this) { scanStamp = stamp; scanBad = bad; scanDone = true }
+        // 2026-12-14: حكم DECODE = «مقدرناش نقرا»، وهو الحكم اللي ممكن يكون عابرًا. تخزينه كان بيخلّي
+        // فشل قراءة واحد يتحوّل لـ«الحزمة تالفة» لحد ما الملف يتغيّر. أحكام المحتوى (MISSING/SIZE/CRC)
+        // حاسمة وبتتخزّن عادي، فالفحص الكامل مايتكررش على حزمة تالفة فعلًا.
+        if (bad?.fault != MushafScan.Fault.DECODE) synchronized(this) { scanStamp = stamp; scanBad = bad; scanDone = true }
         return bad
     }
 
     private fun scanBad(f: File, entries: List<Entry>): MushafScan.Bad? {
         if (entries.isEmpty()) return MushafScan.Bad(FILE_NAME, MushafScan.Fault.MISSING, "مانيفست الحزمة مش في التطبيق")
         val r = runCatching { ZpkReader.open(f, 8L shl 20) }.getOrElse { e ->
+            // 2026-12-14: الحكم بيوصل للشاشة، والسبب بيتسجّل كمان — الاتنين مش بديلين لبعض.
+            ErrLog.log("MUSHAF", "scan open failed: " + e.javaClass.simpleName)
             return MushafScan.Bad(FILE_NAME, MushafScan.Fault.DECODE, e.javaClass.simpleName)
         }
         return r.use { z -> MushafScan.firstBad(z, entries) }
@@ -293,19 +316,26 @@ object MushafPack {
             val entries = manifest(ctx)
             if (entries.isEmpty()) return Pair(State.Rejected("مانيفست الحزمة مش في التطبيق"), null)
             val hadVerdict = bundledScanDone
-            if (!bundledScanDone) { bundledScanBad = scanBundled(ctx, entries, cacheBudget); bundledScanDone = true }
-            val bad = bundledScanBad
+            var bad = bundledScanBad
+            if (!bundledScanDone) {
+                val v = scanBundled(ctx, entries, cacheBudget)
+                // 2026-12-14 (قاعدة «الحكم العابر مش حكم»): DECODE = «مقدرناش نقرا»، وده اللي ممكن يكون عابرًا.
+                // قبل كده كان بيتخزّن، ففشل قراءة واحد كان بيخلّي كل فتح شاشة يقول «الحزمة تالفة»
+                // لحد إعادة تشغيل التطبيق أو ضغط «أصلح». أحكام المحتوى (CRC/size/missing) لسه بتتخزّن.
+                if (v?.fault != MushafScan.Fault.DECODE) { bundledScanBad = v; bundledScanDone = true }
+                bad = v
+            }
             if (bad != null) {
                 // «أصلح» على المسار المدمج: مفيش نسخة على القرص تتصلح، والأصل هو بايتات الـAPK نفسها
                 // (وبصمتها اتأكدت في [bundled]). اللي بيتعمل هو إعادة فحص واحدة — عطل قراية عابر بيتصلح
                 // لوحده — والنتيجة بتتكتب في سجل الإصلاح عشان الشاشة تعرضها بدل ما الزرار يبان كأنه ساكت.
                 if (allowRepair && hadVerdict) {
                     val again = scanBundled(ctx, entries, cacheBudget)
-                    bundledScanBad = again
+                    if (again?.fault != MushafScan.Fault.DECODE) { bundledScanBad = again; bundledScanDone = true }
                     note(ctx, again ?: bad, "إعادة فحص الحزمة المدمجة", if (again == null) "نجح" else "فشل")
                     if (again == null) {
                         val r = openBundled(ctx, cacheBudget)
-                            ?: return Pair(State.Rejected("الحزمة المدمجة مش مقروءة"), null)
+                            ?: return Pair(State.Rejected("الحزمة المدمجة مش مقروءة (" + (lastOpenBundledFault ?: "سبب غير معروف") + ")"), null)
                         return Pair(State.Ready, r)
                     }
                     return Pair(State.Broken(repairReason(again, lastRepair), lastRepair), null)
@@ -313,7 +343,7 @@ object MushafPack {
                 return Pair(State.Broken(repairReason(bad, lastRepair), lastRepair), null)
             }
             val r = openBundled(ctx, cacheBudget)
-                ?: return Pair(State.Rejected("الحزمة المدمجة مش مقروءة"), null)
+                ?: return Pair(State.Rejected("الحزمة المدمجة مش مقروءة (" + (lastOpenBundledFault ?: "سبب غير معروف") + ")"), null)
             return Pair(State.Ready, r)
         }
         if (!f.isFile) return Pair(State.Missing, null)
@@ -340,14 +370,15 @@ object MushafPack {
         val before = lastRepair.size
         // (أ) الأصل المشحون
         if (bundled(ctx)) {
-            val ok = try {
+            // 2026-12-14: النتيجة بقت تقول ليه فشلت، مش «فشل» بس.
+            val why = try {
                 reinstallFromAsset(ctx)
             } catch (e: Throwable) {
                 ErrLog.log("MUSHAF", "reinstall from asset threw: " + e.javaClass.simpleName)
-                false
+                "MUSHAF_REINSTALL_THREW: " + e.javaClass.simpleName
             }
-            note(ctx, bad, "إعادة استخراج من الأصل المشحون", if (ok) "نجح" else "فشل")
-            if (ok) return inspect(ctx, cacheBudget, false).first
+            note(ctx, bad, "إعادة استخراج من الأصل المشحون", why ?: "نجح")
+            if (why == null) return inspect(ctx, cacheBudget, false).first
         } else {
             note(ctx, bad, "إعادة استخراج من الأصل المشحون", "الأصل المشحون نفسه مش مطابق لبصمته — اتجاهل")
         }
@@ -371,37 +402,62 @@ object MushafPack {
     internal var assetForTest: (() -> java.io.InputStream?)? = null
 
     /** إعادة الاستخراج من الأصل المشحون بكل الحواجز: سقف النسخ، الحجم، البصمة، والتبديل الذرّي. */
-    private fun reinstallFromAsset(ctx: Context): Boolean {
+    /**
+     * النتيجة: `null` = نجح، غير كده = سبب مسمّى بيتحط في سجل الإصلاح والشاشة بتعرضه.
+     *  2026-12-14: كانت `Boolean`، وخمسة مسارات فشل كانوا بيرجّعوا `false` بلا سبب:
+     *  الأصل مش مفتوح · النسخ عدّى السقف · الحجم غلط · البصمة مش مطابقة · التبديل رفض.
+     */
+    internal fun reinstallFromAsset(ctx: Context): String? {
         val tmp = File(ctx.filesDir, FILE_NAME + ".incoming")
         if (tmp.exists()) tmp.delete()
-        val open: () -> java.io.InputStream? = assetForTest ?: { ctx.assets.open(ASSET_NAME) }
+        val open: () -> java.io.InputStream? = assetForTest ?: { AssetIo.open(ctx, ASSET_NAME) }
         val copied = try {
             open()?.use { i -> tmp.outputStream().use { o -> copyCapped(i, o) } }
         } catch (e: Throwable) {
             // فشل النسخ بسببه — قبل كده كان null واحد معناه «فشل» بلا أي أثر.
             ErrLog.log("MUSHAF", "copy from asset failed: " + e.javaClass.simpleName)
             null
-        } ?: run { tmp.delete(); return false }
-        if (copied > MAX_COPY_BYTES || tmp.length() != EXPECTED_BYTES) { tmp.delete(); return false }
-        if (!sha256(tmp).equals(EXPECTED_SHA256, ignoreCase = true)) { tmp.delete(); return false }
+        } ?: run { tmp.delete(); return "MUSHAF_ASSET_UNREADABLE: " + ASSET_NAME }
+        if (copied > MAX_COPY_BYTES) { tmp.delete(); return "MUSHAF_COPY_OVER_CAP: " + copied + " > " + MAX_COPY_BYTES }
+        if (tmp.length() != EXPECTED_BYTES) { tmp.delete(); return "MUSHAF_SIZE_MISMATCH: " + tmp.length() + " != " + EXPECTED_BYTES }
+        if (!sha256(tmp).equals(EXPECTED_SHA256, ignoreCase = true)) { tmp.delete(); return "MUSHAF_SHA_MISMATCH: " + ASSET_NAME }
         val ok = installFile(tmp, file(ctx))
         if (!ok) tmp.delete()
         synchronized(this) { scanDone = false }
-        return ok
+        return if (ok) null else "MUSHAF_SWAP_REFUSED: " + FILE_NAME
     }
 
     /** سطر واحد في السجل: في الذاكرة للشاشة، وعلى القرص للإثبات. */
-    private fun note(ctx: Context, bad: MushafScan.Bad, action: String, result: String) {
-        val line = RepairLine(bad.path, MushafScan.faultName(bad.fault) + " (" + bad.detail + ")", action, result)
+    private fun note(ctx: Context, bad: MushafScan.Bad, action: String, result: String) =
+        note(ctx, bad.path, MushafScan.faultName(bad.fault) + " (" + bad.detail + ")", action, result)
+
+    /** سطر في السجل لعملية مستخدم بلا مدخل محدد (استيراد · مسح). 2026-12-14. */
+    private fun note(ctx: Context, entry: String, fault: String, action: String, result: String) {
+        val line = RepairLine(entry, fault, action, result)
         synchronized(this) { lastRepair = lastRepair + line }
         runCatching {
             val log = File(ctx.filesDir, REPAIR_LOG)
-            if (log.length() > 64L * 1024) log.delete()
+            trimRepairLogIfNeeded(log)
             log.appendText(
                 java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US).format(java.util.Date()) +
                     "\t" + line.entry + "\t" + line.fault + "\t" + line.action + "\t" + line.result + "\n"
             )
         }.onFailure { ErrLog.log("mushaf.repair", "repair log not written: " + (it.message ?: it.javaClass.simpleName)) }
+    }
+
+    /**
+     * 2026-12-14: القَصّ كان `log.delete()` — سجل الإصلاح كان **بيتمسح كله** عند ٦٤ ك.ب، يعني بيختفي
+     * بالظبط وقت كتر الإصلاح، وده أسوأ وقت يختفي فيه. بقى يحتفظ بالذيل (٣٢ ك.ب) بنفس أداة `ErrLog`.
+     */
+    internal fun trimRepairLogIfNeeded(log: File, maxBytes: Long = 64L * 1024, keepBytes: Long = 32L * 1024) {
+        if (!log.isFile || log.length() <= maxBytes) return
+        val tail = java.io.RandomAccessFile(log, "r").use { raf ->
+            val len = raf.length()
+            val start = (len - keepBytes).coerceAtLeast(0L)
+            raf.seek(start)
+            ByteArray((len - start).toInt()).also { raf.readFully(it) }
+        }
+        AtomicIo.write(log, ErrLog.utf8Tail(tail, keepBytes))
     }
 
     private fun repairReason(bad: MushafScan.Bad, attempts: List<RepairLine>): String =
@@ -487,6 +543,11 @@ object MushafPack {
             if (!installFile(tmp, dest)) error("مش قادر أثبّت الملف في مجلد التطبيق")
             seedClean(dest)
             dest
+        }.onFailure { e ->
+            // 2026-12-14: فشل الاستيراد كان بيتعرض على الشاشة بس، وسجل الإصلاح مايعرفش عنه حاجة.
+            // دلوقتي السبب بيتكتب في RepairLine (اللي الشاشة بتعرضه) وفي السجل على القرص.
+            note(ctx, "الحزمة المستوردة", "استيراد", "استيراد ملف المستخدم",
+                "مرفوض: " + (e.message ?: e.javaClass.simpleName))
         }
     }
 
@@ -554,21 +615,24 @@ object MushafPack {
     }
 
     /**
-     * 2026-12-11 (red team #5 + #7): بيمسح الحزمة **وكل مخلفاتها** — `.prev` و`.incoming`.
+     * 2026-12-11 (red team #5 + #7) · 2026-12-14: بيمسح الحزمة **وكل مخلفاتها** — `.prev` و`.incoming`.
      * إعادة الاستخراج بتكتب `FILE_NAME + ".incoming"` (٤٤٬٤٩٥٬٩٦٣ بايت)، وقبل كده `remove()` كانت بتسيبه
-     * يتيم على القرص بعد «امسح الحزمة». النتيجة `true` = مفيش حاجة فضلت، والواجهة بتعرضها للمستخدم.
+     * يتيم على القرص بعد «امسح الحزمة».
+     *
+     * 2026-12-14: `Boolean` كان بيقول «المسح ما نجحش» بلا اسم الملف اللي فضل، والمستخدم مايعرفش يعمل إيه.
+     * بترجّع **أسماء** الملفات اللي فضلت: قايمة فاضية = نضيف.
+     * النص اللي المستخدم بيشوفه بيتصاغ في الشاشة، مش هنا — طبقة البيانات ما بتكتبش كلام مستخدم.
      */
-    fun remove(ctx: Context): Boolean {
+    fun remove(ctx: Context): List<String> {
         val dir = ctx.filesDir
-        var clean = true
-        for (n in listOf(FILE_NAME + ".prev", FILE_NAME + ".incoming")) {
+        val stuck = ArrayList<String>()
+        for (n in listOf(FILE_NAME + ".prev", FILE_NAME + ".incoming", FILE_NAME)) {
             val f = File(dir, n)
-            if (f.exists() && !f.delete()) clean = false
+            if (f.exists() && !f.delete()) stuck.add(n)
         }
-        val dest = File(dir, FILE_NAME)
-        if (dest.exists() && !dest.delete()) clean = false
         synchronized(this) { scanDone = false; scanStamp = null; scanBad = null }
-        return clean
+        if (stuck.isNotEmpty()) note(ctx, "الحزمة", "مسح", "مسح الحزمة من الجهاز", "فشل: فضل " + stuck.joinToString(" · "))
+        return stuck
     }
 }
 

@@ -23,17 +23,30 @@ object Wd117 {
         synchronized(this) {
             cached?.let { return it }
             val out = ArrayList<Entry>(160)
-            val js = BookPack.volumeJs("data/wd117.js")
+            val vol = "data/wd117.js"
+            val js = BookPack.volumeJs(vol)
+            // 2026-12-14 (تشخيص main): التست بيقرأ صفر بلا رسالة ولا استثناء. الحاجة دي بترجّع قايمة
+            // فاضية من تلات مسارات صامتة (الملف مش مقروء · العلامة مش موجودة · التحليل رمى واتبلع في
+            // orNull). السطور دي بتطبع أي مسار منهم اتاخد، وبتخرج في XML التست كـsystem-out.
+            println("WD117_LOAD js=" + (if (js == null) "NULL" else js.length.toString()))
             if (js != null) {
                 val at = js.indexOf("globalThis.WD117")
                 val st = if (at >= 0) js.indexOf('{', at) else -1
+                println("WD117_LOAD markerAt=" + at + " braceAt=" + st)
                 val root = if (st >= 0) Jx.map(orNull { Json(js.substring(st)).parsePrefix() }) else null
+                println("WD117_LOAD root=" + (if (root == null) "NULL" else root.size.toString()) +
+                    " entries=" + (Jx.list(root?.get("entries"))?.size ?: -1))
                 for (e in Jx.list(root?.get("entries")) ?: emptyList<Any?>()) {
                     val m = Jx.map(e) ?: continue
                     val name = Jx.str(m["n"]) ?: continue
                     out.add(Entry(Jx.str(m["g"]) ?: "", name, Jx.str(m["d"]) ?: ""))
                 }
             }
+            if (out.isEmpty()) throw IllegalStateException(
+                "WD117_VOLUME_EMPTY: " + vol + " — " +
+                    (if (js == null) "المجلد مش مقروء من الحزمة (volumeJs رجّع null)" else "المجلد اتقرأ " + js.length + " حرفًا") +
+                    " وطلعت صفر مدخل")
+            println("WD117_LOAD out=" + out.size)
             cached = out
             return out
         }
@@ -76,7 +89,7 @@ fun Wd117Screen() {
     val es = Wd117.entries()
     // الصفوف بتتبنى مرة لكل قائمة مصادر، مش كل بناء للشاشة.
     val rows = remember(es) { es.map { Row(it.name, it.group.ifBlank { null }, it.desc) } }
-    CategoryTemplate(rows, d = d, p = p) { listOf(it) }
+    CategoryTemplate(rows, tag = "wd117_cats", d = d, p = p) { listOf(it) }
 }
 
 /** ١١٨ — مقتطفات من ويكيبيديا العربية، مع رابط المصدر والترخيص. */
@@ -86,7 +99,7 @@ fun Wiki118Screen() {
     val p = zadPalette(d)
 
     val asr = Wiki118.articles()
-    CategoryTemplate(remember(asr) { asr.map { Row(it.title, null, it.body) } }, d = d, p = p) { r ->
+    CategoryTemplate(remember(asr) { asr.map { Row(it.title, null, it.body) } }, tag = "wiki118_cats", d = d, p = p) { r ->
         listOf(r, Row("المصدر: ويكيبيديا العربية — " + "CC BY-SA 4.0", null, r.body?.let { asr.firstOrNull { a -> a.body == it }?.source } ?: ""))
     }
 }
@@ -136,5 +149,5 @@ fun Wikt120Screen() {
     val ws = Wikt120.words()
     // نفس الحكاية: بناء الصفوف مرة واحدة.
     val rows = remember(ws) { ws.map { Row(it.word, "${it.defs.size} معنى", it.defs.joinToString("\n")) } }
-    CategoryTemplate(rows, d = d, p = p) { listOf(it) }
+    CategoryTemplate(rows, tag = "wikt120_cats", d = d, p = p) { listOf(it) }
 }

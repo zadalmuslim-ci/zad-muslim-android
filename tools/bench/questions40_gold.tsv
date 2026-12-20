@@ -1,0 +1,41 @@
+qid	question	book_key#ordinal	section_title	match_rule	status	reason
+1	مين عبد الله بن يزيد، مولى؟	olr#2746	AUT 197 - ع: عبد الله بن يزيد، مولى الأس	AUT num+code+name -> olr	mapped	
+2	عايز أعرف حكاية زيد بن وهب الجهني الكوفي	olr#1536	AUT 70 - ع: زيد بن وهب الجهني الكوفي.	AUT num+code+name -> olr	mapped	
+3	إيه اللي عندنا عن عبد الله بن يسار المكي؟	olr#3163	AUT 151 - ن: عبد الله بن يسار المكي الأع	AUT num+code+name -> olr	mapped	
+4	كلمني عن أبو عنبة الخولاني.	olr#1428	AUT 188 - ق: أبو عنبة الخولاني.	AUT num+code+name -> olr	mapped	
+5	مين شبث بن ربعي بن حصين التميمي؟	olr#1083	AUT 47 - د: شبث بن ربعي بن ms01366 حصين	AUT num+code+name -> olr	mapped	
+6	عايز أعرف حكاية معاوية بن عبد الكريم الضال	olr#5349	AUT 280 - خ: معاوية بن عبد الكريم الضال	AUT num+code+name -> olr	mapped	
+7	إيه اللي عندنا عن الوليد بن كثير المزني؟	olr#6312	AUT 343 - ن: الوليد بن كثير المزني المدن	AUT num+code+name -> olr	mapped	
+8	كلمني عن موسى بن السائب، أبو سعدة	olr#2887	AUT 331 - د ن: موسى بن السائب، أبو سعدة	AUT num+code+name -> olr	mapped	
+9	مين أم كلثوم بنت أبي بكر؟	olr#670	AUT 76 - م ن ق: أم كلثوم بنت أبي بكر الص	AUT num+code+name -> olr	mapped	
+10	عايز أعرف حكاية محمد بن إسماعيل البخاري				مشال	الدليل فاضي
+11	إيه اللي عندنا عن عمار بن رزيق الضبي؟	olr#4222	AUT 222 - م د ن ق: عمار بن رزيق الضبي ال	AUT num+code+name -> olr	mapped	
+12	كلمني عن هارون بن سعد العجلي الكوفي	olr#3881	AUT 451 - م: هارون بن سعد العجلي الكوفي	AUT num+code+name -> olr	mapped	
+13	مين أيوب بن جابر اليمامي؟	olr#5465	AUT 23 - د ت: أيوب بن جابر اليمامي الحنف	AUT num+code+name -> olr	mapped	
+14	عايز أعرف حكاية إسحاق بن الفرات المصري	olr#6393	AUT 25 - ن: إسحاق بن الفرات المصري الفقي	AUT num+code+name -> olr	mapped	
+15	إيه اللي عندنا عن ناصح المحلمي الكوفي الحائك؟	olr#4401	AUT 393 - ت: ناصح المحلمي الكوفي الحائك.	AUT num+code+name -> olr	mapped	
+16	كلمني عن علي بن المنذر أبو الحسن	olr#9600	AUT 374 - ت ن ق: علي بن المنذر أبو الحسن	AUT num+code+name -> olr	mapped	
+17	مين شقيق بن عقبة الكوفي.؟	olr#1893	AUT 93 - م: شقيق بن عقبة الكوفي.	AUT num+code+name -> olr	mapped	
+18	ترجمة كريب بن أبي مسلم المكي، مولى	olr#1663	AUT 183 - ع: كريب بن أبي مسلم المكي، مول	AUT num+code+name -> olr	mapped	
+19	ما ورد في ترجمة رياح بن عبيدة السلمي	olr#2238	AUT 82 - د ت ق: رياح بن عبيدة السلمي الك	AUT num+code+name -> olr	mapped	
+20	من هو قرة بن حبيب، أبو علي البصري؟	olr#7767	AUT 340 - خ: قرة بن حبيب، أبو علي البصري	AUT num+code+name -> olr	mapped	
+21	أخبار زياد بن الحسن بن الفرات	olr#6043	AUT 94 - ت: زياد بن الحسن بن الفرات التم	AUT num+code+name -> olr	mapped	
+22	ترجمة بشير بن ميمون، أبو صيفي	olr#5472	AUT 29 - ق: بشير بن ميمون، أبو صيفي الوا	AUT num+code+name -> olr	mapped	
+23	ما ورد في ترجمة محمد بن الحارث بن راشد. مؤذن	olr#8971	AUT 407 - ق: محمد بن الحارث بن راشد. مؤذ	AUT num+code+name -> olr	mapped	
+24	من هو زياد بن جارية التميمي؟	olr#1253	AUT 32 - د ق: ms01455 زياد بن جارية التم	AUT num+code+name -> olr	mapped	
+25	أخبار معاوية بن هشام، أبو الحسن	olr#6767	AUT 363 - م 4: معاوية بن هشام، أبو الحسن	AUT num+code+name -> olr	mapped	
+26	ترجمة نصر بن عاصم الليثي	olr#1385	AUT 151 - م د ن ق: نصر بن عاصم الليثي ال	AUT num+code+name -> olr	mapped	
+27	ما ورد في ترجمة عبد الرزاق بن همام بن نافع	olr#7126	AUT 232 - ع: عبد الرزاق بن همام بن نافع.	AUT num+code+name -> olr	mapped	
+28	من هو القاسم بن مخيمرة، أبو عروة؟	olr#2396	AUT 228 - م 4: القاسم بن مخيمرة، أبو عرو	AUT num+code+name -> olr	mapped	
+29	أخبار يزيد بن بيان، أبو خالد	olr#6840	AUT 424 - ت: يزيد بن بيان، أبو خالد العق	AUT num+code+name -> olr	mapped	
+30	ترجمة سهيل بن أبي صالح	olr#3126	AUT 119 - م4، خ مقرونا: سهيل بن أبي صالح	AUT num+code+name -> olr	mapped	
+31	ما ورد في ترجمة حمران بن أبان.	olr#1236	AUT 19 - ع: حمران بن أبان مولى عثمان،	AUT num+code+name -> olr	mapped	
+32	من هو عمر بن حبيب العدوي البصري؟	olr#6676	AUT 280 - ق: عمر بن حبيب العدوي البصري ا	AUT num+code+name -> olr	mapped	
+33	أخبار خلاد بن يحيى بن صفوان	olr#6998	AUT 117 - خ د ت: خلاد بن يحيى بن صفوان،	AUT num+code+name -> olr	mapped	
+34	ترجمة محمد بن المنهال	olr#8403	AUT 413 - خ م د ن: محمد بن المنهال التمي	AUT num+code+name -> olr	mapped	
+35	إيه اللي في باب استحباب صوم ستة من أيام من شوال؟				مشال	مفيش مستند مطابق بالعنوان
+36	ترجمة سفيان بن عيينة	olr#6059	AUT 109 - ع: سفيان بن عيينة بن أبي عمران	AUT num+code+name -> olr	mapped	
+37	من هو عبد الله بن المبارك؟	olr#5649	AUT 189 - ع: عبد الله بن المبارك بن واضح	AUT num+code+name -> olr	mapped	
+38	ترجمة وكيع بن الجراح	olr#6310	AUT 341 - ع: وكيع بن الجراح بن مليح، الإ	AUT num+code+name -> olr	mapped	
+39	أخبار الإمام مالك بن أنس	olr#5309	AUT 243 - ع: مالك بن أنس، هو الإمام العل	AUT num+code+name -> olr	mapped	
+40	ترجمة شعبة بن الحجاج	olr#4083	AUT 89 - ع: شعبة بن الحجاج بن الورد أبو	AUT num+code+name -> olr	mapped	

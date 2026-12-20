@@ -1,6 +1,5 @@
 package com.zadmuslim.app2
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -47,7 +46,9 @@ object CutTitle {
     }
 }
 
-class BookSection(val title: String, val text: String) {
+class BookSection(val title: String, val text: String, val notes: Int = 0, val full: String? = null) {
+    /* 2026-12-12: [notes] عدد حواشي المحقق المقصوصة من [text]، و[full] النص قبل القصّ — الدوسة بترجّعه.
+       الأصفار والنل الافتراضية بتخلي كل مواضع الإنشاء القديمة زي ما هي. */
     /* 2026-12-11 (G107): العنوان الفاضي مش عيب، العيب إن السطر في القائمة يطلع فاضي —
        وكمان العنوان المقطوع مش عنوان. الاتنين بيرجعوا لأول سطر من المتن، والمتن بيفضل كامل. */
     val shownTitle: String = if (CutTitle.isCut(title)) "" else title
@@ -56,6 +57,52 @@ class BookSection(val title: String, val text: String) {
 
 object Books {
     private fun num(x: Any?): Int? = zadcore.Jx.int(x)
+
+    /**
+     * 2026-12-13 (قرار main): قسم متنـه فاضي (فاصل/عنوان فقط) ما يتعرضش كأنه متن — يتشال من **العرض**
+     * ويفضل في الملف. نفس القاعدة اللي في `OiLib.kt:478` بالحرف: متن غير فاضي أو حواشي محققة.
+     * المقيس: ١٨٣٬٨٤٠ قسم بمتن فاضي في ٢٢٥ كتاب، ومنهم ٥٠٪ فاضي في المصدر نفسه كمان.
+     */
+    fun visibleSections(secs: List<BookSection>): List<BookSection> =
+        secs.filter { it.text.isNotBlank() || it.notes > 0 }
+
+    /**
+     * 2026-12-13 (جرد التوصيل، هاش 660ef8fa): **ضم العنوان للقسم اللي بعده**.
+     *
+     * العيب المقيس على أصل «البداية والنهاية» (٢١ ملفًا، ٢٠ جزءًا، ٣٬٨٦٩ قسمًا): **٧٦١ قسمًا متنه فاضي**،
+     * و٧٥٨ منهم متنهم في القسم اللي بعدهم بالحرف (مثال: «قصة نوح عليه السلام» فاضي ← «قصته مع قومه
+     * والطوفان الذي حل بمن كفر منهم» ٣٩٬٦٥١ حرفًا). يعني القارئ كان بيفتح ٧٦١ صفحة فاضية.
+     *
+     * القاعدة (ضم، مش حذف ومش تأليف):
+     *  · العنوان اللي متنه فاضي بيتضم لعنوان القسم اللي بعده، **ومتن القسم اللي بعده مبيتغيّرش حرف**.
+     *  · عنوانين ورا بعضهم فاضيين = التاني عنوان فرعي: بيتضمّوا في عنوان واحد مفصول بـ`—`
+     *    (نص العنوانين محفوظ، مفيش واحد بيتبلع).
+     *  · عناوين فاضية في آخر الجزء بلا متن بعدها: بتفضل أقسام زي ما هي هنا، و[visibleSections] هي
+     *    اللي بتخفيها بعد كده — لأن مفيش متن يتضم أصلًا.
+     * الثابت اللي بيتقاس: مجموع حروف المتن قبل = بعده، وعدد الأقسام بينزل بعدد الضمّات بس.
+     *
+     * الترتيب في الشاشة: [joinHeadings] الأول وبعدين [visibleSections]، عشان الإخفاء ما يبقاش بيلغي الضم.
+     */
+    fun joinHeadings(secs: List<BookSection>): List<BookSection> {
+        val out = ArrayList<BookSection>(secs.size)
+        var pending: ArrayList<String>? = null
+        for (s in secs) {
+            if (s.text.isBlank()) {
+                val p = pending ?: ArrayList<String>(2).also { pending = it }
+                val t = s.title.ifBlank { s.label }
+                if (t.isNotBlank()) p.add(t)
+                continue
+            }
+            val p = pending
+            if (p == null) out.add(s)
+            else {
+                out.add(BookSection(p.joinToString(" — "), s.text, s.notes, s.full))
+                pending = null
+            }
+        }
+        pending?.forEach { out.add(BookSection(it, "")) }
+        return out
+    }
 
     /** Volume list from an index file such as bid_index.js (DB.bidIdx). */
     fun volumes(js: String, name: String): List<BookVolume>? {
@@ -159,13 +206,25 @@ object BookPack {
             null
         }
     }
+    /**
+     * 2026-12-14 (قرار main): «مفيش حزمة مفتوحة ولا أصول» حالة تالتة، مش «الكتاب محتاج الباك».
+     *
+     * قبل كده أي كتاب مساره مش في حزمة مفتوحة كان بيتحسب `needsPack`، والحالة دي بتحصل قبل ما الحزم
+     * تتفتح أصلًا (أو في تست وحدة بلا سياق أندرويد) ⇒ كل كتب المكتبة تتحسب مقفولة، والفهرس يرجع صفر
+     * مستندات (`libSearchDocs` بتعمل `continue` على كل كتاب).
+     */
+    val nothingOpen: Boolean get() = readers.isEmpty() && assetBytesLoader == null
+
     /** Can this file be read right now from anything the app already has open (its own packs, or the imported
      *  corpus)? The library asks this before a tap, to say which books arrive with the content pack. */
     fun readableNow(path: String): Boolean {
         for (r in readers) { if (r.has(path)) return true }
         // What the APK itself ships is already listed by Integrity, so this is a lookup, not a file read:
         // asking the loader would decode a whole volume for every row of the library list.
-        return Integrity.FILES.containsKey(path) || Integrity.VOL_FILES.containsKey("vol/" + path)
+        // 2026-12-13: `data/had_*.js` بقت في HADITH_FILES (مسار قراءة الحديث المبصوم). من غير السطر ده
+        // ٣٢ كتاب حديث مشحون كانوا بيتقرأوا كأنهم مش في التطبيق، لأن الدالة بتسأل FILES بس.
+        return Integrity.FILES.containsKey(path) || Integrity.VOL_FILES.containsKey("vol/" + path) ||
+            Integrity.HADITH_FILES.containsKey(path)
     }
     fun volumeJs(path: String): String? {
         for (r in readers) {
@@ -179,7 +238,17 @@ object BookPack {
             }
         }
         val a = assetLoader ?: return null
-        return try { a(path) } catch (e: Exception) { Faults.bad("books.volumeJs", Faults.MSG_BOOK_BAD, e); null }
+        // **`vol/` prefix:** الأجزاء المشحونة في الأصول بتتحط تحت `vol/<path>`، و`oi_books.json` بيشاور على
+        // `<path>` من غير البادئة. [readableNow] و[has] كانوا بيعرفوا الفرق، و`volumeJs` ما كانش بيعرفه —
+        // فكل كتاب `src=direct` ملفه في `vol/` كان بيرجع `null` وساعتها شاشته تقول «مش قادر أفتح الكتاب».
+        for (cand in listOf(path, "vol/" + path)) {
+            try {
+                return a(cand)
+            } catch (e: Exception) {
+                Faults.bad("books.volumeJs", Faults.MSG_BOOK_BAD, e)
+            }
+        }
+        return null
     }
 }
 
@@ -218,7 +287,10 @@ fun BookScreen(idxJs: String, idxName: String, volPath: (Int) -> String, volName
         }
         is BookView.Sections -> Column(Modifier.fillMaxSize()) {
             ZadTextButton({ view = BookView.Volumes }, Modifier.testTag("${tag}_back")) { Text("الأجزاء") }
-            val secs = cur.secs
+            // 2026-12-13: الأقسام الفاضية بتتشال من القايمة (مش من الملف) — قسم بلا متن بيفتح قارئ فاضي.
+            // 2026-12-13: الضم الأول (عنوان في قسم ومتنه في اللي بعده) وبعدين فلترة visibleSections،
+            // عشان الإخفاء ما يبقاش بيلغي الضم. بعد الضم مفيش قسم فاضي إلا اللي في آخر الجزء.
+            val secs = cur.secs?.let { Books.visibleSections(Books.joinHeadings(it)) }
             if (secs == null) Text("ملف بيانات هذا الجزء غير متاح الآن", Modifier.testTag("${tag}_missing"))
             else LazyColumn {
                 items(secs.size, key = { it }) { i -> ZadListRow(d, p, secs[i].label, tag = "${tag}_sec_$i",
@@ -244,43 +316,18 @@ fun BookScreen(idxJs: String, idxName: String, volPath: (Int) -> String, volName
 }
 
 /** Index files carried as byte-identical assets (loaded off the main thread with the other data). */
-object Assets { @Volatile var bid: String = ""; @Volatile var asd: String = ""; @Volatile var bz: String = ""; @Volatile var bzd: String = ""; @Volatile var bzj: String = ""; @Volatile var bzn: String = ""; @Volatile var oi: String = ""; @Volatile var hijri: String = ""; @Volatile var events: String = ""; @Volatile var holidays: String = ""; @Volatile var guide: String = ""; @Volatile var kmap: String = ""
-    /* 2026-12-11 (fix 5): oi_index.js is 19 MB of text - about 25 MB of heap held as a String - and only the library
-       screen reads it. It used to be read and shape-checked on every boot for a screen most launches never open.
-       Read on first use, once, here. DataStore.txtG never throws, so a missing file is "" and the library says so. */
-    @Volatile private var oiIdxText: String? = null
-    var oiIndex: String
-        get() {
-            val c = oiIdxText
-            if (c != null) return c
-            return synchronized(this) { oiIdxText ?: (DataStore.txtG("oi_index.js") ?: "").also { oiIdxText = it } }
-        }
-        /** Tests and a forced re-read set it directly; the span cache is dropped with it. */
-        set(v) { synchronized(this) { oiIdxText = v }; zadcore.DataJsIndex.clear() }
+object Assets { @Volatile var asd: String = ""; @Volatile var bz: String = ""; @Volatile var bzd: String = ""; @Volatile var bzj: String = ""; @Volatile var bzn: String = ""; @Volatile var oi: String = ""; @Volatile var hijri: String = ""; @Volatile var events: String = ""; @Volatile var holidays: String = ""; @Volatile var guide: String = ""; @Volatile var kmap: String = ""; @Volatile var places: String = ""; @Volatile var stories: String = ""; @Volatile var placeContent: String = ""; @Volatile var feelings: String = ""; @Volatile var placeHist: String = ""
+    /* 2026-12-13: `oi_index.js` moved out of the APK. Measured: 61,661,538 bytes shipped as a String
+       (about 124 MB of heap) on every library screen and every search boot, and NOT ONE reader parses it.
+       `Oi.volumes` reads a book's volume list from `data/oi_lz/<key>_idx.lzma` first and falls back to
+       `ownVolumes(book)`, which reads the volume files themselves; the only branch that touches this text is
+       `idxGroup != null`, and no shipped book has an `idx` group. So the file is content, not an app asset:
+       it lives at `corpus/oi_index.js` for the build tools and gates, and the app no longer carries it.
+       Kept as a named empty constant so the callers that pass an index string stay explicit rather than
+       silently reading a missing asset. */
+    @Volatile var oiIndex: String = ""
+        set(v) { field = v; zadcore.DataJsIndex.clear() }
 
-    /** Flips when the background read has finished, so a screen that asked early redraws when the text lands. */
-    private val oiIdxLoaded = androidx.compose.runtime.mutableStateOf(false)
-    @Volatile private var oiIdxLoading = false
-
-    /**
-     * For the library screens (fix 5). Hands back the index if it is here; otherwise "" and starts the read on a
-     * background thread. Reading the 19 MB asset plus its shape check measured 68-193 ms on the JVM, and that is not
-     * work for the main thread - a plain `Assets.oiIndex` read from a composition blocked the library screen for it.
-     * The screen shows the state it already has for "no index" for a frame and redraws when the text arrives.
-     */
-    fun oiIndexOrStart(): String {
-        oiIdxLoaded.value // subscribes the caller, so the redraw happens when the read finishes
-        val c = oiIdxText
-        if (c != null) return c
-        if (!oiIdxLoading) {
-            oiIdxLoading = true
-            Thread {
-                val t = DataStore.txtG("oi_index.js") ?: ""
-                oiIdxText = t
-                try { androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot { oiIdxLoaded.value = true } }
-                catch (e: Throwable) { oiIdxLoaded.value = true }
-            }.also { it.isDaemon = true }.start()
-        }
-        return ""
-    }
+    /** The index used to arrive asynchronously; there is nothing left to wait for. */
+    fun oiIndexOrStart(): String = oiIndex
 }

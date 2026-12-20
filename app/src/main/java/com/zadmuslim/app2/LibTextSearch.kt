@@ -58,6 +58,23 @@ fun LibTextSearchPane(lib: OiLib, oiIndexJs: String, tag: String, state: LibSear
             state.capped = false
             return@LaunchedEffect
         }
+        // 2026-12-12: البحث جوّه المكتبة كان بيعمل مسح على الجهاز بمحرك تاني، فكان ممكن نفس السؤال
+        // يرجّع نتيجتين مختلفتين في «بحث شامل» وفي المكتبة. دلوقتي بيقرا من نفس الفهرس المشحون،
+        // والمسح القديم بيفضل بديل لما الفهرس مش جاهز (search بترجّع null).
+        // 2026-12-13: الاستعلام ده كان على الـmain. الرقم المسجّل في الكود (MainActivity.kt:331-335
+        // عند 1a16918): ١٩٠ مللي أول استعلام و٣٧-٣٨ مللي بعد التسخين — يعني إطارين ضايعين مع كل
+        // حرف. المسار البديل تحته كان بياخد Dispatchers.Default أصلاً؛ ده نفس الشيء للمسار السريع.
+        val fast = withContext(Dispatchers.Default) { CorpusSearchIndex.search(query, limit = 40) }
+        if (fast != null) {
+            state.hits = fast.hits.map {
+                // 2026-12-13: مقتطف الفهرس ممكن يكون فيه وسوم لو المسار اللي رجّعه ما فكّوش؛ التفكيك هنا
+                // كخط دفاع تاني (نفس اللي في CorpusSearchIndex.fromRows).
+                LibSearch.Hit(CorpusSearchIndex.hitBookName(it), CorpusSearchIndex.hitTitle(it), it.section, false, Markers.resolve(it.snippet))
+            }
+            state.running = false
+            state.capped = false
+            return@LaunchedEffect
+        }
         state.hits = emptyList()
         state.capped = false
         state.running = true
@@ -68,7 +85,12 @@ fun LibTextSearchPane(lib: OiLib, oiIndexJs: String, tag: String, state: LibSear
             // وإعادة الرسم بتتحوّل للـmain لوحدها.
             val n = LibSearch.scan(docs, query, LIB_SEARCH_LIMIT,
                 isCancelled = { my != state.generation },
-                onBatch = { batch -> if (my == state.generation) state.hits = state.hits + batch })
+                onBatch = { batch ->
+                    if (my == state.generation) {
+                        // 2026-12-13: المسح البديل بيرجّع مقتطفات من النص الأصلي؛ الوسوم بتتفكّ قبل العرض.
+                        state.hits = state.hits + batch.map { it.copy(snippet = Markers.resolve(it.snippet)) }
+                    }
+                })
             withContext(Dispatchers.Main) {
                 if (my == state.generation) {
                     state.running = false
@@ -88,7 +110,9 @@ fun LibTextSearchPane(lib: OiLib, oiIndexJs: String, tag: String, state: LibSear
         )
         Text(
             (if (state.running) "جاري البحث… " else "") + ar(state.hits.size) + " نتيجة" +
-                (if (state.capped) " (السقف)" else ""),
+                (if (state.capped) " (السقف)" else "") +
+                // 2026-12-12: النتيجة اللي جوّه حاشية بتتشال **وبتتعدّ** — «٤٣ نتيجة» بعد شيل ٧ لازم تقول ٧.
+                (if (Footnotes.dropped > 0) " · اتشال " + ar("${Footnotes.dropped}") + " نتيجة جوّه حواشي المحقق" else ""),
             color = bar, fontSize = Type.caption,
             modifier = Modifier.padding(vertical = Pad.s4).testTag(tag + "_libsearch_state")
         )

@@ -25,14 +25,14 @@ class SelfRepairTest {
         // Every other test class that needs the home does the same (SelfCheckButtonsTest.kt:25); this class tests
         // repair, not the import flow, and the import screen always carries a working skip button.
         CorpusImport.skipped = true
-        rule.waitUntil(10000) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value)
+        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value)
     }
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
     private val ctx get() = rule.activity.applicationContext
     private fun openHome(id: String) {
         // Data.ready flips on a background thread; until Compose recomposes there is no scrollable node to scroll.
-        rule.waitUntil(30000) { rule.onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_$id")); rule.onNodeWithTag("home_$id").performClick()
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty() }
+        rule.scrollToAndAssert(hasTestTag("home_$id"), scrollCapFor(Registry.all().size)); rule.onNodeWithTag("home_$id").performClick()
     }
 
     @Test fun integrityVolMatchesAssets() {
@@ -110,7 +110,7 @@ class SelfRepairTest {
         openHome("selfcheck")
         rule.onNodeWithTag("run_check").performClick()
         // The check runs on Dispatchers.IO, so its result rows exist only after it finishes.
-        rule.waitUntil(90000) { rule.onAllNodesWithTag("sc_cycles").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithTag("sc_cycles").fetchSemanticsNodes().isNotEmpty() }
         // Thirty cycles must run. The passed-cycle count reads 0 of 30 in a debug JVM because the platform axes
         // (signature, security, permissions, speed) cannot pass there; the content and integrity axes must be full,
         // which is the property this test owns.
@@ -131,10 +131,10 @@ class SelfRepairTest {
     }
 
     @Test fun selfCheckCanaryDetectsCorruption() {
-        rule.waitUntil(10_000) { Data.ready.value }
+        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value }
         val saved = Data.cities
-        try { Data.cities = saved.take(1); val r = SelfCheck.run(1); assertTrue(r.failed > 0); assertEquals(0, r.passedCycles) } finally { Data.cities = saved }
-        assertEquals(0, SelfCheck.run(1).failed)
+        try { Data.cities = saved.take(1); val r = SelfCheck.run(1); assertTrue(r.failed > 0); assertEquals(0, r.passedCycles) } finally { Data.cities = saved } // design: behavior
+        assertEquals(0, SelfCheck.run(1).failed) // design: behavior
     }
 
     @Test fun slowOperationsAreLoggedAndFastOnesAreNot() {
@@ -209,11 +209,23 @@ class SelfRepairTest {
         } finally { d.setWritable(true); d.listFiles()!!.forEach { it.setWritable(true) }; DataStore.init(ctx) }
     }
 
-    @Test fun unrecoverableFileShowsOneSimpleLineAndAppKeepsWorking() {
+    /**
+     * 2026-12-12: السلوك اتغيّر، والتست بيتحدّث معاه — مش بيتشال.
+     * قبل: أصل مخالف لبصمته ⇒ `unrecoverable` ⇒ «تعذّر إصلاح ١ ملف… أعد تثبيت التطبيق» (وإعادة التثبيت
+     * مش بتحلّه لأن الـAPK نفسه فيه الأصل الغلط — حلقة مستحيلة).
+     * بعد (پاتش `repair-source-fallback`): الأصل بيتفرّع تلاتة — أساسي ⇒ `essentialBad` + `SafeMode.enter` ·
+     * مخالف وعادي ⇒ `pinMismatch` ويُقرأ من الأصل · مش موجود ⇒ `sourceMissing` ويُقرأ من النسخة.
+     * `unrecoverable` مابقاش بيتملى في الحالتين. و`asma.js` أساسي، فالمسار هنا هو الوضع الآمن.
+     */
+    @Test fun essentialSourceMismatchEntersSafeModeWithoutReinstallLine() {
         val bad = Integrity.FILES.toMutableMap(); val e = bad["asma.js"]!!; bad["asma.js"] = Pair("0".repeat(64), e.second)
         val r = DataStore.init(ctx, bad)
-        assertEquals(listOf("asma.js"), r.unrecoverable)
-        val line = DataStore.userLine()!!; assertTrue(line.contains("1")); assertFalse(line.contains("Exception")); assertFalse(line.contains("at "))
+        assertEquals(listOf("asma.js"), r.essentialBad)
+        assertEquals(emptyList<String>(), r.unrecoverable)
+        val line = DataStore.userLine()!!
+        assertTrue("السطر لازم يقول وضع آمن: $line", line.contains("آمن"))
+        assertFalse("«أعد تثبيت» ممنوع في أي فرع: $line", line.contains("أعد تثبيت"))
+        assertFalse(line.contains("Exception")); assertFalse(line.contains("at "))
         DataStore.init(ctx)
         val firstV3 = EmergencyV3.displayed(EmergencyV3.parse(DataStore.txtG("emergency_v3.json") ?: "")).first()
         openHome("emergency"); rule.onNodeWithText(firstV3.number, substring = true).assertExists()
@@ -225,7 +237,7 @@ class SelfRepairTest {
             { it.writeText(it.readText().lines().dropLast(3).joinToString("\n")) }, { it.writeText(it.readText().replaceFirst("1,0,7", "1,0,8")) }, { it.deleteRecursively(); it.mkdirs() })
         for (x in damage) { Derived.ensure(d); x(f); assertTrue(Derived.ensure(d)); assertTrue(Derived.valid(f.readText())); assertFalse(Derived.ensure(d)); n++ }
         println("SCENARIOS derived $n of ${damage.size} repaired")
-        assertEquals(7, n)
+        assertEquals(7, n) // design: behavior
     }
 
     @Test fun errorLogSurvivesItsOwnDamage() {
@@ -245,7 +257,7 @@ class SelfRepairTest {
             Snaps.raw = "{broken"
             assertEquals(listOf(SnapReader.FALLBACK), SnapReader.lines(id))
             rule.activity.setContent { ContentScreen(id) }
-            rule.waitUntil(20000) { rule.onAllNodesWithText(SnapReader.FALLBACK).fetchSemanticsNodes().isNotEmpty() }
+            rule.waitUntil(UiWait.CAP_MS) { rule.onAllNodesWithText(SnapReader.FALLBACK).fetchSemanticsNodes().isNotEmpty() }
             rule.onNodeWithText(SnapReader.FALLBACK).assertExists()
             assertTrue(ErrLog.snapshot().any { it.contains("snap:") })
         } finally { Snaps.raw = saved }

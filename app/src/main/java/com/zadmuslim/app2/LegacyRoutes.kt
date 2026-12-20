@@ -24,7 +24,38 @@ object LegacyRoutes {
         "adhkar" to "azkar", "ibadah" to "azkar", "adhkarCat" to "azkar", "duaIndex" to "duaJami",
         "duas14" to "duaJami", "hisn106" to "hisn", "b8Sit" to "azkar", "b8Cat" to "azkar",
         "calendar" to "calendars", "holidays" to "calendars", "hday" to "hijri",
-        "changeLog" to "changelog", "sirpop139Item" to "sirpop139", "siyarQisas" to "sirpop139"
+        "changeLog" to "changelog", "sirpop139Item" to "sirpop139", "siyarQisas" to "sirpop139",
+        // 2026-12-13 (عيب مقيس): تلات معرّفات في GEN_ENTRIES كانوا ميتين — مفيش نص لقطة ولا مسار،
+        // فمش بيتعرضوا خالص. الميزة نفسها موجودة ومعاها تست تحت معرّف تاني، فالوصلة بتودّي عليها
+        // بدل ما نبني شاشة تانية بنفس المحتوى (صفر تكرار).
+        "honorBoard" to "honor",          // اللوحة الشرفية: ScreenDef("honor") + DeedsHonorsTest
+        "monthChallenge" to "challenge",  // تحدّي الشهر: ScreenDef("challenge") + MonthChallengeTest
+        "asmaOrder" to "asma",            // ترتيب الأسماء: SpecRegistry "asma" + AsmaSortTest
+        "lastread" to "quran",
+        "qisa" to "qisas",
+        "prophet" to "stories",
+        "qstory" to "stories",
+        "ptreeItem" to "stories",
+        "sadaqaCounter" to "b20Sadaqa",
+        "assistant" to "answer",
+        "protect" to "selfcheck",
+        "hadithBook" to "hadithBooks",
+        "hadithKit" to "hadithBooks",
+        "hadithPage" to "hadithBooks",
+        "hadithCmp" to "takhrij",
+        "tdPage" to "tadabburLog",
+        "rawiItem" to "narrator",
+        "haram190One" to "places",
+        "khilafBab" to "fiqhTopics",
+        "dalil47Bab" to "dalil",
+        "darkRead202" to "quran",
+        "b8Seg" to "library",
+        "b7AlamItem" to "asd",
+        "b7AsbabCards" to "topicPage",
+        "b15Read" to "library",
+        "harammonths" to "calendars",
+        "b20Tools" to "tools",
+        "qnItem" to "quran"
     )
 }
 
@@ -43,6 +74,18 @@ fun RoutedLegacyScreen(id: String, destination: String, title: String = id) {
             if (archive) Box(Modifier.weight(1f)) { ContentScreen(id) }
         }
     }
+}
+
+/**
+ * 2026-12-13 (جرد الميزات): المدخل القديم بيفتح **الشاشة الحقيقية على طول**، مش صفحة تحويل بزرار
+ * «افتح القسم». الخمسين اسم في [LegacyRoutes.destinations] كانوا كلهم بيقفوا على صفحة تحويل.
+ * لو الهدف نفسه مدخل قديم (حلقة) أو مش مسجّل، بنرجع لصفحة التحويل — قفزة واحدة بس، مفيش استدعاء لا نهائي.
+ */
+@Composable
+fun LegacyForward(id: String, destination: String, title: String = id) {
+    val target = remember(destination) { Registry.byId(destination) }
+    val loop = destination == id || LegacyRoutes.destinations.containsKey(destination)
+    if (target == null || loop) RoutedLegacyScreen(id, destination, title) else target.content()
 }
 
 /**

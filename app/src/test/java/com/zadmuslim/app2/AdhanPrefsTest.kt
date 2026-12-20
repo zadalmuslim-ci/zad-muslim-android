@@ -27,7 +27,6 @@ class AdhanPrefsTest {
         CryptoStore.writeNow("adhan_lead_fajr", "0".toByteArray())
         CryptoStore.writeNow("adhan_lead_dhuhr", "0".toByteArray())
         CryptoStore.writeNow("adhan_silent_fajr", "0".toByteArray())
-        CryptoStore.writeNow("adhan_voice_fajr", AdhanPrefs.DEFAULT_VOICE.toByteArray())
     }
 
     @Test fun leadAcceptsOnlyTheDeclaredStepsAndIsPerPrayer() {
@@ -56,18 +55,26 @@ class AdhanPrefsTest {
         assertEquals(1f, AdhanPrefs.volumeFor(fajr), 0f)
     }
 
-    @Test fun voiceOnlyFromTheAllowedList() {
-        assertEquals(AdhanPrefs.DEFAULT_VOICE, AdhanPrefs.voice(fajr))
-        // 2026-12-11: القايمة بقت من `res/raw` نفسها، فالصوت المقبول لازم يكون مفتاح مؤذن له ملف
-        // (`azan_16dce64a.ogg`). «egypt» مكانت في القايمة المكتوبة بالإيد ومفيش لها ملف — بقت مرفوضة.
-        AdhanPrefs.setVoice(fajr, "16dce64a")
-        assertEquals("16dce64a", AdhanPrefs.voice(fajr))
-        AdhanPrefs.setVoice(fajr, "صوت مش موجود")
-        assertEquals("صوت برّه القايمة مالهوش أثر", "16dce64a", AdhanPrefs.voice(fajr))
-        AdhanPrefs.setVoice(fajr, "egypt")
-        assertEquals("مفتاح بلا ملف صوت مرفوض", "16dce64a", AdhanPrefs.voice(fajr))
-        CryptoStore.writeNow("adhan_voice_fajr", "hacked".toByteArray())
-        assertEquals("صوت تالف في المخزن يرجع للافتراضي", AdhanPrefs.DEFAULT_VOICE, AdhanPrefs.voice(fajr))
+    /**
+     * 2026-12-12 (عيب مقيس): الصوت لكل صلاة كان في نسختين — `AdhanPrefs.voice` (اللي الشاشة بتكتب فيه)
+     * و`PrayerSettings.voiceOf` (اللي FridayScheduler و PrayerAlarms بيقراوا منه). يعني المستخدم يختار
+     * صوت من الإعدادات والمنبّه يمشي على صوت تاني. التست ده بيثبت إن الاختيار بقى في **مصدر المنبّه** وحده،
+     * وإنه لكل صلاة لوحدها.
+     */
+    @Test fun voiceIsPerPrayerAndSavedInTheSourceTheAlarmReads() {
+        PrayerSettings.forget()
+        val st = AdhanSettingsState(app)
+        assertEquals(PrayerSettings.DEFAULT_VOICE, st.s.voiceOf("fajr"))
+        val key = AdhanPrefs.VOICES.firstOrNull() ?: PrayerSettings.DEFAULT_VOICE
+        st.setVoice("fajr", key)
+        assertEquals(
+            "الاختيار لازم يتحفظ في نفس المصدر اللي المنبّه بيقرا منه",
+            key, PrayerSettings.load(app).voiceOf("fajr"),
+        )
+        assertEquals(
+            "صلاة تانية ما اتغيّرتش",
+            PrayerSettings.DEFAULT_VOICE, PrayerSettings.load(app).voiceOf("dhuhr"),
+        )
     }
 
     @Test fun preAdhanAtOffsetsByTheLeadOrIsNull() {

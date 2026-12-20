@@ -14,16 +14,43 @@ permissions:
 
 concurrency:
   # 2026-12-12 (قرار main): مفيش concurrency = طابور رَنَرز. المجموعة على الـref، والجديد بيلغي القديم.
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
+  # 2026-12-14 (عطل مقيس: ٤ رنات قياس على نفس الفرع، واحد منهم اتلغى): مع `cancel-in-progress: false`
+  # جيتهاب بيلغي الرنات **المستنية** في نفس المجموعة لما يجي رن جديد. فالقياس بالسرد لازم مجموعة
+  # خاصة بكل رن (run_id)، والدفع العادي يفضل في مجموعة واحدة بالـref عشان يلغي القديم.
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'push' }}
+  # 2026-12-13 (قرار main، مقيس): الإلغاء التلقائي هو اللي خلّى المشروع كله يبان فيه «صفر قياس» —
+  # كل دفع بيقتل رن اللي قبله قبل ما يخلّص، والنتيجة بتتكتب على الـsha بتاعها فمفيش سبب يقتلها.
+  # الإلغاء يفضل للبناء بس. القياس مايتلغيش عشان فيه كوميت أحدث.
+  cancel-in-progress: false
 jobs:
   one:
     name: app unit test ${{ github.event.inputs.filter }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # 2026-12-14 (مقاس · رن 49182605593): البروب ما اشتغلش خالص. `gradle.properties` بيحدد
+    # `-Xmx1100m`، والجوب ده ما كانش بيعلّي الـheap، فـ`:app:packageDebugUnitTestForUnitTest`
+    # مات بـ`java.lang.OutOfMemoryError: Java heap space` بعد 2m28s ⇒ صفر تست وصفر XML.
+    # app-tests بيمرّر 4g من 2026-12-13، وده اللي بيخلّي شِرداته تشتغل. نفس القيمة هنا.
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
     steps:
       - uses: actions/checkout@v4
+
+      # 2026-12-14 (أمر main، عطل مقيس): فرع بيتحرّك تحت رن = الرقم مش رقم. `ci/keys-only` اتبدّل
+      # من `d6068ad6` لـ`5fb746b9` والرنات كانت بتقيس شجرة تانية غير اللي انطلقت عليها.
+      # الحارس: رأس الفرع على الريموت لازم يفضل = الـsha اللي الرن انطلق عليه، وإلا الرن يرفض يشتغل.
+      - name: بوابة تجميد الفرع — رأس الفرع لازم يفضل نفس الـsha
+        run: |
+          set -euo pipefail
+          WANT="${GITHUB_SHA}"
+          BRANCH="${GITHUB_REF_NAME}"
+          HEAD_NOW=$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)
+          echo "FROZEN_REF branch=$BRANCH want=$WANT head=$HEAD_NOW"
+          if [ "$HEAD_NOW" != "$WANT" ]; then
+            echo "::error::REF_MOVED — الفرع $BRANCH رأسه $HEAD_NOW والرن على $WANT. القياس مرفوض."
+            exit 1
+          fi
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -74,26 +101,121 @@ jobs:
 
       # 2026-12-12: التجربة كانت بتضيّع ٣٧ ثانية عشان تعرف إن الكود مش بيترجم. الكومبايل سطر واحد.
       - name: Compile the app first
+        id: compile
         run: |
           set -o pipefail
           if ! gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin --no-daemon 2>&1 | tee compile.log; then
-            echo "::error::COMPILE=FAIL — الشجرة مش بتترجم، والتجربة دي مش هتقيس أي تست:"
-            grep -E "^e: |error:" compile.log | head -40 || true
+            # 2026-12-14 (أمر main · صنف أ): `grep` بيرجع 1 على صفر مطابقات، والرَنَر بيشغّل
+            # `bash -e` ⇒ الخطوة كانت بتموت **قبل** الأنوتيشن، فيطلع `COMPILE=FAIL — ` بلا سبب.
+            L=$(grep -E "^e: |error:" compile.log | head -40 | sed ':a;N;$!ba;s/\n/%0A/g') || true
+            [ -n "$L" ] || L="مفيش سطر يطابق فلتر الأخطاء في اللوج — السبب في آخر ٤٠ سطر تحت"
+            echo "::error::COMPILE=FAIL — الشجرة مش بتترجم، والتجربة دي مش هتقيس أي تست — $L"
+            echo "----- آخر ٤٠ سطر من compile.log -----"
+            tail -40 compile.log || true
             exit 1
           fi
           echo "COMPILE=OK targets=compileDebugKotlin,compileDebugUnitTestKotlin"
 
+      # 2026-12-12 (قرار main · G148): الفلتر هنا **ديناميكي**، فالبوابة الساكنة ما تقدرش تتأكد منه.
+      # وGradle بيرجّع **نجاح** لو `--tests` ما طابقش أي كلاس ⇒ الرن يبان أخضر وهو شغّل صفر تست.
+      # الحارس وقت التشغيل: صفر ملف JUnit XML ⇒ فشل، مع طباعة الرقم صريحًا.
+      # 2026-12-14 (أمر main، رنتين ماتوا عند :app:packageDebugUnitTestForUnitTest): التغليف بيمرّر
+      # ٢٥٣ ميجا خام من الأصول في test APK، والرَنة ١٤ جيجا. المساحة والأحجام لازم تتطبع قبل الحكم.
+      - name: Disk and asset budget before packaging
+        run: |
+          df -h / /home/runner /tmp || true
+          du -sh app/src/main/assets app/build/intermediates 2>/dev/null || true
+          find app/build -name '*.apk' -exec ls -l {} \; 2>/dev/null || echo "NO APK yet"
+
+      - name: Generate zsi_keys.tsv before the tests (generated, never committed)
+        run: |
+          set -euo pipefail
+          # FuzzTest iterates every Integrity.FILES entry and fails on a missing one, and
+          # app/src/main/assets/zsi_keys.tsv is generated (tools/zsi_keys_pins.py), not committed.
+          python3 tools/zsi_keys_pins.py --generate
       - name: Run the one test
+        id: runtest
         run: |
           set -o pipefail
-          gradle :app:testDebugUnitTest --tests "${{ github.event.inputs.filter }}" --no-daemon 2>&1 | tail -200
+          # 2026-12-14 (أمر main، رن 49173511768): `| tail -200` كان بيقص السطر اللي بيقول سبب فشل
+          # `packageDebugUnitTestForUnitTest` — فرن كامل اتحرق عشان سطر واحد مش موجود في اللوج.
+          # دلوقتي اللوج الكامل بيتكتب ملف + بيترفع أرتفاكت، وآخر ٢٠٠ سطر للعرض بس.
+          # 2026-12-14 (مقاس · رن 49185154194): الفلتر كان بيتحط في `--tests` **واحد**، فقيمة
+          # `*RowDurabilityKillTest*,*OiVolumeKeyTest*` وصلت كسلسلة واحدة وGradle رد
+          # «No tests found for given includes: [... *RowDurabilityKillTest*,*OiVolumeKeyTest*]» ⇒ صفر تست.
+          # الفاصلة هنا فاصلة **قوائم**، فبتتقسّم لفلاج `--tests` لكل نمط.
+          TESTS=()
+          IFS=',' read -ra PATS <<< "${{ github.event.inputs.filter }}"
+          for p in "${PATS[@]}"; do
+            p="$(echo "$p" | xargs)"
+            [ -n "$p" ] && TESTS+=(--tests "$p")
+          done
+          echo "FILTER_PATTERNS=${#TESTS[@]} ⇒ ${TESTS[*]}"
+          gradle :app:testDebugUnitTest "${TESTS[@]}" --no-daemon --stacktrace > single-test.log 2>&1
+          rc=$?
+          tail -200 single-test.log
+          # 2026-12-14: لو التغليف فشل، المساحة والأحجام هي أول حاجة تتشوف — مش تخمين.
+          df -h / /home/runner /tmp || true
+          find app/build -name '*.apk' -exec ls -l {} \; 2>/dev/null || echo "NO APK produced"
+          du -sh app/build/intermediates/apk_for_local_test 2>/dev/null || true
+          # 2026-12-14 (عطل مقيس): العدّ كان بيعتمد على `bc` وعلى grep بلا ملفات فطلع «0 XML»
+          # والملفات موجودة في app/build/test-results/testDebugUnitTest/. العدّ بايثون، وبسطر
+          # واحد فيه المقام: xml=N tests=M failures=K.
+          python3 - <<'PYEOF' > /tmp/xml_counts
+          import glob, re
+          files = sorted(glob.glob("app/build/test-results/testDebugUnitTest/*.xml"))
+          tests = fails = 0
+          for f in files:
+              try:
+                  t = open(f, encoding="utf-8", errors="replace").read()
+              except Exception:
+                  continue
+              m = re.search(r'tests="(\d+)"[^>]*failures="(\d+)"', t)
+              if m:
+                  tests += int(m.group(1)); fails += int(m.group(2))
+          print("%d %d %d" % (len(files), tests, fails))
+          PYEOF
+          read XML RUN FAILS < /tmp/xml_counts
+          echo "xml=$XML tests=$RUN failures=$FAILS"
+          echo "APP_TEST_XML=$XML"
+          echo "APP_TESTS_RUN=$RUN"
+          echo "GRADLE_EXIT=$rc"
+          if [ "${XML:-0}" -eq 0 ] || [ "${RUN:-0}" -eq 0 ]; then
+            echo "::error::الفلتر '${{ github.event.inputs.filter }}' شغّل صفر تست (XML=$XML · tests=${RUN:-0}). Gradle بيرجّع نجاح على صفر مطابقة — ده مش نجاح."
+            exit 1
+          fi
+          exit "$rc"
+      - name: Upload the full gradle log (a clipped log costs a whole run)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: single-test-log
+          path: single-test.log
+          retention-days: 7
+
       # 2026-12-12: الـjob ده كان بيرجع بالكلام بس. السؤال الحاسم «الطبقة بتكتب XML ولا لأ؟» محتاج الملف نفسه.
       - name: Show the XML that was written (or say there is none)
         if: always()
         run: |
           set -o pipefail
           ls -l app/build/test-results/testDebugUnitTest/ || echo "NO XML DIR: app/build/test-results/testDebugUnitTest مش موجود"
-          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest --expected-from app/src/test --compile ok || true
+          # 2026-12-12 (قرار main): الـ`|| true` هنا على ملخص مش على حكم — الحكم في خطوة ١١.
+          # بس «الحكم في خطوة ١١» كانت ثقة مش حارس: لو ١١ اتخطّت لأي سبب، مفيش حكم خالص والـjob
+          # بيقدر يعدّي بصفر تست. فالخطوة دي بتفشل بنفسها لو خطوة التست ما خلّصتش بنجاح.
+          # و`--compile` بقى من outcome خطوة الكومبايل مش من كلمة ثابتة، و`--compile-targets` ممرَّر
+          # عشان الملخص ما يطبعش `targets=UNKNOWN` على حاجة إحنا عارفينها.
+          python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest \
+            --expected-from app/src/test \
+            --compile "$([ "${{ steps.compile.outcome }}" = success ] && echo ok || echo fail)" \
+            --compile-targets "compileDebugKotlin,compileDebugUnitTestKotlin" || echo "::warning::ci_summary.py وقع — العدّادات مش هتطلع"
+          # 2026-12-14 (عطل مقيس، رن 49208779890): الرسالة كانت بتقول «مفيش XML» وXML موجود —
+          # ٨٢ تست اشتغلوا و١١ فشلوا، والملفات في المجلد. «الخطوة فشلت» ≠ «مفيش قياس».
+          # الرسالة بقيت بتقول العدد المقيس، والحكم من الملفات مش من الاسم.
+          NXML=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          if [ "${{ steps.runtest.outcome }}" != "success" ]; then
+            echo "::error::خطوة التست ما نجحتش (outcome=${{ steps.runtest.outcome }}) — XML=$NXML ملف. لو NXML>0 فيه نتيجة مقيسة فوق، والفلتر شغّل تستات."
+            exit 1
+          fi
       - name: Keep the XML
         if: always()
         uses: actions/upload-artifact@v4

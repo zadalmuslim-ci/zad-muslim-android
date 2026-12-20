@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import com.zadmuslim.app2.ui.Pad
 
 import android.content.Context
@@ -110,7 +112,7 @@ object Muezzins {
      */
     fun inspect(ctx: Context): Report = Guard.safe("muezzin-inspect", Report(emptyList(), listOf("فحص المؤذنين لم يكتمل"), emptyList(), emptyList())) {
         val text = Guard.safe("muezzin-json", "") {
-            ctx.assets.open("adhan/muezzins.json").use { SafeRead.bytesOrNull(it, SafeRead.MAX_MANIFEST)?.toString(Charsets.UTF_8) } ?: ""
+            AssetIo.open(ctx, "adhan/muezzins.json").use { SafeRead.bytesOrNull(it, SafeRead.MAX_MANIFEST)?.toString(Charsets.UTF_8) } ?: ""
         }
         inspectFrom(text, rawKeys(), { k -> hasAudio(ctx, k) }, { k -> playable(ctx, k) })
     }
@@ -122,7 +124,7 @@ object Muezzins {
     fun inspectFrom(text: String, rawKeys: Set<String>, has: (String) -> Boolean, playable: (String) -> Boolean): Report {
         if (text.isBlank()) return Report(emptyList(), listOf("muezzins.json غائب أو فارغ"), emptyList(), emptyList())
         val arr = runCatching { org.json.JSONArray(text) }.getOrNull()
-            ?: return Report(emptyList(), listOf("muezzins.json لا يُقرأ"), emptyList(), emptyList())
+            ?: return Report(emptyList(), listOf("muezzins.json موجود لكن بارسه فشل"), emptyList(), emptyList())
         val healthy = ArrayList<Muezzin>(); val dropped = ArrayList<String>(); val broken = ArrayList<String>(); val seen = HashSet<String>()
         for (i in 0 until arr.length()) {
             val o = try {
@@ -179,7 +181,13 @@ object Muezzins {
         return ORIGINAL_ID
     }
 
-    fun choose(ctx: Context, id: String) { if (SafeMode.on) return; CryptoStore.writeAsync("muezzin", id.toByteArray()) }
+    fun choose(ctx: Context, id: String): Boolean {
+        // 2026-12-13: اختيار المؤذن — نتيجة الحفظ كانت بتتبلع في سطر واحد.
+        if (SafeMode.on) return false
+        if (CryptoStore.write("muezzin", id.toByteArray())) return true
+        WriteFaults.fail("muezzin")
+        return false
+    }
 
     /**
      * عيّنة من res/raw (أو الأصل من assets للصوت الأصلي). المطلوب أولًا، وبعده أول صوت سليم، وبعده الأصل:
@@ -234,7 +242,7 @@ fun MuezzinScreen() {
     Column(Modifier.fillMaxSize().padding(Pad.s16).verticalScroll(rememberScrollState())) {
         Text("المؤذن", style = MaterialTheme.typography.titleMedium)
         AdhanSettings(ctx) { preview(it) }
-        Text("${ar(list.size)} صوتًا مسجّلًا • الافتراضي: القطامى", Modifier.testTag("muezzin_count"))
+        Text("${ar(list.size)} صوتًا مسجّلًا • الافتراضي: القطامي", Modifier.testTag("muezzin_count"))
         // 2026-12-11: الصوت مدمج في التطبيق (res/raw/azan_*.ogg)، فالقائمة الفاضية معناها إن الملفات
         // ما اتقريتش على الجهاز ده — الشاشة تقول ده صريح بدل قائمة فاضية بلا تفسير.
         if (list.isEmpty()) Text(
@@ -315,7 +323,7 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
 
     val voices = remember {
         val l = Muezzins.list(ctx)
-        if (l.isEmpty()) listOf(PrayerSettings.DEFAULT_VOICE to "القطامى")
+        if (l.isEmpty()) listOf(PrayerSettings.DEFAULT_VOICE to "القطامي")
         else l.map { it.key to Muezzins.displayName(it) }
     }
 
@@ -327,9 +335,17 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
         ErrLog.log("ADHAN", "POST_NOTIFICATIONS granted=" + granted)
         notifOk = PrayerAlarms.canNotify(ctx)
     }
+    // 2026-12-12: الخطوة بتتحسب من النظام (رفض قبل كده؟) — والزرار بيقول اللي هيحصل فعلًا.
+    // 2026-12-14: الخطوة بقت state زي `notifOk`. قبل كده كانت بتتحسب مرة عند التركيب، فبعد ما المستخدم
+    // يرجع من إعدادات النظام الزرار كان لسه شايل قرار قديم (رفض دائم اتغيّر، أو إذن اتاخد).
+    var notifStep by remember { mutableStateOf(NotificationGate.stepNow(ctx)) }
+    // 2026-12-14: زرار «افتح إعدادات النظام» كان لمّا يفشل يضغط ومايحصلش حاجة.
+    var openFail by remember { mutableStateOf(false) }
     val askNotification: () -> Unit = {
-        when (NotificationGate.step(Build.VERSION.SDK_INT, notifOk)) {
+        when (notifStep) {
             NotificationGate.Step.REQUEST -> {
+                // «اتسأل مرة» بيتسجل قبل الطلب: من اللحظة دي الحوار مش مضمون لو النظام رفضه.
+                if (!NotificationGate.markAsked(ctx)) ErrLog.log("STATE", "notify-asked not persisted")
                 NotificationGate.onRequestForTest?.invoke(NotificationGate.PERMISSION)
                 // 2026-12-11: لو إطلاق حوار الإذن رمى (سجل نتائج مش جاهز، أو نشاط اتقفل في النص)
                 // الاستثناء كان بيطلع من onCheckedChange ويبلع اختيار المستخدم — الصلاة تفضل مقفولة
@@ -337,14 +353,18 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
                 runCatching { askNotif.launch(NotificationGate.PERMISSION) }
                     .onFailure { ErrLog.log("ADHAN", "permission launcher failed: " + it.javaClass.simpleName) }
             }
-            NotificationGate.Step.SETTINGS -> NotificationGate.openSettings(ctx)
+            // بعد رفض دائم الحوار مش هيظهر؛ شاشة معلومات التطبيق فيها المفتاح فعلًا.
+            NotificationGate.Step.SETTINGS -> NotificationGate.openAppDetails(ctx)
             NotificationGate.Step.NONE -> Unit
         }
     }
     val owner = ctx as? androidx.lifecycle.LifecycleOwner
     DisposableEffect(owner) {
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
-            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) notifOk = PrayerAlarms.canNotify(ctx)
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                notifOk = PrayerAlarms.canNotify(ctx)
+                notifStep = NotificationGate.stepNow(ctx)
+            }
         }
         owner?.lifecycle?.addObserver(obs)
         onDispose { owner?.lifecycle?.removeObserver(obs) }
@@ -358,15 +378,29 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
              else "المنبّه الدقيق مقفول — إشعارات الأذان هتوصل متأخرة. افتح إعدادات النظام واسمح به.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("adhan_perm_warning"))
         ZadTextButton({
-            if (!notifOk) askNotification()
+            // 2026-12-14: القرار من **خطوة البوابة**، مش من `notifOk`. قبل كده لو `canNotify` رجعت true
+            // والخطوة SETTINGS (رفض دائم مسجّل في `notify_asked`)، الزرار كان بيروح لشاشة المنبّه الدقيق —
+            // صلاحية تانية خالص — والمستخدم بيفضل محبوس من غير طريق لإشعارات الأذان.
+            if (notifStep != NotificationGate.Step.NONE) askNotification()
             else runCatching {
                 val i = if (Build.VERSION.SDK_INT >= 31) Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + ctx.packageName))
                         else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx.packageName))
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); ctx.startActivity(i)
-            }.onFailure { ErrLog.log("adhan.settings", "settings intent refused: " + (it.message ?: it.javaClass.simpleName)) }
+            }.onFailure {
+                openFail = true
+                ErrLog.log("adhan.settings", "settings intent refused: " + (it.message ?: it.javaClass.simpleName))
+                ReadFail.fail("adhan.settings", "openAppSettings", it.message ?: it.javaClass.simpleName)
+            }
         }, Modifier.testTag("adhan_perm_button")) {
-            Text(if (!notifOk && Build.VERSION.SDK_INT >= 33) "اسمح بالإشعارات" else "افتح إعدادات النظام")
+            Text(if (notifStep == NotificationGate.Step.REQUEST) "اسمح بالإشعارات" else "افتح إعدادات النظام")
         }
+    }
+    if (openFail) {
+        Text(
+            "مقدرتش أفتح إعدادات النظام — المواقيت محسوبة يدوي دلوقت، راجعها. افتح الإعدادات بنفسك: إعدادات الجهاز ← التطبيقات ← زاد المسلم ← الإشعارات.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.testTag("adhan_settings_fault"),
+        )
     }
     Row {
         Text("المدينة: ", Modifier.padding(top = Pad.s12))
@@ -396,7 +430,7 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
     Row(Modifier.padding(top = Pad.s8)) {
         Text("إزاحة يدوية: ", Modifier.padding(top = Pad.s12))
         ZadTextButton({ st.nudgeManualOffset(-1) }, Modifier.testTag("manual_minus")) { Text("−") }
-        Text("${s.manualMin} دقيقة", Modifier.padding(top = Pad.s12).testTag("manual_value"))
+        Text("${ar(s.manualMin)} دقيقة", Modifier.padding(top = Pad.s12).testTag("manual_value"))
         ZadTextButton({ st.nudgeManualOffset(1) }, Modifier.testTag("manual_plus")) { Text("+") }
         if (s.manualMin != 0) ZadTextButton({ st.setManualOffset(0) }, Modifier.testTag("manual_reset")) { Text("صفر") }
     }

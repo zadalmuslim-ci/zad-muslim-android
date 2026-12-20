@@ -175,7 +175,7 @@ private fun DeedRow(
             .testTag("deed_${deed.name.lowercase()}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(dpx(22f))) {
+        Box(Modifier.size(dpx(d.iconRowDp))) {
             Canvas(Modifier.fillMaxSize()) {
                 val w = DesignTokens.DIVIDER_DP * 2f
                 if (on) {
@@ -218,7 +218,7 @@ private fun WeekStrip(log: DeedLog, today: Int, ink: Color, muted: Color) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     ZadType(names[i], ZadIdentity.Role.CAPTION, d, muted, tag = "wk_name_$i")
-                    Box(Modifier.size(dpx(28f)).padding(top = dpx(ZadIdentity.space(0)))) {
+                    Box(Modifier.size(dpx(d.iconTileDp)).padding(top = dpx(ZadIdentity.space(0)))) {
                         Canvas(Modifier.fillMaxSize()) {
                             val r = size.minDimension / 2f
                             val c = Offset(size.width / 2f, size.height / 2f)

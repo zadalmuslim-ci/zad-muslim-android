@@ -52,9 +52,16 @@ class ImportSkipTest {
     /** Skipping the import must land on the home screen, not on a dead end. */
     @Test fun skippingTheImportLandsOnHome() {
         awaitData(); awaitPacks()
-        compose.waitUntil(20000) { compose.onAllNodesWithTag("import_skip").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(UiWait.CAP_MS) { compose.onAllNodesWithTag("import_skip").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("import_skip").performClick()
-        compose.waitUntil(20000) { compose.onAllNodesWithTag("home_quran").fetchSemanticsNodes().isNotEmpty() }
+        // 2026-12-14 (عائلة ب): الانتظار كان `waitUntil { home_quran موجود }` بلا سكرول. الرئيسية
+        // `LazyColumn`، فالبلاطة اللي تحت الشاشة **مش مركّبة** — والتست كان بيستنى ٦٠ ثانية على
+        // عنصر مش مركّب أصلًا، مش على شاشة مش موجودة. القياس بقى بالسكرول (نفس الـhelper المعتمد)
+        // وبعده الفشل بيقول السبب الحقيقي في سطر بدل مهلة.
+        compose.waitForIdle()
+        println("IMPORT_SKIP_STATE skipped=" + CorpusImport.skipped + " needed=" + CorpusImport.needed +
+            " dataReady=" + Data.ready.value)
+        compose.scrollToAndAssert(hasTestTag("home_quran"), scrollCapFor(Registry.all().size))
         assertTrue(compose.onAllNodesWithTag("home_quran").fetchSemanticsNodes().isNotEmpty())
         println("IMPORT_SKIP skipped=${CorpusImport.skipped} needed=${CorpusImport.needed}")
     }

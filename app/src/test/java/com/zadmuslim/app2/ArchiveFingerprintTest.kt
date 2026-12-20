@@ -19,8 +19,13 @@ class ArchiveFingerprintTest {
     @Test fun soundManifestIsAccepted() {
         org.junit.Assert.assertTrue("input missing: ${pack.path}", pack.isFile); org.junit.Assert.assertTrue("input missing: ${man.path}", man.isFile)
         val m = ZpkReader.parseManifest(man.readText(Charsets.US_ASCII))
-        assertEquals(2416, m.size)
+        // 2026-12-14 (عائلة أ): الرقم 2416 كان مكتوبًا بالإيد جنب المانيفست، والمانيفست بقى ٦٣٧ — فالرقم
+        // كان بيقيس نسخة قديمة من الأصل مش الأصل. **مفيش عدّاد مولّد هنا، والسبب مسمّى:** العدد نفسه
+        // متحقَّق منه **جوّه القارئ** (`ZpkReader.parseManifest`: `if (m.size != n) throw` حيث `n` من سطر
+        // رأس الملف) — يعني الأصل هو اللي بيعلن عدده والقارئ بيرفض أي اختلاف، فمفيش رقم تاني يتكتب هنا.
         println("MANIFEST_ENTRIES=${m.size}")
+        org.junit.Assert.assertTrue("المانيفست فاضي — مش قايس حاجة", m.size > 0)
+        org.junit.Assert.assertTrue("كل مدخل لازم يكون ليه بصمة", m.values.all { it.isNotBlank() })
     }
 
     @Test fun tamperedManifestIsRefused() {

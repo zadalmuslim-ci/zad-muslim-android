@@ -1,6 +1,5 @@
 package com.zadmuslim.app2
 
-import com.zadmuslim.app2.ui.Pad
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.verticalScroll
@@ -20,6 +19,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import zadcore.Mushaf
+import kotlinx.coroutines.launch
+// 2026-12-12 (خطأ ترجمة 70): `drop` امتداد في kotlinx.coroutines.flow — من غير الاستيراد الصريح
+// بتبقى `Unresolved reference`، والأخطاء اللي بعده (٧١ و٧٢) كانت متسلسلة منه.
+import kotlinx.coroutines.flow.drop
 import androidx.compose.foundation.layout.PaddingValues
 
 /** Same as ar() in app.js: Western digits to Arabic-Indic digits. */
@@ -35,6 +38,45 @@ object Nav {
     // SAFE-MAIN: go() بيتنادى من معالِجات النقر والشاشات بس (onClick/LaunchedEffect) — على الـmain
     fun go(id: String, a: Int) { arg = a; target = id }
 }
+
+/**
+ * الآية اللي القارئ يفتح عليها — **حالة صريحة**، مش مزوّقة في `Nav.arg`.
+ *
+ * `Nav.arg` القارئ بياخده **رقم سورة** (`QuranScreens.kt:54`)، فحشر «سورة+آية» فيه كان هيكسر كل
+ * نداء `Nav.go("surah", n)` في الشجرة. [request] بيتحط قبل التنقّل، و[consume] بيقراه القارئ مرة
+ * واحدة ويفضّيه — ففتحة عادية بعدها بتبدأ من أول السورة زي ما كانت.
+ */
+object QuranOpen {
+    @Volatile private var pending: Int = 0
+    @Volatile private var pendingSurah: Int = 0
+
+    fun request(ayah: Int, surah: Int = 0) {
+        pending = if (ayah > 0) ayah else 0
+        pendingSurah = if (ayah > 0) surah else 0
+    }
+
+    /**
+     * بيقرا الطلب مرة واحدة ويفضّيه — **ويفضّيه في كل المسارات**، مش لما يلاقي سورة مطابقة بس.
+     * طلب لسورة تانية = طلب قديم: بيترمي، ما بينطّش لآية في سورة غلط.
+     */
+    fun consume(surah: Int = 0): Int {
+        val v = pending
+        val s = pendingSurah
+        pending = 0
+        pendingSurah = 0
+        if (v <= 0) return 0
+        return if (s != 0 && surah != 0 && s != surah) 0 else v
+    }
+}
+
+/**
+ * فهرس أول آية ظاهرة في قايمة السورة: العنصر ٠ هو الترويسة، فالآية ١ عند الفهرس ١.
+ *
+ * **بلا طلب (٠) ⇒ ٠** = أول السورة، يعني السلوك القديم. والطلب بيتقصّ على عدد الآيات عشان
+ * `initialFirstVisibleItemIndex` ما يطلعش بره القايمة (كان بيقع عند فتح سورة بسورة محفوظة غلط).
+ */
+fun initialAyahIndex(requested: Int, verseCount: Int): Int =
+    if (verseCount <= 0) 0 else requested.coerceIn(0, verseCount)
 
 /**
  * شاشة السورة — قارئة: أرضية مصمتة، صفر blur تحت النص (G33)، والخلفية والحركة من الـhost.
@@ -55,14 +97,40 @@ fun SurahScreen() {
         return
     }
     var menu by remember { mutableStateOf<Int?>(null) }
+    // الآية اللي هتتشارك كصورة — null = مفيش شاشة مشاركة مفتوحة.
+    var shareAyah by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var toast by remember { mutableStateOf("") }
     // الكلمة اللي المستخدم ضغط عليها — null معناها مفيش نافذة مفتوحة.
     var word by remember { mutableStateOf<String?>(null) }
     var wordAyah by remember { mutableIntStateOf(0) }
     LaunchedEffect(n) { Store.saveLastRead(n) }
-    val resume = Store.resume[n]
+    // 2026-12-14: اللي بيحفظ الموضع **قبل** الفتح (AskComputed.openPos) مالوش شاشة يعرض فيها الفشل،
+    // فبيسجّله في Store.lastRefusal — والقارئ بياخده ويعرضه مرة واحدة بدل ما يضيع.
+    LaunchedEffect(n) { Store.takeRefusal()?.let { toast = it } }
     // مساحة الصغط: اللمسة بتتحسب على أقرب آية بسماحية ١٠dp من التوكن، والصف بيفضل بارتفاعه المرئى (٢٨dp).
-    val ayahList = rememberLazyListState()
+    // **الفتح على آية محددة:** الخريطة وشاشة الأماكن بيحطوا الطلب في [QuranOpen] قبل `Nav.go`.
+    // من غير الطلب (٠) القارئ بيفتح من أول السورة زي ما كان — السلوك القديم ما اتغيّرش.
+    val startAyah = remember { QuranOpen.consume(n) }
+    // الانتقال لآية والبحث جوه السورة: الصف بيدّي الرقم/النتايج، والشاشة هي اللي بتمرّر وتلوّن.
+    val anScope = rememberCoroutineScope()
+    // الآية اللي اتقفز لها (من نفس طلب QuranOpen اللي فتح الشاشة) بتفضل ملوّنة ٣ ثواني وبعدها ترجع عادي.
+    var jumpAyah by remember { mutableIntStateOf(startAyah) }
+    var hitAyahs by remember { mutableStateOf<List<Int>>(emptyList()) }
+    LaunchedEffect(jumpAyah) {
+        if (jumpAyah > 0) { kotlinx.coroutines.delay(3000); jumpAyah = 0 }
+    }
+    val ayahList = rememberLazyListState(
+        initialFirstVisibleItemIndex = initialAyahIndex(startAyah, s.verses.size),
+    )
+    // أول آية ظاهرة → Store.lastAyah. drop(1): أول انبعاث هو الموضع الابتدائي مش قراءة، فالسورة
+    // اللي بتتفتح وبتتقفل على طول تفضل «مفيش آية» بدل ما تكتب «آية ١».
+    LaunchedEffect(n, ayahList) {
+        snapshotFlow { ayahList.layoutInfo.visibleItemsInfo.firstOrNull()?.key }
+            .drop(1)
+            .collect { k ->
+                (k as? String)?.removePrefix("ay_")?.toIntOrNull()?.let { Store.saveLastAyah(n, it + 1) }
+            }
+    }
     val slop = with(LocalDensity.current) { dpx(DesignTokens.AYAH_TAP_SLOP_DP).toPx() }
     // ورقة مصمتة: أرضية السمة بدل التدرّج، صفر blur تحت النص (G33)، والآيات في وسط الصفحة زي المصحف.
     Box(Modifier.fillMaxSize().background(p.surface)) {
@@ -106,7 +174,28 @@ fun SurahScreen() {
                         if (SurahMap.has(n)) {
                             ZadTextButton({ Nav.go("surahmap", n) }, Modifier.testTag("to_surahmap")) { Text("خريطة السورة") }
                         }
+                        // صفحة السورة (2026-12-12): آياتها وتفسيرها بمصدره وأفرعها. موجودة لكل سورة،
+                        // فمفيش شرط هنا — الزرار اللي بيختفي أسوأ من زرار مش موجود.
+                        ZadTextButton({ Nav.go("topicPage", n) }, Modifier.testTag("to_topicpage")) { Text("صفحة السورة") }
+                        // 2026-12-13 (قرار main): البند «هذه الميزة تعمل عبر «مصحف يراعي حالتك»» كان شاشة
+                        // مستقلة نصّها إحالة. الإحالة بقت زرار حقيقي هنا، والنص مش ضايع — الشاشة اللي كان
+                        // بيفتحها هي `hifzHide` نفسها، والضغط بيفتحها على السورة المفتوحة.
+                        ZadTextButton({ Nav.go("hifzHide", n) }, Modifier.testTag("to_hifzhide")) { Text("مصحف يراعي حالتك") }
                     }
+                    // الزرارين بيمروا على الطريق الموجود: QuranOpen.request + Nav.go (القفزة)،
+                    // وSnapReader.hits + initialAyahIndex (البحث). مفيش مسار تالت.
+                    AyahNavRow(
+                        verses = s.verses,
+                        surah = n,
+                        tint = p.ink,
+                        onJump = { ayah -> AyahNav.goTo(ayah, n) },
+                        onSearch = { h ->
+                            hitAyahs = h
+                            if (h.isNotEmpty()) {
+                                anScope.launch { ayahList.animateScrollToItem(initialAyahIndex(h[0] + 1, s.verses.size)) }
+                            }
+                        },
+                    )
                     if (toast.isNotEmpty()) {
                         ZadType(toast, ZadIdentity.Role.CAPTION, d, p.inkMuted, tag = "toast")
                     }
@@ -128,16 +217,29 @@ fun SurahScreen() {
             // المفتاح بقى رقم الآية مش نصها: النص بيتكرر حرفيًا في سور (الرحمن: «فبأي آلاء ربكما تكذبان» ٣١ مرة)،
             // ومفتاح LazyColumn لازم يكون فريد — نص مكرر = استثناء يوقف الشاشة. والرقم كمان هو اللى بيوصّل اللمسة للآية.
             items(s.verses.size, key = { i -> "ay_$i" }) { i ->
-                ZadPageAyah(s.verses[i], i + 1, d, p.ink, tag = "ay_${i + 1}", onWord = { w -> word = w; wordAyah = i + 1 })
+                // الملوّن: الآية اللي المستخدم قفز لها (٣ ثواني) أو آية فيها نتيجة بحث جوه السورة.
+                val hi = (i + 1) == jumpAyah || hitAyahs.contains(i)
+                ZadPageAyah(s.verses[i], i + 1, d, if (hi) p.primary else p.ink, tag = "ay_${i + 1}", onWord = { w -> word = w; wordAyah = i + 1 })
             }
             item(key = "nav") {
                 Row(
                     Modifier.fillMaxWidth().padding(vertical = dpx(ZadIdentity.space(3))),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    ZadFilledButton({ n-- }, enabled = n > 1, modifier = Modifier.testTag("prev")) { Text("‹ السورة السابقة") }
-                    ZadFilledButton({ n++ }, enabled = n < 114, modifier = Modifier.testTag("next")) { Text("السورة التالية ›") }
+                    ZadTextButton({ n-- }, enabled = n > 1, modifier = Modifier.testTag("prev")) { Text("‹ السورة السابقة") }
+                    ZadTextButton({ n++ }, enabled = n < 114, modifier = Modifier.testTag("next")) { Text("السورة التالية ›") }
                 }
+            }
+        }
+        // مشاركة الآية كصورة: شاشة كاملة فوق السورة — أوفلاين، بلا صلاحيات، وبلا شبكة.
+        val sa = shareAyah
+        if (sa != null) {
+            Box(Modifier.fillMaxSize().background(p.surface)) {
+                AyahShareScreen(surah = sa.first, ayah = sa.second, tag = "surah_share_sheet")
+                // مخرج واضح: `AyahShareScreen` ملهاش زرار إغلاق، ومن غير ده المستخدم بيتحبس جوّاها.
+                ZadTextButton({ shareAyah = null },
+                    Modifier.align(Alignment.TopEnd).padding(dpx(ZadIdentity.space(4)))
+                        .testTag("surah_share_close")) { Text("إغلاق") }
             }
         }
     }
@@ -152,9 +254,15 @@ fun SurahScreen() {
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         title = { Text("آية ${ar(m)} · ${Tafsir.title("jalalayn")}") },
         text = {
-            val body = tafsirBody
-            if (body.isNullOrBlank()) Text(Tafsir.NO_TAFSIR, Modifier.testTag("tafsir_none"))
-            else Text(body, Modifier.heightIn(max = dpx(DesignTokens.TAFSIR_TEXT_MAX_H_DP)).verticalScroll(rememberScrollState()).testTag("tafsir_text"))
+            Column {
+                val body = tafsirBody
+                if (body.isNullOrBlank()) Text(Tafsir.NO_TAFSIR, Modifier.testTag("tafsir_none"))
+                else Text(body, Modifier.heightIn(max = dpx(DesignTokens.TAFSIR_TEXT_MAX_H_DP)).verticalScroll(rememberScrollState()).testTag("tafsir_text"))
+                // مشاركة الآية **كصورة** (2026-12-12): من الآية اللي اتضغط عليها نفسها، مش من نص القسم.
+                // الرسم والتوليد في `AyahCardGenerator`، والشاشة في `AyahShareScreen`.
+                ZadTextButton({ shareAyah = n to m; menu = null },
+                    Modifier.testTag("ayah_share_image")) { Text("مشاركة الآية كصورة") }
+            }
         },
         confirmButton = {
             ZadTextButton({
@@ -168,13 +276,14 @@ fun SurahScreen() {
     if (w != null) WordMeaningDialog(
         word = w,
         onDismiss = { word = null },
+        surah = n,
+        ayah = wordAyah,
         extraLabel = if (wordAyah > 0) "حفظ علامة عند الآية " + ar(wordAyah) else null,
         onExtra = {
             if (wordAyah > 0) toast = Store.setResume(n, wordAyah) ?: "حُفظت العلامة عند الآية " + ar(wordAyah)
             word = null
         },
     )
-    @Suppress("UNUSED_VARIABLE") val r = resume
 }
 
 /**

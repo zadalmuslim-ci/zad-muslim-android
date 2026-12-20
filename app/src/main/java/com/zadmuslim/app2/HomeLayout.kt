@@ -4,7 +4,7 @@ package com.zadmuslim.app2
 /**
  * تخطيط محتوى الرئيسية — العشرة اللي الـ٣٧ سمة بتعلنها فعلًا.
  *
- * القياس (2026-12-11): `Themes37.all()` فيه ٣٧ سمة، كل واحدة بتعلن `layout`، والنصوص مختلفة ٢٧ نص.
+ * القياس (2026-12-11): `Themes41.all()` فيه ٣٧ سمة، كل واحدة بتعلن `layout`، والنصوص مختلفة ٢٧ نص.
  * أول جزء من كل نص (قبل « · ») بيرجع لعشرة تخطيطات محتوى:
  *   شبكة ٣×٢ · شبكة ٢×٣ بلاطات كبيرة · بنتو · عمود بطاقات عريضة · خط زمني رأسي للمواقيت ·
  *   بطل الصلاة + شريط أفقي · قائمة صفوف بأيقونة يسار · كاروسيل صفحات · دائرة مركزية + أيقونات حولها ·
@@ -22,12 +22,19 @@ package com.zadmuslim.app2
 /**
  * هندسة «الدائرة المركزية» في مكان واحد: [HomeScreen] بترسم بيها، و`HomeRingGeometryTest` بيقيسها على الـJVM.
  *
- * الإزاحة بوحدات `tile` (البلاطة مربعة). الشرط الحقيقي لعدم التراكب للمربعات هو
- * `|dx| < tile && |dy| < tile` **معًا** — مش الوتر بين المركزين: الوتر ممكن يبقى أكبر من tile
- * والمربعين لسه متراكبين على القُطر.
+ * الإزاحة بوحدات ضلع البلاطة. الشرط الحقيقي لعدم التراكب لمستطيلات `w×h` هو
+ * `|dx| < w && |dy| < h` **معًا** — مش الوتر بين المركزين: الوتر ممكن يبقى أكبر من الضلع
+ * والمستطيلين لسه متراكبين على القُطر.
  *
- * المقيس على الأرقام دي: ٢..٨ بلاطات على المحيط ⇒ صفر زوج متراكب، و**٩ بلاطات ⇒ ٦ أزواج متراكبة**
- * (أقرب زوج ٠-١: |dx|=٠٫٩٦٤ و|dy|=٠٫٣٥١). فالسقف الآمن ٨، و`HomeLayout.RADIAL` بيرسم ٧.
+ * **قيد العرض (2026-12-12، رندر على ٣٦٠dp):** البلاطة كانت مربعة بضلع = أقصى احتياج رأسي
+ * (١١٤dp عند fontScale ١)، ونصف القطر ١٫٥×الضلع = ١٧١dp ⇒ الحلقة ٤٥٦dp عرض والمساحة المتاحة
+ * ٣٢٨dp. يعني البلاطتين اليمين والشمال كانوا بيتقصّوا ٤٨dp لكل واحدة، وعناوينهم معاهم. القاعدة
+ * دلوقتي: العرض من `tileDp`، والارتفاع من النص، ونصف القطر [radiusFor] مقصوص على العرض المتاح.
+ *
+ * والعدد اللي بيقعد من غير تراكب عند أضيق شاشة (٣٢٠dp − ٣٢ بادينج = ٢٨٨dp ⇒ نصف قطر ٩٨dp) هو
+ * **٤ بلاطات**، والـ٤ مستطيلاتهم على المحاور: `|dx| = r` دايمًا، فما فيش تراكب مهما كبر ارتفاع
+ * البلاطة (fontScale ٢ كمان). `HomeLayout.RADIAL` بيرسم ٤ حوالين المركز — مقيس في
+ * `HomeRingGeometryTest`.
  */
 object HomeRing {
     /** نصف القطر = ١٫٥ × ضلع البلاطة — نفس معادلة المواضع الأصلية. */
@@ -35,16 +42,52 @@ object HomeRing {
     /** بلاطة المركز = ١٫١٥ × ضلع البلاطة. */
     const val CENTER_UNITS = 1.15f
 
-    /** ارتفاع الشريحة: ٢×نصف القطر + بلاطة المركز = ٤٫١٥×tile، والحلقة محتاجة ٢×(١٫٥+٠٫٥)=٤٫٠×tile. */
-    const val BAND_UNITS = RADIUS_UNITS * 2f + CENTER_UNITS
+    /**
+     * نصف القطر اللي بيترسم فعلًا: ١٫٥×ضلع البلاطة، **بس مقصوص بالعرض المتاح**.
+     *
+     * الحلقة لازم تقعد جوّه العرض: `2*(r + w/2) <= width` ⇒ `r <= width/2 - w/2`.
+     * أرضية العرض اللي بتخلي ٤ بلاطات من غير تراكب: `r >= w` ⇒ `width >= 3*w` ⇒ ٢٧٦dp بادينج
+     * داخله = شاشة ٣٠٨dp، وأصغر شاشة مدعومة ٣٢٠dp.
+     */
+    fun radiusFor(widthDp: Float, tileW: Float): Float =
+        minOf(RADIUS_UNITS * tileW, widthDp / 2f - tileW / 2f).coerceAtLeast(0f)
 
-    /** إزاحة البلاطة [i] من [n] على المحيط، بوحدات `tile`، من فوق (−٩٠°) وبالتساوي. */
-    fun offsets(n: Int): List<Pair<Float, Float>> {
+    /** إزاحة البلاطة [i] من [n] على المحيط، بوحدات [radiusUnits] (افتراضيًا ضلع البلاطة)، من فوق (−٩٠°) وبالتساوي. */
+    fun offsets(n: Int, radiusUnits: Float = RADIUS_UNITS): List<Pair<Float, Float>> {
         require(n > 0) { "n=$n" }
         return (0 until n).map { i ->
             val angle = (-90.0 + 360.0 * i / n) * Math.PI / 180.0
-            (Math.cos(angle) * RADIUS_UNITS).toFloat() to (Math.sin(angle) * RADIUS_UNITS).toFloat()
+            (Math.cos(angle) * radiusUnits).toFloat() to (Math.sin(angle) * radiusUnits).toFloat()
         }
+    }
+
+    /**
+     * عدد الشاشات في شريحة الدايرة عند عرض متاح [widthDp]: المركز + أقصى عدد بيقعد على المحيط.
+     *
+     * **دالة في العرض، مش رقم ثابت** (2026-12-12): الشاشة بتحسب ب[radiusFor] و[maxAround]، فالنتيجة
+     * ٤ حوالين المركز على ٣٢٠dp، و٦ على ٣٦٠dp وطالع. رقم ثابت واحد لمقاس متغيّر = عيب مستني.
+     */
+    fun pageSize(widthDp: Float, tileW: Float, tileH: Float): Int =
+        1 + maxAround(radiusFor(widthDp, tileW), tileW, tileH)
+
+    /**
+     * أقصى عدد بلاطات على المحيط من غير تراكب عند نصف القطر [radiusDp]، لمستطيلات [tileW]×[tileH].
+     * عدّاد واحد بيتقاس عليه عدد الشاشات في الشريحة — مش تقدير.
+     */
+    fun maxAround(radiusDp: Float, tileW: Float, tileH: Float): Int {
+        if (radiusDp <= 0f || tileW <= 0f || tileH <= 0f) return 0
+        var best = 0
+        for (n in 2..12) {
+            val p = offsets(n, radiusDp / tileW).map { it.first * tileW to it.second * tileW }
+            var clean = true
+            for (i in 0 until n) {
+                for (j in i + 1 until n) {
+                    if (Math.abs(p[i].first - p[j].first) < tileW && Math.abs(p[i].second - p[j].second) < tileH) clean = false
+                }
+            }
+            if (clean) best = n
+        }
+        return best
     }
 }
 
@@ -80,11 +123,23 @@ enum class HomeLayout(
     /** كاروسيل: صفحات أفقية، كل صفحة شبكة عمودين × ٣ صفوف. */
     CAROUSEL(2, 6, 132),
 
-    /** دائرة مركزية (بلاطة في النص) + ٧ بلاطات حولها. */
-    RADIAL(1, 8, 92),
+    /**
+     * دائرة مركزية (بلاطة في النص) + بلاطات حولها.
+     *
+     * [pageSize] هنا **حد آمن لما مفيش عرض مقيس** (٤ حوالين المركز = أضيق شاشة ٣٢٠dp). الشاشة بتحسب
+     * العدد الحقيقي من العرض المقيس بـ[HomeRing.pageSize]: ٤ على ٣٢٠dp، ٦ على ٣٦٠dp وطالع.
+     * السبع الثابت القديم كان بيخرج بره الشاشة على ٣٦٠dp (٤٥٦dp دايرة في ٣٢٨dp مساحة).
+     */
+    RADIAL(1, 5, 92),
 
     /** أقسام قابلة للطي: كل شريحة مجموعة بتتفتح وتتقفل. */
-    COLLAPSIBLE(1, 6, 88);
+    COLLAPSIBLE(1, 6, 88),
+
+    /**
+     * الرئيسية المعتمدة ٢٠٢٦-١٢-١٢: إطار زخرفي بنجمة ثمانية، كارتوش العنوان، مدالية الصلاة القادمة،
+     * العدّاد بشريط وماسة، صف المواقيت الستة، ٣ كروت، سطر متابعة القراءة، كارت الموقع والتاريخ.
+     */
+    ORNATE(1, 6, 96);
 
     /** بطل الصلاة في أول الشاشة؟ */
     val hero: Boolean get() = this == HERO_STRIP
@@ -100,6 +155,9 @@ enum class HomeLayout(
 
     /** أقسام بتتفتح وتتقفل؟ */
     val collapsible: Boolean get() = this == COLLAPSIBLE
+
+    /** التصميم الزخرفي المعتمد (مدالية + إطار)؟ */
+    val ornate: Boolean get() = this == ORNATE
 
     /** بطاقات عريضة بعرض الشاشة؟ */
     val wideCards: Boolean get() = this == WIDE_CARDS
@@ -124,6 +182,7 @@ enum class HomeLayout(
             val s = layout.trim()
             fun has(vararg keys: String): Boolean = keys.any { s.contains(it) }
             return when {
+                has("مدالية") -> ORNATE
                 has("دائرة مركزية") -> RADIAL
                 has("كاروسيل") -> CAROUSEL
                 has("خط زمني") -> TIMELINE
@@ -152,9 +211,9 @@ enum class HomeLayout(
  *  ٢. الترتيب محفوظ زي ما جه،
  *  ٣. كل صفحة غير الأخيرة بارتفاع [HomeLayout.pageSize] بالظبط.
  */
-fun homePages(defs: List<ScreenDef>, layout: HomeLayout): List<List<ScreenDef>> {
+fun homePages(defs: List<ScreenDef>, layout: HomeLayout, pageSize: Int = layout.pageSize): List<List<ScreenDef>> {
     if (defs.isEmpty()) return emptyList()
-    return defs.chunked(layout.pageSize.coerceAtLeast(1))
+    return defs.chunked(pageSize.coerceAtLeast(1))
 }
 
 /**

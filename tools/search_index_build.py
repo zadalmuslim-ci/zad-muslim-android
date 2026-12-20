@@ -11,8 +11,8 @@
   ٢. يقطّع كل كتاب أقسام: التراجم (`mizan` · `ojc` · `olr` · `z153`) بتتقطّع على علامة الترجمة `$ nnnn`،
      وباقي الكتب كل زوج `[عنوان، نص]` قسم.
   ٣. يكتب `docs.tsv`: `bookKey · bookName · ordinal · title · body`.
-  ٤. يبني الفهرس بـ`SearchIndex.build` من `tools/SearchIndexBuild.kt` (ZSI1). الافتراضي، والمشحون:
-     **النص الكامل + أول ٤٠ حرف من العنوان** (`--text both --title-cap 40`). العنوان لازم يتخزن لأن
+  ٤. يبني الفهرس بـ`SearchIndex.build` من `tools/SearchIndexBuild.kt` (ZSI1). اللي بيتشحن النهارده:
+     **العناوين بس، وأول ٤٠ حرف منها** (`--text title --title-cap 40` — ده الـdefault، وكل الـworkflows بتنادي من غير `--text` فبتاخده). و`--text both` — النص الكامل جوّه الفهرس — **مؤجل بقرار main في ١٤ ديسمبر ٢٠٢٦** لحد ما الحزمة تتفصل، لأن حجم الفهرس بيسابق سقف الـAPK (المقيس على الرن 49213798900: `--text title` = 13,996,134 بايت gzip). العنوان لازم يتخزن لأن
      `SearchEngine` بيبني عليه مكافأة الترتيب (`if (m.title.isEmpty()) continue`) — وبمن غير ما يتخزن
      كانت المكافأة بتتخطّى بصمت في كل بناء، والترتيب بيقع ٤-٧ مراتب في top-1 (مقيس).
   ٥. يضغطه `gzip -9n` ويكتب `oi_search.idx.gz`.
@@ -28,6 +28,7 @@
 المتطلبات: python3 · kotlinc على الـPATH (أو `--kotlinc` / `$KOTLINC`) · java.
 """
 import argparse
+from contextlib import nullcontext
 import glob
 import gzip
 import hashlib
@@ -46,6 +47,9 @@ H1 = re.compile(r'^\$\s*\d+\s*\[\s*\d+\s*\]\s*')
 H2 = re.compile(r'^-\s*\d+\s*-\s*')
 MARK = re.compile(r'\$\s*(?:BIO_MAN\$|\d+)\s*')
 TARAJIM = {'mizan', 'ojc', 'olr', 'z153'}
+
+def is_tarajim(key):
+    return key in TARAJIM or re.fullmatch(r'ojc[1-9][0-9]*', key) is not None
 
 
 def heading(t):
@@ -113,31 +117,76 @@ def parse_payload(path):
     return key, json.loads(body[start:i + 1])
 
 
-def build_corpus(assets, names_path, out_path, only=None):
+def build_corpus(assets, names_path, out_path, only=None, routes=None, pairs_path=None):
     names = book_names(names_path)
     files = sorted(f for f in glob.glob(os.path.join(assets, '*.lzma')) if '_idx' not in os.path.basename(f))
+    # 2026-12-12 (قرار main): ملف مسجّل في `tools/ORPHANS.tsv` بلا صف ظاهر بيتشحن ومش بيتفتح.
+    # لو دخل فهرس البحث، المستخدم بيلاقي نتيجة ويضغط عليها وما بتفتحش — أسوأ من إنها ما تظهرش.
+    # القاعدة: المشحون-غير-القابل-للفتح يخرج من البحث، مش يدخل خط أساس.
+    _orph = set()
+    _op = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "ORPHANS.tsv")
+    if os.path.isfile(_op):
+        for _ln in open(_op, encoding="utf-8"):
+            if not _ln.strip() or _ln.startswith("#"):
+                continue
+            _c = _ln.rstrip("\n").split("\t")
+            _k = _c[0].strip()
+            # بس اللي حالته `shipped-unreachable` — مش كل ORPHANS (فيه `superseded` و`alias`
+            # وملفات مش lzma، وكلهم مالهمش علاقة بقرار البحث ده).
+            _st = (_c[1].strip() if len(_c) > 1 else "")
+            if _k.endswith(".lzma") and _st == "shipped-unreachable":
+                _orph.add(_k)
+    if _orph:
+        _before = len(files)
+        files = [f for f in files if os.path.basename(f) not in _orph]
+        if _before != len(files):
+            print("ORPHANS excluded from the search index: %d file(s) -> %s"
+                  % (_before - len(files), sorted(os.path.basename(f) for f in glob.glob(os.path.join(assets, '*.lzma')) if os.path.basename(f) in _orph)))
+    if routes:
+        expected = {os.path.basename(v): k for k, v in routes.items()}
+        actual = {os.path.basename(f) for f in files}
+        missing = set(expected) - actual - _orph
+        if missing:
+            raise ValueError(f'Routing table has missing files: {sorted(missing)}')
+        files = [f for f in files if os.path.basename(f) in expected]
     n = 0
     chars = 0
     per = {}
     skipped = []
     cnt = {}
-    with open(out_path, 'w', encoding='utf-8') as out:
+    raw_bio = {}
+    pairs_io = open(pairs_path, 'w', encoding='utf-8') if pairs_path else nullcontext()
+    with open(out_path, 'w', encoding='utf-8') as out, pairs_io as source:
+
         for f in files:
             key, arr = parse_payload(f)
+            if routes and key is not None:
+                route = expected[os.path.basename(f)]
+                if route != key and not (key == 'ojc' and re.fullmatch(r'ojc[1-9][0-9]*', route)):
+                    raise ValueError(f'Route {route} disagrees with payload {key} in {f}')
+                key = route
             if only is not None and key is not None and key not in only and os.path.basename(f)[:-5] not in only:
                 skipped.append(os.path.basename(f) + ':not-in-keys')
                 continue
             if key is None:
+                if routes:
+                    raise ValueError(f'Text route contains no parseable payload: {f}')
                 skipped.append(os.path.basename(f))
                 continue
             bn = names.get(key, key)
             for pair in arr:
-                if not isinstance(pair, list) or len(pair) < 2:
+                if not isinstance(pair, list) or len(pair) < 2 or not all(isinstance(v, str) for v in pair[:2]):
+                    if routes:
+                        raise ValueError(f'Malformed text pair for {key} in {f}')
                     continue
                 t, x = pair[0], pair[1]
+                if source is not None:
+                    # Preserve tabs and line breaks losslessly across the JVM boundary.
+                    source.write(f'{key}\t{t.encode().hex()}\t{x.encode().hex()}\n')
                 h = heading(t) or heading(x)
                 body = cl(t + ' ' + x)
-                if key in TARAJIM:
+                # BIO contract: marked pairs emit only spans >=40; unmarked pairs emit one explicit RAW row.
+                if is_tarajim(key):
                     pos = [m.start() for m in MARK.finditer(body)]
                     if pos:
                         for i, p in enumerate(pos):
@@ -152,13 +201,14 @@ def build_corpus(assets, names_path, out_path, only=None):
                             chars += len(seg)
                             per[key] = per.get(key, 0) + 1
                         continue
+                    raw_bio[key] = raw_bio.get(key, 0) + 1
                 c = cnt.get(key, 0)
                 cnt[key] = c + 1
                 out.write('\t'.join([key, bn, str(c), cl(h if h else t), body]) + '\n')
                 n += 1
                 chars += len(body)
                 per[key] = per.get(key, 0) + 1
-    return dict(files=len(files), docs=n, chars=chars, per=per, skipped=skipped)
+    return dict(files=len(files), docs=n, chars=chars, per=per, skipped=skipped, raw_bio=raw_bio)
 
 
 # ---------- ٢ · البناء ----------
@@ -190,7 +240,7 @@ def compile_builder(tree, kotlinc, work):
 
 
 def run_builder(cp, docs, out, tmp, text='both', store_title=True, title_cap=40):
-    r = subprocess.run([os.environ.get('JAVA', 'java'), '-Xmx2g', '-Dfile.encoding=UTF-8', '-cp', cp,
+    r = subprocess.run([os.environ.get('JAVA', 'java'), os.environ.get('ZSI_BUILD_HEAP', '-Xmx2g'), '-Dfile.encoding=UTF-8', '-cp', cp,
                         'SearchIndexBuildKt', '--docs', docs, '--out', out, '--tmp', tmp, '--text', text,
                         '--store-title', 'true' if store_title else 'false', '--title-cap', str(title_cap)],
                        capture_output=True, text=True)
@@ -203,6 +253,14 @@ def gzip_index(raw, gz_path):
     with open(raw, 'rb') as fi, gzip.GzipFile(filename='', mode='wb', fileobj=open(gz_path, 'wb'),
                                               compresslevel=9, mtime=0) as fo:
         shutil.copyfileobj(fi, fo)
+
+
+def xz_index(raw, xz_path):
+    """2026-12-13 (قياس): نفس الفهرس بـxz بدل gzip — 6,726,783 → 4,961,312 بايت في الـAPK (−1,765,471).
+    القرار: الزيادة في أول فك ضغط +0.21 ث مرة واحدة بعد التثبيت. الـdecoder (org.tukaani:xz) مشحون أصلًا."""
+    with open(raw, 'rb') as fi, open(xz_path, 'wb') as fo:
+        fo.write(lzma.compress(fi.read(), format=lzma.FORMAT_XZ,
+                               preset=9 | lzma.PRESET_EXTREME))
 
 
 def md5(path):
@@ -219,7 +277,12 @@ def main():
     ap.add_argument('--assets', default=None, help='افتراضي: <tree>/app/src/main/assets/data/oi_lz')
     ap.add_argument('--names', default=None, help='افتراضي: <tree>/app/src/main/assets/oi_books.json')
     ap.add_argument('--work', default=None, help='افتراضي: <tree>/build/search_index')
+    # 2026-12-12 (وكيل البحث): صفوف جاهزة تتضاف لـdocs.tsv قبل البناء — الكتب الـ١٦ اللي
+    # محوّلها tools/extra_books_docs.py. مفيش فلاج = صفر تغيير في السلوك.
+    ap.add_argument('--extra-docs', action='append', default=[],
+                    help='ملفات صفوف تتضاف لـdocs.tsv قبل البناء (يتكرر)')
     ap.add_argument('--docs-only', action='store_true')
+    ap.add_argument('--verify-source', action='store_true', help='check JVM source projection and every ZSI1 row')
     ap.add_argument('--check', action='store_true', help='قارن بالبصمة المثبّتة في tools/oi_search.idx.md5')
     ap.add_argument('--text', default='title', choices=['title', 'body', 'both'])
     ap.add_argument('--title-cap', type=int, default=40, help='أول كام حرف من العنوان يتخزن في جدول المستندات (0 = كامل)')
@@ -242,15 +305,58 @@ def main():
     docs = os.path.join(work, 'docs.tsv')
 
     only = None
+    routes = {}
     if a.keys:
         only = {l.split('\t')[0].strip() for l in open(a.keys, encoding='utf-8')
                 if l.strip() and not l.startswith('#')}
-        print('KEYS filter=%d' % len(only))
-    st = build_corpus(assets, names, docs, only)
+        # عمود الكتاب الفاضي **مش** معناه «مش قابل للفتح»: التطبيق بيفتح المفتاح من ملفه ويعرضه
+        # باسم مؤقت «كتاب غير مسمّى · <المفتاح>» (ZsiBooks.entry → rawSections → unknownName)،
+        # والقاعدة الموثقة هناك: «نتيجة مجهولة المصدر أنفع من لا نتيجة».
+        # فالمعيار الحقيقي للفتح = الملف موجود. المفاتيح دي بتتطبع بالاسم العربي عشان تتحوّل
+        # لمدخل كتالوج، ومش بتوقف البناء؛ واللي بيوقف البناء = مسار ملفه مش موجود.
+        placeholder = []
+        for line in open(a.keys, encoding='utf-8'):
+            if not line.strip() or line.startswith('#'):
+                continue
+            fields = line.rstrip('\n').split('\t')
+            if len(fields) >= 4 and fields[3].startswith('data/oi_lz/'):
+                if len(fields) < 2 or not fields[1].strip():
+                    placeholder.append(fields[0])
+                if fields[0] in routes or fields[3] in routes.values():
+                    raise ValueError(f'Duplicate search route: {fields[0]} {fields[3]}')
+                routes[fields[0]] = fields[3]
+        print('KEYS filter=%d routes=%d placeholder=%d' % (len(only), len(routes), len(placeholder)))
+        if placeholder:
+            book_name = {}
+            try:
+                for b in json.load(open(names, encoding='utf-8'))['books']:
+                    if b.get('key'):
+                        book_name[b['key']] = b.get('name') or ''
+            except Exception:
+                pass
+            for k in placeholder:
+                base = k.rstrip('0123456789')
+                print('  PLACEHOLDER-KEY %s\t%s' % (k, book_name.get(k) or book_name.get(base) or '(مش في الكتالوج)'))
+        # مسار الملف في الجدول نسبي لجذر الأصول (`.../assets/vol`)، و`assets` هو مجلد `data/oi_lz` نفسه.
+        root = assets[:-len('/data/oi_lz')] if assets.endswith('/data/oi_lz') else os.path.dirname(assets)
+        missing = sorted(f for f in routes.values() if not os.path.exists(os.path.join(root, f)))
+        if missing:
+            for f in missing[:10]:
+                print('  MISSING-FILE %s' % f)
+            ap.error('مسارات بحث ملفها مش موجود (%d) — المستخدم بيشوف نتيجة وما بيقدرش يفتحها.' % len(missing))
+    pairs = os.path.join(work, 'raw_pairs.tsv') if a.verify_source else None
+    if a.verify_source and (a.docs_only or not routes or a.extra_docs or a.text != 'title' or a.no_store_title):
+        ap.error('--verify-source requires an LZMA routing table and the normal title-only index build')
+    st = build_corpus(assets, names, docs, only, routes, pairs)
+    print('RAW_BIO total=%d keys=%s' % (sum(st['raw_bio'].values()), st['raw_bio']))
     print('CORPUS files=%d docs=%d chars=%d bytes=%d md5=%s' % (st['files'], st['docs'], st['chars'],
                                                                os.path.getsize(docs), md5(docs)))
     print('CORPUS books=%d unparsed=%d' % (len(st['per']), len(st['skipped'])))
     print('CORPUS per_book=' + ' '.join('%s:%d' % (k, v) for k, v in sorted(st['per'].items(), key=lambda x: -x[1])))
+    for _p in a.extra_docs:
+        with open(docs, 'a', encoding='utf-8') as _out, open(_p, encoding='utf-8') as _src:
+            shutil.copyfileobj(_src, _out)
+        print('EXTRA_DOCS added=%s total=%d' % (_p, os.path.getsize(docs)))
     if a.docs_only:
         return 0
 
@@ -258,10 +364,27 @@ def main():
     cp = compile_builder(tree, kotlinc, work)
     raw = os.path.join(work, 'oi_search.idx')
     print(run_builder(cp, docs, raw, os.path.join(work, 'tmp'), a.text, not a.no_store_title, a.title_cap))
+    if pairs:
+        gate = [os.path.join(tree, 'tools', 'ZsiSourceParity.kt'),
+                os.path.join(tree, 'core/src/main/kotlin/zadcore/ZsiDocs.kt')]
+        classes = cp.split(os.pathsep)[0]
+        subprocess.run([kotlinc, '-cp', cp, '-d', classes, *gate], check=True)
+        subprocess.run([os.environ.get('JAVA', 'java'), '-Xmx480m', '-cp', cp, 'ZsiSourceParityKt',
+                        pairs, docs, raw, str(a.title_cap)], check=True)
+        os.unlink(pairs)  # Do not include an extracted text copy in build artifacts.
     gz = os.path.join(work, 'oi_search.idx.gz')
     gzip_index(raw, gz)
+    xz = os.path.join(work, 'oi_search.idx.xz')
+    xz_index(raw, xz)
+    # بصمة الأصل المشحون — بيقراها ZsiIndex وقت التشغيل عشان يعرف إن المفكوك في filesDir
+    # بتاع نسخة قديمة فيشيله ويفك من جديد. رقم من البناء، مش مكتوب بالإيد في الكود.
+    stamp = os.path.join(work, 'oi_search.stamp')
+    with open(stamp, 'w', encoding='utf-8') as f:
+        f.write(md5(gz) + '\n')
+    print('STAMP ' + md5(gz) + ' oi_search.stamp')
     print('INDEX raw=%d bytes raw_md5=%s' % (os.path.getsize(raw), md5(raw)))
     print('INDEX gz=%d bytes gz_md5=%s' % (os.path.getsize(gz), md5(gz)))
+    print('INDEX xz=%d bytes xz_md5=%s' % (os.path.getsize(xz), md5(xz)))
 
     pin_path = os.path.join(tree, 'tools/oi_search.idx.md5')
     if a.check:
@@ -276,7 +399,7 @@ def main():
                 if len(parts) == 2:
                     pin[parts[1]] = parts[0]
         bad = []
-        for name, path in (('oi_search.idx', raw), ('oi_search.idx.gz', gz), ('docs.tsv', docs)):
+        for name, path in (('oi_search.idx', raw), ('oi_search.idx.gz', gz), ('oi_search.idx.xz', xz), ('docs.tsv', docs)):
             want = pin.get(name)
             got = md5(path)
             print('CHECK %s want=%s got=%s %s' % (name, want, got, 'OK' if want == got else 'DRIFT'))

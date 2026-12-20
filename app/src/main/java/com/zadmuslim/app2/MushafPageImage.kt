@@ -69,7 +69,14 @@ interface MushafPageSource {
 @Composable
 fun <T : MushafPageSource> rememberMushafSource(open: suspend () -> T?): T? {
     val src by produceState<T?>(initialValue = null) { value = open() }
-    DisposableEffect(src) { onDispose { runCatching { src?.close() } } }
+    // 2026-12-14 (عيب مقيس: MushafSourceCloseTest.everyNewSourceGetsItsOwnClose — متوقع قفلة واحدة،
+    // اتنفذت ٣): `onDispose` كان بيقرا `src` وقت التنفيذ، وده بيكون **المصدر الجديد** مش اللي الـeffect
+    // اتعمل عشانه. فكل تغيير للمفتاح كان بيقفل المصدر اللي لسه فاتح، واللي خارج كان بيسيب قناته مفتوحة.
+    // الحل: الـeffect بياخد المفتاح في متغيّر محلي ويقفل هو هو.
+    DisposableEffect(src) {
+        val owned = src
+        onDispose { runCatching { owned?.close() } }
+    }
     return src
 }
 
@@ -325,11 +332,12 @@ fun MushafPageScreen(
             Modifier.align(Alignment.TopEnd).padding(dpx(ZadIdentity.space(2))),
             horizontalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(1))),
         ) {
-            ZadTextButton({ tone = MushafTone.next(tone); MushafViewPrefs.setTone(tone) }, Modifier.testTag("ms_tone")) {
+            // 2026-12-13: القيمة المعروضة بتيجي من اللي اتحفظ فعلًا — الضغطة الفاشلة ما بتغيّرش الشاشة.
+            ZadTextButton({ val n = MushafTone.next(tone); if (MushafViewPrefs.setTone(n)) tone = n }, Modifier.testTag("ms_tone")) {
                 Text("تباين: " + MushafTone.levelName(tone))
             }
-            ZadTextButton({ margin = MushafTone.prevMargin(margin); MushafViewPrefs.setMargin(margin) }, Modifier.testTag("ms_margin_dec")) { Text("−") }
-            ZadTextButton({ margin = MushafTone.nextMargin(margin); MushafViewPrefs.setMargin(margin) }, Modifier.testTag("ms_margin_inc")) { Text("+") }
+            ZadTextButton({ val n = MushafTone.prevMargin(margin); if (MushafViewPrefs.setMargin(n)) margin = n }, Modifier.testTag("ms_margin_dec")) { Text("−") }
+            ZadTextButton({ val n = MushafTone.nextMargin(margin); if (MushafViewPrefs.setMargin(n)) margin = n }, Modifier.testTag("ms_margin_inc")) { Text("+") }
         }
         if (!printed) chrome(page)
     }

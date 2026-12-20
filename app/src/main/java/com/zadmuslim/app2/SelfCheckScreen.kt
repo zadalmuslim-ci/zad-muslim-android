@@ -1,5 +1,7 @@
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import com.zadmuslim.app2.ui.Pad
 
 import android.content.Intent
@@ -15,9 +17,33 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.runtime.collectAsState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
+
+/** عدد دورات «الفحص الشامل» — رقم النداء، مش قياس: كل مكان بيبعت رقمه صريح.
+ * 2026-12-12: بقى `internal` لأن زرار «اختبار كامل» في الإعدادات (SettingsV2.kt) بينفّذ نفس
+ * الرقم ده بالظبط — رقم واحد في مكان واحد بدل رقمين بيتقادموا.
+ * 2026-12-13 (قرار main): ٣٠ ⇒ **١**. الـ٢٩ الزيادة بنفس المدخلات بالظبط ⇒ مخرجهم متطابق ⇒ تكرار بلا
+ * قيمة، وتكلفته مقيسة: كل دورة بتحسب ٦٠٤ صفحة (`for (p in 1..604)` في Guard.kt:695)، فالضغطة كانت
+ * ٣٠ × ٦٠٤ = **١٨٬١٢٠** حساب صفحة. بقت **٦٠٤**. */
+internal const val SELF_CHECK_CYCLES = 1
+
+/**
+ * حالة الفحص الحيّة: الدورة الحالية · اسم آخر فحص ونتيجته · عدّاد الفشل.
+ * بتتكتب من خيط الفحص على StateFlow (conflated) — مش mutableStateOf لكل فحص.
+ */
+private data class SelfCheckLive(
+    val cycle: Int = -1,
+    val total: Int = 0,
+    val last: String = "",
+    val lastOk: Boolean = false,
+    val failed: Int = 0,
+    val running: Boolean = false,
+)
 
 /**
  * Settings: one full check (30 cycles over six axes) and two ways to hand the report out.
@@ -31,6 +57,12 @@ fun SelfCheckScreen() {
     // Read the shared state, not a remembered copy: a check finished on another screen must show up here.
     var busy by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<String?>(null) }
+    // تقدّم حي: StateFlow (conflated) بدل mutableStateOf لكل فحص — ٣٠ إبطال على الـmain = شاشة مش بتسكن،
+    // وده كان عيب مقيس في بند الزرار. الكتابة من خيط الفحص، والقراءة هنا.
+    val live = remember { MutableStateFlow(SelfCheckLive()) }
+    val st by live.collectAsState()
+    // إيقاف حقيقي: بيتقرا من المحرك بين الدورات (hooks.stop)، والنتيجة بتفضل أرقام اللي عدّى.
+    val stop = remember { AtomicBoolean(false) }
 
     // always the newest finished check, whichever screen or thread produced it
     fun report(): String = StatusReport.fullReport(SelfCheck.last)
@@ -41,8 +73,14 @@ fun SelfCheckScreen() {
             DataStore.userLine()?.let { Text(it, Modifier.testTag("repair_line")) }
             // 2026-12-10: تقرير الإصلاح الذاتي — أرقام من الإقلاع ده (خطوات، إصلاحات، فشل، شاشات معزولة).
             SelfHeal.line()?.let { Text(it, Modifier.testTag("selfheal_line")) }
+            // 2026-12-12: الإنعاش التلقائي بعد وقوع — المستخدم يشوف إنه اشتغل ونتيجته، مش يعرف من السجل.
+            CrashRevive.lastLine()?.let { Text(it, Modifier.testTag("auto_revive_line")) }
             // 2026-12-10: المهام اللي بدأت ومخلصتش — من المسح عند الإقلاع، مش من تقدير.
             OpLedger.line()?.let { Text(it, Modifier.testTag("opleger_line")) }
+            // 2026-12-13: الكتابة اللي فشلت ما بتبقاش صامتة — عدّاد ظاهر هنا وفي التقرير المصدَّر.
+            WriteFaults.lineOrNull()?.let { Text(it, Modifier.testTag("write_faults_line")) }
+            // 2026-12-14: القراءة اللي فشلت ماتبقاش صامتة — عدّاد بالاسم ظاهر هنا وفي التقرير المصدّر.
+            ReadFail.lineOrNull()?.let { Text(it, Modifier.testTag("read_faults_line")) }
             DataStore.deferredLine()?.let { Text(it, Modifier.testTag("deferred_line")) }
             // Never a silent degrade: if the device key is unavailable the user is told here, in one line, with what it means.
             if (KeyHolder.readOnly) Text(KeyHolder.why, Modifier.testTag("keys_readonly"))
@@ -53,6 +91,8 @@ fun SelfCheckScreen() {
             if (r != null) {
                 Text("الدورات الناجحة: ${r.passedCycles} من ${r.cycles}", Modifier.testTag("sc_cycles"))
                 Text("الفحوص: ${r.contentChecks} • الفاشلة: ${r.contentFailed} • الزمن: ${r.ms} مللي ثانية", Modifier.testTag("sc_numbers"))
+                // الحزم بتتحقق في مكانها في الـAPK — السطر بيقولها بدل ما تتعدّ ضمن الملفات اللي على الجهاز.
+                if (r.packs > 0) Text("حزم بتتحقق في مكانها: ${r.packs} — من غير نسخ على الجهاز", Modifier.testTag("sc_packs"))
                 // The environment checks cannot pass on a debug JVM (no release signature, no sealed keys, no device
                 // speed). They are shown on their own line and never subtracted from the score the reader sees.
                 if (r.envChecks > 0) Text("فحوص بيئة غير مقيسة هنا: ${r.envChecks} (توقيع · صلاحيات · سرعة) — لا تُحسب في النتيجة", Modifier.testTag("sc_env"))
@@ -102,26 +142,98 @@ fun SelfCheckScreen() {
                 Spacer(Modifier.width(Pad.s8))
                 ZadOutlinedButton(onClick = { open.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }, Modifier.testTag("import_settings")) { Text("استيراد الإعدادات") }
             }
+            // قرار المالك 2026-12-12 (پاتش ١٨): الملف يفضل نص صريح، والمقابل إن المستخدم يعرف إن جوّه سجل عبادته.
+            Text(
+                "الملف فيه سجل عبادتك — خليه لنفسك",
+                Modifier.testTag("backup_plain_warning"),
+            )
+            // التقدّم الحي: رقم الدورة + اسم الفحص الجاري + عدّاد الفشل. «جارٍ الفحص…» لوحدها مش بتقول وصلت لايه.
+            if (st.cycle >= 0) {
+                Text(
+                    "الدورة " + ar(st.cycle + 1) + " / " + ar(st.total),
+                    Modifier.testTag("sc_progress"),
+                )
+                if (st.last.isNotBlank()) {
+                    Text(
+                        "آخر فحص: " + st.last + (if (st.lastOk) " — سليم" else " — فشل"),
+                        Modifier.testTag("sc_progress_check"),
+                    )
+                }
+                Text("فشل لحد الآن: " + ar(st.failed), Modifier.testTag("sc_progress_failed"))
+            }
+            // الحكم بأربعة أرقام، من آخر نتيجة، وقت العرض. بيتعرض لما يكون فيه دورة عدّت فعلًا،
+            // ومابيتعرضش والشغل شغّال (التقدّم فوق بيغطي الحالة دي).
+            val res = SelfCheck.last
+            if (res != null && res.done > 0 && !st.running) {
+                Text(SelfCheckVerdict.line(res), Modifier.testTag("sc_verdict"))
+            }
             note?.let { Text(it, Modifier.testTag("sc_note")) }
 
             Text(StatusReport.text(), Modifier.testTag("status_report"))
-            Text("سجل الأخطاء: ${synchronized(ErrLog.memory) { ErrLog.memory.size }} سطر", Modifier.testTag("sc_log"))
+            // 2026-12-14 (أمر المالك · المراجعة المستقلة): السجل كان بيتعرض كعدّاد بس، فكل تبرير
+            // «الخطأ مسجّل» كان صامت للمستخدم. من هنا: آخر ٥٠ سطر بنصهم (الوقت · الوسم · الرسالة).
+            val logAll = ErrLog.snapshot()
+            Text("سجل الأخطاء: ${logAll.size} سطر — آخر ${minOf(50, logAll.size)} تحت", Modifier.testTag("sc_log"))
+            val clip = LocalClipboardManager.current
+            val shown = logAll.takeLast(50)
+            if (shown.isNotEmpty()) {
+                ZadOutlinedButton(onClick = {
+                    clip.setText(AnnotatedString(shown.joinToString("\n")))
+                    note = "اتنسخ السجل — ابعته مع الشكوى"
+                }, Modifier.testTag("sc_log_copy")) { Text("انسخ السجل") }
+                shown.forEach { l -> Text(l, Modifier.testTag("sc_log_line")) }
+            }
             Perf.last.entries.toList().takeLast(3).forEach { Text("${it.key}: ${it.value} مللي ثانية") }
         }
         // الإجراء الأساسي على الحافة السفلية: متاح والإبهام تحت، والتقرير بيتسكرول فوقه (G94).
         ZadBottomAction {
+            if (busy) {
+                ZadOutlinedButton(onClick = {
+                    // الإيقاف = قف: المحرك بيسأل بين الدورات، والنتيجة بتطلع بأرقام اللي عدّى.
+                    stop.set(true)
+                    note = "بيوقف عند آخر دورة خلصت…"
+                }, Modifier.testTag("stop_check")) { Text("إيقاف") }
+                Spacer(Modifier.width(Pad.s8))
+            }
             ZadFilledButton(onClick = {
-                busy = true; note = null
+                busy = true; note = null; stop.set(false); live.value = SelfCheckLive(total = SELF_CHECK_CYCLES, running = true)
                 scope.launch {
                     withContext(Dispatchers.IO) {
-                        Guard.safe("selfcheck", null) { SelfCheck.run(30, ctx) }
+                        // 2026-12-13: الهدّاف بقى `Unit` — الدورة مش بترجع قيمة فشل تتوه، واللي كان
+                        // `null` كان بيترمي في السكوت (نتيجة `Guard.safe` مستهلكة على الورق وبلا معنى).
+                        Guard.safe("selfcheck", Unit) {
+                            // 2026-12-13 (قرار main): دورة واحدة، والرقم من الثابت نفسه — مفيش رقم مكتوب
+                            // بالإيد هنا تاني، فمافيش انزلاق بين اللي بيتقال واللي بيتنفّذ.
+                            SelfCheck.run(SELF_CHECK_CYCLES, ctx, SelfCheck.Hooks(
+                                onCycle = { c ->
+                                    live.value = live.value.copy(cycle = c, total = SELF_CHECK_CYCLES)
+                                },
+                                onCheck = { name, ok ->
+                                    val cur = live.value
+                                    live.value = cur.copy(
+                                        last = name,
+                                        lastOk = ok,
+                                        failed = cur.failed + (if (ok) 0 else 1),
+                                    )
+                                },
+                                stop = { stop.get() },
+                            ))
+                        }
                         // 2026-12-11 (V127): رقم المحتوى الحقيقي بيتحسب هنا وبس — المستخدم طالب فحص، والانتظار
                         // مفهوم. اتشال من الإقلاع: عدّه بالاسم كان بيرجع رقم أعلى من الحقيقة، وعدّه بالقراءة
                         // بيفكّ 2814 ملف في الخلفية عند كل فتح للتطبيق. النتيجة بتظهر في تقرير الحالة تحت.
                         Guard.safe("content-count", Unit) { ContentCount.refresh(ctx) }
                     }; busy = false
+                    live.value = live.value.copy(running = false)
+                    val r = SelfCheck.last
+                    if (r != null && r.cancelled) {
+                        note = "الفحص اتوقف عند الدورة " + ar(r.done) + " من " + ar(r.cycles) +
+                            " — الأرقام فوق نتيجة اللي عدّى"
+                    }
                 }
-            }, Modifier.testTag("run_check"), enabled = !busy) { Text(if (busy) "جارٍ الفحص…" else "ابدأ الفحص (٣٠ دورة)") }
+            }, Modifier.testTag("run_check"), enabled = !busy) {
+                Text(if (busy) "جارٍ الفحص…" else "ابدأ الفحص (" + ar(SELF_CHECK_CYCLES) + " دورة)")
+            }
         }
     }
 }

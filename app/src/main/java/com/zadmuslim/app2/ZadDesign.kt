@@ -86,7 +86,7 @@ fun <T> ZadScreenSwitch(target: T, modifier: Modifier = Modifier, content: @Comp
     Crossfade(
         targetState = target,
         modifier = modifier,
-        animationSpec = tween(ZadMotion.SWITCH_MS, easing = ZadMotion.EASING),
+        animationSpec = MotionSpec.motionSpec(MotionSpec.LocalReduceMotion.current, tween(ZadMotion.SWITCH_MS, easing = ZadMotion.EASING)),
     ) { t -> ZadRise(t) { content(t) } }
 }
 
@@ -94,7 +94,9 @@ fun <T> ZadScreenSwitch(target: T, modifier: Modifier = Modifier, content: @Comp
 @Composable
 private fun <T> ZadRise(key: T, content: @Composable () -> Unit) {
     val v = remember(key) { Animatable(0f) }
-    LaunchedEffect(key) { v.animateTo(1f, tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING)) }
+    // 2026-12-13: صعود الشاشة الجديدة بيحترم سياسة الحركة (snap بدل tween).
+    val reduce = MotionSpec.LocalReduceMotion.current
+    LaunchedEffect(key) { v.animateTo(1f, MotionSpec.motionSpec(reduce, tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING))) }
     val p = v.value
     Box(Modifier.fillMaxSize().graphicsLayer {
         val sc = ZadMotion.SCALE_FROM + (1f - ZadMotion.SCALE_FROM) * p
@@ -121,9 +123,11 @@ fun Modifier.zadTouchRipple(
 ): Modifier {
     val pressed by src.collectIsPressedAsState()
     val a = remember { Animatable(0f) }
+    // 2026-12-13: المويجة (ripple) حركة — بتتحول لـsnap لما النظام يطلب تقليل الحركة.
+    val reduce = MotionSpec.LocalReduceMotion.current
     LaunchedEffect(pressed) {
-        if (pressed) a.animateTo(1f, tween(durMs, easing = ZadMotion.EASING))
-        else a.animateTo(0f, tween(durMs * 2, easing = ZadMotion.EASING))
+        if (pressed) a.animateTo(1f, MotionSpec.motionSpec(reduce, tween(durMs, easing = ZadMotion.EASING)))
+        else a.animateTo(0f, MotionSpec.motionSpec(reduce, tween(durMs * 2, easing = ZadMotion.EASING)))
     }
     val p = a.value
     return drawBehind {
@@ -155,7 +159,7 @@ fun Modifier.zadClickable(
     val pressed by src.collectIsPressedAsState()
     val p by animateFloatAsState(
         if (pressed) 1f else 0f,
-        tween(ZadMotion.DUR_FAST_MS, easing = ZadMotion.EASING),
+        MotionSpec.motionSpec(MotionSpec.LocalReduceMotion.current, tween(ZadMotion.DUR_FAST_MS, easing = ZadMotion.EASING)),
         label = "zad-press"
     )
     return this
@@ -194,7 +198,7 @@ object ZadIcons {
         "ibnhibban", "ibnkhuzaymah", "adabmufrad", "riyad" -> R.drawable.hadith
         "tafsirJalalayn", "tafsirBaghawi", "tafsirSadi" -> R.drawable.tafsir
         "seerah", "sirpop139", "folkSira", "qisas" -> R.drawable.sira
-        "bidaya", "asd", "wiki118", "wd117" -> R.drawable.history
+        "asd", "wiki118", "wd117" -> R.drawable.history
         "fiqhTopics", "bz", "bzd", "bzj", "bzn" -> R.drawable.fiqh
         "healthy" -> R.drawable.tibb
         "wikt120" -> R.drawable.lugha
@@ -224,6 +228,12 @@ object ZadIcons {
         "emergency" -> R.drawable.ic_plus_96
         "emergencyCorner" -> R.drawable.ic_info_96
         "about" -> R.drawable.ic_info_96
+        // 2026-12-14 (gate_icons): «تراخيص المكتبات» كانت بترجع null من section() — الشاشة موجودة في Screens.kt وملهاش أيقونة.
+        "libLicenses" -> R.drawable.ic_lock_96
+        // 2026-12-13 (تدقيق AI · gate_icons): تلات شاشات كانت بترجع null من section() —
+        // «حديث اليوم» و«الراوي» (حديث) و«محاسبة النفس» (تزكية).
+        "dailyHadith", "narrator" -> R.drawable.hadith
+        "muhasaba" -> R.drawable.tazkiya
         "sunan" -> R.drawable.hadith
         "dalil" -> R.drawable.ic_book_96
         "library" -> R.drawable.ic_book_96
@@ -239,6 +249,69 @@ object ZadIcons {
         "themes22" -> R.drawable.ic_sun_96
         "khatma" -> R.drawable.quran
         "wird" -> R.drawable.ic_bookmark_96
+        // ٤٢ أيقونة كانت بترجع null فبتقع على أيقونة الكتاب العامة — اتولّدت من
+        // tools/make_section_icons.py بنفس نظام الـ١١ الموجودة (بلاطة متدرّجة + نقش أبيض).
+        "stories" -> R.drawable.sec_stories
+        "storyTimeline" -> R.drawable.sec_storytimeline
+        "topics" -> R.drawable.sec_topics
+        "surahmap" -> R.drawable.sec_surahmap
+        "places" -> R.drawable.sec_places
+        // 2026-12-13: شاشة «خريطة العالم» — أيقونة بوصلة موجودة في الشجرة (مفيش ملف جديد بيتشحن).
+        "worldmap" -> R.drawable.ic_compass_96
+        "placeDetail" -> R.drawable.sec_placedetail
+        "whereAmI" -> R.drawable.sec_whereami
+        "masjid" -> R.drawable.sec_masjid
+        // 2026-12-12 (بند mosques): الشاشة كانت بترجع null من `section()` فبتاخد أيقونة بديلة.
+        // «مساجد قريبة» ≠ «مسجدي والإقامة»: نفس العائلة المعنوية، شاشة تانية.
+        "mosques" -> R.drawable.sec_masjid
+        // 2026-12-12 (بند honor): اللوحة بتقرا من `DeedsStore` — نفس مصدر «خزنة الأعمال»،
+        // فنفس الأيقونة عن قصد: نفس المعنى، ومفيش ملف جديد بيتشحن.
+        "honor" -> R.drawable.sec_deeds
+        // 2026-12-12 (الستة بلا أيقونة): أربع شاشات مسجّلة `ScreenDef` وموجودة، وناقصها **الربط** بس.
+        // كل واحدة خدت أيقونة معناها من الموجود — صفر ملف جديد بيتشحن.
+        "challenge" -> R.drawable.ic_calendar_96      // تحدّي الشهر — مربوط بالشهر
+        "feelings" -> R.drawable.ic_heart_96          // «إنت حاسس بإيه؟»
+        "surahPages" -> R.drawable.quran              // صفحات السور — نفس عيلة القرآن
+        "topicPage" -> R.drawable.sec_topics          // صفحة السورة/الموضوع
+        // 2026-12-12 (باقي الباك-لوج المسجّل): تلات شاشات `ScreenDef` في `Screens.kt` ومسجّلة،
+        // وناقصها الربط. أيقونات من العائلة المعنوية الموجودة — صفر ملف جديد.
+        "hifzHide" -> R.drawable.sec_hifz            // مصحف يتكيّف مع حفظك — عيلة الحفظ
+        "pdfReader" -> R.drawable.ic_book_96         // قارئ PDF — كتاب
+        "placeItem" -> R.drawable.sec_placedetail    // المدينة المنورة — نفس عيلة تفاصيل المكان
+        "hajj" -> R.drawable.sec_hajj
+        "hifz" -> R.drawable.sec_hifz
+        "talqeen" -> R.drawable.sec_talqeen
+        "takhrij" -> R.drawable.sec_takhrij
+        "gharib" -> R.drawable.sec_gharib
+        "tafsirList" -> R.drawable.sec_tafsirlist
+        "tafsirCompare" -> R.drawable.sec_tafsircompare
+        "tafsirMokhtasar" -> R.drawable.sec_tafsirmokhtasar
+        "tafsirMuyassar" -> R.drawable.sec_tafsirmuyassar
+        "hadithBooks" -> R.drawable.sec_hadithbooks
+        "deeds" -> R.drawable.sec_deeds
+        "prayerWeek" -> R.drawable.sec_prayerweek
+        "clock" -> R.drawable.sec_clock
+        "clockdate" -> R.drawable.sec_clockdate
+        "numbersVault" -> R.drawable.sec_numbersvault
+        "ruler" -> R.drawable.sec_ruler
+        "bigclear" -> R.drawable.sec_bigclear
+        "blindReader" -> R.drawable.sec_blindreader
+        "recovery" -> R.drawable.sec_recovery
+        "repair" -> R.drawable.sec_repair
+        "autostart" -> R.drawable.sec_autostart
+        "situation" -> R.drawable.sec_situation
+        "skinPreviews" -> R.drawable.sec_skinpreviews
+        "shareApp" -> R.drawable.sec_shareapp
+        "guides" -> R.drawable.sec_guides
+        "unifiedSearch" -> R.drawable.sec_unifiedsearch
+        "rootSearch" -> R.drawable.sec_rootsearch
+        "answer" -> R.drawable.sec_answer
+        "askCalc" -> R.drawable.sec_askcalc
+        "ayahNow" -> R.drawable.sec_ayahnow
+        "ayahComplete" -> R.drawable.sec_ayahcomplete
+        "ayahframe" -> R.drawable.sec_ayahframe
+        "adhkarHisn" -> R.drawable.sec_adhkarhisn
+        "aboutApp" -> R.drawable.sec_aboutapp
         else -> null
     }
 
@@ -307,8 +380,7 @@ fun ZadIcon(id: String, title: String, tag: String, tint: Color, iconDp: Float, 
  * للعملية كلها ويقفل التطبيق. الحاجز هنا بيحط الشاشة الواحدة في السطر البديل ويسجّل الخطأ، والباقى بيفضل شغّال.
  */
 @Composable
-@Suppress("UNUSED_PARAMETER")
-private fun ZadScreenBody(id: String, content: @Composable () -> Unit) {
+private fun ZadScreenBody(content: @Composable () -> Unit) {
     // كومبوزر بيمنع try/catch حوالين نداء composable، فالحاجز مكانه قبل الرسم مش جوانه:
     // ScreenBarrier.open في MainActivity بيفحص الشاشة ولو رفضت ما بتترسمش أصلاً.
     content()
@@ -330,7 +402,7 @@ val ZAD_READER_IDS: Set<String> = setOf(
     "tafsirJalalayn", "tafsirBaghawi", "tafsirSadi", "hisn",
     "bukhari", "muslim", "tirmidhi", "abudawud", "nasai", "ibnmajah", "malik", "darimi",
     "ibnhibban", "ibnkhuzaymah", "adabmufrad", "riyad",
-    "wd117", "wiki118", "wikt120", "sirpop139", "qisas", "seerah", "bidaya",
+    "wd117", "wiki118", "wikt120", "sirpop139", "qisas", "seerah",
     "asd", "bz", "bzd", "bzj", "bzn", "ulum", "fiqhTopics", "library", "wisdom", "dalil"
 )
 
@@ -353,7 +425,7 @@ fun ZadScreenHost(id: String, modifier: Modifier = Modifier, content: @Composabl
         // (قارئ = بلا تمويه) وبيتمرر لكل مكوّن تحته عبر [LocalGlassLevel].
         androidx.compose.runtime.CompositionLocalProvider(LocalGlassLevel provides ZadChrome.levelFor(id)) {
             Box(Modifier.fillMaxSize().zadEnter(resetKey = id)) {
-                ZadScreenBody(id) { ZadGlassPage(id) { content() } }
+                ZadScreenBody { ZadGlassPage(id) { content() } }
             }
         }
     }

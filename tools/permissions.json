@@ -3,9 +3,11 @@
   "_rule": "قائمة واحدة للصلاحيات المعلنة. كل صلاحية في المانيفست لازم تكون هنا، وكل صلاحية هنا لازم تكون في المانيفست. العدد بيتحسب من القايمة، مش مكتوب بالإيد.",
   "permissions": {
     "android.permission.POST_NOTIFICATIONS": "معلنة في AppPermissions.kt",
+    "android.permission.ACCESS_NOTIFICATION_POLICY": "معلنة في AppPermissions.kt",
     "android.permission.USE_EXACT_ALARM": "معلنة في AppPermissions.kt",
     "android.permission.SCHEDULE_EXACT_ALARM": "معلنة في AppPermissions.kt",
     "android.permission.RECEIVE_BOOT_COMPLETED": "معلنة في AppPermissions.kt",
+    "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS": "معلنة في AppPermissions.kt",
     "android.permission.FOREGROUND_SERVICE": "معلنة في AppPermissions.kt",
     "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK": "معلنة في AppPermissions.kt"
   },

@@ -16,23 +16,26 @@ import org.junit.Test
 class SourceBookTest {
 
     private val titles = listOf(
-        "bidaya" to "البداية والنهاية",
+        // 2026-12-12: كان `"bidaya" to "البداية والنهاية"` — معرّف شاشة **مش مسجّلة** (Screens.kt:214-216)
+        // وعنوان كتاب في الكتالوج، مش عنوان شاشة. الاختبار كان بيعدّي على زوج مش موجود في التطبيق:
+        // `ZadIndex.titleRoutes()` بيرجّع عناوين الشاشات المسجّلة بس، فـroute("البداية والنهاية") = null
+        // والزر ما بيظهرش. الزوج الحقيقي هو اللي بيتقاس من هنا ورايح.
         "asd" to "أسد الغابة",
         "bukhari" to "صحيح البخاري",
         "sources" to "المراجع والمصادر",
     )
 
     @Test fun exactTitleMatches() {
-        assertEquals("bidaya", SourceBook.route("البداية والنهاية", titles))
+        assertEquals("bukhari", SourceBook.route("صحيح البخاري", titles))
     }
 
     @Test fun diacriticsAndHamzaDoNotBreakTheMatch() {
-        assertEquals("bidaya", SourceBook.route("البِدَايَة وَالنِّهَايَة", titles))
+        assertEquals("bukhari", SourceBook.route("صَحِيح البُخَارِي", titles))
         assertEquals("asd", SourceBook.route("اسد الغابه", titles))
     }
 
     @Test fun longerSourceContainingTheTitleMatches() {
-        assertEquals("bidaya", SourceBook.route("البداية والنهاية — ابن كثير، ج ١", titles))
+        assertEquals("bukhari", SourceBook.route("صحيح البخاري — ج ١", titles))
     }
 
     @Test fun shortSourceContainedInTheTitleMatches() {
@@ -49,12 +52,12 @@ class SourceBookTest {
         assertNull(SourceBook.route("", titles))
         assertNull(SourceBook.route("   ", titles))
         assertNull(SourceBook.route("ديو", titles))            // أقصر من ٤ حروف
-        assertNull(SourceBook.route("البداية والنهاية", emptyList()))
+        assertNull(SourceBook.route("صحيح البخاري", emptyList()))
     }
 
     @Test fun everyRouteIsARealScreenId() {
         val ids = titles.map { it.first }.toSet()
-        for (s in listOf("البداية والنهاية", "أسد الغابة", "صحيح البخاري", "المراجع والمصادر")) {
+        for (s in listOf("أسد الغابة", "صحيح البخاري", "المراجع والمصادر")) {
             // route() بترجّع String? — بنحوّلها لنص غير فاضي قبل `in` عشان مفيش smart-cast مطلوب.
             val r = SourceBook.route(s, titles) ?: ""
             assertNotEquals("مفيش مسار لـ" + s, "", r)

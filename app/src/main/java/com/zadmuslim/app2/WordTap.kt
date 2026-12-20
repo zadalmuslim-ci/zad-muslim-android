@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -106,11 +108,20 @@ fun WordTapText(
     textAlign: TextAlign,
     modifier: Modifier = Modifier,
     tag: String? = null,
+    /** الشكل المعروض لو مختلف عن [text] (سطر متظلَّل). المواضع بتتحسب على [text] في الحالتين. */
+    annotated: androidx.compose.ui.text.AnnotatedString? = null,
     onWord: (String) -> Unit,
+    /**
+     * ضغط طويل: بيوصّل **إزاحة** الحرف اللي تحت الإصبع.
+     *
+     * اختياري عن قصد: الكول سايتس الموجودة (قارئ المصحف مثلًا) ما بتتغيّرش. الإزاحة هي اللي بتسمح
+     * للقارئ يحسب **الجملة** اللي فيها الحرف، مش الكلمة بس.
+     */
+    onLongPressOffset: ((Int) -> Unit)? = null,
 ) {
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     Text(
-        text = text,
+        text = annotated ?: androidx.compose.ui.text.AnnotatedString(text),
         color = color,
         fontFamily = fontFamily,
         fontSize = fontSize,
@@ -119,14 +130,30 @@ fun WordTapText(
         onTextLayout = { layout = it },
         modifier = modifier
             .then(if (tag == null) Modifier else Modifier.testTag(tag))
-            .pointerInput(text) {
-                detectTapGestures { pos ->
+            .pointerInput(text, onLongPressOffset) {
+                detectTapGestures(
+                    onLongPress = if (onLongPressOffset == null) null else { pos ->
+                        val l = layout
+                        if (l != null) {
+                            val off = try {
+                                l.getOffsetForPosition(pos)
+                            } catch (e: Throwable) {
+                                ErrLog.log("TAP", "long-press offset failed: " + e.javaClass.simpleName)
+                                // 2026-12-14: ضغطة طويلة مش قادرة تتحوّل لموضع = الضغطة بتضيع بلا أثر.
+                                Faults.bad("tap.long", "الضغطة ماوصلتش — دوس تاني", e)
+                                -1
+                            }
+                            if (off >= 0) onLongPressOffset(off)
+                        }
+                    },
+                ) { pos ->
                     val l = layout ?: return@detectTapGestures
                     val off = try {
                         l.getOffsetForPosition(pos)
                     } catch (e: Throwable) {
                         // ضغطة مش قادرة تتحوّل لكلمة = الضغطة بتضيع بلا أثر. السبب بيتسجّل بدل ما تختفي.
                         ErrLog.log("TAP", "getOffsetForPosition failed: " + e.javaClass.simpleName)
+                        Faults.bad("tap.word", "الضغطة ماوصلتش — دوس تاني", e)
                         return@detectTapGestures
                     }
                     val w = AyahWords.at(text, off) ?: return@detectTapGestures

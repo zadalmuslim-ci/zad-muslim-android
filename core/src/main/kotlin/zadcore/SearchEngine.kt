@@ -57,6 +57,9 @@ object BookSearch {
 
     /** مضاعف درجة القسم اللي كتابه مذكور في السؤال — 1.0 = مطفّي. */
     var BOOK_NAME_BOOST: Double = 1.5
+
+    const val THIN_CHARS = 40
+    var THIN_PENALTY: Double = 0.2
     const val K1 = 1.2
     const val B = 0.75
 
@@ -83,6 +86,13 @@ object BookSearch {
         "لاحظ", "تقريبا", "طيب", "تمام", "اه", "ايوه", "لا", "مش", "هو", "هي"
     )
 
+    private val SYN: Map<String, List<String>> = mapOf(
+        "الفطور" to listOf("الفطر", "الافطار"),
+        "فطور" to listOf("فطر", "افطار"),
+        "الصيام" to listOf("الصوم"),
+        "صيام" to listOf("صوم")
+    )
+
     /** كلمات سؤال المستخدم بعد التطبيع، بلا وظائف وبلا تكرار. */
     /** سوابق ولواحق مصرية شائعة — بتتجرّد من الكلمة لو الشكل المجرّد موجود في الفهرس. */
     private val AFFIX_PREFIX = arrayOf("وال", "بال", "كال", "فال", "لل", "و", "ف", "ب", "ل")
@@ -96,6 +106,28 @@ object BookSearch {
      * الكلمة لأصلها الموجود في النص بدل ما السؤال يقع على كلمة مش مفهرسة.
      * مش بيتضاف شكل إلا لو موجود فعلًا في الفهرس (`docFreq > 0`) وطوله ٣ حروف على الأقل.
      */
+    private val STEM_PREFIX = arrayOf("وال", "بال", "كال", "فال", "ال", "لل", "و", "ف", "ب", "ل", "ي", "ت", "ن", "م", "ات")
+    private val STEM_SUFFIX = arrayOf("ات", "ين", "ون", "ان", "ها", "هم", "كم", "نا", "ة", "ه", "ي")
+
+    fun stemForms(word: String): List<String> {
+        val out = ArrayList<String>(6)
+        fun add(w: String) { if (w.length >= 3 && w !in out) out.add(w) }
+        add(word)
+        var s = word
+        for (p in STEM_PREFIX) if (s.length > p.length + 2 && s.startsWith(p)) { s = s.substring(p.length); add(s); break }
+        var t = s
+        for (x in STEM_SUFFIX) if (t.length > x.length + 2 && t.endsWith(x)) { t = t.substring(0, t.length - x.length); add(t); break }
+        for (r in listOf(s, t)) {
+            if (r.length != 3) continue
+            val a = r[0]; val b = r[1]; val c = r[2]
+            add("$a" + "ا" + "$b$c")
+            add("$a" + "وا" + "$b$c")
+            add("ا" + "$a$b" + "ا" + "$c")
+            add("م" + "$a$b" + "و" + "$c")
+        }
+        return out
+    }
+
     fun expandTerms(base: List<String>, index: SearchIndex): List<String> {
         if (base.isEmpty()) return base
         val out = ArrayList<String>(base.size + 4)
@@ -107,6 +139,8 @@ object BookSearch {
         for (t in base) {
             for (p in AFFIX_PREFIX) if (t.length > p.length + 2 && t.startsWith(p)) add(t.substring(p.length))
             for (x in AFFIX_SUFFIX) if (t.length > x.length + 2 && t.endsWith(x)) add(t.substring(0, t.length - x.length))
+            for (v in SYN[t] ?: emptyList<String>()) add(v)
+            for (v in stemForms(t)) add(v)
         }
         return out
     }
@@ -151,17 +185,49 @@ object BookSearch {
         w: TitleWeights = TitleWeights(),
         textOf: ((bookKey: String, ordinal: Int) -> String?)? = null
     ): List<SearchHit> {
+        val first = searchOnce(index, query, limit, maxCandidates, wantClarify, w, textOf)
+        if (first.isNotEmpty()) return first
+        // صفر نتيجة: كلمة واحدة مش في الفهرس بتقفل السؤال كله (فلتر التغطية بيطلب نص الكلمات،
+        // والكلمة الغريبة بتخلي كل قسم مطابِق أقل من النص). بنعيد بالكلمات الموجودة في الفهرس بس،
+        // ولو لسه صفر بنعيد بأندر كلمة واحدة.
+        val indexed = terms(query).filter { index.docFreq(it) > 0 }
+        if (indexed.isEmpty()) return first
+        val orHits = searchOnce(index, indexed.joinToString(" "), limit, maxCandidates, wantClarify, w, textOf)
+        if (orHits.isNotEmpty()) return orHits
+        val rarest = indexed.minByOrNull { index.docFreq(it) } ?: return first
+        return searchOnce(index, rarest, limit, maxCandidates, wantClarify, w, textOf)
+    }
+
+    /** المسار الأصلي بلا تراجع — سلوكه ما اتغيّرش حرف واحد. */
+    private fun searchOnce(
+        index: SearchIndex,
+        query: String,
+        limit: Int = 10,
+        maxCandidates: Int = 20_000,
+        wantClarify: Boolean = false,
+        w: TitleWeights = TitleWeights(),
+        textOf: ((bookKey: String, ordinal: Int) -> String?)? = null
+    ): List<SearchHit> {
         val base = terms(query)
         // التجريد بيتفعّل **بس** لو كل كلمات السؤال مش في الفهرس (استعلام هيرجع صفر أصلًا)،
         // فمستحيل يغيّر نتيجة استعلام كان شغال.
-        val ts = if (base.isNotEmpty() && base.none { index.docFreq(it) > 0 }) expandTerms(base, index) else base
+        val ts = if (base.isNotEmpty()) expandTerms(base, index) else base
         if (ts.isEmpty() || index.docCount == 0) return emptyList()
         val n = index.docCount
         val avg = if (index.avgDocChars > 0) index.avgDocChars else 1.0
 
+        val baseOf = IntArray(ts.size)
+        for (i in ts.indices) {
+            val t = ts[i]
+            var b = base.indexOf(t)
+            if (b < 0) for (j in base.indices) if (stemForms(base[j]).contains(t)) { b = j; break }
+            baseOf[i] = if (b >= 0) b else 0
+        }
+        val baseCount = base.size.coerceAtLeast(1)
         val score = HashMap<Int, Double>(1024)
         val matched = HashMap<Int, Int>(1024)
-        for (t in ts) {
+        val cover = HashMap<Int, Long>(1024)
+        for ((ti, t) in ts.withIndex()) {
             val post = index.postings(t) ?: continue
             val df = post.size / 2
             if (df == 0) continue
@@ -175,6 +241,7 @@ object BookSearch {
                 val s = idf * (tf * (K1 + 1.0)) / (if (denom == 0.0) 1.0 else denom)
                 score[doc] = (score[doc] ?: 0.0) + s
                 matched[doc] = (matched[doc] ?: 0) + 1
+                cover[doc] = (cover[doc] ?: 0L) or (1L shl baseOf[ti])
                 i += 2
                 if (score.size > maxCandidates * 4) break
             }
@@ -184,7 +251,10 @@ object BookSearch {
         // تغطية السؤال: قسم فيه كلمة واحدة من سؤال من ٣ كلمات ما يسبقش قسم فيه الكلمات كلها.
         // الدرجة بتتضرب في (المطابِق ÷ الكلمات)²، والأقسام اللي مطابِقة أقل من نصف الكلمات بتُستبعد
         // لما السؤال فيه كلمتين أو أكتر — ده اللي بيمنع كلمة شائعة زي «إلا» إنها تتصدّر لوحدها.
-        val need = if (ts.size >= 2) (ts.size + 1) / 2 else 1
+        // التغطية بتتحسب على الكلمات اللي في الفهرس بس
+        val tsIdx = if (ts.any { index.docFreq(it) == 0 }) ts.filter { index.docFreq(it) > 0 } else ts
+        val baseIdx = if (ts.size > base.size) base.count { index.docFreq(it) > 0 } else tsIdx.size
+        val need = if (baseIdx >= 2) (baseIdx + 1) / 2 else 1
         val phrase = ts.joinToString(" ")
         // سؤال فيه «بن/ابن» = سؤال عن شخص. الأقسام اللي عنوانها سند حديث (أخبرنا · حدثنا · عن · رواه)
         // مش ترجمة، فبتنزل تحت في الترتيب بدل ما تسبق ترجمة صاحب الاسم.
@@ -199,10 +269,11 @@ object BookSearch {
             return v
         }
         val cand = score.entries
-            .filter { (matched[it.key] ?: 0) >= need }
+            .filter { java.lang.Long.bitCount(cover[it.key] ?: 0L) >= need }
             .map { e ->
-                val cov = (matched[e.key] ?: 0).toDouble() / ts.size
-                java.util.AbstractMap.SimpleEntry(e.key, e.value * cov * cov)
+                val cov = java.lang.Long.bitCount(cover[e.key] ?: 0L).toDouble() / baseCount
+                val thin = if (index.docChars(e.key) < THIN_CHARS) THIN_PENALTY else 1.0
+                java.util.AbstractMap.SimpleEntry(e.key, e.value * cov * cov * thin)
             }
             .sortedByDescending { it.value }
             .take(maxOf(limit * 20, 200))
@@ -353,6 +424,7 @@ object BookSearch {
         var i = 0
         val n = text.length
         var best = -1
+        var starAt = -1
         while (i < n) {
             while (i < n && text[i].isWhitespace()) i++
             var j = i
@@ -362,13 +434,16 @@ object BookSearch {
                 val nw = SearchNorm.norm(w.replace('\u0670', 'ا'))
                 val isHit = nw.isNotEmpty() && set.contains(nw)
                 if (isHit && best < 0) best = toks.size
+                if (starAt < 0 && w.contains('*')) starAt = toks.size
                 toks.add(w)
                 hit.add(isHit)
             }
             i = j
         }
         if (toks.isEmpty()) return ""
-        val anchor = if (best < 0) 0 else best
+        var afterStar = -1
+        if (starAt >= 0) for (k in starAt + 1 until toks.size) if (hit[k]) { afterStar = k; break }
+        val anchor = if (afterStar >= 0) afterStar else if (best < 0) 0 else best
         val from = maxOf(0, anchor - words / 3)
         val to = minOf(toks.size, from + words)
         val sb = StringBuilder()

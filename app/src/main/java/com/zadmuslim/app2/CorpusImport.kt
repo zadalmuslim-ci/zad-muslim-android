@@ -56,8 +56,16 @@ object CorpusImport {
      */
     fun check(ctx: Context) {
         if (Packs.corpusReady) { Snapshot.withMutableSnapshot { needed = false }; return }
+        // المحتوى اللي في الشجرة كفاية: الحزمة تسريع اختياري (2026-12-13، أمر main).
+        val inTree = Guard.safe("corpus-content", 0) { contentVolumes(ctx) }
         val f = Packs.corpusFile(ctx)
         if (!f.isFile) {
+            if (inTree > 0) {
+                // الشاشة متظهرش، والسبب مكتوب في السجل — مش تخطٍّ صامت.
+                ErrLog.log("CORPUS", CorpusImportPolicy.treeContentLine(inTree))
+                Snapshot.withMutableSnapshot { needed = false; message = null }
+                return
+            }
             // A user who went on without the corpus is not asked again on the next start.
             Snapshot.withMutableSnapshot { needed = !skipped; if (!skipped) message = null }
             return
@@ -65,14 +73,25 @@ object CorpusImport {
         val why = Guard.safe<String?>("corpus-verdict", "corpus unreadable") { Packs.corpusVerdict(ctx, f) }
         val line = if (why == null) CorpusImportPolicy.openFailedLine() else CorpusImportPolicy.rejectionLine(why)
         ErrLog.log("CORPUS", "imported corpus present but not open: " + (why ?: "verdict ok, open failed"))
+        if (inTree > 0) {
+            // الباك مرفوض والشجرة فيها الكتب: التطبيق يفتح عادي، والسبب يتسجل ويظهر في شاشة الاستيراد
+            // لما المستخدم يفتحها من القائمة بنفسه — مش شاشة إجبارية قبل ما يقرأ حرف.
+            ErrLog.log("CORPUS", CorpusImportPolicy.treeContentLine(inTree) + " (the imported pack was refused)")
+            Snapshot.withMutableSnapshot { message = line; needed = false }
+            return
+        }
         Snapshot.withMutableSnapshot { message = line; needed = !skipped }
     }
+
+    /** Tests only: عدّاد مجلدات الشجرة، عشان التست ما يعتمدش على أصول Robolectric. */
+    internal var contentVolumes: (Context) -> Int = { Packs.contentVolumeCount(it) }
 
     /** Set when the user chose to go on without the corpus; the app then shows the count it can actually read. */
     var skipped by mutableStateOf(false)
 
     /** Tests only: the object keeps its state across tests in one JVM, so every test starts from a known screen state. */
     internal fun resetForTest() {
+        contentVolumes = { Packs.contentVolumeCount(it) }
         Snapshot.withMutableSnapshot { needed = false; busy = false; progress = 0f; message = null; skipped = false }
     }
 
@@ -158,7 +177,7 @@ object CorpusImport {
                 }
                 if (!stamped) {
                     tmp.delete()
-                    Snapshot.withMutableSnapshot { message = "تعذّر تسجيل ختم التحقق بعد النسخ (مساحة أو صلاحية)، فالملف ما اتحفظش. فضّى مساحة وجرّب تانى."; busy = false }
+                    Snapshot.withMutableSnapshot { message = "تعذّر تسجيل ختم التحقق بعد النسخ (مساحة أو صلاحية)، فالملف ما اتحفظش. فضّى مساحة وجرّب تاني."; busy = false }
                     return@safe
                 }
                 if (!tmp.renameTo(dst)) { tmp.copyTo(dst, overwrite = true); tmp.delete() }

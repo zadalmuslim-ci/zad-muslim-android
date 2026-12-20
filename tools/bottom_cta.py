@@ -36,7 +36,6 @@ REGISTRY = {
     "MainActivity.kt:LoadFailedScreen": ("exempt", "شاشة فشل تحميل: رسالة قصيرة والزر معاها في نص الشاشة"),
     "MainActivity.kt:ScreenQuarantined": ("exempt", "شاشة عزل: رسالة قصيرة وزر واحد معاها"),
     "MainActivity.kt:ContentNotReadyLine": ("exempt", "كارت تحذير في الرئيسية — الزر جوه الكارت"),
-    "QuranScreens.kt:SurahScreen": ("exempt", "تنقّل بين السور في آخر القائمة، بيتحرّك مع المحتوى"),
     "KhatmaScreen.kt:KhatmaScreen": ("exempt", "زر إنشاء الخطة بعد حقول النموذج، وزر التقدّم في عنصر قائمة"),
     "HifzReviewScreen.kt:HifzReviewScreen": ("exempt", "زر حفظ التقييم جوه عنصر المراجعة"),
     "SpecScreen.kt:SpecBlockView": ("exempt", "بلوك تشغيل جوه نموذج مواصفات"),

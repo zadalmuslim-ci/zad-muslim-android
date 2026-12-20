@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,7 +69,7 @@ fun SigBlockedScreen(onExit: () -> Unit) {
  * نفس نمط شاشة الحجب: معلومة واحدة واضحة، مفيش زرار تخطي.
  */
 @Composable
-fun SafeModeBar() {
+fun SafeModeBar(onRetry: (() -> Unit)? = null) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -81,7 +82,18 @@ fun SafeModeBar() {
             SafeMode.line(),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onErrorContainer,
-            modifier = Modifier.testTag("safemode_bar_text"),
+            modifier = Modifier.weight(1f).testTag("safemode_bar_text"),
         )
+        // 2026-12-12 (المحور ٣): مخرج صريح من وضع الأمان لما السبب حلقة إقلاعات.
+        // التلقائى شغال كمان (إقلاع كامل بيصفّر العدّاد)، والزرار للمستخدم اللى
+        // حاسس إن المشكلة راحت وعايز يجرّب على طول.
+        if (onRetry != null) {
+            TextButton(
+                onClick = onRetry,
+                modifier = Modifier
+                    .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                    .testTag("safemode_retry"),
+            ) { Text("حاول التشغيل الكامل") }
+        }
     }
 }

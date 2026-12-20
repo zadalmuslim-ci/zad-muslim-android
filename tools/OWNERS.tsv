@@ -6,6 +6,7 @@ pattern	owner	note
 RELEASES.md	main	سجل الحزم — كل وكيل بيضيف سطر حزمته في نفس الكوميت
 tools/OWNERS.tsv	main	الخريطة نفسها — تعديلها بإذن main
 tools/gates.py	main	ملف مشترك: تغييرات موصوفة، main هو اللي بيطبّق
+tools/gates.py:G97	main	نقل ملكية سطر G97 (2026-12-12): عدّادات التنقّل نداءات/ملفات/فاضي — مفيش سطر تاني في الملف اتمس
 tools/gate_clean.py	struct
 tools/gate_reach.py	struct
 tools/gate_owners.py	struct
@@ -60,3 +61,31 @@ tools/gate/gate_sources_pin.py	ci	بوابة تثبيت الأصول
 tools/gate_cities.py	ci	بوابة المدن
 corpus/archive/	content	أرشيف المصادر الخام — مرجع التنقية، مش بيتشحن في الـAPK
 testdata/	content	مراجع التستات (manifest الحزمة)
+.githooks/pre-commit	ci	هوك pre-commit — بيمنع كوميت بعلامات تعارض أو بملف صفر بايت
+CONTENT_NOTES.md	content	ملاحظات مصدر المحتوى — بتتكتب مع كل كتاب جديد، ومين صاحبه
+STATE.md	main	حالة مفتوحة — بنود مقيسة لسه مفتوحة، بتتحدث مع كل دورة
+PATCH_QUEUE.md	ci	سجل الپاتشات — كل پاتش ببصمته وملفاته وحالته ومين مالكه
+benchmark/	struct	موديول القياس Macrobenchmark — ملفات القياس على الجهاز
+app/src/benchmark/	struct	مانيفست <profileable> لنسخة القياس — مش بينزل للمستخدم
+# 2026-12-13 (G128، ٢٨ ملف بلا مالك): ماركرات التشغيل اللي بتتولّد بعد كل كوميت (`.aiprobe/` ·
+# `.content/` · `.shard/` · `.unit/` · `.ship-smoke/`) كانت بلا تعيين. المالك `ci` لأنها بتتولّد من
+# خط البناء مش من حد بيعدّلها بالإيد — والماركر اليدوي يبقى عيب، مش ملكية.
+.aiprobe/	ci	ماركر تشغيل مسبار الذكاء الاصطناعي — بيتولّد من CI
+.content/	ci	ماركر إعادة بناء المحتوى — بيتولّد من CI
+.shard/	ci	ماركر تقسيم تستات التطبيق — بيتولّد من CI
+.unit/	ci	ماركر عدّ التستات — بيتولّد من CI
+.ship-smoke/	ci	ماركر دخان الشيب — بيتولّد من CI
+.ship/	ci	ماركر التسليم (deliver/embed/release) — بيتولّد من CI
+.ship-import/	ci	ماركر استيراد الحزمة — بيتولّد من CI
+.smoke/	ci	ماركر الدخان — بيتولّد من CI
+themes/	ui	صور الثيمات (٤٢ صورة) — أصول واجهة، مش أصول محتوى
+corpus/	content	كوربس المصدر: oi_index.js (٦٠.٧ ميجا) وملفات البناء — مش بيتشحن في الـAPK
+arabic_bench.py	content	مقياس العربية على مستوى الجذر — بيقرا الكوربس، مش بيلمس التطبيق
+MEASUREMENTS.tsv	ci	سجل القياس الموثَّق — كل رقم بيتكتب هنا بمصدره
+MEASUREMENTS_GENERATED.tsv	ci	ناتج tools/measure.py — مولّد، مش بيتعدل بإيد
+.core-path/	ci	علامة تشغيل workflow core-path.yml (بيتفرّع على .core-path/**) — مش كود
+# 2026-12-14 (قرار main، G128): ٥ ملفات بلا مالك — ٢ كانوا على التكامل و٣ من دمج الكوربس.
+.pipeline_state/	ci	حالة خط الپاتشات — بتتولّد من الخط، زي .ship/ و.shard/
+spell_pairs.json	content	أزواج التهجئة — بيانات محتوى
+DEFECTS_CANONICAL.tsv	main	سجل العيوب الكانوني — بيمس كل المسارات
+VERIFIED_CLAIMS.tsv	main	سجل الادعاءات المتحققة — بيمس كل المسارات

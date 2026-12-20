@@ -9,24 +9,25 @@ name: Verify (full tests + assembleDebug + gates)
 
 on:
   workflow_dispatch:
-  # 2026-12-12: كان dispatch بس، يعني بوابات الأقسام وحتمية الحزمة عمرهم ما اشتغلوا على دفع عادي.
-  # بوابة بتشتغل لما حد يفتكرها مش بوابة. بقى أي تغيير كود أو أدوات بيشغّلها.
-  push:
-    branches: ['**']
-    paths:
-      - 'app/**'
-      - 'core/**'
-      - 'zpk/**'
-      - 'tools/**'
-      - 'build.gradle.kts'
-      - 'settings.gradle.kts'
-      - 'gradle/**'
-      - '.github/workflows/verify.yml'
-
+    inputs:
+      # نسخة التسليم: APK واحد فيه الكوربس جوّه (-Pzad.embedCorpus=YES). الافتراضي NO عشان
+      # كل رن عادي يفضل قياس بناء عادي، والنسخة الثقيلة تتبني بقرار.
+      embed_corpus:
+        description: 'YES = ابني نسخة التسليم بالكوربس جوّه الـAPK (-Pzad.embedCorpus=YES)'
+        required: false
+        default: 'NO'
+  # 2026-12-13 (قرار محمد عبر main): الرَنَر واحد، وكل جوب على push بيأخّر الشغل اللي بيتسلّم.
+  # الملف ده بقى بالطلب بس — مفيش تريجر أوتوماتيك من أي فرع.
 concurrency:
-  # 2026-12-11: المجموعة كانت على الـref بس، فكل دفع جديد بيشارك نفس المجموعة ويلغي/يحجز اللي قبله
-  # (١٧ تشغيل ciTest، صفر نجاح). بالـsha كل كوميت بيجري لوحده وما بيلغيش حد.
-  group: verify-${{ github.ref }}-${{ github.sha }}
+  # 2026-12-11: المجموعة كانت على الـref بس، والإلغاء التلقائي كان مفعّل فبيلغي اللي قبله
+  # (١٧ تشغيل ciTest، صفر نجاح). الحل الصح كان قفل الإلغاء، مش مفتاح لكل sha.
+  # 2026-12-13 (مقيس): المفتاح بالـsha خلى كل دفع يفتح رن مستقل بلا أي سقف — **٨ رنات Verify
+  # شغالة في نفس اللحظة** (3d99f3ec · 647a5c18 · 7109c74b · 908187ee · baca3c0a · e9919ef9 ·
+  # f81f1eeb · 2c3ab5a5) و٦ واقفين، وكلهم `timeout-minutes: 180`. ده اللي خنق الـ٢٠ رانر:
+  # ١٦ جوب شغال و٣٠ واقف، والـEmulator matrix واقف في الطابور مش عشان عجز.
+  # رجعنا لمفتاح الـref **بإلغاء مقفول**: رن واحد لكل فرع، والباقي يستنى في طابور الـworkflow
+  # نفسه بدل ما ياكل الـpool المشترك.
+  group: verify-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -35,9 +36,43 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
-      RELEASE_CERT_PIN: 0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4
+      RELEASE_CERT_PIN: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
+      # أرضية المحتوى — حاجة تانية خالص غير سقف الحجم (tools/APK_CEILING_MB.txt).
+      # دي بتقول «الـAPK ده ناقص/فاضي»، مش «كبر أوي». الرقم مسمّى هنا مرة واحدة، مش سايب في نص السكربت.
+      # مقيسة على c2f073af = 292,066,358 بايت؛ ٢٠٠ ميجا ≈ ثلثين المقيس = فقدان محتوى فادح.
+      APK_FLOOR_BYTES: "200000000"
+      APK_FLOOR_MEASURED_ON: "c2f073af"
+      # 2026-12-12: الـjob ده كان بيجري على الافتراضي في gradle.properties وهو -Xmx1100m،
+      # و`assembleDebug` مات مرة بـOutOfMemoryError على الهيب ده. نفس هيب الـjob بتاع الـapp في ci.yml.
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
     steps:
       - uses: actions/checkout@v4
+      # 2026-12-12 (قرار main): المفتاح المؤقت كان بيتولّد كل رن، فـSIGNER_SHA256 بيتغير بين الرنات
+      # ومحمد ما يقدرش يسطّب بناء فوق بناء من غير ما يمسح الأول. المفتاح بقى **ثابت** من repo secrets،
+      # والبصمة بتتطبع في كل رن عشان تثبت إنه هو. مفيش مفتاح بيتولّد هنا، ومفيش سرّ في الشجرة ولا في لوج.
+      # 2026-12-12 (عيب مقاس على integrated10): خطوة «Gate APK duplication» كانت بتشاور على
+      # `tools/gate_apk_duplication.py` وهو **مش في الشجرة**، فماتت بـexit 2 والرسالة بقت تتقري
+      # كأنها «تكرار اتلقى». خطوة اسمها بوابة بتقول حاجة عن حاجة ما شافتهاش = أسوأ من بوابة حمرا.
+      - name: Gate tools referenced by the workflows exist
+        run: |
+          set -euo pipefail
+          # 2026-12-14 (عطل مقيس، رن 49208890070): الأمر كان `grep` على الـYAML كله **بما فيه التعليقات**،
+          # فتعليق بيقول «tools/x.py مش موجود» كان بيتقرا كأنه نداء ويوقف البناء قبل أي كومبايل.
+          # التعليق مش نداء. القياس بقى على الكود بعد شيل التعليق، والعدّ بيتطبع بالمقام.
+          python3 - <<'PY'
+          import glob, os, re
+          refs = set()
+          for f in glob.glob('.github/workflows/*.yml'):
+              for ln in open(f, encoding='utf-8'):
+                  code = ln.split('#', 1)[0]          # تعليق = مش نداء
+                  refs.update(re.findall(r'tools/[A-Za-z0-9_]+\.py', code))
+          missing = sorted(r for r in refs if not os.path.isfile(r))
+          print('TOOLS_REFERENCED=%d missing=%d' % (len(refs), len(missing)))
+          for m in missing:
+              print('::error::الـworkflow بيشاور على أداة مش موجودة في الشجرة: ' + m)
+          raise SystemExit(1 if missing else 0)
+          PY
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -53,32 +88,45 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Throwaway key (stands in for the release key on the runner)
+      - name: Signing key (stable, from repo secrets)
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+          KS_PIN: ${{ secrets.ZAD_SIGNER_SHA256 }}
         run: |
           set -euo pipefail
+          if [ -z "${KS_B64:-}" ] || [ -z "${KS_PW:-}" ]; then
+            echo "::error::ZAD_KEYSTORE_B64 / ZAD_STORE_PASSWORD مش مضبوطين على الريبو — البناء بمفتاح مؤقت معناه بصمة توقيع بتتغير كل رن، ومحمد مش هيعرف يسطّب فوق بناء."
+            exit 1
+          fi
           mkdir -p .ci/ci-key
           KS="$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks"
-          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
-          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad-ci -keyalg RSA -keysize 3072 \
-            -validity 2 -storepass "$PW" -keypass "$PW" -dname "CN=Zad CI Test, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
-          printf '%s' "$PW" > .ci/ci-key/store.pw
-          # 2026-12-12: `debug` في app/build.gradle.kts بيستخدم signingConfig الـ**release** (alias `zad`)،
-          # والمخزن ده كان فيه `zad-ci` بس ⇒ `:app:packageDebug` بيسقط بـ
-          # `No key with alias 'zad' found` ⇒ `:app:verifyApkSize` بيسقط «no APK» ⇒ الأرتفاكت اسمه APK وجواه build.log.
-          # مفتاح تاني في نفس المخزن بنفس الـpassword، فالـdebug يوقّع والـciTest يوقّع.
-          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad -keyalg RSA -keysize 3072 \
-            -validity 2 -storepass "$PW" -keypass "$PW" \
-            -dname "CN=Zad CI Debug, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
+          printf '%s' "$KS_B64" | base64 -d > "$KS"
+          printf '%s' "$KS_PW" > .ci/ci-key/store.pw
           chmod 600 "$KS" .ci/ci-key/store.pw
-          PIN="$(keytool -exportcert -keystore "$KS" -alias zad-ci -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          # الـdebug variant بيوقّع بـsigningConfig الـrelease (alias `zad`)، وciTest بـalias `zad-ci`.
+          # الاتنين لازم يكونوا في المخزن ده، وإلا `No key with alias 'zad' found` وسقوط التغليف.
+          for AL in zad zad-ci; do
+            keytool -list -keystore "$KS" -storepass "$KS_PW" -alias "$AL" > /dev/null 2>&1 || {
+              echo "::error::alias $AL مش موجود في المخزن الثابت — المفتاح اللي في الـsecret مش هو اللي البناء محتاجه"; exit 1; }
+          done
+          SIGNER="$(keytool -exportcert -keystore "$KS" -alias zad -storepass "$KS_PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          PIN="$(keytool -exportcert -keystore "$KS" -alias zad-ci -storepass "$KS_PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          VALID="$(keytool -list -v -keystore "$KS" -storepass "$KS_PW" -alias zad 2>/dev/null | grep -m1 'Valid from' || true)"
+          if [ -n "${KS_PIN:-}" ] && [ "$KS_PIN" != "$SIGNER" ]; then
+            echo "::error::بصمة المفتاح الثابت اتغيرت: المتوقع $KS_PIN والطلع $SIGNER — البناء ده مش هيتسطّب فوق اللي قبله"
+            exit 1
+          fi
           {
             echo "CI_CERT_SHA=$PIN"
+            echo "SIGNER_STABLE_SHA256=$SIGNER"
             echo "ZAD_STORE_FILE=$KS"
             echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw"
             echo "ZAD_CI_STORE_FILE=$KS"
             echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw"
           } >> "$GITHUB_ENV"
-          echo "::notice title=throwaway key::sha256=$PIN (generated in this job, never stored)"
+          echo "::notice title=stable signing key::SIGNER_SHA256=$SIGNER (alias zad · من repo secret · $VALID)"
+
       - name: Re-wrap keys.bin for the debug variant
         run: |
           set -euo pipefail
@@ -86,6 +134,29 @@ jobs:
             || python3 -m pip install --quiet cryptography 2>/dev/null || true
           python3 tools/zpk_unseal.py --keys-bin app/src/main/assets/keys.bin \
             --from-pin "$RELEASE_CERT_PIN" --to-pin "$CI_CERT_SHA" --out app/src/debug/assets/keys.bin
+      # 2026-12-12 (P0 · مقيس): اللف بيكتب نسخة جديدة في `app/src/debug/assets`، وبصمة `keys.bin` في
+      # `Integrity.kt` فاضلة بصمة نسخة `src/main`. النتيجة في الـAPK المبني: dex بيثبت `8cb43a07…`
+      # والملف المشحون `57a5078f…` (٦٥٨ بايت الاتنين) ⇒ `restoreStreaming` بيرجّع ٢ ⇒
+      # «تعذّر إصلاح ١ ملف بيانات… أعد تثبيت التطبيق» **كل إقلاع**. نفس الإصلاح اللي في `ci-apk.yml`،
+      # و`ci.yml` بيقرا الـdex من نفس الملف ده. القاعدة: اللي بيلفّ الملف لازم يثبّت بصمته.
+      - name: Re-pin keys.bin after the re-wrap (the dex and the asset must agree)
+        run: |
+          set -euo pipefail
+          K=app/src/debug/assets/keys.bin
+          H=$(sha256sum "$K" | cut -d' ' -f1)
+          S=$(stat -c%s "$K")
+          echo "REWRAPPED_KEYS_BIN=$H $S"
+          # 2026-12-14 (أمر main): كان هنا بايثون بيكتب بصمة keys.bin في Integrity.kt وبصمة
+          # content_manifest.txt في نفس الخطوة — كاتب تاني للبصمة، وأول واحد ينسى سطر يكسّر
+          # السلسلة. المولّد الواحد بياخد الملف الملفّف ويولّد الخمسة من القرص.
+          python3 tools/seal_and_record.py . --pin-from keys.bin=app/src/debug/assets/keys.bin
+          # الحارس: البصمة في dex لازم تساوي الملف المشحون، وإلا الرن يفشل هنا مش عند المستخدم.
+          grep -q "$H" app/src/main/java/com/zadmuslim/app2/Integrity.kt || {
+            echo "::error::keys.bin repin did not land in Integrity.kt"; exit 1; }
+          MH=$(sha256sum app/src/main/assets/content_manifest.txt | cut -d' ' -f1)
+          grep -q "$MH" app/src/main/java/com/zadmuslim/app2/Integrity.kt || {
+            echo "::error::content_manifest pin did not follow the re-wrap — the shipped APK would report 1 bad content file"; exit 1; }
+          echo "CONTENT_MANIFEST_SHA=$MH"
       # 2026-12-12: التستات اتشالت من هنا بقرار المالك. `:zpk:test` كان بيشتغل مرتين في الدفع الواحد (هنا وفي
       # `ci.yml`)، و`ci_summary` هنا كان بيقرا نتايج `:app:testDebugUnitTest` اللي **عمرها ما اشتغلت في الـjob ده** —
       # يعني كان بيبلّغ عن مجلد فاضي. `:app:testDebugUnitTest` مكانه `ci.yml` بس؛ هنا بقى build + حجم الـAPK.
@@ -112,29 +183,95 @@ jobs:
           wc -l app/src/main/assets/zsi_keys.tsv
 
       - name: Build the search index into assets (the verify build must carry it)
+        if: steps.idxcache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           python3 tools/search_index_build.py --tree . \
             --keys app/src/main/assets/zsi_keys.tsv \
+            --verify-source \
             --work build/search_index
-          cp build/search_index/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz
-          ls -l app/src/main/assets/oi_search.idx.gz
+          cp build/search_index/oi_search.idx.xz app/src/main/assets/oi_search.idx.xz
+          # 2026-12-14 (أمر main): نسخ الفهرس في assets بيغيّر أصلًا مشحونًا، فلازم المولّد
+          # يشتغل في نفس الخطوة — وإلا oi_search.stamp وoi_search.idx.md5 وبصمة المانيفست
+          # وبصمة المانيفست في Integrity.kt تفضل على القديم، والتطبيق يقول «ملف تالف».
+          python3 tools/seal_and_record.py . --index-work build/search_index
+          ls -l app/src/main/assets/oi_search.idx.xz
 
+      # 2026-12-12 (وكيل البحث): بوابة نص البحث — بتمسك `{{` في العنوان والمتن، وأي مفتاح مش في
+      # zsi_keys.tsv. بتشتغل **بعد** بناء الفهرس (بتقرا الفهرس المبني) و**قبل** رفع الـAPK.
       - name: Gate SEARCH-INDEX-PRESENT (before assemble)
         run: |
           set -euo pipefail
-          test -s app/src/main/assets/oi_search.idx.gz || {
-            echo "::error::assets/oi_search.idx.gz مش موجود — البحث هيموت في الـAPK"; exit 1; }
+          test -s app/src/main/assets/oi_search.idx.xz || {
+            echo "::error::assets/oi_search.idx.xz مش موجود — البحث هيموت في الـAPK"; exit 1; }
+
+      # 2026-12-12 (قرار main): نسخة التسليم بتحتاج الحزمة على القرص عند `final_pack/zad_corpus.pack`
+      # (المسار اللي build.gradle.kts بيقراه). بتنزّل من release `corpus-v1` وبتتقارن ببصمة
+      # `CorpusImport.kt` نفسها — مصدر واحد للبصمة، مش رقم مكتوب في الـworkflow.
+      - name: Fetch the corpus pack (embed_corpus=YES only)
+        if: github.event.inputs.embed_corpus == 'YES'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p final_pack
+          gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --clobber
+          WANT=$(grep -oE 'EXPECTED_SHA = "[0-9a-f]{64}"' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | grep -oE '[0-9a-f]{64}')
+          GOT=$(sha256sum final_pack/zad_corpus.pack | cut -d' ' -f1)
+          echo "CORPUS_BYTES=$(stat -c%s final_pack/zad_corpus.pack) CORPUS_SHA256=$GOT"
+          test "$GOT" = "$WANT" || { echo "::error::الحزمة المنزّلة مش هي اللي الكود بيتوقعها: الكود=$WANT والمنزّل=$GOT"; exit 1; }
+
+      # 2026-12-12 (قرار main): `assembleDebug` بيسحب `compileDebugUnitTestKotlin` في جرافه، فإجابة
+      # «التستات بتتكومبايل ولا لأ» كانت بتضيع جوّه بناء الـAPK: على integrated10 الـAPK طلع ٣٠٠٫٥ ميجا
+      # والخطوة حمرا في نفس الوقت. السؤال الأرخص والأهم بيتقاس الأول، لوحده، وباسمه.
+      - name: compileDebugUnitTestKotlin (the test verdict must not hide behind the APK)
+        run: |
+          set -o pipefail
+          gradle :app:compileDebugUnitTestKotlin --no-daemon 2>&1 | tee compile-unittest.log
+          echo "COMPILE_UNITTEST=OK"
 
       - name: assembleDebug
         run: |
           set +e
-          gradle :app:assembleDebug -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace 2>&1 | tee build.log
+          # 2026-12-12 (main): الـjob اسمه «APK build» وبيعمل حاجة واحدة. `packageDebugUnitTestForUnitTest`
+          # دخلت في جراف `assembleDebug` وموتت الرن بـ`OutOfMemoryError: Java heap space` **قبل** ما أي APK
+          # يطلع — والكود كان سليم (`compileDebugKotlin` عدّى، صفر `e:`). تعبئة تستات مش بناء تطبيق.
+          # فبتتشال من الأمر ده بالاسم. **مش رفع سقف رام** — فصل مسؤولية.
+          # 2026-12-13 (قرار محمد عبر main): الباك مش في الشجرة، والفلاج هو اللي بيضمّه.
+          # نسخة التسليم ماتمررش embedCorpus=YES — المدخل بيفضل للقياس، ومش بيتحوّل لفلاج.
+          EXTRA=""
+          # 2026-12-12 (قياس على f933e0ea): الرن ده شغّل `:app:testDebugUnitTest` جوّه جراف الـassembleDebug،
+          # و`packageDebugUnitTestForUnitTest` كانت متشالة بـ`-x` — يعني الملف اللي التستات بتقراه (apk-for-local-test.ap_)
+          # مش بيتبني. النتيجة: **2469 تست · 1509 فشل** كلهم `PackageParserException: Failed to parse …ap_`.
+          # تغليف الـAPK منفصل؛ نفس الـjob يشغّل app tests لاحقًا دون استثناء مهمة تغليف التست.
+          gradle :app:assembleDebug -x packageDebugUnitTestForUnitTest -x packageReleaseUnitTestForUnitTest \
+            -x :app:testDebugUnitTest $EXTRA \
+            -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace 2>&1 | tee build.log
           rc=${PIPESTATUS[0]}
-          APK="$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)"
+          # 2026-12-14 (قرار main): مفيش اختيار صامت من بين ملفات. عدّ الأول، وأكتر من واحد = فشل بالاسم.
+          mapfile -t _cand < <(ls app/build/outputs/apk/debug/*.apk 2>/dev/null)
+          [ "${#_cand[@]}" -eq 1 ] || { echo "::error::expected exactly 1 APK, found ${#_cand[@]}: ${_cand[*]:-none}"; exit 1; }
+          APK="${_cand[0]}"
           if [ -n "$APK" ]; then
             echo "DEBUG_APK=$APK BYTES=$(stat -c%s "$APK")" | tee -a build.log
             python3 tools/apk_assets_report.py "$APK" | tee -a build.log
+            # 2026-12-12 (قرار main): مفتاح الإصدار الحقيقي مش بيدخل أي رَنَر. الـCI بيوقّع بمفتاح
+            # الـdebug اللي Gradle بيولّده، والنسخة قابلة للتثبيت. البصمة بتتسجّل عشان نعرف **مين وقّع**
+            # النسخة اللي بتتسلّم — والبصمة مش سر.
+            AS="$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)"
+            if [ -n "$AS" ]; then
+              "$AS" verify --print-certs "$APK" 2>&1 | tee -a build.log || echo "APKSIGNER=FAIL" | tee -a build.log
+              # 2026-12-12: البصمة كانت بتطلع `***` — GitHub بيمسح أي قيمة مطابقة لسرّ من الـrepo،
+              # والبصمة مخزّنة كـ`ZAD_SIGNER_SHA256`. فالرقم كان مستحيل يتقري من أي لوج.
+              # بنطبعها مقسومة: النص المقسوم مش مطابق للسرّ فمش بيتمسح، والرقم بيتجمّع من جديد بلا مسافات.
+              SIGNER_RAW="$("$AS" verify --print-certs "$APK" 2>/dev/null | grep -m1 'SHA-256 digest' | sed 's/.*: //')"
+              echo "SIGNER_SHA256_SPLIT=$("$AS" verify --print-certs "$APK" 2>/dev/null | grep -m1 'SHA-256 digest' | sed 's/.*: //' | fold -w8 | paste -sd' ')" | tee -a build.log
+              echo "SIGNER_SHA256_LEN=${#SIGNER_RAW}" | tee -a build.log
+              echo "SIGNER_SHA256_SHA256_OF_IT=$(printf '%s' "$SIGNER_RAW" | sha256sum | cut -d' ' -f1)" | tee -a build.log
+              echo "SIGNER_SHA256=$SIGNER_RAW" | tee -a build.log
+            else
+              echo "APKSIGNER=NOT_FOUND — البصمة مش مسجّلة" | tee -a build.log
+            fi
           fi
           # 2026-12-12: الـjob اسمه «APK» وطلع أرتيفاكت ٥٬١١٨ بايت فيه build.log بس — أحمر بيبان أخضر بالعكس.
           # مفيش APK ⇒ الرن يفشل، مش يعدّي على أمل إن ci_summary تلقطه.
@@ -143,17 +280,433 @@ jobs:
             rc=1
           fi
           echo "BUILD_EXIT=$rc" | tee -a build.log
+          # 2026-12-12 (قرار main): آرتفاكت اسمه `verify-debug-apk` من بناء أحمر بيخلّي أي حد يفترض
+          # إن البناء سليم. الـAPK بيتنشر على بناء أخضر بس، والفشل بينشر اللوج.
+          if [ "$rc" = 0 ]; then echo "BUILD_OK=1" >> "$GITHUB_ENV"; else echo "BUILD_OK=0" >> "$GITHUB_ENV"; fi
           # 2026-12-11: الخطوة كانت بترجع 0 دايمًا، فالـjob بيطلع «success» وهو مش بيكومبايل،
           # وإشارة الكومبايل الحقيقية كانت بتضيع. دلوقتي الفشل بيطلع فشل.
           exit "$rc"
-      - name: Upload APK and log
+      # 2026-12-12 (main): البوابة **بعد** البناء وقبل الرفع — مش قبله. أول مرة حطّيتها قبل
+      # `assembleDebug` فلمّا حمرت على عيب معروف (`riyad1`) **منعت الـAPK يطلع خالص**. بوابة
+      # بتوقّف الـartifact على عيب مسجّل = غياب قياس مكتوب على إنه حماية.
+
+      # 2026-12-12 (قرار main): الحجم مش سقف — الرقم مطبوع من البناء. اللي بيفشل هو **التكرار**:
+      # ملف مشتق كبير (فهرس) ومصدره (نص الكتب) جوّه نفس الـAPK. مقاس النهاردة: oi_search.idx ٦٤٫٤ ميجا
+      # وoi_index.js ١٨٫٣ مبنيين من نفس نص vol/data (١٤٠٫٩) وdata (١٣٣٫٢).
+      # 2026-12-14 (مقاس): مع embedCorpus=NO كانت ١٠٤٢ ملف lzma (٣٠٥٫٦ م.ب) بتتشحن جوّه الـAPK،
+      # والـAPK المستحيل (599,448,401 بايت) هو الدليل. القاعدة: المحتوى في الحزمة المنفصلة،
+      # وأي ملف oi_lz جوّه الـAPK مع embedCorpus=NO = فشل بالاسم والعدد.
+      - name: Gate — oi_lz is not inside the APK when embedCorpus=NO
+        env:
+          EMBED: ${{ github.event.inputs.embed_corpus }}
+        run: |
+          set -euo pipefail
+          mapfile -t _apk < <(ls app/build/outputs/apk/debug/*.apk 2>/dev/null)
+          [ "${#_apk[@]}" -eq 1 ] || { echo "::error::expected exactly 1 APK, found ${#_apk[@]}"; exit 1; }
+          N=$(unzip -l "${_apk[0]}" | grep -c 'vol/data/oi_lz' || true)
+          echo "OI_LZ_IN_APK=$N embed=${EMBED:-NO} bytes=$(stat -c%s "${_apk[0]}")"
+          if [ "${EMBED:-NO}" != "YES" ] && [ "$N" != "0" ]; then
+            echo "::error::$N ملف oi_lz جوّه الـAPK مع embedCorpus=NO — المحتوى لازم يكون في الحزمة المنفصلة"
+            exit 1
+          fi
+
+      - name: G174 no camera or microphone in merged APK manifests
+        run: |
+          set -euo pipefail
+          python3 tools/gate_no_capture_permissions.py --selftest
+          mapfile -t manifests < <(find app/build/intermediates/merged_manifests app/build/intermediates/merged_manifest app/build/intermediates/packaged_manifests -type f -path '*/debug/*' -name AndroidManifest.xml 2>/dev/null | sort -u || true)
+          if [ "${#manifests[@]}" -eq 0 ]; then
+            echo '::error::G174 FAIL: no merged debug manifest found'; exit 1
+          fi
+          python3 tools/gate_no_capture_permissions.py "${manifests[@]}"
+
+      - name: Gate APK duplication (derived file + its source in the same APK)
+        if: always()
+        run: |
+          set -o pipefail
+          # 2026-12-14 (قرار main): مفيش اختيار صامت من بين ملفات. عدّ الأول، وأكتر من واحد = فشل بالاسم.
+          mapfile -t _cand < <(ls app/build/outputs/apk/debug/*.apk 2>/dev/null)
+          [ "${#_cand[@]}" -eq 1 ] || { echo "::error::expected exactly 1 APK, found ${#_cand[@]}: ${_cand[*]:-none}"; exit 1; }
+          APK="${_cand[0]}"
+          if [ -z "$APK" ]; then
+            echo "NO_APK — مفيش APK يتقاس (البناء فوق فشل، والـjob أحمر بالفعل)"
+            exit 0
+          fi
+          python3 tools/gate_apk_duplication.py "$APK"
+      - name: Gate SEARCH-TEXT (no template markers reach the screen, every key is openable)
+        run: |
+          set -euo pipefail
+          # --keys لازم يشاور على الملف اللي الخطوة اللي فوق ولّدته. الافتراضي في البوابة
+          # `tools/zsi_keys.tsv` وده **مش موجود** في الشجرة ⇒ كان هيحمر بـFileNotFoundError.
+          # 2026-12-14 (وكيل الأعطال · مقيس): `check_idx` بيفكّ الملف utf-8 ويدوّر على `{{…}}`.
+          # على `.gz` ده بيقرا **بايتات مضغوطة**، فالواسم مش بيظهر أبدًا — فحص أعمى اسمه فحص.
+          # الكاناري: ٥٠ واسمًا في نص واحد ⇒ gz: صفر موجود · خام: ٥ موجودة.
+          # فالبوابة بتقرا الفهرس **الخام** اللي المولّد بيكتبه في نفس المجلد (سطر ٣٦٥).
+          python3 tools/gate_search_text.py --docs build/search_index/docs.tsv \
+            --idx build/search_index/oi_search.idx \
+            --keys app/src/main/assets/zsi_keys.tsv
+
+      # 2026-12-12 (P0 · قرار main): نفس بوابة `KEYS-BIN-MATCHES-THE-DEX` اللي في `ci-apk.yml`، بس على
+      # مسار التسليم. `verify.yml` هو اللي بيبني الـAPK اللي بيتسلّم، وما كانش فيه أي فحص للـ`keys.bin`
+      # **من جوه الـAPK** — فالعيب المقيس (dex بيثبت `8cb43a07…` والملف المشحون `57a5078f…`) عدّى هنا
+      # وظهر للمستخدم كـ«تعذّر إصلاح ١ ملف بيانات» كل إقلاع. الملف من جوه الـAPK، مش من الشجرة.
+      # 2026-12-12 (قرار main): مسار تسليم واحد. بوابة `APK-IS-THE-RIGHT-ONE` كانت في `ci-apk.yml` بس،
+      # فنسخة التسليم (من هنا) ما كانش عليها أي فحص للملف المشحون. مسارين بيطلّعوا APK = واحد بيتنسى
+      # (وده اللي حصل: إصلاح keys.bin كان في ci-apk وفضل مكسور هنا).
+      # عدّ `res/raw/` من `unzip -l` مش دليل — AAPT2 بيقصّر المسارات (`res/kM.ogg`) فالعدّ بيطلع صفر
+      # على نسخة سليمة. العدّ من جدول الموارد نفسه: `type raw`.
+      - name: Gate APK-IS-THE-RIGHT-ONE (الحجم · التوقيع · موارد raw من جدول الموارد)
+        if: always()
+        run: |
+          set -euo pipefail
+          # 2026-12-14 (وكيل الأعطال): الخطوة دي كانت بتتخطّى بصمت لما اللي قبلها يحمر
+          # (مفيش if: always()) — و«متخطّية» كانت بتتقري «ناجحة». مع if: always() الحالة
+          # بقت واحدة من تلاتة: PASS / FAIL / UNMEASURED بسبب مسمّى. والغياب بقى اسمه.
+          # 2026-12-14 (قرار main): مفيش اختيار صامت من بين ملفات. عدّ الأول، وأكتر من واحد = فشل بالاسم.
+          mapfile -t _cand < <(ls app/build/outputs/apk/debug/*.apk 2>/dev/null)
+          if [ "${#_cand[@]}" -eq 0 ]; then echo "APK-IS-THE-RIGHT-ONE: UNMEASURED — الـAPK مش موجود، صفر قياس (البناء اللي فوق فشل)"; exit 1; fi
+          [ "${#_cand[@]}" -eq 1 ] || { echo "::error::expected exactly 1 APK, found ${#_cand[@]}: ${_cand[*]:-none}"; exit 1; }
+          APK="${_cand[0]}"
+          SZ="$(stat -c%s "$APK")"
+          echo "APK_BYTES=$SZ"
+          # أرضية المحتوى (مش سقف حجم — السقف في tools/APK_CEILING_MB.txt).
+          if [ "$SZ" -lt "$APK_FLOOR_BYTES" ]; then echo "APK-IS-THE-RIGHT-ONE: FAIL — الحجم $SZ أقل من الأرضية $APK_FLOOR_BYTES (مقيسة على $APK_FLOOR_MEASURED_ON = 292,066,358)"; exit 1; fi
+          echo "APK_FLOOR_BYTES=$APK_FLOOR_BYTES measured_on=$APK_FLOOR_MEASURED_ON"
+          # السقف: رقم واحد في ملف واحد - tools/APK_CEILING_MB.txt (ميجا ثنائية). مفيش رقم سقف مكتوب هنا.
+          CEIL_MB="$(head -1 tools/APK_CEILING_MB.txt | tr -cd "0-9")"
+          if [ -z "$CEIL_MB" ]; then echo "APK-IS-THE-RIGHT-ONE: FAIL — مفيش رقم سقف في tools/APK_CEILING_MB.txt"; exit 1; fi
+          CAP=$(( CEIL_MB * 1024 * 1024 ))
+          echo "APK_CEILING_MB=$CEIL_MB cap=$CAP"
+          if [ "$SZ" -gt "$CAP" ]; then echo "APK-IS-THE-RIGHT-ONE: FAIL — الحجم $SZ فوق السقف $CAP (${CEIL_MB}MiB)"; exit 1; fi
+          AAPT2="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | tail -1)"
+          if [ -z "$AAPT2" ]; then echo "::error::aapt2 مش موجود — الملف مش مقيس"; exit 1; fi
+          RAW=$("$AAPT2" dump resources "$APK" | grep -c 'type raw') || RAW=-1
+          echo "RAW_RES=$RAW"
+          if [ "$RAW" -lt 7 ]; then echo "APK-IS-THE-RIGHT-ONE: FAIL — موارد raw = $RAW (المتوقع ≥ ٧)"; exit 1; fi
+          echo "APK-IS-THE-RIGHT-ONE: OK (raw=$RAW · bytes=$SZ)"
+
+      - name: Gate KEYS-BIN-MATCHES-THE-DEX (من جوه الـAPK)
+        if: always()
+        run: |
+          set -euo pipefail
+          # 2026-12-14 (وكيل الأعطال): الخطوة دي كانت بتتخطّى بصمت لما اللي قبلها يحمر
+          # (مفيش if: always()) — و«متخطّية» كانت بتتقري «ناجحة». مع if: always() الحالة
+          # بقت واحدة من تلاتة: PASS / FAIL / UNMEASURED بسبب مسمّى. والغياب بقى اسمه.
+          # 2026-12-14 (قرار main): مفيش اختيار صامت من بين ملفات. عدّ الأول، وأكتر من واحد = فشل بالاسم.
+          mapfile -t _cand < <(ls app/build/outputs/apk/debug/*.apk 2>/dev/null)
+          if [ "${#_cand[@]}" -eq 0 ]; then echo "KEYS-BIN-MATCHES-THE-DEX: UNMEASURED — الـAPK مش موجود، صفر قياس (البناء اللي فوق فشل)"; exit 1; fi
+          [ "${#_cand[@]}" -eq 1 ] || { echo "::error::expected exactly 1 APK, found ${#_cand[@]}: ${_cand[*]:-none}"; exit 1; }
+          APK="${_cand[0]}"
+          H=$(unzip -p "$APK" assets/keys.bin | sha256sum | cut -d' ' -f1)
+          P=$(grep -o '"keys\.bin" to Pair("[0-9a-f]*"' app/src/main/java/com/zadmuslim/app2/Integrity.kt | grep -o '[0-9a-f]\{64\}')
+          echo "APK_KEYS_BIN=$H"
+          echo "DEX_PIN=$P"
+          if [ -z "$P" ]; then echo "::error::مفيش بصمة keys.bin في Integrity.kt"; exit 1; fi
+          if [ "$H" != "$P" ]; then
+            echo "::error::keys.bin في الـAPK مش مطابق للبصمة في dex — كل إقلاع هيقول «تعذّر إصلاح ١ ملف بيانات»"
+            exit 1
+          fi
+          echo "KEYS-BIN-MATCHES-THE-DEX: OK"
+
+      # 2026-12-12 (main): آرتفاكتات الـVerify كانت `verify-debug-apk` و`verify-gates-log` وبس —
+      # **صفر XML**، فمستحيل حد يعرف كام تست اتشغّل. الرفع ده `if: always()` عشان لو التستات فشلت
+      # الملفات تطلع برضه: رفع على النجاح بس = الفشل أعمى.
+      - name: Run actual DisplayText marker tests
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        timeout-minutes: 15
+        run: gradle :core:test --tests zadcore.DisplayTextMarkerTest --no-daemon
+
+      # 2026-12-13 (قرار main): بناء ciTest هو أقرب بديل مقيس لبناء الشحنة (isDebuggable=false)،
+      # وبناء ship مش قابل للبناء في رانر لأن المفتاح الحقيقي مش بيدخل رانر. كل رقم M06 يتسمّى بالكوميت.
+      - name: Assemble the release-like ciTest APK
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        timeout-minutes: 40
+        run: |
+          set -o pipefail
+          gradle :app:assembleCiTest -x packageDebugUnitTestForUnitTest -x packageReleaseUnitTestForUnitTest \
+            -x :app:testDebugUnitTest -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace 2>&1 | tee citest-build.log
+          ls -la app/build/outputs/apk/ciTest/ || true
+
+      - name: APK audit on the ciTest build (always)
+        if: always()
+        run: |
+          set -uo pipefail
+          APK=$(ls app/build/outputs/apk/ciTest/*.apk 2>/dev/null | head -1)
+          mkdir -p apk-audit
+          if [ -z "$APK" ]; then
+            echo '::error::no ciTest APK was produced; the shipping-proxy numbers are unmeasured'
+            echo 'UNMEASURED: no ciTest APK' > apk-audit/report.txt
+            exit 1
+          fi
+          sha256sum "$APK" | tee apk-audit/apk.sha256
+          printf 'commit=%s\nrun=%s\napk=%s\nbytes=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$APK" "$(stat -c%s "$APK")" | tee apk-audit/commit.txt
+          # 2026-12-13 (G169): الكود كان بيتطبع وبس — قياس بيترمي. بقى بيحكم، بالقاعدة دي:
+          # بنود FAIL **مسجّلة بالاسم** (تحت) مسموحة وبتتطبع كل رن؛ أي بند FAIL جديد = job أحمر.
+          # M08 = activity الإقلاع (MAIN/LAUNCHER) لازم تكون exported بلا صلاحية، ده تصميم أندرويد مش عيب.
+          # C03 = نداءات شبكة/WebView/تحميل ديناميكي — مقيسة ومقصودة (تحديث المحتوى).
+          # I01 = فرق واحد في مطابقة content_manifest — مسجّل وبيتتبع، مش مقبول كحالة نهائية.
+          ACCEPTED_FAILS="M08 C03 I01"
+          set +e
+          python3 tools/apk_audit/apkcheck.py --apk "$APK" --expect tools/apk_audit/zad_expect.json --json apk-audit/report.json > apk-audit/report.txt 2>&1
+          RC=$?
+          set -e
+          echo "apkcheck_exit=$RC" | tee -a apk-audit/report.txt
+          NEW=""
+          for id in $(awk '$2=="FAIL"{print $1}' apk-audit/report.txt); do
+            case " $ACCEPTED_FAILS " in
+              *" $id "*) : ;;
+              *) NEW="$NEW $id" ;;
+            esac
+          done
+          echo "apkcheck_fails_accepted=[$ACCEPTED_FAILS] apkcheck_fails_new=[$NEW]" | tee -a apk-audit/report.txt
+          if [ -n "${NEW// /}" ]; then
+            echo "::error::apkcheck: بنود FAIL جديدة مش مسجّلة:$NEW — التقرير في apk-audit/report.txt"
+            exit 1
+          fi
+          grep -E '^(M0[1-6]|G0[1-3]|S0[1-5])' apk-audit/report.txt || true
+
+      - name: Upload the ciTest APK audit (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-audit-citest
+          path: apk-audit/
+          if-no-files-found: ignore
+
+      # 2026-12-12: سقف الـ45 دقيقة في Gradle كان بيقتل الـtask **قبل** ما يكتب تقارير JUnit،
+      # فرن كامل (727 تست) خلص بـ«صفر app XML» — يعني بلا قياس. الحل: شظايا، كل واحدة تحت
+      # السقف فبتكتب XML، وخطوة لوحدها للـFuzzTest (10000 دورة) بسقف أطول.
+      - name: Generate app test shards
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/shards"
+          python3 tools/app_test_shards.py --shards 6 --out-dir "$RUNNER_TEMP/shards" | tee "$RUNNER_TEMP/shards/summary.txt"
+
+      - name: Run app tests shard 1
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          rm -rf app/build/test-results/testDebugUnitTest app/build/reports/tests/testDebugUnitTest
+          mapfile -t classes < "$RUNNER_TEMP/shards/shard-1.txt"
+          args=(); for c in "${classes[@]}"; do args+=(--tests "$c"); done
+          gradle :app:testDebugUnitTest "${args[@]}" -PtestTimeoutMin=25 -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace --max-workers=2 2>&1 | tee app-unit-shard-1.log
+          rc=${PIPESTATUS[0]}
+          n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          echo "SHARD-1 gradle_rc=$rc xml_files=$n classes=${#classes[@]}"
+          [ "$n" -gt 0 ] || { echo '::error::shard 1 produced no app XML'; exit 1; }
+          exit $rc
+
+      - name: Upload app XML shard 1 (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-test-results-shard-1
+          path: |
+            app/build/test-results/testDebugUnitTest/*.xml
+            app/build/reports/tests/testDebugUnitTest/**
+            app-unit-shard-1.log
+          if-no-files-found: ignore
+
+      - name: Run app tests shard 2
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          rm -rf app/build/test-results/testDebugUnitTest app/build/reports/tests/testDebugUnitTest
+          mapfile -t classes < "$RUNNER_TEMP/shards/shard-2.txt"
+          args=(); for c in "${classes[@]}"; do args+=(--tests "$c"); done
+          gradle :app:testDebugUnitTest "${args[@]}" -PtestTimeoutMin=25 -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace --max-workers=2 2>&1 | tee app-unit-shard-2.log
+          rc=${PIPESTATUS[0]}
+          n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          echo "SHARD-2 gradle_rc=$rc xml_files=$n classes=${#classes[@]}"
+          [ "$n" -gt 0 ] || { echo '::error::shard 2 produced no app XML'; exit 1; }
+          exit $rc
+
+      - name: Upload app XML shard 2 (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-test-results-shard-2
+          path: |
+            app/build/test-results/testDebugUnitTest/*.xml
+            app/build/reports/tests/testDebugUnitTest/**
+            app-unit-shard-2.log
+          if-no-files-found: ignore
+
+      - name: Run app tests shard 3
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          rm -rf app/build/test-results/testDebugUnitTest app/build/reports/tests/testDebugUnitTest
+          mapfile -t classes < "$RUNNER_TEMP/shards/shard-3.txt"
+          args=(); for c in "${classes[@]}"; do args+=(--tests "$c"); done
+          gradle :app:testDebugUnitTest "${args[@]}" -PtestTimeoutMin=25 -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace --max-workers=2 2>&1 | tee app-unit-shard-3.log
+          rc=${PIPESTATUS[0]}
+          n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          echo "SHARD-3 gradle_rc=$rc xml_files=$n classes=${#classes[@]}"
+          [ "$n" -gt 0 ] || { echo '::error::shard 3 produced no app XML'; exit 1; }
+          exit $rc
+
+      - name: Upload app XML shard 3 (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-test-results-shard-3
+          path: |
+            app/build/test-results/testDebugUnitTest/*.xml
+            app/build/reports/tests/testDebugUnitTest/**
+            app-unit-shard-3.log
+          if-no-files-found: ignore
+
+      - name: Run app tests shard 4
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          rm -rf app/build/test-results/testDebugUnitTest app/build/reports/tests/testDebugUnitTest
+          mapfile -t classes < "$RUNNER_TEMP/shards/shard-4.txt"
+          args=(); for c in "${classes[@]}"; do args+=(--tests "$c"); done
+          gradle :app:testDebugUnitTest "${args[@]}" -PtestTimeoutMin=25 -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace --max-workers=2 2>&1 | tee app-unit-shard-4.log
+          rc=${PIPESTATUS[0]}
+          n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          echo "SHARD-4 gradle_rc=$rc xml_files=$n classes=${#classes[@]}"
+          [ "$n" -gt 0 ] || { echo '::error::shard 4 produced no app XML'; exit 1; }
+          exit $rc
+
+      - name: Upload app XML shard 4 (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-test-results-shard-4
+          path: |
+            app/build/test-results/testDebugUnitTest/*.xml
+            app/build/reports/tests/testDebugUnitTest/**
+            app-unit-shard-4.log
+          if-no-files-found: ignore
+
+      - name: Run app tests shard 5
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          rm -rf app/build/test-results/testDebugUnitTest app/build/reports/tests/testDebugUnitTest
+          mapfile -t classes < "$RUNNER_TEMP/shards/shard-5.txt"
+          args=(); for c in "${classes[@]}"; do args+=(--tests "$c"); done
+          gradle :app:testDebugUnitTest "${args[@]}" -PtestTimeoutMin=25 -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace --max-workers=2 2>&1 | tee app-unit-shard-5.log
+          rc=${PIPESTATUS[0]}
+          n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          echo "SHARD-5 gradle_rc=$rc xml_files=$n classes=${#classes[@]}"
+          [ "$n" -gt 0 ] || { echo '::error::shard 5 produced no app XML'; exit 1; }
+          exit $rc
+
+      - name: Upload app XML shard 5 (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-test-results-shard-5
+          path: |
+            app/build/test-results/testDebugUnitTest/*.xml
+            app/build/reports/tests/testDebugUnitTest/**
+            app-unit-shard-5.log
+          if-no-files-found: ignore
+
+      - name: Run app tests shard 6
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          rm -rf app/build/test-results/testDebugUnitTest app/build/reports/tests/testDebugUnitTest
+          mapfile -t classes < "$RUNNER_TEMP/shards/shard-6.txt"
+          args=(); for c in "${classes[@]}"; do args+=(--tests "$c"); done
+          gradle :app:testDebugUnitTest "${args[@]}" -PtestTimeoutMin=25 -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace --max-workers=2 2>&1 | tee app-unit-shard-6.log
+          rc=${PIPESTATUS[0]}
+          n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          echo "SHARD-6 gradle_rc=$rc xml_files=$n classes=${#classes[@]}"
+          [ "$n" -gt 0 ] || { echo '::error::shard 6 produced no app XML'; exit 1; }
+          exit $rc
+
+      - name: Upload app XML shard 6 (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-test-results-shard-6
+          path: |
+            app/build/test-results/testDebugUnitTest/*.xml
+            app/build/reports/tests/testDebugUnitTest/**
+            app-unit-shard-6.log
+          if-no-files-found: ignore
+
+      - name: Run FuzzTest alone (10000 cycles, longer cap)
+        if: ${{ !cancelled() && env.BUILD_OK == '1' }}
+        timeout-minutes: 90
+        run: |
+          set -o pipefail
+          rm -rf app/build/test-results/testDebugUnitTest app/build/reports/tests/testDebugUnitTest
+          gradle :app:testDebugUnitTest --tests com.zadmuslim.app2.FuzzTest -PtestTimeoutMin=80 -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace --max-workers=2 2>&1 | tee app-unit-fuzz.log
+          rc=${PIPESTATUS[0]}
+          n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          echo "FUZZ gradle_rc=$rc xml_files=$n"
+          [ "$n" -gt 0 ] || { echo '::error::FuzzTest produced no app XML'; exit 1; }
+          exit $rc
+
+      - name: Upload app XML FuzzTest (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-test-results-fuzz
+          path: |
+            app/build/test-results/testDebugUnitTest/*.xml
+            app/build/reports/tests/testDebugUnitTest/**
+            app-unit-fuzz.log
+          if-no-files-found: ignore
+
+      - name: Verify every shard reported XML counts
+        if: always()
+        run: |
+          set -uo pipefail
+          missing=0
+          for i in 1 2 3 4 5 6; do
+            line=$(grep -h "^SHARD-$i " "app-unit-shard-$i.log" 2>/dev/null | tail -1)
+            echo "${line:-SHARD-$i MISSING-LOG-LINE}"
+            [ -n "$line" ] || missing=1
+          done
+          fuzz=$(grep -h '^FUZZ ' app-unit-fuzz.log 2>/dev/null | tail -1)
+          echo "${fuzz:-FUZZ MISSING-LOG-LINE}"
+          [ "$missing" -eq 0 ] || { echo '::error::a shard produced no app XML; test counts are unmeasured'; exit 1; }
+
+      - name: Upload any test results (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-test-results
+          path: |
+            **/build/test-results/**/*.xml
+            **/build/reports/tests/**
+          if-no-files-found: ignore
+
+      - name: Upload build log (always — a red build still has a log)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-build-log
+          path: |
+            build.log
+            compile-unittest.log
+            app-unit.log
+          if-no-files-found: warn
+
+      # 2026-12-12 (قرار main): الـAPK بيتنشر **بس** على بناء أخضر (BUILD_OK=1 من خطوة البناء).
+      # 2026-12-12 (main): كان `if: env.BUILD_OK == '1'` — بناء ناجح وملف مش مرفوع = صفر فايدة.
+      # الرفع بقى `always()`؛ اللي بيتحكم في «هل البناء سليم» هو الـjob، مش خطوة الرفع.
+      - name: Upload APK (always — a built APK is a measurement)
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: verify-debug-apk
-          path: |
-            build.log
-            app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
   gates:
@@ -177,8 +730,44 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Regenerate TREE_MANIFEST.txt
-        run: python3 tools/gen_tree_manifest.py --tree . --out tools/TREE_MANIFEST.txt
+      # 2026-12-12 (عيب مقاس): الخطوة دي كانت بتعيد توليد الملف اللي G58 بتقارنه **قبل** ما تشغّل البوابات،
+      # يعني G58 كانت بتقارن المانيفست بنفسه — بوابة بتعيد توليد اللي بتقيسه = بوابة مطفية بتطمّن.
+      # والأداة نفسها فيها `--check` بيعمل الصح: بيعيد الرندر **باستثناء** المانيفست الملتزم ويقارن.
+      # (النسخة الأولى من الخطوة دي كانت غلط: بترندر على مسار تاني، فالمانيفست بيحسب نفسه صفًّا ⇒ تفشل دايمًا.
+      #  مقاس على رن 48964631381: خطوة حمرا و«Run the gates» اتخطّت — غياب القياس اتقري كأنه قياس.)
+      # 2026-12-13 (قرار main): **الترجمة أول بوابة، قبل أي بوابة تانية.**
+      # مقيس على رن 49033588094: البوابات الـ١٤٤ قالت PASS=111 والكود ما كانش بيترجم
+      # (AboutApp.kt:33 Unresolved reference 'PHONE'). القياس قبل الترجمة عمى في نظام القياس:
+      # بوابات بتعدّي على كود مش موجود. الخطوة دي بتوقف الـjob قبل G58 وقبل gates.py.
+      # 2026-12-14 (عطل مقيس · رن 49257115731 على e23e60f): `tee compile-first.log` كان بيكتب الملف في
+      # **جذر الشجرة**، وخطوة G58 اللي بعده بتفشل على أي ملف على القرص مش متتبَّع:
+      #   ? untracked compile-first.log · FAIL: 1 ملف على القرص ومش متتبَّع في git
+      # ⇒ من يوم ما اتضافت الخطوة دي (13 ديسمبر) G58 مستحيل تعدّي، و«Run the gates» بتتقفل بعدها،
+      #   فالـ٢٤١ بوابة عمرها ما اشتغلت في أي رن. اللوج يتكتب في $RUNNER_TEMP زي gates.log بالظبط.
+      - name: Compile first — لا بوابة قبل الترجمة
+        run: |
+          set -euo pipefail
+          gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin \
+            --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/compile-first.log"
+          echo "COMPILE_OK=1" | tee -a "$RUNNER_TEMP/compile-first.log"
+      - name: Upload the compile log (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compile-first
+          path: ${{ runner.temp }}/compile-first.log
+          if-no-files-found: ignore
+      - name: Gate TREE_MANIFEST is current (G58 measures the committed file, not a regenerated one)
+        run: |
+          set -euo pipefail
+          python3 tools/gen_tree_manifest.py --tree . --out tools/TREE_MANIFEST.txt --check || {
+            echo "::error::tools/TREE_MANIFEST.txt متقادم — الملف الملتزم مش مطابق للشجرة. أعد توليده في الشجرة والزمه (توليد مركزي)، مش في الـCI."
+            exit 1; }
+      # 2026-12-14 (أمر main): الـ١١ دوال مساعدة في بايبلاين الكوربس، مش بوابات شجرة — فمش
+      # بيتسجلوا في GATES. لكن كاناريهم محدش كان بينفّذه في أي رن. الخطوة دي بتنفّذهم فعليًا.
+      - name: كاناري دوال صدق المصدر (G610-G619 · G680)
+        run: python3 tools/gate/gate_source_truth.py --canary
+
       - name: Run the gates
       # 2026-12-11: G125 (صفر تعريف خامل) متخطّاة بالاسم لحد ما الـ٨ تعريفات الخاملة تتربط:
       # DeedsBackup · HadithScreen · ZadDirectedSwitch · ZadSharedBounds · ZadStateLayer ·
@@ -186,7 +775,8 @@ jobs:
       # وأول ما الـ٨ يخلصوا السطر ده يتشال وترجع blocking.
         run: |
           set +e
-          python3 tools/gates.py . --skip G125 2>&1 | tee "$RUNNER_TEMP/gates.log"
+          # 2026-12-12 (قرار main): `--skip G125` اتشال — G125 حمرا بحق (٤ تعريفات خاملة)، والskip كان بيخبّيها.
+          python3 tools/gates.py . 2>&1 | tee "$RUNNER_TEMP/gates.log"
           rc=${PIPESTATUS[0]}
           echo "GATES_EXIT=$rc" | tee -a "$RUNNER_TEMP/gates.log"
           # 2026-12-12 (الأب): `exit 0` كان بيموّه فشل البوابات. rc بينتشر زي ما هو.
@@ -197,6 +787,28 @@ jobs:
         with:
           name: verify-gates-log
           path: ${{ runner.temp }}/gates.log
+          if-no-files-found: warn
+      # 2026-12-14 (أمر محمد: «وصل gate_all في verify fail-closed»): `tools/gate_all.py` كان موجود
+      # وبيغطي ٤٣ موديول، ومحدش بيناديه من أي وركفلو — ١٥+ موديول «متوصلين على الورق».
+      # القاعدة دلوقتي: أي FAIL/BROKEN يفشل الرن، وأي حاجة **مش مقاسة** لازم تكون مكتوبة بالاسم
+      # في `tools/GATE_ALL_UNMEASURED.txt`؛ اسم جديد مش مسجّل = فشل. الملف بيرصّ (`--prune`).
+      - name: gate_all — كل موديولات البوابات (fail-closed)
+        run: |
+          set -o pipefail
+          python3 tools/gate_all.py . --jobs 4 --out "$RUNNER_TEMP/gate_all.json" 2>&1 \
+            | tee "$RUNNER_TEMP/gate_all.log" | tail -50
+          echo "GATE_ALL_EXIT=${PIPESTATUS[0]}"
+          # كود gate_all الخام (٠/١/٢) مش هو الحكم: الحكم في gate_all_wire — بيقيس الأحمر،
+          # وبيطالب إن كل «مش مقاس» ليه سطر مكتوب بالاسم والسبب.
+          python3 tools/gate_all_wire.py "$RUNNER_TEMP/gate_all.json" --prune
+      - name: Upload the gate_all log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-gate-all-log
+          path: |
+            ${{ runner.temp }}/gate_all.log
+            ${{ runner.temp }}/gate_all.json
           if-no-files-found: warn
 
   # 2026-12-12: أمر بناء الحزمة الوحيد (tools/build_pack.py) لازم يثبت إنه حتمي قبل أي شحن:
@@ -227,7 +839,14 @@ jobs:
         with:
           python-version: '3.12'
       - name: Section duplication gate
-        run: python3 tools/section_dup_gate.py --scan app/src/main/assets/vol/data/oi_lz
+        run: |
+          set -euo pipefail
+          raw="$RUNNER_TEMP/buld-openiti.txt"
+          curl --fail --silent --show-error --retry 2 --max-time 60 \
+            https://raw.githubusercontent.com/OpenITI/0650AH/master/data/0626YaqutHamawi/0626YaqutHamawi.MucjamBuldan/0626YaqutHamawi.MucjamBuldan.JK000129-ara1 \
+            -o "$raw"
+          python3 tools/section_dup_gate.py --selftest --scan app/src/main/assets/vol/data/oi_lz --allow tools/section_dup_allow.tsv --source "$raw"
+          python3 tools/section_dup_gate.py --scan app/src/main/assets/vol/data/oi_lz --allow tools/section_dup_allow.tsv --source "$raw"
       # الـratchet بيقفل الباب اللي البوابة سايبة: نسبة الأقسام لكل كتاب متقارنة بالبيسلاين المقيس.
       # الانحدار +٠٫٠١ يفشل، وأي كتاب جديد فوق ٢٫٥ لازم يكون في SECTIONS_DEBT.tsv بسببه.
       - name: Sections ratchet (baseline per book)

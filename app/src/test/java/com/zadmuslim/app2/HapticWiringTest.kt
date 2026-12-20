@@ -56,7 +56,9 @@ class HapticWiringTest {
     private val allowed = listOf(
         AllowedSite(
             "SigBlockedScreen.kt",
-            Regex("(?<![A-Za-z])Button\\("),
+            // 2026-12-12 (D-03): كان `Button\\(` بس، والشاشة بتستخدم `TextButton(` — فالمطابقة كانت
+            // ناقصة والموضع كان بيتحسب مخالفة. النمط بقى يغطي الشكلين: الاستثناء بالمكان، مش بالاسم.
+            Regex("(?<![A-Za-z])(?:Text)?Button\\("),
             "شاشة الحجب الأمنية fail-closed: ما تعتمدش على طبقة السمة ولا الاهتزاز. تحويلها لـzadClickable " +
                 "بيربطها بالسمة — نقض للسبب اللي وُجدت عشانه.",
         ),
@@ -142,6 +144,51 @@ class HapticWiringTest {
         assertTrue("كاناري: ملف بيستخدم .clickable بلا import ما اتلقطش", lostClickableImport(without))
         assertFalse("كاناري: ملف معاه الـimport اتلقط غلط", lostClickableImport(with))
         assertFalse("كاناري: تعليق فيه .clickable اتحسب استخدام", lostClickableImport(commented))
+    }
+
+    /**
+     * 2026-12-12 (بند D-03): الفحص التانى كان **اتجاه واحد** — «بينده وبلا import» بس.
+     * الاستيراد الميّت (import بلا أى نداء) كان بيعدّى بصمت، والعدد المقيس كان **١٦ ملف**.
+     * الفحص ده بيقيس الاتجاه التانى بنفس الدالة-المساعدة على الكود المنزوع منه التعليقات والـimport.
+     */
+    private fun deadClickableImport(raw: String): Boolean =
+        raw.lineSequence().any { it.trim() == "import androidx.compose.foundation.clickable" } &&
+            !code(raw).contains("clickable")
+
+    @Test fun aDeadClickableImportIsAlsoAFailure() {
+        val dead = LinkedHashMap<String, String>()
+        for (f in files()) if (deadClickableImport(f.readText())) dead[f.name] = "import بلا أى .clickable"
+        assertTrue("استيراد ميّت (بيزود الـAPK وبيلغبط القارئ، ومش بيتحسب مخالفة): $dead", dead.isEmpty())
+    }
+
+    /** كاناري على نفس الدالة: التلات حالات لازم تتفصل. */
+    @Test fun theDeadImportCanaryCatchesAllThreeCases() {
+        assertTrue(
+            "كاناري: import بلا نداء ما اتلقطش",
+            deadClickableImport("package x\nimport androidx.compose.foundation.clickable\nfun f() { }\n"),
+        )
+        assertFalse(
+            "كاناري: ملف فيه نداء + import اتلقط غلط",
+            deadClickableImport("package x\nimport androidx.compose.foundation.clickable\nfun f(m: Modifier) { m.clickable { } }\n"),
+        )
+        assertFalse("كاناري: ملف بلا import وبلا نداء اتلقط غلط", deadClickableImport("package x\nfun f() { }\n"))
+    }
+
+    /**
+     * كاناري على **نداء فعلي**: نص فيه `.clickable { }` و`TextButton(` لازم يتعدّوا مخالفتين،
+     * ونداء `zadClickable` مش مخالفة. قبل كده الكاناري كانت بتثبت إن التعليقات والـimport مش كود —
+     * بس مفيش كاناري بتثبت إن **النداء الحقيقي بيتلقط**. تست بيقول PASS وهو مش بيمسك نداء = بوابة بتكدب.
+     */
+    private fun rawSites(s: String): Int {
+        val c = code(s)
+        return rawPatterns.sumOf { r -> r.findAll(c).count() }
+    }
+
+    @Test fun canaryARealRawCallIsCaught() {
+        assertEquals("نداء clickable خام ما اتلقطش", 1, rawSites("fun f(m: Modifier) { m.clickable { } }\n"))
+        assertEquals("TextButton خام ما اتلقطش", 1, rawSites("fun f() { TextButton({ }) { Text(\"x\") } }\n"))
+        assertEquals("zadClickable اتحسب مخالفة", 0, rawSites("fun f(m: Modifier) { m.zadClickable { } }\n"))
+        assertEquals("ZadTextButton اتحسب مخالفة", 0, rawSites("fun f() { ZadTextButton({ }) { Text(\"x\") } }\n"))
     }
 
     @Test fun theWrapperFiresBeforeTheAction() {

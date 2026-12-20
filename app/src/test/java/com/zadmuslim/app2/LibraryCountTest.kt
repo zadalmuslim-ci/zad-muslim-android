@@ -48,7 +48,7 @@ class LibraryCountTest {
         assertTrue("Data.ready never became true", Data.ready.value)
         /* Set after the app's own loader ran: loadAll() overwrites Assets.oi, so setting it earlier is lost. */
         val ctx = RuntimeEnvironment.getApplication()
-        Assets.oi = ctx.assets.open("oi_books.json").use { String(it.readBytes(), Charsets.UTF_8) }
+        Assets.oi = AssetIo.open(ctx, "oi_books.json").use { String(it.readBytes(), Charsets.UTF_8) }
         val lib = Oi.load(Assets.oi)
         assertTrue("oi_books.json did not parse", lib != null)
         val total = lib!!.books.size
@@ -56,10 +56,10 @@ class LibraryCountTest {
 
         // The home list is a LazyColumn: an item below the fold is not composed at all, so waiting for its tag can
         // never succeed. Wait for the scrollable, then scroll the item into view before clicking it.
-        compose.waitUntil(30000) { compose.onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_library"))
+        compose.waitUntil(UiWait.CAP_MS) { compose.onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty() }
+        compose.scrollToAndAssert(hasTestTag("home_library"), scrollCapFor(Registry.all().size))
         compose.onNodeWithTag("home_library").performClick()
-        compose.waitUntil(20000) {
+        compose.waitUntil(UiWait.CAP_MS) {
             compose.onAllNodesWithTag("oi_cat_0").fetchSemanticsNodes().isNotEmpty() ||
                 compose.onAllNodesWithTag("oi_bad").fetchSemanticsNodes().isNotEmpty()
         }

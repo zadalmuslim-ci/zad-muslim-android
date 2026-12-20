@@ -43,9 +43,13 @@ object LibTabs {
         clamp(raw.toIntOrNull() ?: 0)
     }
 
-    fun write(i: Int) {
+    fun write(i: Int): Boolean {
         val v = clamp(i).toString()
-        writer.execute { Guard.safe("libtab-write", false) { CryptoStore.write(KEY, v.toByteArray()) } }
+        // 2026-12-13: الكتابة كانت على خيط منفصل، فالنتيجة مالهاش مستدعي أصلًا — يعني الاختيار كان
+        // بيتقال عليه «محفوظ» بلا دليل. الكتابة هنا تزامنية وصغيرة، والنتيجة بترجع للمستدعي.
+        if (Guard.safe("libtab-write", false) { CryptoStore.write(KEY, v.toByteArray()) }) return true
+        WriteFaults.fail("libtab")
+        return false
     }
 }
 

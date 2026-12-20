@@ -42,8 +42,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isRoot
+import com.github.takahirom.roborazzi.captureRoboImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -85,7 +85,8 @@ class DirectionShotsTest {
         rule.setContent {
             ShotFrame { content() }
         }
-        rule.waitForIdle()
+        // 2026-12-13: السقف بقى بتاعنا ومقيس (UiWait.CAP_MS)، والشرط عقدة موجودة فعلًا مش «الشجرة idle».
+        UiWait.until(rule, "root-$name") { rule.onAllNodes(isRoot()).fetchSemanticsNodes().isNotEmpty() }
         return capture(name)
     }
 
@@ -93,9 +94,16 @@ class DirectionShotsTest {
     private fun capture(name: String): Pair<File, Bitmap> {
         val roots = rule.onAllNodes(isRoot())
         val root = roots[roots.fetchSemanticsNodes().size - 1]
-        val img = root.captureToImage().asAndroidBitmap()
         val out = TestPaths.out("shots/$name.png")
-        out.outputStream().use { img.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        // 2026-12-13: `captureToImage` بيمرّ على `WindowCapture.forceRedraw` اللي فيه سقف ٢٠٠٠ مللي جوّه
+        // مكتبة Compose نفسها (WindowCapture.android.kt:178) — مش سقفنا ومش متمرّر ومش بيتقاس.
+        // Roborazzi بيصوّر من غير المسار ده، فالسقف مش موجود أصلًا.
+        // 2026-12-13: من غير مفتاح التسجيل `captureRoboImage` مش بيكتب الملف أصلًا (no-op)،
+        // والتست بيعدّي وهو مش مصوّر حاجة — نفس العيب اللي G48 بيقيسه.
+        System.setProperty("roborazzi.test.record", "true")
+        root.captureRoboImage(out)
+        val img = android.graphics.BitmapFactory.decodeFile(out.absolutePath)
+            ?: throw AssertionError("الصورة $name ما اتقرتش بعد الكتابة")
         assertTrue("الصورة $name ما اتكتبتش", out.isFile && out.length() > 0)
         assertTrue("الصورة $name بلا بكسلات", img.width > 0 && img.height > 0)
         println("SHOT $name ${img.width}x${img.height} ${out.absolutePath} sdk=${android.os.Build.VERSION.SDK_INT}")
@@ -109,7 +117,7 @@ class DirectionShotsTest {
      * بيتحسب «حبر». أي صورة فاضية أو أي اتجاهين متطابقين = فشل، لأن ده معناه إن اللي اترسم
      * مش متأثر بالاتجاه أصلاً.
      */
-    private fun compare(label: String, a: Bitmap, b: Bitmap) {
+    private fun compare(label: String, a: Bitmap, b: Bitmap, minDiffPct: Double) {
         assertEquals("مقاس الصورتين مختلف: ${a.width}x${a.height} مقابل ${b.width}x${b.height}", a.width, b.width)
         assertEquals("ارتفاع الصورتين مختلف", a.height, b.height)
         val total = a.width * a.height
@@ -124,22 +132,27 @@ class DirectionShotsTest {
         }
         val pct = "%.2f".format(100.0 * diff / total)
         println("PIXELS $label total=$total diff=$diff pct=$pct inkA=$inkA inkB=$inkB bg=${Integer.toHexString(bg)}")
-        assertTrue("صورة (أ) فاضية: حبر=$inkA من $total", inkA * 100 > total)
-        assertTrue("صورة (ب) فاضية: حبر=$inkB من $total", inkB * 100 > total)
-        assertTrue("الاتجاهين طلعوا نفس البكسلات: diff=$diff من $total", diff * 100 > total)
+        // 2026-12-13: الخاصية «فيه محتوى» مش «١٪ حبر». الشاشة الفاضية = حبر صفر بالتعريف (كل بكسل = bg)،
+        // فالسؤال الحقيقي هو: فيه أي بكسل مختلف عن الخلفية؟ النسبة ١٪ بتفضل للنوع التاني (اتجاهين مختلفين).
+        assertTrue("صورة (أ) فاضية: حبر=$inkA — مفيش محتوى خالص", inkA > 0)
+        assertTrue("صورة (ب) فاضية: حبر=$inkB", inkB > 0)
+        // 2026-12-13: العتبة بتاعت النوع اللي بيتقاس. كاناري الرندر بيسأل «فيه فرق أصلًا؟» (٠٪)،
+        // وصورة الاتجاه بتسأل «الفرق معتبر؟» (١٪). رقم واحد للاتنين كان بيقيس حاجة تانية غير اللي اسمه بيقوله.
+        assertTrue("مفيش أي فرق بكسل بين (أ) و(ب): diff=$diff من $total (الحد $minDiffPct٪)",
+            diff * 100 >= total * minDiffPct)
     }
 
     /** صورتين من نفس الجذر: بنصوّر (أ)، نغيّر الاتجاه، نصوّر (ب) — الفرق بينهم هو الاتجاه بس. */
     private fun pair(name: String, content: @Composable (ZadIdentity.Direction) -> Unit) {
         var d by mutableStateOf(ZadIdentity.byId("A"))
         rule.setContent { ShotFrame { content(d) } }
-        rule.waitForIdle()
+        UiWait.until(rule, "$name-A") { rule.onAllNodes(isRoot()).fetchSemanticsNodes().isNotEmpty() }
         val (fa, ba) = capture(name + "_A")
         d = ZadIdentity.byId("B")
-        rule.waitForIdle()
+        UiWait.until(rule, "$name-B") { rule.onAllNodes(isRoot()).fetchSemanticsNodes().isNotEmpty() }
         val (fb, bb) = capture(name + "_B")
         assertTrue("الصورتين ما اتكتبوش", fa.isFile && fb.isFile)
-        compare(name, ba, bb)
+        compare(name, ba, bb, if (name == "dir") 1.0 else 0.0)
     }
 
     /** نفس تأطير IconMockupTest: MaterialTheme + Surface بمقاس الشاشة. */

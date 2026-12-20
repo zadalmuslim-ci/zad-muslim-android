@@ -248,9 +248,9 @@ fun CalendarsScreen(tag: String = "calendars", today: LocalDate = AppClock.grego
 
     val cop = Coptic.fromGregorian(today)
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val hij = remember { Calendars.hijriLabel(Assets.hijri, today, CalSettings.get(ctx)) }
+    val hij = remember { Faults.quiet { Calendars.hijriLabel(Assets.hijri, today, CalSettings.get(ctx)) } }
     // قرار المستخدم: العطلات من الجدول المعلن بالتاريخ الميلادي، مش محسوبة من الهجري.
-    val hol = remember { Calendars.upcomingDeclared(Assets.holidays, today, 5) }
+    val hol = remember { Faults.quiet { Calendars.upcomingDeclared(Assets.holidays, today, 5) } }
     LazyColumn(Modifier.fillMaxSize().testTag(tag)) {
         item(key = "today") {
             Column {
@@ -279,6 +279,33 @@ fun CalendarsScreen(tag: String = "calendars", today: LocalDate = AppClock.grego
                     modifier = Modifier.testTag("${tag}_hiero"),
                 )
             }
+        }
+        // 2026-12-13 (توصيل): «دفتر المناسبات» كان بيتخزن ومحدش بيقراه — أقرب مناسبة منه تظهر هنا.
+        // remember لازم يكون جوه item: الـLazyListScope مش @Composable (كان بيمنع الكومبايل).
+        item(key = "dates") {
+            val occasion = remember { UserDataDigest.nextUpcoming("dates", today.toEpochDay()) }
+            if (occasion != null) Column(Modifier.fillMaxWidth().padding(top = dpx(ZadIdentity.space(3)))) {
+                Text(
+                    "أقرب مناسبة في دفترك",
+                    style = ZadStyle(ZadIdentity.Role.TITLE, d),
+                    modifier = Modifier.testTag("${tag}_dates_h"),
+                )
+                ListItem(
+                    headlineContent = { Text(occasion.title) },
+                    supportingContent = { Text(arDigits("بعد " + (occasion.day - today.toEpochDay()) + " يوم")) },
+                    modifier = Modifier.testTag("${tag}_dates_next"),
+                )
+            }
+        }
+        // 2026-12-13 (توصيل): «المناسبات الهجرية» كانت بتتخزن ومحدش بيقراها — العدد يظهر جنب التقويم.
+        item(key = "countdown") {
+            val occasions = remember { UserDataDigest.count("b20Countdown") }
+            Text(
+                "مناسبات هجرية مسجّلة: " + arDigits(occasions.toString()),
+                style = ZadStyle(ZadIdentity.Role.CAPTION, d),
+                modifier = Modifier.padding(horizontal = dpx(ZadIdentity.space(4)), vertical = dpx(ZadIdentity.space(2)))
+                    .testTag("${tag}_countdown"),
+            )
         }
         item(key = "grid") {
             Column(Modifier.fillMaxWidth().padding(top = dpx(ZadIdentity.space(3)))) {

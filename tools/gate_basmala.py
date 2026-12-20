@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""G136 — بسملة صفحة المصحف: بيانات من الأصل المثبّت، مفيش تاج مستقل، و١١٢ فتحة مغطّاة.
+"""أداة مساعدة (مش بوابة مسجّلة) — بسملة صفحة المصحف: بيانات من الأصل المثبّت، مفيش تاج مستقل، و١١٢ فتحة مغطّاة.
+
+**الرقم اتشال من الراس (قرار main 2026-12-12):** الراس كان بيعلن G136، وG136 مش مسجّلة في GATES —
+يعني الملف جسم بوابة اتكتب ومحدش سجّلها، والرقم الميت بيوهم إن فيه بوابة شغالة. الجسم زي ما هو؛
+لو حد قرر يسجّلها، التسجيل هو اللي بيدّي الرقم، مش الراس.
 
 قرار المالك 2026-12-12 03:16: البسملة بتترسم من بيانات الصفحة، مش عنصر بتاج mbasmala.
 البوابة بتقيس تلاتة:
@@ -48,13 +52,31 @@ def main(root="."):
     src = rd(flow)
 
     # ١. مصدر واحد: مفيش نص بسملة مكتوب في الكود، والقراءة من الأصل المثبّت
+    # 2026-12-13 (تدقيق AI): الاستثناء لازم يكون بس لملف **بيقتبس** نص مصدر (زي عنوان باب في
+    # فتح الباري)، مش لنص بيتعرض للمستخدم. كل استثناء لازم سبب مكتوب، وإلا البوابة تفشل —
+    # نفس قاعدة PATH_EXEMPT.tsv. ملف الاستثناء: tools/BASMALA_EXEMPT.tsv (<file>\t<reason>).
+    exempt, exempt_bad = {}, []
+    ex_p = os.path.join(root, "tools/BASMALA_EXEMPT.tsv")
+    if os.path.isfile(ex_p):
+        for line in open(ex_p, encoding="utf-8"):
+            if not line.strip() or line.startswith("#"):
+                continue
+            f_, _, why = line.partition("\t")
+            if not why.strip():
+                exempt_bad.append(f_.strip())
+            exempt[f_.strip()] = why.strip()
     literals = []
     for dp, _, fns in os.walk(os.path.join(root, "app/src/main/java")):
         for fn in fns:
             if fn.endswith(".kt"):
                 q = os.path.join(dp, fn)
+                rel = os.path.relpath(q, root)
+                if rel in exempt:
+                    continue
                 if _full_basmala(rd(q)):
-                    literals.append(os.path.relpath(q, root))
+                    literals.append(rel)
+    if exempt_bad:
+        FAIL.append("استثناء بسملة بلا سبب: %s" % ", ".join(exempt_bad[:4]))
     if literals:
         FAIL.append("نص بسملة مكتوب في الكود: %s" % ", ".join(literals[:4]))
 

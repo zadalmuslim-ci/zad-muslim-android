@@ -128,7 +128,7 @@ private fun ZadStateMessage(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (spinner) {
-            CircularProgressIndicator(modifier = Modifier.size(dpx(28f)), strokeWidth = dpx(ZadIdentity.space(0)), color = c.primary)
+            CircularProgressIndicator(modifier = Modifier.size(dpx(d.iconTileDp)), strokeWidth = dpx(ZadIdentity.space(0)), color = c.primary)
         }
         Text(title, style = ZadStyle(ZadIdentity.Role.TITLE, d), color = c.ink, textAlign = TextAlign.Center)
         if (body != null) {

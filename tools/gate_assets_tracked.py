@@ -14,6 +14,7 @@
 الاستخدام: python3 tools/gate_assets_tracked.py [tree] [--selftest]
 """
 import hashlib
+import apk_names
 import os
 import re
 import subprocess
@@ -59,10 +60,12 @@ def check(tree):
     entries = map_entries(os.path.join(tree, KT))
     files = disk_files(tree)
     for rel, p in sorted(files.items()):
-        if rel not in entries:
+        # اسم المدخل في الـAPK مش اسم الملف في الشجرة (`X.gz.gz` بيشحن `X.gz`)
+        apk = apk_names.apk_name(rel)
+        if apk not in entries:
             bad.append("مش في Integrity.kt: %s" % rel)
             continue
-        want_sha, want_size = entries[rel]
+        want_sha, want_size = entries[apk]
         size = os.path.getsize(p)
         if size != want_size:
             bad.append("حجم مختلف: %s — القرص %d · الخريطة %d" % (rel, size, want_size))
@@ -73,8 +76,9 @@ def check(tree):
                 h.update(b)
         if h.hexdigest() != want_sha:
             bad.append("بصمة مختلفة: %s" % rel)
+    by_apk = {apk_names.apk_name(r): r for r in files}
     for rel in sorted(entries):
-        if rel not in files:
+        if rel not in by_apk:
             bad.append("في Integrity.kt ومش على القرص: %s" % rel)
     return bad, len(files), len(tracked), len(entries)
 

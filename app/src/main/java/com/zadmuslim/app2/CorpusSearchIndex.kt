@@ -1,6 +1,9 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+import zadcore.DisplayText
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -40,8 +43,13 @@ object CorpusSearchIndex {
         class Failed(val reason: String) : State()
     }
 
-    /** سقف ذاكرة الفهرس البديل: ثلث كومة الجهاز، بين ٣٢ و١٦٠ ميجا. */
-    val BUDGET: Long = (Runtime.getRuntime().maxMemory() / 3).coerceIn(32L shl 20, 160L shl 20)
+    /**
+     * 2026-12-13 (قرار محمد عبر main): سقف **ثابت ٣٢ ميجا**، مش مشتق من كومة الجهاز.
+     * السبب: السقف المتغيّر كان بيوصل ١٦٠ ميجا على جهاز ٤ جيجا — يعني الجهاز الأكبر بياخد رام أكتر،
+     * وده عكس المطلوب: رام أكبر معناها مساحة أكبر لبرامج تانية، مش شهية أكبر عندنا.
+     * الفهرس نفسه على القرص، و٣٢ ميجا كافية لصفحة وقارئ.
+     */
+    val BUDGET: Long = 32L shl 20
 
     var state: State by mutableStateOf(State.Idle)
         private set
@@ -105,15 +113,39 @@ object CorpusSearchIndex {
             openMs = opened.ms
             source = "index"
             lastWhy = ""
-            try { ZsiBooks.ensure(lib, js) } catch (e: Throwable) { ErrLog.log("corpus.books", e.javaClass.simpleName) }
+            try { ZsiBooks.ensure(lib, js) } catch (e: Throwable) {
+                // 2026-12-14: لو الكتالوج ماتوصّلش، كل مفتاح بيبقى غير قابل للفتح والبحث بيعد نتايج مش مفتوحة.
+                ErrLog.log("corpus.books", e.javaClass.simpleName)
+                ReadFail.fail("corpus.books", "ZsiBooks.ensure", e.javaClass.simpleName)
+            }
+            // 2026-12-14 (فقدان بيانات): جدول المفاتيح مش مقروء ⇒ كل مفتاح هيبان «مش في الحزمة»،
+            // والفهرس السليم هيترفض باتهام الانحراف. الحقيقة أن الجدول هو اللي مش مقروء.
+            val keysTableFault = ZsiBooks.tableFault()
+            if (keysTableFault != null) {
+                ErrLog.log("corpus.mismatch", "keys table unreadable: " + keysTableFault)
+                zsi = null
+                lastWhy = "keys-table-unreadable:" + keysTableFault.take(48)
+                source = "scan"
+                // `ix` لسه ماتعرّفش فوق (بيتعرف بعد الحارس ده)، فالغلق على الفهرس اللي اتفتح مباشرة.
+                try { opened.index.close() } catch (e: Throwable) { ErrLog.log("corpus.close", "close failed: " + e.javaClass.simpleName) }
+                build(lib)
+                return
+            }
             val ix = opened.index
             // حارس الانحراف: فهرس مبني على مجموعة محتوى غير اللي جدول المفاتيح بيتكلم عنها
             // (المجموعة اتغيرت والفهرس القديم فضل في الأصول) ⇒ البديل، والسبب متسجل.
             // كل مفتاح في الفهرس لازم الحزمة تكون شايفاه. مفتاح في الفهرس مش في الحزمة = وعد بنتيجة
             // ما تتفتحش. بنرفض الفهرس بصوت عالي (لوج + lastWhy للمستخدم) بدل ما نسكته.
             var noFile = 0
+            var keyFaults = 0
             for (b in 0 until ix.bookCount()) {
-                val k = try { ix.bookKeyAt(b) } catch (e: Throwable) { "" }
+                val k = try { ix.bookKeyAt(b) } catch (e: Throwable) {
+                    // 2026-12-14: مفتاح كتاب مش مقروء كان بيتحوّل لـ«كتاب فاضي» ويتخطّى،
+                    // فالفهرس بيفضل مقبول ونتايج الكتاب ده بتختفي بلا رقم.
+                    keyFaults++
+                    ReadFail.fail("corpus.bookkey", "book " + b, e.javaClass.simpleName)
+                    ""
+                }
                 if (k.isEmpty()) continue
                 if (!ZsiBooks.hasFile(k)) {
                     noFile++
@@ -123,7 +155,11 @@ object CorpusSearchIndex {
             // ومفتاح ملفه موجود ومش في الكتالوج = وعد بنتيجة المستخدم ما يقدرش يفتحها من المكتبة.
             var noCat = 0
             for (b in 0 until ix.bookCount()) {
-                val k = try { ix.bookKeyAt(b) } catch (e: Throwable) { "" }
+                val k = try { ix.bookKeyAt(b) } catch (e: Throwable) {
+                    keyFaults++
+                    ReadFail.fail("corpus.bookkey", "book " + b, e.javaClass.simpleName)
+                    ""
+                }
                 if (k.isEmpty()) continue
                 if (!ZsiBooks.inCatalogue(k)) {
                     noCat++
@@ -135,6 +171,8 @@ object CorpusSearchIndex {
                 zsi = null
                 lastWhy = "index-key-not-in-catalogue:" + noCat
                 source = "scan"
+                // OK_SWALLOWED: إغلاق الفهرس اللي اترفض — مفيش حاجة بتضيع للمستخدم: الفهرس مترفوض بالفعل،
+                // والبديل بيتبنى بعده في نفس الدالة، والسبب الحقيقي بتاع الرفض متسجّل قبله في lastWhy.
                 try { ix.close() } catch (e: Throwable) { ErrLog.log("corpus.close", "close failed: " + e.javaClass.simpleName) }
                 build(lib)
                 return
@@ -158,10 +196,16 @@ object CorpusSearchIndex {
                 build(lib)
                 return
             }
+            // الفهرس اتقبل، بس مفاتيح كتب مش مقروءة — نتايجها ناقصة، والرقم بيتقال.
+            if (keyFaults > 0) {
+                ErrLog.log("corpus.mismatch", "index book keys unreadable = " + keyFaults)
+                lastWhy = "index-key-unreadable:" + keyFaults
+            }
             state = State.Ready(ix.docCount, ix.termCount, opened.bytes, ix.bookCount(), lib?.books?.size ?: 0, false)
             return
         }
-        lastWhy = "no-shipped-index"
+        // 2026-12-14: السبب الحقيقي من مسارات الفتح بيتحط جنب «no-shipped-index»، مش يتبلع تحته.
+        lastWhy = "no-shipped-index" + (ZsiIndex.lastFault?.let { ":" + it.take(48) } ?: "")
         source = "scan"
         build(lib)
     }
@@ -216,6 +260,7 @@ object CorpusSearchIndex {
     /** بحث واحد. بيرجع `null` لو مفيش أي محرك جاهز لسه. */
     fun search(query: String, limit: Int = 40): SearchResult? {
         lastQueryFault = null
+        Footnotes.dropped = 0
         if (query.trim().length < 2) return null
         val ix = zsi
         if (ix != null) {
@@ -262,7 +307,9 @@ object CorpusSearchIndex {
             val r = s.search(query, limit) { doc -> textOf(doc) }
             lastQueryFault = null
             source = "scan"
-            r
+            // 2026-12-13: نفس عيب الوسوم الخام اللي اتصلّح في fromRows — المسار البديل كان لسه بيرجّع
+            // مقتطفات فيها {{صل}} من غير تفكيك. التحويل هنا كمان، مش في الشاشة.
+            resolveSnippets(r)
         } catch (e: Throwable) {
             ErrLog.log("search.run", "query failed: " + e.javaClass.simpleName + " — " + e.message)
             lastQueryFault = e.javaClass.simpleName + (e.message?.let { ": " + it.take(120) } ?: "")
@@ -273,7 +320,25 @@ object CorpusSearchIndex {
     /** بحث في المحرك البديل لو مبني خلاص؛ `null` لو لسه. */
     private fun scanQuery(query: String, limit: Int): SearchResult? {
         val s = searcher ?: return null
-        return try { s.search(query, limit) { doc -> textOf(doc) } } catch (e: Throwable) { null }
+        return try { resolveSnippets(s.search(query, limit) { doc -> textOf(doc) }) } catch (e: Throwable) {
+            // 2026-12-14: المسار البديل لمّا يقع كان بيرجّع `null` والشاشة بتقول «مفيش نتايج».
+            // `lastQueryFault` هو السطر اللي الشاشة بتعرضه، فالسبب بيتحط فيه.
+            lastQueryFault = ReadFail.fail("search.scan", query.take(40), e.javaClass.simpleName)
+            null
+        }
+    }
+
+    /** مقتطفات المسار البديل بتتفكّ بنفس Markers اللي القارئ بيستخدمه. مفيش نص بيتغيّر في المصدر. */
+    private fun resolveSnippets(r: SearchResult): SearchResult {
+        if (r.hits.none { it.snippet.contains("{{") }) return r
+        return SearchResult(
+            r.total,
+            r.hits.map { h ->
+                SearchHit(h.doc, h.score, h.book, h.volume, h.section, h.line, h.start, h.end,
+                    h.words, h.matched, Markers.resolve(h.snippet), h.ranges)
+            },
+            r.partial, r.terms, r.missing, r.ms, r.indexCapped,
+        )
     }
 
     /** يبني البديل في الخلفية مرة واحدة — بيتنادى بس لما فهرس العناوين يرجّع أقل من [THIN]. */
@@ -322,9 +387,16 @@ object CorpusSearchIndex {
         for (r in rows) {
             var bi = keys.indexOf(r.bookKey)
             if (bi < 0) { keys.add(r.bookKey); names.add(ZsiBooks.name(r.bookKey)); bi = keys.size - 1 }
-            val text = ZsiBooks.lines(r.bookKey, r.ordinal)?.firstOrNull()
-            val body = text ?: r.snippet
+            val text = ZsiBooks.lines(r.bookKey, r.ordinal, r.title)?.firstOrNull()
+            // 2026-12-13 (عيب مقيس على المسلَّم): ٧٢٨ وسم `{{صل}}` في `qis.js` (٥٣٨) و`arbaeen_sharh.js` (١٨٦)
+            // كانوا بيوصلوا للمستخدم **خام** في نتائج البحث. القارئ سليم لأنه بيمرّ على `Markers`،
+            // ومسار البحث ما كانش. التحويل هنا **قبل** `Snippet` عشان التمييز (ranges) يتحسب على
+            // النص اللي المستخدم هيشوفه، مش على نص فيه وسوم.
+            val body = Markers.resolve(DisplayText.of(text ?: r.snippet))
             val sn = Snippet.of(body, terms)
+            // 2026-12-12: نتيجة جوّه حاشية محقق مش نتيجة. الفهرس المشحون فيه الحواشي خلاص، فالفلترة
+            // وقت النتيجة، و**بتتعدّ**: المستخدم بيشوف «اتشال ٧ نتايج جوّه حواشي المحقق» مش ٤٣ كأنهم كل حاجة.
+            if (Footnotes.inNote(r.bookKey, ZsiBooks.volume(r.bookKey), r.ordinal, sn.ranges)) { Footnotes.dropped++; continue }
             val slot = Slot(bi, ZsiBooks.volume(r.bookKey), r.ordinal, r.bookKey, body)
             sl.add(slot)
             hits.add(
@@ -361,6 +433,24 @@ object CorpusSearchIndex {
     }
 
     /** اسم الكتاب لرقم الفقرة: من الفهرس المشحون لو الصف منه، وإلا من فهرس الجهاز. */
+    /**
+     * اسم الكتاب وعنوان القسم لنتيجة — للشاشات اللي بتعرض مصدر النتيجة.
+     *
+     * SearchHit.section رقم قسم مش عنوان، وbook رقم خانة مش مفتاح. الشاشة اللي بتعرض
+     * «الكتاب · القسم» محتاجة الاتنين بالاسم، والتحويل هنا مرة واحدة بدل ما يتكرر في كل شاشة.
+     */
+    fun hitBookName(h: zadcore.search.SearchHit): String = slotNames.getOrNull(h.book) ?: ""
+
+    fun hitTitle(h: zadcore.search.SearchHit): String {
+        val key = slotKeys.getOrNull(h.book) ?: return ""
+        // 2026-12-13: العنوان بييجي من نص الفهرس المشحون، والوسوم فيه ممكن توصل للشاشة خام.
+        return try { Markers.resolve(ZsiBooks.entry(key)?.parts?.getOrNull(h.section)?.title ?: "") } catch (e: Throwable) {
+            // عنوان مش مقروء ⇒ الصف بيتعرض بلا عنوان. مش هحترجّع عنوان مخترع — بس لازم يتعدّ.
+            ReadFail.fail("corpus.title", key + " #" + h.section, e.javaClass.simpleName)
+            ""
+        }
+    }
+
     fun bookName(book: Int): String =
         slotNames.getOrNull(book) ?: books.getOrNull(book)?.name ?: "كتاب"
 
@@ -384,7 +474,7 @@ object CorpusSearchIndex {
         val s = slots.getOrNull(doc)
         if (s != null) return ZsiBooks.lines(s.key, s.ordinal)
         val sec = sectionAt(doc) ?: return null
-        return sec.text.split("\n")
+        return sec.text.split("\n").map { DisplayText.of(it) }
     }
 
     /** الفصل اللي فيه الفقرة، من الحزمة (بذاكرة ٦ أجزاء) — للمسار البديل. */
@@ -405,17 +495,69 @@ object CorpusSearchIndex {
     }
 
     /** سطر الحالة اللي الشاشة بتطبعه: أرقام مقيسة من البناء/الفتح، ومصدر النتايج، مش وعود. */
+    /**
+     * كلمات السؤال اللي مش في الكتب خالص (`docFreq = 0` في الفهرس).
+     *
+     * السبب: المستخدم بيسأل بعامية («إيه اللي بيحصل للميت في القبر؟») وفيه كلمة زي «بيحصل» مش في
+     * المتون نهائيًا. البحث بيرميها ويكمّل بالباقي، فبيرجّع قسم بيطابق «الميت + القبر» ومعناه غلط
+     * («الاستغفار عند القبر» لسؤال عن عذاب القبر). الشاشة لازم تقول للمستخدم إن الكلمة مش موجودة
+     * بدل ما تسيبه يثق في نتيجة مبنية على نص السؤال.
+     *
+     * المقيس على ١٠ أسئلة عامية (1a16918): «بيحصل» = ٠ · «مين» = ٠ · «اللي» = ١٨.
+     * @return الكلمات الناقصة بترتيبها في السؤال؛ فاضية لو الفهرس مش محمّل أو كل الكلمات موجودة.
+     */
+    /**
+     * سؤال عددي («كم غزوة…؟» · «كام ركعة…؟») — الكتب بتحكي مش بتعدّ.
+     * البحث بيرجّع أقرب قسم سردي، والمستخدم بيقراه كإجابة على سؤال رقمي. المقيس: «كم غزوة غزاها النبي؟»
+     * رجّع «غزوة السويق…» — قسم صحيح في موضوعه، غلط كإجابة.
+     * الشاشة بتقول «الكتب مش بتعدّ» بدل ما تعرض نتيجة مضلّلة.
+     */
+    /**
+     * عنوان النتيجة مش بيغطي السؤال: أقرب حاجة متاحة مش إجابة.
+     *
+     * المقيس على ٣٠ سؤالًا: تغطية أقل من نص كلمات السؤال ماحصلتش ولا مرة في إجابة صح، وحصلت في
+     * ٣ إجابات غلط («معنى الشرك» · «نواقض الإسلام» · «شروط الوضوء»). فالحد ده آمن.
+     * ومش كل غلط بيتكشف كده: «حديث عن النية» غطّى ٣ من ٣ وبرضه غلط — التغطية مش مقياس معنى.
+     */
+    fun weakTitle(): Boolean {
+        val c = zadcore.LibFastRows.lastTopCover
+        val n = zadcore.LibFastRows.lastTermCount
+        return c >= 0 && n > 0 && c * 2 < n
+    }
+
+    fun isCountQuestion(query: String): Boolean {
+        val q = query.trim()
+        return q.startsWith("كم ") || q.startsWith("كام ") || q.startsWith("كم من") ||
+            q.contains(" كام ") || q.contains(" كم ")
+    }
+
+    fun unknownTerms(query: String): List<String> {
+        val ix = zsi ?: return emptyList()
+        return try {
+            // 2026-12-14 (G620): نفس التطبيع اللي بيتبحث بيه فوق (٢٦٢ · ٣٣٩) — كان `SearchNorm` هنا
+            // و`ArabicNorm` هناك، فالكلمة الواحدة تتطبّع بشكلين في نفس الملف: البحث يلاقيها و«مش في الفهرس»
+            // يقول عليها مش موجودة. الألف الخنجرية كانت الفرق (٢٬٩٨١ كلمة مقيسة بـ`tools/norm_parity_measure.py`).
+            ArabicNorm.terms(query).filter { ix.docFreq(it) <= 0 }
+        } catch (e: Throwable) {
+            // قائمة «كلمات مش موجودة» فاضية معناها «كل الكلمات موجودة» — وده استنتاج غلط من فشل قراءة.
+            ReadFail.fail("search.unknown", query.take(40), e.javaClass.simpleName)
+            emptyList()
+        }
+    }
+
     fun statusLine(): String = when (val s = state) {
         is State.Idle -> "الفهرس لسه ما اتبناش"
         is State.Building -> "بجهّز فهرس الكتب: ${ar(s.books)}/${ar(s.total)} كتابًا · ${ar(s.paragraphs)} فقرة"
         is State.Ready -> {
             val mb = "%.0f".format(java.util.Locale.US, s.bytes / 1048576.0)
             if (source == "index+scan") {
-                "الفهرس المشحون + البحث الشامل: ${ar(s.books)} كتابًا · ${ar(s.paragraphs)} قسمًا · ${ar(s.terms)} كلمة · $mb م.ب"
+                "الفهرس المشحون + البحث الشامل: ${ar(s.books)} كتابًا · ${ar(s.paragraphs)} قسمًا · ${ar(s.terms)} كلمة · ${ar(mb)} م.ب"
             } else if (source == "index") {
-                "الفهرس المشحون: ${ar(s.books)} كتابًا · ${ar(s.paragraphs)} قسمًا · ${ar(s.terms)} كلمة · $mb م.ب · اتفتح ${ar(ZsiIndex.opens)} مرة"
+                "الفهرس المشحون: ${ar(s.books)} كتابًا · ${ar(s.paragraphs)} قسمًا · ${ar(s.terms)} كلمة · ${ar(mb)} م.ب · اتفتح ${ar(ZsiIndex.opens)} مرة" +
+                    // 2026-12-14: ناقص في الفهرس المشحون لازم يتقال حتّى وهو مستخدم؛ قبل كده كان بيتعرض في مسار البديل بس.
+                    (if (lastWhy.isEmpty()) "" else " · النتايج ناقصة ($lastWhy)")
             } else {
-                "الفهرس: ${ar(s.books)}/${ar(s.total)} كتابًا · ${ar(s.paragraphs)} فقرة · ${ar(s.terms)} كلمة · $mb م.ب" +
+                "الفهرس: ${ar(s.books)}/${ar(s.total)} كتابًا · ${ar(s.paragraphs)} فقرة · ${ar(s.terms)} كلمة · ${ar(mb)} م.ب" +
                     (if (s.capped) " (وقف عند سقف الذاكرة)" else "") +
                     (if (lastWhy.isEmpty()) "" else " · بديل ($lastWhy)")
             }

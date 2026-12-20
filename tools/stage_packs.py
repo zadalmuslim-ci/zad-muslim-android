@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(ROOT, "app/src/main/assets")
 TOOLS = os.path.join(ROOT, "tools")
 PACKS = ("fatawa_plain", "oi_new6")
-PIN = "0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4"
+PIN = "e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428"
 # مسارات الباك مش من جهاز واحد: كل مسار بيتقرأ من البيئة ويرجع لمساره جوه المشروع،
 # فالسكربت بيشتغل على أى ماكينة ومن غير /downloads. مقيس 2026-12-10: الـCI وقع على
 # PermissionError: /downloads لأن المسار كان مكتوب بالإيد.
@@ -205,8 +205,14 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--revert", action="store_true")
+    # 2026-12-13: إعادة توليد CORPUS_SHA/CORPUS_BYTES من البايتات اللي في الشجرة، من غير ختم ولا تعديل باكات.
+    # السبب: 28e43636 شال كتابين من oi_new6.pack (2,628,829 ← 2,542,145) ومحدش أعاد توليد الرقم،
+    # فـPackPinsTest فضل فاشل. الأمر ده بيخلي التوليد خطوة بتتكرر، مش تعديل بالإيد.
+    ap.add_argument("--repin", action="store_true")
     a = ap.parse_args()
-    if a.check:
+    if a.repin:
+        write_fingerprint()
+    elif a.check:
         raise SystemExit(check())
     elif a.revert:
         revert()

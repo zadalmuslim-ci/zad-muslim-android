@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
 class TopicAyahNumberTest {
 
     private fun assetText(): String =
-        RuntimeEnvironment.getApplication().assets.open(TopicIndex.ASSET).bufferedReader().use { it.readText() }
+        AssetIo.open(RuntimeEnvironment.getApplication(), TopicIndex.ASSET).bufferedReader().use { it.readText() }
 
     @Before
     fun up() {

@@ -4,7 +4,6 @@ package com.zadmuslim.app2
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
@@ -51,41 +50,52 @@ fun WhereAmIScreen() {
             ZadLargeTitle("أنا فين", d, p, tag = "where_title", sub = "٦٠٤ صفحة في نظرة — اللي وقفت عندها وعلاماتك")
         }
         item(key = "legend") {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = dpx(ZadIdentity.space(2))), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(if (last in 1..total) "وقفت عند صفحة $last" else "لسه ما بدأتش", color = p.primary, fontSize = 13.sp,
+            Row(
+                Modifier.fillMaxWidth()
+                    .padding(horizontal = dpx(DesignTokens.WHERE_LEGEND_PAD_X_DP), vertical = dpx(ZadIdentity.space(2))),
+                horizontalArrangement = Arrangement.spacedBy(dpx(DesignTokens.SCREEN_MARGIN.toFloat())),
+            ) {
+                Text(if (last in 1..total) "وقفت عند صفحة $last" else "لسه ما بدأتش", color = p.primary, fontSize = spx(DesignTokens.WHERE_TEXT_SP),
                     modifier = Modifier.weight(1f, fill = false).testTag("where_stop"),
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("علاماتك: ${marks.size}", color = p.inkMuted, fontSize = 13.sp,
+                Text("علاماتك: ${ar(marks.size)}", color = p.inkMuted, fontSize = spx(DesignTokens.WHERE_TEXT_SP),
                     modifier = Modifier.weight(1f, fill = false).testTag("where_marks"),
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         items(rows) { r ->
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 3.dp),
+                Modifier.fillMaxWidth().padding(
+                    horizontal = dpx(DesignTokens.SCREEN_MARGIN.toFloat()),
+                    vertical = dpx(DesignTokens.WHERE_ROW_PAD_Y_DP),
+                ),
                 horizontalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(1)))
             ) {
                 for (c in 0 until PER_ROW) {
                     val page = r * PER_ROW + c + 1
                     if (page > total) {
-                        Box(Modifier.weight(1f).heightIn(min = 34.dp))
+                        Box(Modifier.weight(1f).heightIn(min = dpx(DesignTokens.WHERE_CELL_MIN_H_DP)))
                     } else {
                         val isLast = page == last
                         val isMark = marks.contains(page)
                         Box(
                             Modifier
                                 .weight(1f)
-                                .heightIn(min = 34.dp)
+                                // 2026-12-12 (G172): الهدف التفاعلي كان ٣٤dp — تحت أرضية ٤٤.
+                                // `minimumInteractiveComponentSize` بتوسّع مساحة اللمس لـ٤٨ بلا تغيير الشكل المرئي،
+                                // فالحجم اللي المستخدم شايفه زي ما هو والهدف بقى مطابق.
+                                .heightIn(min = dpx(DesignTokens.WHERE_CELL_MIN_H_DP))
+                                .minimumInteractiveComponentSize()
                                 .background(if (isLast) p.primary else p.raised, zadShape(d, 8))
                                 .border(dpx(DesignTokens.HAIRLINE_DP), if (isMark) p.primary else p.border, zadShape(d, 8))
-                                .zadClickable { Nav.go("mushaf", page) }
+                                .testTag("whereAmI_open").zadClickable { Nav.go("mushaf", page) }
                                 .testTag("where_page_$page"),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 "$page",
                                 color = if (isLast) p.onPrimary else p.inkMuted,
-                                fontSize = 11.sp,
+                                fontSize = spx(DesignTokens.WHERE_HINT_SP),
                                 modifier = Modifier.padding(vertical = dpx(ZadIdentity.space(1))),
                                 fontWeight = if (isMark || isLast) FontWeight.Bold else FontWeight.Normal,
                                 textAlign = TextAlign.Center

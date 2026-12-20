@@ -112,10 +112,8 @@ object IqamaAlarms {
     fun notifyIqama(context: Context, p: String) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         val id = ensureChannel(context)
-        if (!PrayerAlarms.canNotify(context)) {
-            ErrLog.log("IQAMA", "no notifications, iqama alert for " + p + " skipped")
-            return
-        }
+        // 2026-12-12: الحارس الموحّد ([NotifyGuard]) بدل الخروج الصامت — الإقامة مسار من السبعة.
+        if (!NotifyGuard.allow(context, NotifyPaths.IQAMA)) return
         val mosque = MasjidStore.load(context)?.name.orEmpty()
         val open = PendingIntent.getActivity(context, reqOf(p) + 40, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

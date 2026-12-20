@@ -1,0 +1,363 @@
+name: judge
+
+# 2026-12-14 (أمر main): رن واحد بيحكم على كل حاجة — كومبايل · التستات كلها · البوابات ·
+# TopicIndexReadsTest · المحاكي (قلوع + فتح + لقطة + logcat) — وأرتفاكت واحد.
+# السبب المقيس: صندوق كل وكيل ٢ جيجا وبيقتل الـGradle daemon بـOOM، فالحكم كله لازم على الـCI.
+# وكل رن ٦–١٥ دقيقة، فبدل ما كل حاجة تبقى رن منفصل، الـworkflow ده هو الحكم الرسمي.
+#
+# التشغيل: دفع ملف تحت `.judge/` (نفس مسار `.shard` و`.smoke` — `workflow_dispatch` بيشتغل من
+# الفرع الافتراضي بس). والمصفوفة تحت بتحدد الفروع اللي بتتحاكم في نفس الرن.
+on:
+  push:
+    # 2026-12-14 (أمر main): judge كان بيشتغل بس على ci/** + .judge/**، فما حكمش ولا مرة:
+    # ٧٤ رن · success=0 · ٧٢ بصفر جوب. المسارات والفروع اتوسّعت على الخطوط اللي بنشتغل عليها.
+    branches: ['ci/**', 'main', 'integ9', 'integ10']
+    paths:
+      - '.judge/**'
+      - '.github/workflows/**'
+      - 'tools/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: judge-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # 2026-12-14: `gradle.properties` عندنا `-Xmx1100m` وده اللي قتل `packageDebugUnitTestForUnitTest`
+  # بـ`OutOfMemoryError: Java heap space` (رن 49182605593). نفس قيمة app-tests.
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+  APP_ID: com.zadmuslim.app2
+  CI_CERT_SHA: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
+
+jobs:
+  judge:
+    name: judge · ${{ matrix.ref }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # الفروع اللي بتتحاكم في نفس الرن. اتعدّل هنا وخلاص.
+        ref: ['72cde89d', 'ci/patches-31']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # 2026-12-14 (أمر main، عطل مقيس): فرع بيتحرّك تحت رن = الرقم مش رقم. `ci/keys-only` اتبدّل
+      # من `d6068ad6` لـ`5fb746b9` والرنات كانت بتقيس شجرة تانية غير اللي انطلقت عليها.
+      # الحارس: رأس الفرع على الريموت لازم يفضل = الـsha اللي الرن انطلق عليه، وإلا الرن يرفض يشتغل.
+      - name: بوابة تجميد الفرع — رأس الفرع لازم يفضل نفس الـsha
+        run: |
+          set -euo pipefail
+          WANT="${GITHUB_SHA}"
+          BRANCH="${GITHUB_REF_NAME}"
+          HEAD_NOW=$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)
+          echo "FROZEN_REF branch=$BRANCH want=$WANT head=$HEAD_NOW"
+          if [ "$HEAD_NOW" != "$WANT" ]; then
+            echo "::error::REF_MOVED — الفرع $BRANCH رأسه $HEAD_NOW والرن على $WANT. القياس مرفوض."
+            exit 1
+          fi
+
+      - name: اذهب إلى الفرع/الـsha المطلوب
+        run: |
+          set -euo pipefail
+          git fetch origin '+refs/heads/*:refs/remotes/origin/*' --tags
+          git checkout --force "${{ matrix.ref }}"
+          echo "JUDGE_REF=$(git rev-parse HEAD)" | tee -a "$GITHUB_ENV"
+          git log --oneline -1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      # 2026-12-14 (مقاس · رن 49184671946): الجوب ده كان بيستخدم gradle بتاع الرَنَر (٩.x) بدل الـwrapper،
+      # فسكربت البناء وقع: `Unresolved reference 'exec'/'commandLine'/'standardOutput'` في app/build.gradle.kts
+      # (السطور ١٠١ و٢٧٩–٢٨١). الخطوة دي هي اللي بتخلّي gradle يبقى نسخة المشروع.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          # 2026-12-14: من غير التثبيت ده الـrunner بياخد Gradle 9، و`Project.exec` اتشال منه،
+          # فـapp/build.gradle.kts:57 بيرمي `Unresolved reference 'exec'/'commandLine'` والبناء ما بيبدأش.
+          # نفس النسخة المثبتة في single-test/app-tests/ci.
+          gradle-version: '8.7'
+      - name: Android SDK
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+      - name: المحتوى (الباك)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p final_pack
+          if ! gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v1 مش موجود — الحكم محتاج الباك"
+            exit 1
+          fi
+          echo "ZAD_CORPUS=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
+          ls -l final_pack/zad_corpus.pack
+          # 2026-12-14: `:zpk:test` (ShippedPackOpenTest) بيفشل قبل ما يقيس بايت لو مفيش
+          # مانيفست وباك. نفس خطوة unit-count بالحرف — عشان عدّاد :zpk يكون قياس مش صفر مجهول.
+          python3 tools/zpk_manifest.py final_pack/zad_corpus.pack final_pack/zad_corpus.manifest
+          echo "ZAD_PACK=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
+      # ١) الكومبايل
+      - name: ١ · كومبايل (main + unit-test)
+        run: |
+          set -o pipefail
+          if ! gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin :core:compileTestKotlin :zpk:compileTestKotlin \
+                --no-daemon --build-cache > compile.log 2>&1; then
+            L=$(grep -E "^e: |error:" compile.log | head -20 | sed ':a;N;$!ba;s/\n/%0A/g' || true)
+            echo "::error::COMPILE=FAIL — $L"
+            tail -40 compile.log || true
+            exit 1
+          fi
+          echo "COMPILE=OK"
+      # ٢) التستات كلها
+      # 2026-12-14 (أمر main): العدّاد القديم كان بيقرا `app/` بس، فكان **أعمى** عن
+      # :core و:zpk و:content — تستات تفشل هناك والرقم يطلع زي الفل. و«رقم واحد للكل»
+      # بيخفي نفس العيب. فالتشغيل والعدّ بقوا لكل موديول باسمه، ومفيش رقم ملزوق.
+      - name: ٢ · التستات — كل موديول باسمه (:core · :zpk · :content · :app)
+        run: |
+          set -uo pipefail
+          rc=0
+          gradle :core:test :zpk:test :content:test :app:testDebugUnitTest \
+            -Pzad.embedCorpus=YES --no-daemon --continue > full-test.log 2>&1 || rc=$?
+          echo "TEST_RC=$rc" | tee -a "$GITHUB_ENV"
+          mkdir -p judge-out
+          crc=0
+          python3 tools/ci/per_module_counts.py --tree . --out judge-out/per-module-counts.tsv || crc=$?
+          echo "COUNTS_RC=$crc" | tee -a "$GITHUB_ENV"
+      # ٣) البوابات
+      - name: ٢ب · كاناري دوال صدق المصدر (G610-G619 · G680)
+        run: python3 tools/gate/gate_source_truth.py --canary
+      - name: ٣ · البوابات (كل واحدة باسمها)
+        run: |
+          set -o pipefail
+          # 2026-12-14: `|| true` هنا كانت بتخفي انهيار البوابات أو تجاوزها الـ1500 ثانية، والأسطر بعده
+          # بتقرا لوج ناقص وتطبع «صفر FAIL» كأن كل حاجة تمام. البوابات الحمرا مش سبب فشل الخطوة
+          # (العدّاد وG221 هما اللي بيحكموا)، لكن **تشغيل ما خلصش** سبب فشل صريح.
+          rc=0; timeout 1500 python3 tools/gates.py . > gates.log 2>&1 || rc=$?
+          summary=$(grep -E '^# PASS=[0-9]+ FAIL=[0-9]+' gates.log | tail -1)
+          rows=$(grep -cE '^G[0-9]+ (PASS|FAIL|N/A|EXC|BROKEN)' gates.log || true)
+          if [ -z "$summary" ]; then
+            echo "::error::gates.py خلص بـrc=$rc من غير سطر الملخص — القياس ما اكتملش، والأرقام اللي تحت ناقصة"
+            exit 1
+          fi
+          claimed=$(printf '%s' "$summary" | sed -E 's/^# PASS=([0-9]+) FAIL=([0-9]+) N/A=([0-9]+).*/\1 \2 \3/' | awk '{print $1+$2+$3}')
+          if [ "$rows" -lt "$claimed" ]; then
+            echo "::error::لوج ناقص: سطور النتائج=$rows والملخص بيقول $claimed — البوابات ما طلعتش كلها"
+            exit 1
+          fi
+          echo "GATES_RC=$rc GATES_ROWS=$rows GATES_SUMMARY=$summary"
+          grep -E '^(G[0-9]+|V[0-9]+) (PASS|FAIL|N/A)' gates.log | awk '{print $1"\t"$2}' | sort | uniq -c | sort -rn | head -5 || true
+          echo '--- FAIL:'
+          grep -E '^G[0-9]+ FAIL' gates.log | cut -c1-200 || echo 'صفر FAIL'
+          echo "GATES_FAIL_COUNT=$(grep -cE '^G[0-9]+ FAIL' gates.log || true)"
+      # 2026-12-14 (أمر main): موديول عنده ملفات تست ومفيش له XML = «ما اتقاسش»،
+      # وده فشل مش صفر. البوابة دي بتقرا نتيجة العدّاد بعد ما البوابات تتنفّذ،
+      # عشان الأرقام تفضل في الأرتفاكت حتى لو الجوب وقع.
+      - name: ٣ب · بوابة العدّادات لكل موديول
+        if: always()
+        run: |
+          set -euo pipefail
+          echo "--- العدّاد لكل موديول:"
+          cat judge-out/per-module-counts.tsv 2>/dev/null || echo "::error::ملف العدّاد مش موجود"
+          if [ "${COUNTS_RC:-1}" != "0" ]; then
+            echo "::error::COUNTS_FAIL rc=$COUNTS_RC — موديول عنده تستات ومفيش له XML (ما اتقاسش)"
+            exit 1
+          fi
+      # ٤) TopicIndexReadsTest — الرقم من الـXML نفسه
+      - name: ٤ · TopicIndexReadsTest + IdleProbeTest
+        run: |
+          set -o pipefail
+          # 2026-12-14: `|| true` هنا كانت بتخلي فشل gradle يعدّي لو الـXML فيه أي إصابة.
+          # الفشل بقى محفوظ وبيخرج في آخر الخطوة؛ و«صفر تست» لسه بيفشل من البلوك اللي تحت.
+          rc_all=0
+          for F in '*TopicIndexReadsTest*' '*IdleProbeTest*'; do
+            echo "=== FILTER $F"
+            gradle :app:testDebugUnitTest --tests "$F" --no-daemon > "filter-$(echo $F | tr -d '*').log" 2>&1 || rc_all=$?
+            python3 - "$F" <<'PY'
+          import glob, sys, xml.etree.ElementTree as ET
+          f=sys.argv[1]
+          hits=0
+          for p in glob.glob('app/build/test-results/testDebugUnitTest/*.xml'):
+              try: r=ET.parse(p).getroot()
+              except Exception: continue
+              for tc in r.iter('testcase'):
+                  if f.strip('*').lower() not in (tc.get('classname') or '').lower(): continue
+                  hits+=1
+                  bad=list(tc.iter('failure'))+list(tc.iter('error'))
+                  msg=(bad[0].get('message') or '')[:160] if bad else 'PASS'
+                  print('  %s#%s -> %s' % (tc.get('classname'), tc.get('name'), msg))
+          if hits==0: print('  ::error::الفلتر %s شغّل صفر تست' % f); sys.exit(1)
+          PY
+          done
+          if [ "$rc_all" != 0 ]; then
+            echo "::error::gradle فشل (rc=$rc_all) — الفلتر شغّل تستات وفشلت، والخطوة مش هتعدّي"
+            exit "$rc_all"
+          fi
+      # ٥) APK للمحاكي
+      - name: ٥ · بناء APK ciTest
+        run: |
+          set -o pipefail
+          mkdir -p out
+          gradle :app:assembleCiTest :app:assembleCiTestAndroidTest -Pzad.ciCertSha=$CI_CERT_SHA \
+            -Pzad.testBuildType=ciTest --no-daemon --stacktrace > build.log 2>&1 || { tail -40 build.log; exit 1; }
+          ls -l out || true
+      - name: ٥ب · KVM
+        run: |
+          set -euo pipefail
+          if [ ! -e /dev/kvm ]; then echo "::error::NO_KVM"; exit 1; fi
+          sudo chmod 666 /dev/kvm || true
+          ls -l /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -accel-check || true
+      - name: ٦ · المحاكي — قلوع + فتح + لقطة + logcat
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 1200
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -accel on
+          script: bash tools/ci/judge_emulator.sh
+      # ٧) أرتفاكت واحد
+      - name: ٧ · أرتفاكت واحد
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: judge-${{ strategy.job-index }}
+          path: |
+            compile.log
+            full-test.log
+            gates.log
+            filter-*.log
+            judge-out/
+            app/build/test-results/
+            core/build/test-results/
+            zpk/build/test-results/
+            content/build/test-results/
+            out/
+          if-no-files-found: warn
+          retention-days: 7
+
+  # الـsweep على ٤ شاردات — مش رن منفصل لكل شارد بره judge.
+  # قاعدة (أمر main 2026-12-14): أي جوب بيقرب من سقفه **يتقسّم، مش يتوسّع سقفه** — السقف اللي
+  # بيتمدد بيخفي المشكلة. الـsweep ٢٩د١٨ث على ٢٨٠ شاشة ⇒ ٤ شاردات ≈ ٧ دقايق، والدمج في sweep-merge.
+  sweep:
+    name: sweep · ${{ matrix.ref }} · shard ${{ matrix.shard }}/6
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: ['72cde89d', 'ci/patches-31']
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          set -euo pipefail
+          git fetch origin '+refs/heads/*:refs/remotes/origin/*' --tags
+          git checkout --force "${{ matrix.ref }}"
+          echo "SWEEP_REF=$(git rev-parse HEAD)"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      # 2026-12-14 (مقاس · رن 49184671946): الجوب ده كان بيستخدم gradle بتاع الرَنَر (٩.x) بدل الـwrapper،
+      # فسكربت البناء وقع: `Unresolved reference 'exec'/'commandLine'/'standardOutput'` في app/build.gradle.kts
+      # (السطور ١٠١ و٢٧٩–٢٨١). الخطوة دي هي اللي بتخلّي gradle يبقى نسخة المشروع.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          # 2026-12-14: من غير التثبيت ده الـrunner بياخد Gradle 9، و`Project.exec` اتشال منه،
+          # فـapp/build.gradle.kts:57 بيرمي `Unresolved reference 'exec'/'commandLine'` والبناء ما بيبدأش.
+          # نفس النسخة المثبتة في single-test/app-tests/ci.
+          gradle-version: '8.7'
+      - name: Android SDK
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+      - name: المحتوى (الباك) — الـsweep محتاجه
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p final_pack
+          if ! gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v1 مش موجود — الـsweep محتاج الباك"
+            exit 1
+          fi
+          echo "ZAD_CORPUS=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
+      - name: sweep shard
+        run: |
+          set -o pipefail
+          echo "SWEEP_SHARD=${{ matrix.shard }}/6"
+          # 2026-12-14: `-Pzad.embedCorpus=YES` لازم — بدونه الهارنس ما بيلاقيش المحتوى وما بيكتبش CSV.
+          gradle :app:testDebugUnitTest --tests '*ButtonSweepRobolectricTest*' \
+            -Dsweep.shard=${{ matrix.shard }} -Dsweep.shards=6 -Dsweep.budgetMin=35 \
+            -Pzad.embedCorpus=YES -PtestHeap=1200m --no-daemon > sweep.log 2>&1 || true
+          grep -E 'SWEEP_SHARD|screen_failed=|ZAD_BUTTONS_JVM|ZAD_ZERO_CLICK|GESTURE_ONLY' sweep.log | head -40 || true
+          find . -name 'buttons_jvm*.csv' -o -name 'buttons_zero*.tsv' | head -10
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sweep-${{ strategy.job-index }}
+          path: |
+            sweep.log
+            **/buttons_jvm*.csv
+            **/buttons_zero*.tsv
+          if-no-files-found: warn
+          retention-days: 7
+
+  # دمج شاردات الـsweep في الأسماء القديمة قبل أي خطوة بتقراها.
+  sweep-merge:
+    name: دمج شاردات sweep
+    needs: sweep
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sweep-*
+          path: sweep-parts
+          merge-multiple: true
+      - name: دمج + تقرير
+        run: |
+          set -euo pipefail
+          python3 tools/ci/merge_sweep_shards.py sweep-parts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sweep-merged
+          path: |
+            screens/buttons_jvm.csv
+            screens/buttons_zero.tsv
+            sweep-merge-report.txt
+          if-no-files-found: warn
+          retention-days: 7
+
+  # 2026-12-14 (قرار main): الخطوة اللي بتقيس جودة وبتخلّي الفشل يعدّي = بوابة ميتة.
+  # الجوب ده بيشغّل كل خطوة قياس بأمر بيفشل عمدًا ويتأكد إنها بترجّع غير صفر (والعكس بالعكس).
+  # الأول: الأربعة المعروفين. أي خطوة جديدة بتتقيس، تتسجّل في tools/gate/workflow_step_canary.py.
+  workflow-step-canary:
+    name: workflow step canary · كل خطوة قياس لازم تفشل لما القياس يفشل
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: كاناري خطوات القياس
+        # بلا --verbose بقصد: مخرجات الخطوة ممكن تشيل أسرار، والملخص كفاية للتشخيص.
+        run: python3 tools/gate/workflow_step_canary.py --tree .

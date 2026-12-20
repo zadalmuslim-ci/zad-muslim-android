@@ -417,8 +417,14 @@ def main():
     changed = sorted(r for r in cur if r in pins.get('files', {})
                      and pins['files'][r] != cur[r])
     if unpinned:
-        print(json.dumps({'unpinned': unpinned[:10], 'count': len(unpinned),
-                          'error': 'ملفات واجهة بلا تثبيت — FAIL'}, ensure_ascii=False))
+        # 2026-12-13: كان بيطبع ١٠ أسماء بس والعدّاد بيقول ١٤ — أسماء مخفية عن اللي بيصلّح.
+        # القايمة كلها بتطلع، والعدّاد len() نفسه مش رقم مكتوب لوحده.
+        # 2026-12-13 (قرار main): الرسالة تقول الأمر اللي يتنفّذ — إرشاد مش تنفيذ.
+        # التثبيت يفضل يدوي: لو اتولّد تلقائيًا البوابة بتقارن الشجرة بنفسها وتفضل خضرا على أي تغيير.
+        print(json.dumps({'unpinned': unpinned, 'count': len(unpinned),
+                          'error': 'ملفات واجهة بلا تثبيت — FAIL',
+                          'fix': 'python3 tools/ui_audit.py pin . --write ثم دفع tools/ui_pins.json'},
+                         ensure_ascii=False))
         return 1
     if not changed:
         print(json.dumps({'fix_total': 0, 'changed': 0, 'strings': stat['strings'],
@@ -428,7 +434,7 @@ def main():
     _cs = set(changed)
     fixes = [r for r in recs if r['severity'] == 'fix' and r['file'] in _cs]
     print(json.dumps({'fix_total': len(fixes), 'changed': len(changed),
-                      'changed_files': changed[:10],
+                      'changed_files': changed,
                       'note': 'G85 بتتنفذ من tools/gates.py'}, ensure_ascii=False))
     return 1 if fixes else 0
 

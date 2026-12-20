@@ -3,7 +3,6 @@ package com.zadmuslim.app2
 import androidx.compose.foundation.layout.heightIn
 import com.zadmuslim.app2.ui.Pad
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -34,7 +33,7 @@ fun SurahSearch() {
         ) {
         LazyColumn(Modifier.fillMaxSize()) { items(hits.size, key = { i -> hits[i] }) { i -> val n = hits[i]; val s = Data.quran.getOrNull(n - 1) ?: return@items
             ListItem(
-                modifier = Modifier.zadFieldGlass().zadClickable { Nav.go("surah", n) }
+                modifier = Modifier.zadFieldGlass().testTag("surahSearch_field").zadClickable { Nav.go("surah", n) }
                     .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())).testTag("qsearch_hit_$n"),
                 headlineContent = { Text(ar("$n. ${s.name}")) },
                 supportingContent = { Text(ar("${s.type} • ${s.total}")) }) } }
@@ -62,7 +61,7 @@ fun QTour() {
         Text("صفحة ${ar(c.pg)} من ٦٠٤", style = MaterialTheme.typography.titleMedium)
         Text("تبدأ في الجزء ${c.juz}")
         Text(c.suras.joinToString("، ") { "${it.name} (${it.from}–${it.to})" })
-        Text("${c.verses} آية • ${c.words} كلمة — عدّ مباشر من نص المصحف المرفق", style = MaterialTheme.typography.bodySmall)
+        Text("${ar(c.verses)} آية • ${ar(c.words)} كلمة — عدّ مباشر من نص المصحف المرفق", style = MaterialTheme.typography.bodySmall)
     }
 }
 

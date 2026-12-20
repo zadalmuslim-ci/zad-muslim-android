@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
 
@@ -210,16 +212,26 @@ object ZadIdentity {
      */
     private val picked = mutableStateOf(A.id)
     private var loaded = false
+    /** سبب عدم قراءة الاتجاه المحفوظ، أو `null`. الشاشة بتعرضه بدل ما الاتجاه يتغيّر من نفسه. */
+    @Volatile var fault: String? = null
+        private set
 
     private fun load() {
         loaded = true
         if (!CryptoStore.ready) return
+        // 2026-12-14 (فقدان بيانات): القراءة بترجّع `null` في حالتين — «مفيش اتجاه محفوظ» و«البلوب مش بيفكّ».
+        // الفرق بيتقاس بعدّاد الفكّ: لو العدّاد زاد، المحفوظ موجود ومش مقروء — وده لازم يتقال.
+        val faultsBefore = CryptoFault.count
         val saved = try {
             CryptoStore.read("uiDir")?.let { String(it) }
         } catch (e: Throwable) {
             // اتجاه الواجهة المحفوظ مش مقروء ⇒ بترجع للافتراضي. السبب مسجّل عشان ما يبانش «المستخدم غيّر رأيه».
             ErrLog.log("IDENTITY", "saved uiDir unreadable: " + e.javaClass.simpleName)
+            fault = ReadFail.fail("identity.dir", "uiDir", e.javaClass.simpleName)
             null
+        }
+        if (saved == null && CryptoFault.count > faultsBefore) {
+            fault = ReadFail.fail("identity.dir", "uiDir", "البلوب موجود ومش بيفكّ: " + (CryptoFault.last ?: ""))
         }
         // SAFE-MAIN: load() بتتنادى من الـgetter جوه التركيب (composition) — على الـmain
         if (saved != null && ALL.any { it.id == saved }) picked.value = saved
@@ -231,17 +243,18 @@ object ZadIdentity {
             return byId(picked.value)
         }
 
-    fun select(id: String) {
-        if (ALL.none { it.id == id }) return
+    fun select(id: String): Boolean {
+        if (ALL.none { it.id == id }) return false
         // SAFE-MAIN: select() من شاشة الإعدادات على الـmain
         picked.value = id
         loaded = true
         // الحفظ على القرص اختيارى: لو المخزن المشفّر لسه ما اتهيّأش (بداية العملية، أو تست)،
         // الاختيار بيفضل شغّال في الذاكرة ومش بيرمي.
-        if (CryptoStore.ready) {
-            runCatching { CryptoStore.writeAsync("uiDir", id.toByteArray()) }
-                .onFailure { ErrLog.log("STATE", "uiDir write rejected: " + (it.message ?: it.javaClass.simpleName)) }
-        }
+        if (!CryptoStore.ready) return true   // المخزن لسه ما اتهيّأش: الاختيار في الذاكرة، مش وعد بحفظ
+        val saved = runCatching { CryptoStore.write("uiDir", id.toByteArray()) }
+            .getOrElse { ErrLog.log("STATE", "uiDir write rejected: " + (it.message ?: it.javaClass.simpleName)); false }
+        if (!saved) WriteFaults.fail("ui-dir")
+        return saved
     }
 
     // ------------------------------------------------------------------ أدوار الألوان
@@ -386,4 +399,7 @@ object ZadIdentity {
 
     /** مقاس الخط بالـsp من سلّم الاتجاه الحالي — للنداءات اللي بتاخد مقاس لوحده مش TextStyle. */
     fun textSp(role: Role): Float = current.type.of(role).size
+
+    /** ارتفاع السطر بالـsp لنفس الدور — الدور بيجي بمقاسه وارتفاعه مع بعض. */
+    fun lineSp(role: Role): Float = current.type.of(role).line
 }

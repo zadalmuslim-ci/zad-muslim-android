@@ -1,0 +1,849 @@
+# تستات الـapp مقسّمة على ٤ shards — لأن الطقم كامل مش بيدخل في السقف.
+#
+# المقاس على 393d4b9a (رَن 48954370147): 692 تست في 45m12s ثم `Timeout has been exceeded`
+# (السقف `testTimeoutMin ?: 45L` في app/build.gradle.kts:484)، و**صفر JUnit XML** بعد القتل.
+# ⇒ 692/45د = 3.9 ث/تست ⇒ 1771 تست ≈ 115 دقيقة. رفع السقف لوحده مش حل (سقف الخطوة 60).
+#
+# الحكم: ٤ shards متوازية، وكل واحد يرفع XML بتاعه **حتى لو فشل**، ووظيفة تجميع واحدة تطلع رقم واحد.
+# الشرط اللي ما يتنازلش عنه: **٤ أقسام ⇒ رقم واحد مجمّع**، مش ٤ أرقام متفرقة.
+name: App tests (sharded)
+
+on:
+  # نفس سبب verify-patch: `workflow_dispatch` بيشتغل بس لو الملف على الفرع الافتراضي.
+  # فالتشغيل من أي فرع بيدفعة على `.shard/` (ملف واحد فاضي يكفي).
+  push:
+    branches: ['ci/**', 'main']
+    paths:
+      - '.shard/**'
+      # 2026-12-13 (قرار task، بتفويض main): ده بديل جوب :app:testDebugUnitTest اللي اتشال من ci.yml.
+      # فالطقم لازم يتزنّد على أي دفع يلمس الكود، مش على ملف التريجر بس.
+      - 'app/**'
+      - 'core/**'
+      - 'zpk/**'
+      - 'gradle/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
+  # 2026-12-13: تشغيل ليلي كامل — الشرط اللي وضعه main: مفيش سوييت تختفي من غير بديل شغال.
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 2026-12-14 (أمر main): مصدر واحد لعدد الشرائح. المصفوفة تحت لازم تطابقه،
+# والـaggregator بيفشل لو المبلِّغ ≠ المعلن — فأي إضافة شريحة بلا تحديث الرقم بتفشل بصوت عالي.
+env:
+  SHARD_COUNT: 20
+
+concurrency:
+  # 2026-12-13 (مقاس): المجموعة على الفرع كانت بتخلي كل دفع جديد **يلغي الرن المعلّق** اللي قبله
+  # (GitHub بيحتفظ برن معلّق واحد لكل مجموعة) — فسبع تشغيلات متتالية اتلغت قبل ما تشتغل ولا تست.
+  # المجموعة على الكوميت: كل sha رنه المستقل، ودفع جديد مش بيلغي قياس قديم.
+  group: ${{ github.workflow }}-${{ github.sha }}
+  # 2026-12-13 (قرار main، مقيس): الإلغاء التلقائي هو اللي خلّى المشروع كله يبان فيه «صفر قياس» —
+  # كل دفع بيقتل رن اللي قبله قبل ما يخلّص، والنتيجة بتتكتب على الـsha بتاعها فمفيش سبب يقتلها.
+  # الإلغاء يفضل للبناء بس. القياس مايتلغيش عشان فيه كوميت أحدث.
+  cancel-in-progress: false
+jobs:
+  # 2026-12-13 (قرار main): الكومبايل مرة واحدة. العشرين شِردة كانت بتعيد نفس الكومبايل، فالمكسب
+  # بيتاكل في أول دقيقتين من كل شِردة. الجوب ده بيبني كلاسات التست ويرفعها، والشِردات بتنزّلها.
+  compile:
+    name: compile once (app + core + zpk test classes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+          # 2026-12-13 (مقاس على run 49102560868 · job 151043797111): السطر ده كان **آخر سطر
+          # جوّه بلوك `run:` بتاع G215**، فبقى أمر شل:
+          #   /home/runner/work/_temp/….sh: line 16: cache-read-only:: command not found
+          #   ##[error] Process completed with exit code 127
+          # بعد ما G215=OK rc=0. يعني الخطوة كانت بتنجح في فحصها وتموت على سطر مش أمر.
+          # ومكانه الصح هنا: مفتاح على خطوة setup-gradle. app-tests هو **كاتب الكاش**
+          # (fast-apk بيقرا بس: cache-read-only: true)، فالـfalse هنا مقصود.
+          cache-read-only: false
+
+      # G215 (2026-12-13 · main): سكربتات البناء لازم تتكوّن قبل أي بناء. `gradle help` بيشغّل مرحلة
+      # الإعداد بس (ثوانٍ، بلا كومبايل كود) وبيمسك أي غلط في build.gradle.kts. مقيس: `java.io.X` مش
+      # بيتحل في الـKotlin DSL، و`forkEvery` بيتوقع Long — الغلطتين دول خلو الشجرة مكانتش بتترجم،
+      # وكل رن بعدها قال «فشل» لسبب مش السبب الحقيقي. ٣٠ ثانية بتمنع ٢٠ دقيقة رن فاشل.
+      # 2026-12-13 (main): الإشارتين مع بعض — كود الخروج **و**الـgrep. الاعتماد على واحدة بيفوّت نص الحالات.
+      # و`configure.log` بيتكتب كامل (المصدر)، والطباعة آخر ٢٠ سطر منه — مش tee اللي بيقصّ النص.
+      - name: G215 — build scripts must configure (catches build.gradle.kts errors before any build)
+        run: |
+          set +e
+          gradle help --no-daemon > configure.log 2>&1
+          rc=$?
+          tail -20 configure.log
+          G215=OK
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::G215 FAIL — gradle help رجع rc=$rc (سكربت البناء مش بيتكوّن)"
+            G215=FAIL
+          fi
+          if grep -qE 'Unresolved reference|Type mismatch|ScriptCompilationException' configure.log; then
+            echo "::error::G215 FAIL — غلطة سكربت ظاهرة في configure.log رغم rc=$rc"
+            G215=FAIL
+          fi
+          echo "G215=$G215 rc=$rc"
+          [ "$G215" = "OK" ] || exit 1
+      - name: Restore the corpus pack (cache keyed by the release tag)
+        id: corpus-cache
+        uses: actions/cache@v4
+        with:
+          path: final_pack/zad_corpus.pack
+          key: corpus-pack-corpus-v1
+      - name: Download the corpus pack from release corpus-v1 (first run only)
+        if: steps.corpus-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p final_pack
+          if ! gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v1 أو الأصل zad_corpus.pack مش موجود — التجربة محتاجة الباك."
+            exit 1
+          fi
+      - name: Point every task at the corpus pack, then verify sha256 + bytes
+        run: |
+          P="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
+          test -f "$P" || { echo "::error::corpus pack missing at $P"; exit 1; }
+          echo "ZAD_CORPUS=$P" >> "$GITHUB_ENV"
+          gradle :app:verifyCorpusSha --no-daemon
+      # 2026-12-14 (أمر main): `screens_snap.json` المشحون فيه ٣٣ مفتاح من ٧٠، والمولّد موجود
+      # وصح ومحدش بيشغّله في الـCI. الخطوة دي بتولّد من الباك نفسه وتقارن بالمشحون.
+      # ملاحظة مقيسة: `tools/gate_screens_snap_complete.py` **مش موجود في الشجرة** — فالعدّ هنا
+      # من تقرير المولّد نفسه (id/status)، مش من بوابة مفترضة.
+      # 2026-12-14 (مقاس على e399251 · رن 49175363426): المولّد رجّع `rows=0 unresolved=77 of 77`
+      # وفشل، فالجوب `compile once` حمّر و**العشرين شِردة كلهم اتعملوا skipped** ⇒ صفر رقم تست.
+      # الخطوة دي تشخيص، مش شرط للكومبايل: بتفضل تطبع وتفشل بصوت عالي (::error:: + continue-on-error)
+      # لكن ما تقفلش الطابور. أي رقم محتوى بيطلع من الشِردات، مش من هنا.
+      - name: Rebuild screens_snap.json from the corpus pack (G330)
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 tools/gen_screens_snap.py \
+            --pack "$ZAD_CORPUS" --search \
+            --gen app/src/main/java/com/zadmuslim/app2/Gen713.kt \
+            --screens app/src/main/java/com/zadmuslim/app2/Screens.kt \
+            --routes app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt \
+            --out /tmp/screens_snap.json \
+            --report tools/SCREENS_SNAP_REPORT.tsv
+          python3 - <<'PY_SNAP'
+          import collections, sys
+          rows = [l.rstrip().split('\t') for l in open('tools/SCREENS_SNAP_REPORT.tsv', encoding='utf-8')][1:]
+          c = collections.Counter(r[1] for r in rows if len(r) > 1)
+          measured = c.get('مقيس', 0)
+          print('::notice::SNAPS rows=%d measured=%d unresolved=%d errors=%d of %d'
+                % (len(rows), measured, c.get('مش_محلول', 0), c.get('خطأ', 0), len(rows)))
+          if len(rows) == 0 or measured != len(rows):
+              sys.exit('SNAPS: %d صف، %d مقيس — النسبة مش 100%%' % (len(rows), measured))
+          PY_SNAP
+          if ! cmp -s /tmp/screens_snap.json app/src/main/assets/screens_snap.json; then
+            echo "::error::المشحون قديم — المولّد طلّع ملف مختلف. نزّل الأرتفاكت وارفع المشحون."
+            exit 1
+          fi
+      - name: Upload the snap report + generated snap
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens-snap
+          path: |
+            tools/SCREENS_SNAP_REPORT.tsv
+            /tmp/screens_snap.json
+
+      - name: Compile every test source once
+        run: |
+          set -o pipefail
+          start=$(date +%s)
+          if ! gradle :app:compileDebugUnitTestKotlin :core:compileTestKotlin :zpk:compileTestKotlin --no-daemon --build-cache 2>&1 | tee compile.log; then
+            # 2026-12-13 (أمر main): التفاصيل جوّه الأنوتيشن نفسه، مش على stdout.
+            # العيب المقيس: العنوان بس هو اللي بيوصل لأي حد بيقرا من الـAPI العام — النص كان
+            # في اللوج المقفول، ف٣ وكلاء صرفوا دورات كاملة على «ابعتلي اللوج».
+            # 2026-12-14 (أمر main · صنف أ): `grep` بيرجع 1 على صفر مطابقات، والرَنَر بيشغّل
+            # `bash -e` ⇒ الخطوة كانت بتموت **قبل** الأنوتيشن، فيطلع `COMPILE=FAIL — ` بلا سبب.
+            L=$(grep -E "^e: |error:" compile.log | head -20 | sed ':a;N;$!ba;s/\n/%0A/g') || true
+            [ -n "$L" ] || L="مفيش سطر يطابق فلتر الأخطاء في اللوج — السبب في آخر ٤٠ سطر تحت"
+            echo "::error::COMPILE=FAIL — $L"
+            echo "----- آخر ٤٠ سطر من compile.log -----"
+            tail -40 compile.log || true
+            exit 1
+          fi
+          end=$(date +%s)
+          echo "COMPILE=OK seconds=$((end-start))"
+      - name: Upload the compiled classes for the shards
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiled-classes
+          path: |
+            app/build/classes/
+            app/build/intermediates/
+            app/build/generated/
+            app/build/tmp/
+            core/build/classes/
+            core/build/libs/
+            zpk/build/classes/
+          if-no-files-found: warn
+
+  # 2026-12-14 (عيب مقاس على رن 49194609820): ٢٠ شِردة بتنزّل نفس جَرّين Robolectric في نفس اللحظة
+  # من repo1.maven.org — شِردة ١٢ وقعت بـcurl exit 22 (HTTP 4xx) بعد ٨ محاولات، **وما شغّلتش ولا تست**،
+  # والتقرير طلع «مفيش XML» بدل ما يقول «الشِردة دي ما قاستش حاجة».
+  # الحل: التنزيل مرة واحدة هنا، والباقي بيستعيد من الأرتيفاكت — والشِردة اللي ما تلاقيش جرة تفشل بالاسم.
+  seed-jars:
+    name: "تنزيل جرار Robolectric مرة واحدة"
+    needs: compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Fetch the two android-all-instrumented artifacts (with backoff on 429/403)
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          for V in 13-robolectric-9030017-i6 14-robolectric-10818077-i6; do
+            for EXT in jar pom; do
+              F="out/android-all-instrumented-$V.$EXT"
+              for attempt in 1 2 3 4 5 6 7 8; do
+                code=$(curl -sS -L --max-time 600 -o "$F.tmp" -w '%{http_code}' \
+                  "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$V/android-all-instrumented-$V.$EXT" || echo 000)
+                if [ "$code" = "200" ]; then mv "$F.tmp" "$F"; echo "OK $V.$EXT $(stat -c%s "$F")"; break; fi
+                # 429/403 = حدّ معدل، مش غياب ملف: نستنى بمضاعفة ونعيد. أي كود تاني = فشل بالاسم.
+                case "$code" in
+                  429|403|503|000) sleep $((attempt * 10));;
+                  *) echo "::error::HTTP $code على $V.$EXT — مش مشكلة معدل، الملف نفسه"; exit 1;;
+                esac
+                if [ "$attempt" = "8" ]; then echo "::error::SEED_JARS_FAILED $V.$EXT آخر كود $code بعد ٨ محاولات"; exit 1; fi
+              done
+            done
+          done
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: robolectric-jars
+          path: out/*
+          if-no-files-found: error
+
+  shard:
+    name: shard ${{ matrix.shard }}/20
+    needs: [compile, seed-jars]
+    runs-on: ubuntu-latest
+    # 2026-12-13 (طلب main، جذري): ٤ شِردات × ~٢٩ دقيقة = رن ساعة، بعدها ١٢ شِردة × ~١٠ دقايق.
+    # 2026-12-13 (قرار main، القاعدة الجديدة): الحساب عنده **٢٠ رَنَر متزامن** (٤ أنوية × ١٦ جيجا = ٨٠ نواة)،
+    # وإحنا كنا بنستخدم ٤-٥. فالشغل التقيل بيتقسّم على ٢٠ جوب متزامن، مش واحد: ٢٠ شِردة × ~٦ دقايق.
+    # والسقف ٢٠ دقيقة على الجوب: أي رن بيعدّيها بيفشل بالاسم بدل ما يتقتل صامت.
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+    steps:
+      # 2026-12-13 (طلب main): الريبو ٧٣٢ ميجا والتاريخ كامل بيتنزّل في كل جوب من الـ١٢.
+      # fetch-depth: 1 بيمنع تنزيل تاريخ الـcommits (مفيش حاجة في الشِردة بتقراه).
+      # sparse-checkout مااتعملش عن قصد: التستات بتقرا app/src/main/assets وأدوات في tools/ وdocs/،
+      # ومساراتها بتتوسّع مع الوقت — استثناء غلط بيكسر تست بصمت، والمكسب مش مستحق المخاطرة.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Restore the corpus pack (cache keyed by the release tag)
+        id: corpus-cache
+        uses: actions/cache@v4
+        with:
+          path: final_pack/zad_corpus.pack
+          key: corpus-pack-corpus-v1
+
+      - name: Take the classes the compile job built (no second compile)
+        uses: actions/download-artifact@v4
+        with:
+          name: compiled-classes
+          path: .
+
+      - name: Download the corpus pack from release corpus-v1 (first run only)
+        if: steps.corpus-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p final_pack
+          if ! gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v1 أو الأصل zad_corpus.pack مش موجود — التجربة محتاجة الباك."
+            exit 1
+          fi
+
+      - name: Point every task at the corpus pack, then verify sha256 + bytes
+        run: |
+          P="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
+          test -f "$P" || { echo "::error::corpus pack missing at $P"; exit 1; }
+          echo "ZAD_CORPUS=$P" >> "$GITHUB_ENV"
+          gradle :app:verifyCorpusSha --no-daemon
+
+      - name: Derive the corpus manifest from the pack (the release ships the pack only)
+        run: python3 tools/zpk_manifest.py final_pack/zad_corpus.pack final_pack/zad_corpus.manifest
+
+      - name: Compile the unit-test sources
+        run: |
+          set -o pipefail
+          if ! gradle :app:compileDebugUnitTestKotlin --no-daemon --build-cache 2>&1 | tee compile.log; then
+            # 2026-12-13 (أمر main): التفاصيل جوّه الأنوتيشن نفسه، مش على stdout.
+            # العيب المقيس: العنوان بس هو اللي بيوصل لأي حد بيقرا من الـAPI العام — النص كان
+            # في اللوج المقفول، ف٣ وكلاء صرفوا دورات كاملة على «ابعتلي اللوج».
+            # 2026-12-14 (أمر main · صنف أ): `grep` بيرجع 1 على صفر مطابقات، والرَنَر بيشغّل
+            # `bash -e` ⇒ الخطوة كانت بتموت **قبل** الأنوتيشن، فيطلع `COMPILE=FAIL — ` بلا سبب.
+            L=$(grep -E "^e: |error:" compile.log | head -20 | sed ':a;N;$!ba;s/\n/%0A/g') || true
+            [ -n "$L" ] || L="مفيش سطر يطابق فلتر الأخطاء في اللوج — السبب في آخر ٤٠ سطر تحت"
+            echo "::error::COMPILE=FAIL — $L"
+            echo "----- آخر ٤٠ سطر من compile.log -----"
+            tail -40 compile.log || true
+            exit 1
+          fi
+          echo "COMPILE=OK target=compileDebugUnitTestKotlin"
+
+      # التقسيم حتمي: قائمة مرتبة، والدور round-robin على الفهرس. مش hash — عشان نفس الشجرة
+      # تدّي نفس الأقسام في كل تشغيل، والرقم يبقى قابل للتكرار.
+      - name: Pick this shard's classes (deterministic round-robin)
+        id: pick
+        env:
+          SHARDS: '20'
+        run: |
+          set -euo pipefail
+          python3 - "${{ matrix.shard }}" <<'PY'
+          import os, sys
+          shard = int(sys.argv[1])
+          root = "app/src/test/java"
+          names = []
+          for dp, _dn, fns in os.walk(root):
+              for fn in fns:
+                  if not fn.endswith(".kt"):
+                      continue
+                  p = os.path.join(dp, fn)
+                  txt = open(p, encoding="utf-8", errors="ignore").read()
+                  if "@Test" not in txt and "Test {" not in fn:
+                      continue
+                  fq = os.path.relpath(p, root)[:-3].replace(os.sep, ".")
+                  names.append(fq)
+          names.sort()
+          TOTAL = int(os.environ.get("SHARDS", "12"))
+          mine = [n for i, n in enumerate(names) if i % TOTAL == shard - 1]
+          print("TOTAL_CLASSES=%d SHARD_CLASSES=%d" % (len(names), len(mine)))
+          if not mine:
+              print("::error::الشِرد ده فاضي — التقسيم غلط، مش الشجرة")
+              sys.exit(1)
+          open("shard_classes.txt", "w", encoding="utf-8").write("\n".join(mine) + "\n")
+          for n in mine:
+              print("  " + n)
+          PY
+
+      # السقف لكل shard أقل من الكلي: ٢٥ دقيقة. لو shard عدّاها يبقى فيه كلاس واحد بياكل الوقت،
+      # وده اللي محتاجين نعرفه — مش نرفع السقف.
+      # 2026-12-13 (مقاس على 9d2cd17 · رن 49141394963): جرة Robolectric (android-all-instrumented)
+      # بتتنزّل من Maven Central **وقت تشغيل التست**، و٢٠ شِردة بتطلبها في نفس اللحظة ⇒
+      # 164 تست فشلت بـ«Failed to fetch maven artifact org.robolectric:android-all-instrumented:
+      # 14-robolectric-10818077-i6». الملف موجود على Central (http=200)، فالطلب هو اللي بيفشل،
+      # فالحل مش «زود المهلة» — الحل إن مفيش طلب وقت التست: بنحطها في المستودع المحلي قبله.
+      # النسخ مطابقة للي Robolectric 4.13 بيطلبه: PREINSTRUMENTED_VERSION = i6، وSDK 33/34 هما
+      # اللي @Config(sdk = [33, 34]) بيلزمهم في أغلب كلاسات التست.
+      - name: Cache the seeded Robolectric android-all jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-android-all-i6-v1
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: robolectric-jars
+          path: /tmp/robolectric-jars
+      - name: Seed the Robolectric android-all jars from the seeded artifact (no network here)
+        run: |
+          set -euo pipefail
+          BASE="$HOME/.m2/repository/org/robolectric/android-all-instrumented"
+          n=0
+          for V in 13-robolectric-9030017-i6 14-robolectric-10818077-i6; do
+            D="$BASE/$V"; mkdir -p "$D"
+            for EXT in jar pom; do
+              SRC="/tmp/robolectric-jars/android-all-instrumented-$V.$EXT"
+              if [ ! -s "$SRC" ]; then
+                echo "::error::SHARD_SEED_MISSING android-all-instrumented-$V.$EXT — الأرتيفاكت مش فيه الملف"
+                exit 1
+              fi
+              cp -f "$SRC" "$D/android-all-instrumented-$V.$EXT"; n=$((n+1))
+            done
+          done
+          echo "seeded=$n files from the artifact"
+
+      - name: Generate zsi_keys.tsv before the tests (generated, never committed)
+        run: |
+          set -euo pipefail
+          # FuzzTest iterates every Integrity.FILES entry and fails on a missing one, and
+          # app/src/main/assets/zsi_keys.tsv is generated (tools/zsi_keys_pins.py), not committed.
+          python3 tools/zsi_keys_pins.py --generate
+      - name: Run this shard
+        id: run
+        run: |
+          set -o pipefail
+          ARGS=()
+          while IFS= read -r c; do
+            [ -n "$c" ] && ARGS+=(--tests "$c")
+          done < shard_classes.txt
+          echo "FILTERS=${#ARGS[@]}"
+          # 2026-12-13 (قرار main، مقيس): المقاس من الرن الكامل على bb70ba99: ٦٩٢ تست في ٤٥ دقيقة
+          # = ٣.٩ ثانية/تست ⇒ ١٧٧١ تست. بـ٤ شِردات ≈ ٢٩ دقيقة للشِرد (٢٥ كان بيقتلها).
+          # بـ١٢ شِردة ≈ ١٠ دقايق. السقف ١٨ = فايض ٨ دقايق تحت سقف الجوب ٢٠.
+          # 2026-12-13 (طلب main): الليلي بياخد الطقم كامل بالدورات الكاملة، ودفع الفرع بياخد
+          # ٥٠٠ دورة بدل ١٠٠٠٠ — FuzzTest كان بياخد نص الرن لوحده (١٠٠٠٠ دورة × ٢). الرقم الحقيقي
+          # بيتقاس كل ليلة، والبوابة بتقارن بالـbaseline.
+          if [ "${GITHUB_EVENT_NAME:-push}" = "schedule" ]; then CYCLES=10000; else CYCLES=500; fi
+          echo "FUZZ_CYCLES=$CYCLES event=${GITHUB_EVENT_NAME:-push}"
+          # 2026-12-13 (طلب main): تشخيص الـOOM. شِردة واحدة بس (١) بتاخد heap dump عند الفشل،
+          # والـartifact بيترفع لما الجوب يفشل. الـ-Xmx مش بيتغيّر: العَرَض يتشخّص، مش يتغطّى.
+          HP=""
+          if [ "${{ matrix.shard }}" = "1" ]; then mkdir -p app/build/hprof; HP="-Pzad.hprof=app/build/hprof"; fi
+          echo "HEAPDUMP=${HP:-off}"
+          # 2026-12-13: الشِردات كانت بتجري بلا الكوربس (final_pack موجود والـsha متحقَّق منه، بس الأصول
+          # مش مضمَّنة) فكل تست بيقرا من الحزمة كان بيلاقي صفر — `hisnHasChaptersWithTexts` ١٣٢→٠،
+          # `HadithKeyTest`، `IsnadCorpusMeasureTest`، `LibDocsTest`، `ContentCheckTest`، `StartupTest`.
+          # الإصلاح في مكانه الصح: نفس الباك اللي الـworkflow بينزّله ويتحقق منه هو اللي بيتضمّن في أصول debug.
+          # 2026-12-13 (main): --continue عشان كلاس بيموت ما يقفش الباقي · الأنوية كلها للفوركات
+          # (maxParallelForks = testForks) · ومراقب jstack بياخد ستاك العمال كل ٣٠ ثانية عشان
+          # الكلاس اللي بيضرب السقف يطلع **بالاسم** مش «الرن قعد كتير».
+          NPROC=$(nproc); echo "NPROC=$NPROC"
+          # 2026-12-13 (قرار محمد): 429 من Maven Central على org.jacoco:org.jacoco.agent وقّف شارد 16 كامل
+          # و٢١ كلاس طلعوا بلا XML. الـretry هنا على **فشل شبكة بس** — مش على تست فاشل.
+          for a in 1 2 3; do
+            if gradle :app:dependencies --configuration debugUnitTestRuntimeClasspath --no-daemon -q > /dev/null 2> prewarm.log; then break; fi
+            if ! grep -qE 'status code 429|status code 5[0-9][0-9]|Could not GET|Read timed out|Connection reset' prewarm.log; then break; fi
+            echo "::warning::تنزيل gradle فشل على الشبكة (محاولة $a) — إعادة بعد $((a*15)) ثانية"
+            sleep $((a*15))
+          done
+          ( gradle :app:testDebugUnitTest -PtestTimeoutMin=18 -PtestForks=2 -PtestHeap=1200m -PtestForkEvery=0 -DfuzzCycles=$CYCLES $HP \
+              -Pzad.embedCorpus=YES --no-daemon --continue --max-workers=2 \
+              ${ARGS[@]+"${ARGS[@]}"} > test.log 2>&1 ; echo $? > gradle_rc.txt ) &
+          GRADLE_PID=$!
+          mkdir -p jstack
+          i=0
+          while kill -0 "$GRADLE_PID" 2>/dev/null; do
+            i=$((i+1))
+            # 2026-12-14 (G238/E1d): كان `pgrep ... | head -4`. مفيش pipe دلوقتي — عدّاد بيوقف
+            # عند ٤. نفس السلوك بالحرف (أول ٤ عمليات بس)، بلا سطر مقصوص يتقرا كأنه القايمة كلها.
+            n_pid=0
+            for pid in $(pgrep -f "Gradle Test Executor" 2>/dev/null || true); do
+              [ "$n_pid" -ge 4 ] && break
+              n_pid=$((n_pid+1))
+              jstack "$pid" > "jstack/w${pid}-$(printf %03d $i).log" 2>/dev/null || true
+            done
+            sleep 30
+          done
+          wait "$GRADLE_PID" || true
+          rc=$(cat gradle_rc.txt 2>/dev/null || echo 1)
+          tail -400 test.log | tee /dev/stderr > /dev/null || true
+          echo "JSTACK_SAMPLES=$i"
+          # الأرقام الأربعة بالاسم: عدّى · فشل · بلا XML (ضرب السقف) — من الـXML مش من اللوج
+          python3 - "$PWD" <<'PY'
+          import glob, os, sys, xml.etree.ElementTree as ET
+          root = sys.argv[1]
+          ran, passed, failed, skipped = 0, 0, 0, 0
+          fails, slow = [], []
+          for f in glob.glob(os.path.join(root, "app/build/test-results/testDebugUnitTest/*.xml")):
+              try:
+                  t = ET.parse(f).getroot()
+              except Exception:
+                  continue
+              ran += 1
+              cls = t.get("name") or os.path.basename(f)
+              nf = int(t.get("failures") or 0) + int(t.get("errors") or 0)
+              if int(t.get("skipped") or 0):
+                  skipped += 1
+              if nf:
+                  failed += 1
+                  first = ""
+                  for tc in t.iter("testcase"):
+                      for bad in list(tc.iter("failure")) + list(tc.iter("error")):
+                          first = (bad.get("message") or bad.text or "")[:160].replace("\n", " ")
+                          break
+                      if first:
+                          break
+                  fails.append("%s :: %s" % (cls, first))
+              else:
+                  passed += 1
+              tm = float(t.get("time") or 0)
+              if tm >= 60:
+                  slow.append("%s=%.0fs" % (cls, tm))
+          want = [l.strip() for l in open(os.path.join(root, "shard_classes.txt"), encoding="utf-8") if l.strip()]
+          have = set()
+          for f in glob.glob(os.path.join(root, "app/build/test-results/testDebugUnitTest/*.xml")):
+              try:
+                  have.add(ET.parse(f).getroot().get("name") or "")
+              except Exception:
+                  pass
+          noxml = [c for c in want if c not in have]
+          print("SHARD_RAN=%d SHARD_PASS=%d SHARD_FAIL=%d SHARD_NO_XML=%d SHARD_SKIPPED=%d"
+                % (ran, passed, failed, len(noxml), skipped))
+          for x in fails:
+              print("FAILED_CLASS " + x)
+          for x in noxml:
+              print("NO_XML_CLASS " + x)
+          for x in slow:
+              print("SLOW_CLASS " + x)
+          open(os.path.join(root, "shard_numbers.txt"), "w", encoding="utf-8").write(
+              "RAN=%d PASS=%d FAIL=%d NO_XML=%d SKIPPED=%d\n" % (ran, passed, failed, len(noxml), skipped))
+          PY
+          XML=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          echo "SHARD_XML=$XML"
+          echo "SHARD_GRADLE_EXIT=$rc"
+          echo "$XML" > shard_xml_count.txt
+          # شِرد بصفر XML = الشِرد نفسه بايظ (مفيش كلاس اتطابق، أو الجرادل قتل نفسه).
+          # التجميع بيحكم على الفشل، بس صفر XML مش فشل تست — ده صفر قياس، وده يفشل هنا.
+          if [ "${XML:-0}" -eq 0 ]; then
+            echo "::error::الشِرد ${{ matrix.shard }} طلّع صفر XML — صفر قياس مش صفر فشل."
+            exit 1
+          fi
+          # 2026-12-13: شِردة فيها فشل لازم تفشل. قبل كده كانت تطبع SHARD_FAIL=11 وتخرج 0،
+          # فالـjob يبقى أخضر و«18/20 نجحت» مكانش معناها صفر فشل (رن 49109171256: شردة ١ FAIL=11 · شردة ٢ FAIL=9).
+          # القاعدة في سكربت عشان تتقاس: tools/gate/gate_shard_exit.py بيزرع الأرقام وبيتأكد من كود الخروج.
+          bash tools/shard_exit_gate.sh . || exit 1
+          exit 0
+
+      - name: Upload the heap dump when the shard fails (shard 1 only)
+        if: failure() && matrix.shard == 1
+        uses: actions/upload-artifact@v4
+        with:
+          name: heap-dump-shard-1
+          path: app/build/hprof/*.hprof
+          if-no-files-found: warn
+
+      # 2026-12-13 (طلب main): XML دايماً. من غير ده أي تصنيف للفشل بيبقى تخمين — والملفات بتتولد
+      # فعلًا (شِردة ٤: ٩٨ ملف) بس مكانت بتترفع كأرتيفاكت مستقل.
+      # بوابة التنفيذ (قرار main 2026-12-13): كل كلاس في الشارد ده لازم ينتج XML — بالاسم.
+      - name: بوابة التنفيذ — كلاسات الشارد لها XML
+        if: always()
+        run: |
+          set -uo pipefail
+          # 2026-12-14 (عيب مقاس على شِردة ١٢ في رن 49194609820): الشِردة وقعت في تنزيل الجرار،
+          # وما شغّلتش ولا تست، وكل اللي طلع «مفيش XML» كتحذير — يعني شِردة صفر قياس بتعدّي.
+          # القاعدة دلوقتي: صفر ملف XML = فشل بالاسم SHARD_RAN_ZERO_TESTS.
+          n=$(find . -path '*/build/test-results/*' -name '*.xml' | wc -l)
+          if [ "$n" -eq 0 ]; then
+            echo "::error::SHARD_RAN_ZERO_TESTS — الشِردة ${{ matrix.shard }} ما انتجتش ولا ملف XML: صفر تستات اتنفّذت. القياس مش صفر، القياس ما حصلش."
+            exit 1
+          fi
+          echo "SHARD_XML_FILES=$n"
+          python3 tools/test_execution_parity.py --tree . --results . --module app \
+            --classes-file shard_classes.txt --allow tools/TEST_EXECUTION_ALLOW.tsv --list-missing
+
+      - name: Upload this shard's XML (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-xml-${{ matrix.shard }}
+          path: '**/build/test-results/**/*.xml'
+          if-no-files-found: warn
+
+      - name: Upload this shard's results (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-shard-${{ matrix.shard }}
+          path: |
+            app/build/test-results/testDebugUnitTest/
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-out/
+            # 2026-12-14 (أمر main): الرندرات بتتولد جوّه JVM التست وبتموت مع العامل،
+            # فأي مقارنة بيزلاين كانت بلا صورة حالية (صف 0030-0031 واقف INSUFFICIENT ساعتين).
+            app/build/screens/render/
+            shard_classes.txt
+            shard_xml_count.txt
+            shard_numbers.txt
+            jstack/
+            test.log
+            compile.log
+          if-no-files-found: warn
+
+  # 2026-12-13 (main): هارنس الزراير (Robolectric) تقيل — ٢٨٠ شاشة × لحد ٤٠ ضغطة — وسقف
+  # الشِرد ١٨ دقيقة، وكلاس واحد مش بيتقسّم. فبياخد جوب لوحده بسقف أعلى، وصوره تترفع كأرتيفاكت.
+  # مخرج غايب (مفيش CSV/صور) = FAIL مش SKIP: «الفحص مشتغلش» ≠ «التست رسب».
+  sweep:
+    name: button sweep (Robolectric harness) · شارد ${{ matrix.sweep }}/4
+    needs: compile
+    runs-on: ubuntu-latest
+    # 2026-12-14 (أمر main): «أي جوب بيقرب من سقفه لازم يتقسّم، مش يتوسّع سقفه».
+    # الـsweep خد ٢٩ دقيقة و١٨ ثانية على ٢٨٠ شاشة = ٦٫٢ ث/شاشة. ٤ شاردات ⇒ ~٧ دقايق للواحد.
+    strategy:
+      fail-fast: false
+      matrix:
+        sweep: [0, 1, 2, 3]
+    timeout-minutes: 35
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - uses: actions/download-artifact@v4
+        with:
+          name: compiled-classes
+          path: .
+      - name: Restore the corpus pack
+        id: corpus-cache
+        uses: actions/cache@v4
+        with:
+          path: final_pack/zad_corpus.pack
+          key: corpus-pack-corpus-v1
+      - name: Download the corpus pack from release corpus-v1 (first run only)
+        if: steps.corpus-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p final_pack
+          gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"
+      # 2026-12-14 (مقاس على 25dd56a · رن 49170558721): جوب الـshard أخد خطوتي الكاش والزرع بتوع
+      # جرة Robolectric، وجوب الـsweep لأ — فالتلات تستات وقعت بـ«Failed to fetch maven artifact
+      # org.robolectric:android-all-instrumented:14-robolectric-10818077-i6» قبل ما توصل للمحتوى،
+      # واللوج طلع PASS=0 FAIL=3 وصفر سطر PACK. نفس الخطوتين هنا، بنفس المفتاح، فالكاش مشترك.
+      - name: Cache the seeded Robolectric android-all jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-android-all-i6-v1
+
+      - name: Seed the Robolectric android-all jars (no maven call during the sweep)
+        run: |
+          set -euo pipefail
+          BASE="$HOME/.m2/repository/org/robolectric/android-all-instrumented"
+          for V in 13-robolectric-9030017-i6 14-robolectric-10818077-i6; do
+            D="$BASE/$V"; mkdir -p "$D"
+            for EXT in jar pom; do
+              F="$D/android-all-instrumented-$V.$EXT"
+              if [ -s "$F" ]; then echo "have $V.$EXT"; continue; fi
+              curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors --max-time 900 \
+                -o "$F.tmp" "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$V/android-all-instrumented-$V.$EXT"
+              mv "$F.tmp" "$F"
+              echo "fetched $V.$EXT $(stat -c%s "$F") bytes"
+            done
+          done
+          ls -l "$BASE"/*/android-all-instrumented-*.jar
+
+      - name: Generate zsi_keys.tsv before the tests (generated, never committed)
+        run: |
+          set -euo pipefail
+          # FuzzTest iterates every Integrity.FILES entry and fails on a missing one, and
+          # app/src/main/assets/zsi_keys.tsv is generated (tools/zsi_keys_pins.py), not committed.
+          python3 tools/zsi_keys_pins.py --generate
+      - name: Run the sweep
+        id: sweep
+        run: |
+          set -o pipefail
+          export ZAD_CORPUS="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
+          gradle :app:testDebugUnitTest --tests '*ButtonSweepRobolectricTest*' \
+            -PtestTimeoutMin=30 -PtestForks=2 -PtestHeap=1200m -PtestForkEvery=0 -Pzad.embedCorpus=YES --no-daemon --continue \
+            -Dsweep.shard=${{ matrix.sweep }} -Dsweep.shards=4 \
+            -Dsweep.budgetMin=15 \
+            > sweep.log 2>&1 || true
+          grep -h "ZAD_BUTTONS_JVM" sweep.log || echo "::warning::التست ما طبعش سطر ZAD_BUTTONS_JVM — العدّادات بتتطبع من الـCSV تحت"
+          # 2026-12-13 (أمر main): العدّادات كأنوتيشن، مش على stdout — أي حد بيقرا من الـAPI العام
+          # بيشوف العنوان بس والباقي ورا التوكن. نفس اللي اتعمل مع COMPILE=FAIL.
+          for pat in ZAD_UNNAMED ZAD_ZERO_CLICK CONTENT_WAIT CANARY_DEAD_BUTTON ZAD_DEAD_BUTTONS; do
+            grep -h -m1 "$pat" sweep.log | sed 's/^/::notice::/' || true
+          done
+          # 2026-12-14 (پاتش sweep-shard-atomic): الـsweep بقى ممكن يطلع شاردات (`buttons_jvm.shardK.csv`)،
+          # فلازم دمج في الأسماء القديمة **قبل** القراءة — وإلا الخطوة بتحمر على اسم مش موجود.
+          # 2026-12-14 (عطل مقيس): `ls` على glob بلا مطابقة بيرجّع ٢. هنا كان جوّه `if` فنجا، لكن
+          # القاعدة إن مفيش `ls` بيحكم على وجود ملف — `nullglob` بيمسح الـglob غير المطابق والمصفوفة بتقول.
+          shopt -s nullglob
+          shard_csvs=(app/build/test-out/screens/buttons_jvm.shard*.csv screens/buttons_jvm.shard*.csv)
+          if [ "${#shard_csvs[@]}" -gt 0 ]; then
+            python3 tools/ci/merge_sweep_shards.py . || echo "::warning::دمج شاردات الـsweep رجّع خطأ"
+          fi
+          # 2026-12-13 (قرار محمد): الملف مش موجود = FAIL · موجود وفاضي = FAIL · فيه صفوف = PASS بالعدد.
+          # 2026-12-13: الـCSV بيتكتب في `test-out/screens/` والخطوة كانت بتدوّر عليه في `test-out/` —
+          # فكانت بتحمر على فحص شغال، وكانت كمان بتشترط PNG وRobolectric مش بيرسم. الاتنين اتشالوا.
+          # 2026-12-14: مع الشاردات الملف اسمه buttons_jvm.shardK.csv — والاتنين مقبولين.
+          # 2026-12-14: `ls` بيرجّع ٢ لو أي وسيط مش موجود، والستيب فيه pipefail + bash -e افتراضيًا
+          # ⇒ الإسناد كان بيقتل الستيب قبل فحص الـCSV وقبل نشر `::notice::ZAD_BUTTONS_JVM`.
+          CSV=""
+          for cand in screens/buttons_jvm.csv app/build/test-out/screens/buttons_jvm.csv app/build/test-out/buttons_jvm.csv build/test-out/buttons_jvm.csv \
+                      screens/buttons_jvm.shard*.csv app/build/test-out/screens/buttons_jvm.shard*.csv; do
+            if [ -f "$cand" ]; then CSV="$cand"; break; fi
+          done
+          if [ -z "$CSV" ]; then
+            echo "::error::buttons_jvm.csv مش موجود — الفحص مشتغلش (FAIL مش SKIP)"
+            exit 1
+          fi
+          ROWS=$(( $(wc -l < "$CSV") - 1 ))
+          if [ "$ROWS" -le 0 ]; then
+            echo "::error::buttons_jvm.csv فاضي — صفر صف = FAIL مش SKIP"
+            exit 1
+          fi
+          # 2026-12-14: العمود الأخير بقى `shot_err`، والرابع هو `outcome` دايمًا.
+          CHANGED=$(awk -F, 'NR>1 && $4=="CHANGED"' "$CSV" | wc -l)
+          NORESP=$(awk -F, 'NR>1 && $4=="NO_RESPONSE"' "$CSV" | wc -l)
+          SCREENS=$(awk -F, 'NR>1 {print $1}' "$CSV" | sort -u | wc -l)
+          LINE="ZAD_BUTTONS_JVM rows=$ROWS screens=$SCREENS CHANGED=$CHANGED NO_RESPONSE=$NORESP"
+          echo "$LINE"
+          # 2026-12-14 (طلب وكيل الزراير عبر main): السطر ده كان stdout بس، وحلقة الـ::notice:: فوق
+          # مش شاملة ZAD_BUTTONS_JVM — فحد كان لازم يطلب اللوج بتوكن. سطر أنوتيشن واحد يخلّيه مقروء.
+          echo "::notice::$LINE"
+          echo "$LINE" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the sweep evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: button-sweep-${{ matrix.sweep }}
+          path: |
+            screens/
+            app/build/test-out/
+            sweep.log
+          if-no-files-found: warn
+
+  # 2026-12-14: دمج شاردات الـsweep في الأسماء القديمة قبل أي خطوة بتقراها.
+  sweep-merge:
+    name: دمج شاردات sweep
+    needs: sweep
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: button-sweep-*
+          path: sweep-parts
+          merge-multiple: true
+      - name: دمج + تقرير
+        run: |
+          set -euo pipefail
+          python3 tools/ci/merge_sweep_shards.py sweep-parts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: button-sweep-merged
+          path: |
+            screens/buttons_jvm.csv
+            screens/buttons_zero.tsv
+            sweep-merge-report.txt
+          if-no-files-found: warn
+
+  summarize:
+    name: one number for all twenty shards
+    needs: shard
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: app-shard-*
+          path: shards
+      - name: Aggregate all twenty shards into ONE line
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, os, xml.etree.ElementTree as ET, collections
+          files = sorted(glob.glob("shards/**/*.xml", recursive=True))
+          tests = fail = skip = 0
+          groups = collections.Counter()
+          names = []
+          for f in files:
+              try:
+                  r = ET.parse(f).getroot()
+              except Exception as e:
+                  print("::error::XML مش مقروء: %s (%s)" % (f, e))
+                  continue
+              for tc in r.iter("testcase"):
+                  tests += 1
+                  fl = tc.findall("failure") + tc.findall("error")
+                  if fl:
+                      fail += 1
+                      msg = (fl[0].get("message") or "").strip().splitlines()[0][:120]
+                      groups[msg] += 1
+                      names.append(tc.get("classname", "?") + "." + tc.get("name", "?"))
+                  elif tc.findall("skipped"):
+                      skip += 1
+          # 2026-12-14 (أمر main): المقام أولًا. شِردة بتُقتل عند السقف ما بتطبعش XML،
+          # فالرقم اللي كان بيطلع هو مجموع اللي خلص — ويتقري كأنه الطقم كله.
+          # المعلن من المصفوفة (مصدر واحد)، والمبلِّغ من الأرتيفاكتس، والفرق = FAIL بالاسم.
+          announced = int(os.environ.get("SHARD_COUNT") or 0)
+          if announced <= 0:
+              print("::error::SHARD_COUNT مش متعرّف — مفيش مقام، مفيش قياس.")
+              raise SystemExit(1)
+          reported = sorted(int(p.split("app-shard-")[-1]) for p in glob.glob("shards/app-shard-*")
+                            if p.split("app-shard-")[-1].isdigit())
+          print("SHARDS=%d/%d REPORTED=%s" % (len(reported), announced, ",".join(str(x) for x in reported)))
+          missing = [n for n in range(1, announced + 1) if n not in reported]
+          if missing:
+              print("::error::SHARDS_INCOMPLETE shards=%d/%d — شرائح ماقاستش: %s"
+                    % (len(reported), announced, ",".join(str(x) for x in missing)))
+          print("TESTS=%d PASS=%d FAIL=%d SKIP=%d" % (tests, tests - fail - skip, fail, skip))
+          if groups:
+              print("FAIL_GROUPS=%d" % len(groups))
+              for msg, n in groups.most_common(15):
+                  print("  %3d × %s" % (n, msg))
+          if names:
+              print("FIRST_FAILURES=" + " | ".join(names[:20]))
+          if tests == 0:
+              print("::error::صفر testcase في العشرين — التقسيم شغّل صفر تست، وده مش نجاح.")
+              raise SystemExit(1)
+          if missing:
+              # 2026-12-14: رقم بلا مقام مرفوض — تغطية ناقصة = فشل، مش تحذير.
+              raise SystemExit(1)
+          if fail:
+              print("::error::%d فشل من %d — الأسماء والسبب فوق." % (fail, tests))
+              raise SystemExit(1)
+          PY

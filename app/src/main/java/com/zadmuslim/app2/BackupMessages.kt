@@ -31,12 +31,12 @@ object BackupMessages {
         "الملف ناقص قسم «" + sectionLabel(name) + "». " + NOTHING_CHANGED
 
     fun oldVersion(found: Int, current: Int): String =
-        "الملف ده من إصدار أقدم من التطبيق (" + found + ") والتطبيق الحالي بيقرا إصدار " + current +
+        "الملف ده من إصدار أقدم من التطبيق (" + found + ") والتطبيق الحالي بيقرأ إصدار " + current +
             ". اعمل نسخة احتياطية جديدة من التطبيق بعد تحديثه على الجهاز القديم. " + NOTHING_CHANGED
 
     /** ملاحظة الاستيراد لملف قديم: اللي فيه اتنقل، واللي مش فيه سيبنا الافتراضي — بلا تخمين. */
     fun migratedNote(found: Int): String =
-        "الملف ده من إصدار أقدم (" + found + ")، فاتقرا واتنقل اللي فيه. الأقسام اللي مش موجودة فيه " +
+        "الملف ده من إصدار أقدم (" + found + ")، فاتقرأ واتنقل اللي فيه. الأقسام اللي مش موجودة فيه " +
             "سيبناها على وضعها عندك، مش اتخمّنت."
 
     fun newVersion(found: Int, current: Int): String =
@@ -91,7 +91,7 @@ object BackupMessages {
         if (c.readersAdded > 0) parts.add(ar(c.readersAdded) + " إعداد قارئ")
         if (c.positionApplied) parts.add("موضع القراءة")
         val head = if (parts.isEmpty()) {
-            "الملف اتقرا سليم، وكل اللي جواه موجود عندك بالفعل."
+            "الملف اتقرأ سليم، وكل اللي جواه موجود عندك بالفعل."
         } else {
             "تم الاستيراد: " + parts.joinToString("، ") + "."
         }

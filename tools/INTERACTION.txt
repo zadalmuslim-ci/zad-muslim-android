@@ -3,7 +3,7 @@
 press_scale	ZadDesign.kt	ZadMotion.PRESS_SCALE
 press_rise	ZadDesign.kt	ZadMotion.PRESS_RISE_DP
 ripple_impl	ZadDesign.kt	fun Modifier.zadTouchRipple(
-ripple_wired_surface	ZadDesign.kt	.then(Modifier.zadTouchRipple(src))
+ripple_wired_surface	ZadDesign.kt	Modifier.zadTouchRipple(src)
 ripple_wired_button	ZadButton.kt	Modifier.zadTouchRipple(src)
 haptic	ZadDesign.kt	ZadHaptic.fire
 state_disabled	MotionSpec.kt	0.46f
@@ -23,5 +23,5 @@ state_wired_fatawa	Fatawa.kt	ZadListState(
 state_wired_fiqh	FiqhTopics.kt	ZadListState(
 state_wired_guide	Guide.kt	ZadListState(
 map_component	ZadKnowledgeMap.kt	fun ZadKnowledgeMap(
-map_polygons	ZadKnowledgeMap.kt	drawPath(land
-map_touch_44	ZadKnowledgeMap.kt	dpx(22f)
+map_polygons	ZadKnowledgeMap.kt	drawPath(p, land
+map_touch_44	ZadKnowledgeMap.kt	dpx(MapGeometry.HIT_DP)

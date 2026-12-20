@@ -1,6 +1,8 @@
 package com.zadmuslim.app2
 
-import androidx.compose.foundation.clickable
+import zadcore.ReadFail
+import zadcore.DisplayText
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
@@ -14,9 +16,11 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -26,6 +30,8 @@ import androidx.compose.ui.platform.testTag
 
 import zadcore.DataJs
 import zadcore.Json
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** The OpenITI library (252 books + 32 aliases = 284 catalogue rows), metadata from the derived oi_books.json asset, texts as lzma in the pack. FailClosed throughout. */
 class OiBook(val key: String, val cat: String, val name: String, val note: String, val flag: String, val lic: String, val n: Int, val idxGroup: String?,
@@ -69,13 +75,19 @@ object Oi {
         val root = try { Json(js).parse() } catch (e: Exception) { Faults.bad("oi.load", Faults.MSG_LIB, e); return null }
         if (root !is Map<*, *>) return null
         val cats = root["cats"]; val strip = root["tibbStrip"]; val bs = root["books"]
-        if (cats !is Map<*, *> || strip !is String || bs !is List<*>) return null
+        // 2026-12-14: `cats` و`tibbStrip` بقوا **اختياريين**. الشكل المشحون (`assets/oi_books.json`) فيه
+        // `books` بس — ٣٢٢ كتابًا — والقارئ كان بيرفض الملف كله عشان حقلين مش موجودين، فكل شاشات الكتب
+        // بتقول «الكتالوج تلف» في التطبيق (`Assets.oi` مصدره نفس الملف، `MainActivity.kt:214`). الشكل
+        // المشحون هو الحقيقة: التصنيفات بتتشتق من `cat` في كل صف، وسطر الطِّب بيتخفي.
+        if (bs !is List<*>) return null
         val catOrder = ArrayList<String>(); val catPairs = ArrayList<Pair<String, String>>()
-        for ((k, v) in cats) {
-            if (k !is String || v !is List<*> || v.size < 2) return null
-            val a = str(v[0]); val b = str(v[1])
-            if (a == null || b == null) return null
-            catOrder.add(k); catPairs.add(Pair(a, b))
+        if (cats is Map<*, *>) {
+            for ((k, v) in cats) {
+                if (k !is String || v !is List<*> || v.size < 2) return null
+                val a = str(v[0]); val b = str(v[1])
+                if (a == null || b == null) return null
+                catOrder.add(k); catPairs.add(Pair(a, b))
+            }
         }
         val books = ArrayList<OiBook>()
         val aliasTargets = LinkedHashMap<String, String>()
@@ -93,11 +105,43 @@ object Oi {
             if (al != null) { aliasTargets[key] = al; aliasNames[key] = name; continue }
             val files = zadcore.Jx.strings(x["files"]) ?: emptyList()
             books.add(OiBook(key, cat, name, str(x["note"]) ?: "", str(x["flag"]) ?: "", str(x["lic"]) ?: "", n,
-                if (idx is String) idx else null, str(x["src"]) ?: "oi", str(x["shape"]) ?: "", str(x["glob"]) ?: "",
+                /* 2026-12-13: the catalogue stores the literal text "None" for books with no index group,
+                   so `idx is String` turned it into a group named "None" and every such book asked the index
+                   for a group that cannot exist. A placeholder string is not a group name. */
+                if (idx is String && idx != "None" && idx != "null") idx else null, str(x["src"]) ?: "oi", str(x["shape"]) ?: "", str(x["glob"]) ?: "",
                 files, str(x["ed"]) ?: "", zadcore.Jx.strings(x["parts"]) ?: emptyList(),
                 zadcore.Jx.strings(x["aka"]) ?: emptyList()))
         }
-        return OiLib(catPairs, catOrder, strip, books, aliasTargets).also { it.aliasNames = aliasNames }
+        // التصنيفات الغايبة بتتشتق من الكتب نفسها، بنفس ترتيب ظهورها في الملف — والاتنين (catOrder وcatPairs)
+        // بيتبنوا مع بعض عشان `cats[i]` يفضل مطابق لـ`catOrder[i]` في `OiLib.kt:468`.
+        if (catOrder.isEmpty()) {
+            for (b in books) {
+                if (b.cat.isNotBlank() && !catOrder.contains(b.cat)) {
+                    catOrder.add(b.cat); catPairs.add(Pair(catLabel(b.cat), b.cat))
+                }
+            }
+        }
+        return OiLib(catPairs, catOrder, if (strip is String) strip else "", books, aliasTargets).also { it.aliasNames = aliasNames }
+    }
+
+    /**
+     * اسم عربي لمفتاح التصنيف. المفاتيح في الملف المشحون لاتينية (`sunna` · `fiqh` · `tibb` …)، والمستخدم
+     * عربي — فالعرض من الخريطة دي، والمفتاح الغريب بيتعرض كما هو بدل ما يختفي.
+     */
+    fun catLabel(key: String): String = when (key) {
+        "sunna" -> "السنة"
+        "ibnqy" -> "ابن قيم الجوزية"
+        "fiqh" -> "الفقه"
+        "hist" -> "التاريخ"
+        "tafsir" -> "التفسير"
+        "sira" -> "السيرة"
+        "soul" -> "الرقائق والسلوك"
+        "lugha" -> "اللغة"
+        "tibb" -> "الطب النبوي"
+        "adab" -> "الأدب"
+        "aqida" -> "العقيدة"
+        "tajwid" -> "التجويد"
+        else -> key
     }
 
     /** Decompressed text of one lzma entry in the pack (single-file books and the fiqh extracts). */
@@ -181,23 +225,87 @@ object Oi {
     /** مراسي `ms01`…`ms172` جوّه متن السير: مش في ملف المصدر ولا ليها حواشي، فهي علامات معلّقة
      *  بتظهر للمستخدم نصًا («أحداثms01سيرة»). بتتشال وتتحول لمسافة، لأنها كانت فاصل كلمة،
      *  وبعدها المسافات المزدوجة بتتوحّد. مقتصرة على السير: أي كتاب تاني مش متأثر. */
-    private val MS_ANCHOR = Regex("ms\\d+")
-    fun stripAnchors(text: String): String =
-        if (!text.contains("ms")) text
-        else MS_ANCHOR.replace(text, " ").replace(Regex(" {2,}"), " ")
+    // 2026-12-12: نسخة واحدة من الفلتر. `MS_ANCHOR` كان تطبيق تاني لنفس القاعدة، فبقى التفويض
+    // على `DisplayText.of` (core) — مصدر واحد يعدّل، والسلوك نفسه لأن القاعدة انتقلت هناك بالحرف.
+    fun stripAnchors(text: String): String = DisplayText.of(text)
 
+    /**
+     * العنوان كما يُعرض — **نفس فلتر المتن** بالحرف.
+     *
+     * 2026-12-14: العنوان كان بيفوت الفلتر (المتن بس هو اللي بيعدي `stripAnchors` في `sectionsRaw`)،
+     * فعلامات المسح بتوصل للمستخدم في فهرس الكتاب: `سورة النجم ms10220` · `فصل في إحضار ms073 الأطباء`.
+     * مقيس على المشحون (١٬٠٤٢ ملف · ٨٢٦٬٩٣١ عنوان): 7,198 عنوان فيهم `ms`+أرقام (0.870%)، وكلهم
+     * محاطين بمسافتين ⇒ شيل العلامة بمسافة آمن. **العرض بس — `oi_lz` ما بيتغيّرش.**
+     */
+    fun shownTitle(title: String): String {
+        if ("ms" !in title) return title
+        var t = title
+        // بالعكس عشان الإزاحات تفضل صح بعد كل شيل.
+        MS_ONLY.findAll(title).toList().asReversed().forEach { m ->
+            val before = title.getOrNull(m.range.first - 1)
+            val after = title.getOrNull(m.range.last + 1)
+            t = when {
+                // محاط بمسافتين (١٠٠٪ من الـ7,198): يتشال هو والمسافة اللي بعده ⇒ «ما جاء» مش «ماجاء».
+                before == ' ' && after == ' ' -> t.removeRange(m.range.first, m.range.last + 2)
+                // ملزوق بحرفين: مسافة مكانه عشان الكلمتين ما يتلزقوش.
+                before?.isLetterOrDigit() == true && after?.isLetterOrDigit() == true ->
+                    t.replaceRange(m.range, " ")
+                else -> t.removeRange(m.range)
+            }
+        }
+        return t
+    }
+
+    /** علامة المسح وحدها — **مش** `DisplayText.of` كله. */
+    private val MS_ONLY = Regex("ms[0-9]+")
+
+    /** الأقسام كما تُعرض: كل نص يعدّي تفكيك وسوم ويكي مصدر (Markers)، وبعده ضم وقت العرض. */
     fun sections(book: OiBook, volId: Int): List<BookSection>? {
+        // القصّ قبل resolve: resolve بيغيّر الطول، والإزاحات محسوبة على النص الخام.
+        val resolved = sectionsRaw(book, volId)
+            ?.mapIndexed { i, s -> Markers.resolve(Footnotes.cut(book.key, volId, i, s)) }
+            ?: return null
+        // 2026-12-13 (قرار المالك): ضم وقت العرض — سلسلة عناوين بتتضم لمتنها، وعنوان طويل بيتعرض
+        // كنص. صفر حرف من المحتوى بيتغيّر؛ عدد الحواشي بيتجمع، و`full` بياخد آخر جزء (متن القسم).
+        val joined = OiSectionJoin.join(resolved.map { it.title to it.text })
+        return joined.map { j ->
+            val notes = j.sources.sumOf { resolved[it].notes }
+            val full = j.sources.lastOrNull()?.let { resolved[it].full }
+            // 2026-12-14: **العنوان** كان بيوصل للمستخدم بعلامات المسح زي `ms2817` — `stripAnchors`
+            // بتتطبق على المتن بس (`sectionsRaw`)، والعنوان كان بيعدي زي ما هو. مقيس على المشحون
+            // (١٬٠٤٢ ملف · ٨٢٦٬٩٣١ عنوان): **7,198 عنوان فيه `ms`+أرقام** (0.870%)، وكلهم محاطين
+            // بمسافتين (٠ ملزوق بحرف) ⇒ شيل العلامة بمسافة آمن. الإصلاح في العرض بس: `oi_lz` ما بيتغيّرش.
+            BookSection(shownTitle(j.title), j.text, notes, full)
+        }
+    }
+
+    private fun sectionsRaw(book: OiBook, volId: Int): List<BookSection>? {
         val k = partKey(book, volId)
         val js = lz(volumePath(book, volId))
         if (js != null) {
             // The volume file names its own sections: numbered key first, then the bare key for the
             // single-volume books that store it that way. `contains` picks the key without a second parse,
             // so a miss does not log a fault the way a failed DataJs.parse would.
-            val key = OiPaths.dbKeys(book, volId).firstOrNull { js.contains("oi[\"$it\"]") } ?: return null
+            // 2026-12-14: الترتيب مقصود — السبب المكتوب أولًا، وبعده المفتاح اللي الملف بيحمله.
+            // (أ) مفتاح مجرّد في كتاب متعدد المجلدات (`DB.oi["ojc"]` والقارئ بيطلب `ojc7`) = عيب مسجّل،
+            //     مش «أول مجلد شغال»: Faults.bad والنتيجة null.
+            // (ب) مفتاح مرقّم مختلف عن المحسوب (`z04801` في الملف والقارئ بيطلب `z0481`) = هوية الملف،
+            //     فبيتقرا من بايتاته — ٢٠١ مجلد من ٧٥٤ كانوا ما بيفتحوش قبل كده.
+            val key = OiPaths.dbKeys(book, volId).firstOrNull { js.contains("oi[\"$it\"]") }
+                ?: run {
+                    val why = OiPaths.keyFault(book, volId, js)
+                    if (why != null) {
+                        Faults.bad("oi.sections.key", Faults.MSG_BOOK_BAD, IllegalStateException(why))
+                        return null
+                    }
+                    OiPaths.storedKey(js) ?: return null
+                }
             val secs = Books.sections(js, "oi[\"$key\"]") ?: return null
             if (book.key == "dalil140") return secs.map { BookSection(dalilTitle(it.title, it.text), it.text) }
-            if (book.cat == "sira") return secs.map { BookSection(it.title, stripAnchors(it.text)) }
-            return secs
+            // 2026-12-13 (main): العيب كان شرط فئة — `stripAnchors` للسير بس، فـ`ms####` و`PageV`
+            // بيتسرّبوا في كل الفئات التانية. القاعدة بقت على كل الفئات: البيانات بتتنضّف في الباني،
+            // والعرض بيمنع أي كتاب جديد بوسم من إنه يظهر للمستخدم.
+            return secs.map { BookSection(it.title, stripAnchors(it.text)) }
         }
         val single = lz("data/oi_lz/$k.lzma") ?: return null
         return Books.fiqhSections(single)
@@ -212,6 +320,8 @@ object Oi {
     fun needsPack(book: OiBook): Boolean {
         val paths = if (book.src == "direct") book.files else listOf(volumePath(book, 1))
         if (paths.isEmpty()) return false
+        // 2026-12-14 (قرار main): مفيش حاجة مفتوحة ⇒ «مش متحمّل بعد»، مش «الكتاب محتاج باك».
+        if (BookPack.nothingOpen) return false
         return paths.any { !BookPack.readableNow(it) }
     }
 
@@ -257,6 +367,30 @@ internal sealed class OiView {
     class Reader(val cat: String, val books: List<OiBook>, val b: OiBook, val v: BookVolume, val s: BookSection) : OiView()
 }
 
+/**
+ * 2026-12-12: فتح جزء واحد بيفك ويحوّل كل قسم جواه (٣٥٧٥ قسم في أكبر جزء في الشجرة). الشغل ده كان
+ * بيشتغل جوّه معالج الدوسة وجوّه التركيب، على الـmain thread، وبيتكرر مع كل رجوع. بقى بيشتغل على
+ * الـIO dispatcher، والشاشة بتعرض صف تحميل لحد ما يوصل. المحتوى والترتيب وفلتر الأقسام الفاضية
+ * والحواشي ما اتغيّرش: نفس النداء، نفس النتيجة، خيط تاني.
+ */
+internal data class VolumeSections(val secs: List<BookSection>?, val loaded: Boolean)
+
+/** الدرز الوحيد اللي التست بيقيسه: [block] ممنوع يشتغل على خيط المنادي. */
+internal suspend fun <T> onIo(block: () -> T): T = withContext(Dispatchers.IO) { block() }
+
+internal suspend fun loadVolumeSections(b: OiBook, v: Int): List<BookSection>? = onIo {
+    if (b.src == "direct") Direct.sections(b, BookVolume(v, "", emptyList())) else Oi.sections(b, v)
+}
+
+/** أقسام جزء واحد محسوبة بره الـmain thread؛ [VolumeSections.loaded] بيبقى true لما النتيجة توصل. */
+@Composable
+private fun rememberVolumeSections(b: OiBook, v: Int): VolumeSections {
+    val st = produceState(VolumeSections(null, false), b, v) {
+        value = VolumeSections(loadVolumeSections(b, v), true)
+    }
+    return st.value
+}
+
 /** Library screen: 10 categories + the 5 legacy books, then book -> parts -> sections -> text. */
 @Composable
 fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? = null, onImport: () -> Unit = {}) {
@@ -284,18 +418,28 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
         mutableStateOf<OiView>(if (startBook == null) OiView.Cats
             else OiView.Book(startBook.cat, lib.books.filter { it.cat == startBook.cat }, startBook, Oi.volumes(startBook, oiIndexJs)))
     }
+    // 2026-12-13: طلب «متابعة قراءة الكتاب» من الرئيسية. بيتنفّذ مرة واحدة بعد التركيب، والأقسام
+    // بتتحمّل بره الـmain thread بـ[loadVolumeSections] زي باقي الشاشة — مش في الـcomposition.
+    val resumePos = remember { BookOpen.consume() }
+    LaunchedEffect(resumePos) {
+        val p = resumePos ?: return@LaunchedEffect
+        val b = lib.book(p.key) ?: return@LaunchedEffect
+        val vs = if (b.src == "direct") Direct.volumes(b) else Oi.volumes(b, oiIndexJs)
+        val v = vs?.firstOrNull { it.id == p.vol } ?: return@LaunchedEffect
+        val secs = loadVolumeSections(b, v.id) ?: return@LaunchedEffect
+        val s = secs.getOrNull(p.sec) ?: return@LaunchedEffect
+        view = OiView.Reader(b.cat, lib.books.filter { it.cat == b.cat }, b, v, s)
+    }
     // ٣٤٣ كتاب: التصنيف والعدّ بيتعملوا مرة واحدة، مش مرة لكل صف تصنيف (كان ٣٤٣٠ مقارنة).
     val byCat = remember(lib) { lib.books.groupBy { it.cat } }
     val catCounts = remember(lib) { IntArray(lib.catOrder.size) { i -> byCat[lib.catOrder[i]]?.size ?: 0 } }
     fun vols(b: OiBook) = if (b.src == "direct") Direct.volumes(b) else Oi.volumes(b, oiIndexJs)
-    fun secs(b: OiBook, v: Int) = if (b.src == "direct") Direct.sections(b, BookVolume(v, "", emptyList())) else Oi.sections(b, v)
     val d = ZadIdentity.current
     val p = SkinC.skinCPalette(Theme22Material.active().mode == "dark")
     // هوية كل غلاف (درجة لون · زخرفة · موضع نص) محسوبة مرة واحدة من الكتالوج كله، مش لكل صف.
     // والوضع الغامق/الفاتح بيتقرا من السمة النشطة: الغلاف هو هو في الاتنين، الأرضية والحبر بس بيتقلبوا.
     val darkMode = Theme22Material.active().mode == "dark"
     val coverArt = remember(lib) { BookCoverArt.assign(lib.books) }
-    val catTitles = remember(lib) { lib.catOrder.mapIndexed { i, c -> c to lib.cats[i].first }.toMap() }
     // تبويبات المكتبة (قرار المالك 2026-12-10): التصنيفات · الكتب · بحث النص. الاختيار محفوظ،
     // وكل تبويب بموضع تمرير مستقل عشان التبديل ما يرجّعش القايمة لأولها.
     var tab by remember { mutableIntStateOf(if (startBook == null) LibTabs.read() else 0) }
@@ -304,7 +448,8 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
     val searchState = remember { LibSearchState(searchList) }
     fun goTab(i: Int) {
         tab = i
-        LibTabs.write(i)
+        // 2026-12-13 (G212): نتيجة الحفظ مستهلكة — التبويب بيتغيّر على الشاشة، وفشل الحفظ بيتسجل.
+        if (!LibTabs.write(i)) ErrLog.log("STATE", "libtab not saved: " + i)
         view = when (i) {
             0 -> OiView.Cats
             1 -> OiView.AllBooks
@@ -331,6 +476,44 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                 item(key = "lib_text_search") {
                     ZadTextButton({ goTab(2) }, Modifier.testTag("${tag}_text_search")) {
                         Text("بحث داخل الكتب")
+                    }
+                }
+                // 2026-12-13 (توصيل — الموجة ١): ملاحظاتي · دفتري · الأفكار · الوسوم · قوالب الخطط.
+                // الخمسة كانوا بيتخزنوا ومحدش بيقراهم. القارئ هنا: عدد وآخر عنوان لكل واحد، والضغط يفتح الشاشة.
+                item(key = "my_lib") {
+                    ZadGroup(d, p, title = "مكتبتي", tag = "${tag}_mine") {
+                        val mine = remember {
+                            listOf(
+                                MineRow("notes", "ملاحظاتي وقوائمي", UserDataDigest.count("notes"), UserDataDigest.last("notes")?.title),
+                                MineRow("journal", "دفتري الخاص", UserDataDigest.count("journal"), UserDataDigest.last("journal")?.title),
+                                MineRow("ideas", "صندوق الأفكار", UserDataDigest.count("ideas"), UserDataDigest.last("ideas")?.title),
+                                MineRow("noteTags", "ملاحظاتي بالوسوم", UserDataDigest.count("noteTags"), UserDataDigest.last("noteTags")?.title),
+                                MineRow("plans", "قوالب الخطط", UserDataDigest.count("plans"), UserDataDigest.last("plans")?.title),
+                                MineRow("hcards", "بطاقات الحفظ الجاهزة", UserDataDigest.count("hcards"), UserDataDigest.last("hcards")?.title),
+                                MineRow("cards", "بطاقات للمشاركة", UserDataDigest.count("cards"), UserDataDigest.last("cards")?.title),
+                                MineRow("marks", "مظلَّلاتي", UserDataDigest.count("marks"), UserDataDigest.last("marks")?.title),
+                                MineRow("highs", "مظلَّلاتي المحفوظة", UserDataDigest.count("highs"), UserDataDigest.last("highs")?.title),
+                                MineRow("imgindex144", "فهرس الصور الداخلية", UserDataDigest.count("imgindex144"), UserDataDigest.last("imgindex144")?.title),
+                                MineRow("b2QuoteCard", "بطاقات الاقتباس", UserDataDigest.count("b2QuoteCard"), UserDataDigest.last("b2QuoteCard")?.title),
+                                MineRow("b3Cert", "بطاقة شكر", UserDataDigest.count("b3Cert"), UserDataDigest.last("b3Cert")?.title),
+                                MineRow("b3Shared", "الجهاز المشترك", UserDataDigest.count("b3Shared"), UserDataDigest.last("b3Shared")?.title),
+                                MineRow("b3Teacher", "سجل الطالب", UserDataDigest.count("b3Teacher"), UserDataDigest.last("b3Teacher")?.title),
+                                MineRow("b8Quote", "اقتباس اليوم", UserDataDigest.count("b8Quote"), UserDataDigest.last("b8Quote")?.title),
+                                MineRow("ahMarks", "آياتي المظلَّلة", UserDataDigest.count("ahMarks"), UserDataDigest.last("ahMarks")?.title),
+                                MineRow("b10vnote", "ملاحظات على الآيات", UserDataDigest.count("b10vnote"), UserDataDigest.last("b10vnote")?.title),
+                            )
+                        }
+                        mine.forEachIndexed { i, m ->
+                            ZadRow(
+                                d = d, p = p,
+                                icon = ZadIcons.BOOK,
+                                title = m.title,
+                                sub = if (m.count == 0) "مفيش قيود بعد" else ar(m.count) + " قيد" + (m.lastTitle?.let { " · آخر: " + it } ?: ""),
+                                tag = "${tag}_mine_" + m.id,
+                                onClick = { Nav.go(m.id, 1) },
+                                showDivider = i != mine.lastIndex,
+                            )
+                        }
                     }
                 }
                 // أول تشغيل: تعليم مش إخفاء. البانر بيقول إن المكتبة كاملة بعد الاستيراد، والدوس بيفتح شاشة الاستيراد.
@@ -383,7 +566,6 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                 BookCoversGrid(
                     books = lib.books,
                     art = coverArt,
-                    catTitleOf = { c -> catTitles[c] ?: "" },
                     d = d, dark = darkMode,
                     tagOf = { i, _ -> "${tag}_all_$i" },
                     onOpen = { _, b -> view = OiView.Book(b.cat, byCat[b.cat] ?: emptyList(), b, vols(b)) },
@@ -391,14 +573,14 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
             }
             is OiView.Cat -> Column(Modifier.fillMaxSize()) {
                 ZadTextButton({ view = OiView.Cats }, Modifier.testTag("${tag}_back")) { Text("المكتبة") }
-                if (cur.cat == "tibb") Text(lib.tibbStrip, Modifier.testTag("${tag}_tibb"))
+                // 2026-12-14: `tibbStrip` بقى اختياريًا (الشكل المشحون مش فيه)، فالسطر بيتخفي بدل ما يتعرض فاضي.
+                if (cur.cat == "tibb" && lib.tibbStrip.isNotBlank()) Text(lib.tibbStrip, Modifier.testTag("${tag}_tibb"))
                 // 2026-12-12 (أمر محمد: «كل كتب هيبقى ليه غلاف واضح في البرنامج»): الكتب بتتعرض أغطية مولّدة
                 // من بياناتها، مش صفوف نصّية. نفس التاجين القديمين (`_book_` و`_need_`) على الغلاف نفسه،
                 // فالضغط ومسار الاستيراد ما اتغيروش والتستات القايمة على التاجين تفضل شغالة.
                 BookCoversGrid(
                     books = cur.books,
                     art = coverArt,
-                    catTitleOf = { c -> catTitles[c] ?: "" },
                     d = d, dark = darkMode,
                     tagOf = { i, b -> if (Oi.needsPack(b)) "${tag}_need_$i" else "${tag}_book_$i" },
                     onOpen = { _, b ->
@@ -411,8 +593,7 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                 // غلاف الكتاب المكبّر: نفس هوية الغلاف اللي في الشبكة، بحجم يقرأ منه العنوان كامل.
                 BookCover(
                     book = cur.b,
-                    art = coverArt[cur.b.key] ?: BookCoverArt.of(0),
-                    catTitle = catTitles[cur.b.cat] ?: "",
+                    art = coverArt[cur.b.key] ?: BookCoverArt.Art(BookCoverArt.ilmOf(cur.b.cat), cur.b.name),
                     d = d, dark = darkMode, big = true,
                     modifier = Modifier.padding(start = dpx(d.rowPadDp), bottom = dpx(ZadIdentity.space(2)))
                         .fillMaxWidth(0.42f),
@@ -435,34 +616,76 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                 else LazyColumn {
                     items(vols.size, key = { vols[it].id }) { i ->
                         ListItem(headlineContent = { Text("الجزء ${vols[i].id}") }, supportingContent = { Text("${vols[i].secs.size}") },
-                            modifier = Modifier.zadClickable { view = OiView.Sections(cur.cat, cur.books, cur.b, vols[i], secs(cur.b, vols[i].id)) }.testTag("${tag}_part_${vols[i].id}"))
+                            modifier = Modifier.zadClickable { view = OiView.Sections(cur.cat, cur.books, cur.b, vols[i], null) }.testTag("${tag}_part_${vols[i].id}"))
                     }
                 }
             }
             is OiView.Sections -> Column(Modifier.fillMaxSize()) {
                 ZadTextButton({ view = OiView.Book(cur.cat, cur.books, cur.b, vols(cur.b)) }, Modifier.testTag("${tag}_back3")) { Text("الأجزاء") }
-                val all = cur.secs
-                if (all == null) Text("ملف الجزء ده مش متاح دلوقتي", Modifier.testTag("${tag}_missing2"))
+                val load = rememberVolumeSections(cur.b, cur.v.id)
+                val all = load.secs
+                if (!load.loaded) Text("بيتم تحميل الجزء…", Modifier.testTag("${tag}_loading"))
+                else if (all == null) Text("ملف الجزء ده مش متاح دلوقتي", Modifier.testTag("${tag}_missing2"))
                 else {
-                    val shown = remember(all) { all.filter { it.text.isNotBlank() } }
+                    // 2026-12-12: قسم متنُه كله حاشية محقق بيفضى بعد القصّ. القياس على الهيد بعد إصلاح
+                    // نهاية الحاشية: EMPTIED=0 في سير أعلام النبلاء — الفلتر ده شبكة أمان عشان قسم فيه
+                    // حاشية ما يختفيش من القايمة لو القاعدة اتغيّرت تاني.
+                    val shown = remember(all) { Books.visibleSections(all) }
                     val hidden = all.size - shown.size
                     if (hidden > 0) Text("$hidden عنوانًا بلا نص — مخفي", Modifier.testTag("${tag}_hidden_count"))
                     LazyColumn {
-                        items(shown.size, key = { shown[it].title + "#" + it }) { i -> ListItem(headlineContent = { Text(shown[i].title.ifBlank { "${cur.b.name}، مقطع ${i + 1}" }) },
+                        items(shown.size, key = { it }) { i -> ListItem(headlineContent = { Text(DisplayText.of(shown[i].title).ifBlank { "${cur.b.name}، مقطع ${i + 1}" }) },
                             modifier = Modifier.zadClickable { view = OiView.Reader(cur.cat, cur.books, cur.b, cur.v, shown[i]) }.testTag("${tag}_sec_$i")) }
                     }
                 }
             }
             is OiView.Search -> LibTextSearchPane(lib, oiIndexJs, tag, searchState)
             is OiView.Reader -> Column(Modifier.fillMaxSize()) {
-                ZadTextButton({ view = OiView.Sections(cur.cat, cur.books, cur.b, cur.v, secs(cur.b, cur.v.id)) }, Modifier.testTag("${tag}_back4")) { Text("الفصول") }
-                Text(cur.s.title.ifBlank { "${cur.b.name}، مقطع" }, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("${tag}_title"))
-                val paras = cur.s.text.split("\n")
+                ZadTextButton({ view = OiView.Sections(cur.cat, cur.books, cur.b, cur.v, null) }, Modifier.testTag("${tag}_back4")) { Text("الفصول") }
+                Text(DisplayText.of(cur.s.title).ifBlank { "${cur.b.name}، مقطع" }, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("${tag}_title"))
+                // 2026-12-12: حواشي المحقق بتتقصّ من العرض، والعلامة بتقول إن فيه حواشي — **بالاسم بالحرف**
+                // («حواشي المحقق» مش «ملاحظات»)، والدوسة بترجّع النص الكامل. إخفاء ٤٣٪ في صمت = تضليل.
+                var showNotes by remember(cur.s) { mutableStateOf(false) }
+                if (cur.s.notes > 0) {
+                    ZadTextButton({ showNotes = !showNotes }, Modifier.testTag("${tag}_notes")) {
+                        Text(Footnotes.label(cur.b.key) + " (" + ar("${cur.s.notes}") + ")" + if (showNotes) " — إخفاء" else "")
+                    }
+                }
+                val paras = (if (showNotes) (cur.s.full ?: cur.s.text) else cur.s.text).split("\n")
                 // فهرس الجزء (من الفهرس المشحون أو ملف الكتاب المباشر) لأبواب خريطة الكتاب.
-                val chapterSecs = remember(cur.b, cur.v) { secs(cur.b, cur.v.id) }
+                // 2026-12-13: خريطة الأبواب كانت بتاخد الأقسام **الخام**، وقايمة الأقسام تحت بتاخد
+                // المفلتر (`shown`) — فاختيار باب من الخريطة بيوصل لقسم متنه فاضي. الفلتر بقى واحد.
+                val volNow = rememberVolumeSections(cur.b, cur.v.id)
+                val chapterSecs = readerChapters(volNow.secs)
+                // 2026-12-14 (جرد الأقسام بلا متن): خريطة الأبواب كانت بتتعرض فاضية في تلات حالات
+                // مختلفة: لسه بتتحمّل · ملف الجزء مش مقروء · الجزء مفيهوش أبواب. الاتنين الأولانين خطأ،
+                // والتالت مش خطأ — والمستخدم ماكانش يقدر يفرّق. كل واحدة بقى ليها سطرها.
+                if (!volNow.loaded) {
+                    Text("بيتم تحميل فهرس الأبواب…", Modifier.testTag("${tag}_chapters_loading"))
+                } else if (chapterSecs == null) {
+                    // التسجيل في LaunchedEffect مش في التركيب: كتابة في التركيب بتتنفّذ مع كل إعادة تركيب
+                    // فالعدّاد يتضاعف بلا فائدة. مفتاحه الكتاب + الجزء فيتسجّل مرة لكل جزء.
+                    LaunchedEffect(cur.b.key, cur.v.id) {
+                        ReadFail.fail("oilib.chapters", cur.b.key + " · " + cur.v.id, "VOLUME_UNREADABLE")
+                    }
+                    Text(
+                        "فهرس الأبواب مش متاح — ملف الجزء ده مش مقروء، والنص اللي فوق لسه معروض. ارجع للأجزاء وافتحه تاني.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.testTag("${tag}_chapters_unreadable"),
+                    )
+                } else if (chapterSecs.isEmpty()) {
+                    Text("الجزء ده مفيهوش أبواب مسمّاة — النص كامل فوق.", Modifier.testTag("${tag}_chapters_none"))
+                }
+                // 2026-12-13: حفظ الموضع لكل مقطع بيتفتح — عشان «متابعة قراءة الكتاب» ترجع لنفس المكان.
+                // بيتكتب بس لما قايمة أقسام الجزء تكون وصلت، وإلا الفهرس بيبقى -1 ونحفظ صفر بالغلط.
+                LaunchedEffect(cur.b.key, cur.v.id, chapterSecs) {
+                    val list = chapterSecs ?: return@LaunchedEffect
+                    val idx = list.indexOfFirst { it.title == cur.s.title && it.text == cur.s.text }
+                    BookResume.write(BookResume.Pos(cur.cat, cur.b.key, cur.v.id, if (idx < 0) 0 else idx, cur.s.title))
+                }
                 BookReaderSurface(paras, bookKey = "oi:" + cur.b.key + ":" + cur.v.id + ":" + cur.s.title,
                     source = cur.b.name + " · " + cur.s.title,
-                    chapters = chapterSecs?.map { it.title to it.text.length } ?: emptyList(),
+                    chapters = chapterSecs?.map { DisplayText.of(it.title) to it.text.length } ?: emptyList(),
                     chapterAt = chapterSecs?.indexOfFirst { it.title == cur.s.title } ?: -1,
                     onChapter = { i -> chapterSecs?.getOrNull(i)?.let { s -> view = OiView.Reader(cur.cat, cur.books, cur.b, cur.v, s) } },
                     tag = tag)
@@ -472,13 +695,16 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
 }
 
 /** الكتب اللي الكتالوج بيذكرها ومش موجودة في ملفات النسخة دي (من MISSING_BOOKS.txt المشحون مع الأصول). */
+/** صف «مكتبتي»: المعرّف والعنوان والعدد وآخر عنوان — بيتقرا مرة واحدة عند فتح المكتبة. */
+private class MineRow(val id: String, val title: String, val count: Int, val lastTitle: String?)
+
 object MissingBooks {
     @Volatile private var cache: List<String>? = null
 
     fun list(ctx: android.content.Context): List<String> {
         cache?.let { return it }
         val out = Guard.safe("missing-books", emptyList<String>()) {
-            ctx.assets.open("MISSING_BOOKS.txt").use { readCapped(it, MAX_STAMP_BYTES).toString(Charsets.UTF_8) }
+            AssetIo.open(ctx, "MISSING_BOOKS.txt").use { readCapped(it, MAX_STAMP_BYTES).toString(Charsets.UTF_8) }
                 .lines().map { it.trim() }.filter { it.isNotEmpty() }
         }
         cache = out
@@ -507,3 +733,12 @@ private fun MissingBooksRow(tag: String) {
         }
     }
 }
+
+/**
+ * فهرس أبواب القارئ = **نفس** قايمة الأقسام المعروضة، بنفس الفلتر (`Books.visibleSections`).
+ *
+ * 2026-12-13: الخريطة كانت بتاخد الأقسام الخام والقايمة بتاخد المفلتر، فالباب اللي متنه فاضي
+ * (فاصل أو عنوان فقط) بيظهر في الخريطة وبيوصل لقسم فاضي. دالة واحدة عشان الفلتر ما يتفرّقش تاني.
+ */
+fun readerChapters(secs: List<BookSection>?): List<BookSection>? =
+    secs?.let { Books.visibleSections(it) }

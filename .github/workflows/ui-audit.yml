@@ -13,7 +13,10 @@ on:
   # 2026-12-12: كان `main` بس، وبوابته عمرها ما شافت الفروع اللي بنشتغل عليها (ui-v3-* · cleanup2/*).
   # ui_audit هي اللي بتمسك عيوب الواجهة اللي محمد بيشوفها، فما ينفعش تشتغل على فرع تاني.
   push:
-    branches: ['**']
+    # 2026-12-12 (قرار main): كان ['**'] — و٢٣ فرع على origin بيفجّروا ٧ رَنّات لكل دفعة
+    # (CI · Gates · Verify · UI audit · search-index · Emulator · Single test)، والطابور بيأكل
+    # الرَنّات اللي بتهمنا. الفروع التانية تتشغّل بـworkflow_dispatch لما حد يحتاجها.
+    branches: [main, 'ci/**', 'merge/**']
     paths:
       - 'app/src/main/java/**'
       - 'app/src/test/**'
@@ -28,8 +31,10 @@ permissions:
 concurrency:
   # 2026-12-12 (قرار main): مفيش concurrency = طابور رَنَرز. المجموعة على الـref، والجديد بيلغي القديم.
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
+  # 2026-12-13 (قرار main، مقيس): الإلغاء التلقائي هو اللي خلّى المشروع كله يبان فيه «صفر قياس» —
+  # كل دفع بيقتل رن اللي قبله قبل ما يخلّص، والنتيجة بتتكتب على الـsha بتاعها فمفيش سبب يقتلها.
+  # الإلغاء يفضل للبناء بس. القياس مايتلغيش عشان فيه كوميت أحدث.
+  cancel-in-progress: false
 jobs:
   ui-audit:
     name: "ui_audit.py gate"
@@ -48,4 +53,19 @@ jobs:
       - name: Gate
         run: |
           set -euo pipefail
-          python3 tools/ui_audit.py gate . 2>&1 | tail -20
+          mkdir -p "$RUNNER_TEMP/ui"
+          set +e
+          python3 tools/ui_audit.py gate . > "$RUNNER_TEMP/ui/verdict.json" 2>&1
+          rc=$?
+          set -e
+          tail -20 "$RUNNER_TEMP/ui/verdict.json" || true
+          echo "ui_audit rc=$rc"
+          exit "$rc"
+      # بوابة ما بتطلعش دليل = بوابة ميتة: الحكم بيتحفظ كـartifact حتى لما تفشل.
+      - name: Upload the gate verdict
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-audit-verdict
+          path: ${{ runner.temp }}/ui/
+          if-no-files-found: error

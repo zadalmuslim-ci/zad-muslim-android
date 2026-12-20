@@ -17,6 +17,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import zadcore.DisplayText
 
 /**
  * The app's Text: the same call as material3's Text, but the font is decided per run from the shipped faces
@@ -52,7 +53,7 @@ fun Text(
     val theme = Theme22Material.active()
     val weight = (fontWeight ?: style.fontWeight ?: FontWeight.Normal).weight
     M3Text(
-        text = AppFont.annotated(ctx, text, theme, weight >= 600),
+        text = AppFont.annotated(ctx, DisplayText.of(text), theme, weight >= 600),
         modifier = modifier,
         color = color,
         fontSize = fontSize,
@@ -102,8 +103,11 @@ fun Text(
     onTextLayout: (TextLayoutResult) -> Unit = {},
     style: TextStyle = LocalTextStyle.current,
 ) {
+    // 2026-12-12 (أمر المالك): الفلتر الأخير قبل الرسم — أي نص فيه علامة بنية بيتنضّف هنا،
+    // حتى لو مسار عرض جديد نسي يعدّي على DisplayText. الأنماط بتفضل زي ما هي لو النص ما اتغيّرش.
+    val shownText = DisplayText.of(text.text)
     M3Text(
-        text = text,
+        text = if (shownText === text.text) text else AnnotatedString(shownText),
         modifier = modifier,
         color = color,
         fontSize = fontSize,

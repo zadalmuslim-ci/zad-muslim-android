@@ -87,12 +87,50 @@ def main():
                 c = line.rstrip('\n').split('\t')
                 if len(c) >= 3 and c[0] != 'key':
                     registered.add(c[0])
+        # 2026-12-12 (قرار main): HIDDEN.tsv بيسجّل الصفوف **بالعنوان العربي** (`data:قصص الأنبياء`)،
+        # والكتالوج بيسجّل نفس الصفوف **بمفتاح** (`data/qis`). المقارنة بالمفتاح وحده كانت مستحيلة
+        # النجاح ⇒ خمس صفوف مخفية مسجّلة بالفعل كانت بتطلع «مش مسجّلة». المطابقة دلوقتي:
+        #   ① المفتاح، ② العنوان العربي **بشرط إنه فريد في الكتالوج** (عنوان ملتبس ⇒ FAIL، مش اختيار واحد).
+        reg_names = set()
+        if os.path.isfile(reg):
+            for line in open(reg, encoding='utf-8'):
+                if not line.strip() or line.startswith('#'):
+                    continue
+                c = line.rstrip('\n').split('\t')
+                if len(c) >= 2 and c[0] != 'key' and c[1].strip():
+                    reg_names.add(c[1].strip())
+        from collections import Counter as _C
+        name_count = _C([(b.get('name') or '').strip() for b in books if isinstance(b, dict)])
+
+        def _registered(b):
+            if b.get('key') in registered:
+                return True
+            nm = (b.get('name') or '').strip()
+            return bool(nm) and name_count[nm] == 1 and nm in reg_names
+
         unreg = [b.get('key') for b in books
                  if isinstance(b, dict) and (b.get('hidden') is True or b.get('hidden') == 'true')
-                 and b.get('key') not in registered]
+                 and not _registered(b)]
         ck('catalogue.hiddenRowsAreRegistered', not unreg,
            ('%d صف مخفي مش في tools/HIDDEN.tsv: %s' % (len(unreg), unreg[:4])) if unreg
            else 'hidden=%d كلهم مسجّلين بسبابهم' % hidden)
+        # كاناري: صف مخفي بعنوان **ملتبس** ومفتاح مش مسجّل ⇒ لازم يتحسب غير مسجّل.
+        # من غيرها، «المطابقة بالعنوان» تبقى باب خلفي بيعدّي أي صف عنوانه متكرر.
+        _probe = [dict(key='__canary_dupname__', name='__dup__', hidden=True),
+                  dict(key='__canary_other__', name='__dup__')]
+        _save_books = books
+        try:
+            books = _probe
+            _n = _C([(b.get('name') or '').strip() for b in _probe])
+            _canary_unreg = [b.get('key') for b in _probe
+                             if (b.get('hidden') is True or b.get('hidden') == 'true')
+                             and not (b.get('key') in registered
+                                      or (bool(b.get('name')) and _n[b.get('name')] == 1
+                                          and b.get('name') in reg_names))]
+        finally:
+            books = _save_books
+        ck('catalogue.canaryAmbiguousNameIsNotRegistered', bool(_canary_unreg),
+           'كاناري: عنوان ملتبس اتحسب غير مسجّل (%s)' % (_canary_unreg[0] if _canary_unreg else 'لا — البوابة بتعدّيه!'))
     keys = [b.get('key') for b in visible]
     ck('OiBooksAssetTest.keysAreUnique', len(keys) == len(set(keys)), 'visible=%d unique=%d' % (len(keys), len(set(keys))))
     no_name = [b.get('key') for b in visible if not (b.get('name') or '').strip()]

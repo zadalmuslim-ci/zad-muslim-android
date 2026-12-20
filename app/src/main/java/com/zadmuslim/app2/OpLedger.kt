@@ -37,13 +37,13 @@ object OpLedger {
     /** بداية مهمة. بترجّع المعرّف اللي بيتقفل بيه. الكتابة على القرص قبل الشغل، مش بعده. */
     fun begin(ctx: Context, name: String): Long {
         val id = System.nanoTime()
-        Guard.safe("ops-begin", Unit) { append(ctx, line("B", id, name, System.currentTimeMillis())) }
+        if (!Guard.safe("ops-begin", false) { append(ctx, line("B", id, name, System.currentTimeMillis())) }) WriteFaults.fail("op-ledger")
         return id
     }
 
     /** نهاية مهمة. ok=false معناها فشلت مش إنها ما اتنفذتش. */
     fun end(ctx: Context, id: Long, ok: Boolean) {
-        Guard.safe("ops-end", Unit) { append(ctx, line("E", id, if (ok) "1" else "0", System.currentTimeMillis())) }
+        if (!Guard.safe("ops-end", false) { append(ctx, line("E", id, if (ok) "1" else "0", System.currentTimeMillis())) }) WriteFaults.fail("op-ledger")
     }
 
     /** بيلف شغل طويل: بيبدأ قبل وبيقفل بعد، ولو رمى بيقفل بفشل. */
@@ -62,13 +62,12 @@ object OpLedger {
     // قراءة-تعديل-كتابة على ملف واحد: خيط الإقلاع وخيط التحميل بيكتبوا في نفس اللحظة،
     // فآخر كاتب كان بيمسح سطور التاني (٨٠٪ من السطور ضاعت في محاكاة خيطين × ٥٠).
     @Synchronized
-    private fun append(ctx: Context, l: String) {
-        val file = f(ctx)
-        val old = Guard.safe("ops-read", emptyList<String>()) {
-            if (file.isFile) SafeRead.text(file).lines().filter { it.isNotBlank() } else emptyList()
-        }
-        val keep = if (old.size >= MAX_LINES) old.takeLast(MAX_LINES - 1) else old
-        AtomicIo.writeText(file, (keep + l).joinToString("\n") + "\n")
+    private fun append(ctx: Context, l: String): Boolean {
+        // 2026-12-14: نفس الحكاية بقت في مكان واحد — `RowsFile` بتضمن إن السطر إما كامل على القرص
+        // أو مش موجود، وإن القتل في النص ما بيسيبش سطر مقطوع. الفشل بيرجع، وبيتسجل باسمه.
+        if (RowsFile.append(f(ctx), l, MAX_LINES)) return true
+        WriteFaults.fail("op-ledger")
+        return false
     }
 
     /** (معرّف → (الاسم، وقت البداية)) لكل بداية لسه مفتوحة، من الملف. */

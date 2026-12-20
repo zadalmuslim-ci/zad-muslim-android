@@ -1,0 +1,54 @@
+# الـ51 ملف اللي الشجرة فيهم أكبر من MANIFEST_ALL (مش من الباك — تصحيح main 2026-12-12: MANIFEST_ALL مش مرجع للباك)
+# النص الزايد = الجزء اللي بين النسخة الحالية والنسخة اللي قبل آخر كوميت · وكل ملف ليه كوميت مسمّى بتاريخ 11-12 ديسمبر
+file	man_bytes	tree_bytes	delta	last_commit	commit_subject	kind	added_first_40
+ojc_idx.lzma	430280	2215143	1784863	d15f643	merge-28: 1a16918 + 28 patches, 873 pins, BUILD SUCCESSFUL	نص مزوّد	بسم الله الرحمن الرحيم", "وبه نستعين", "
+olr_idx.lzma	670296	1962294	1291998	d15f643	merge-28: 1a16918 + 28 patches, 873 pins, BUILD SUCCESSFUL	جديد في الكوميت	(مفيش نسخة قبلها)
+olq_idx.lzma	224791	600042	375251	d15f643	merge-28: 1a16918 + 28 patches, 873 pins, BUILD SUCCESSFUL	جديد في الكوميت	(مفيش نسخة قبلها)
+ibnqyaclam03.lzma	214928	444530	229602	ca134d2	مكتبة: ٢٥ كتاب ابن القيم موصولة — ٢٥ صف كانوا `hidden` والمل	جديد في الكوميت	(مفيش نسخة قبلها)
+ibnqytahdhib02.lzma	165094	297849	132755	ca134d2	مكتبة: ٢٥ كتاب ابن القيم موصولة — ٢٥ صف كانوا `hidden` والمل	جديد في الكوميت	(مفيش نسخة قبلها)
+ibnqyaclam02.lzma	221974	256370	34396	ca134d2	مكتبة: ٢٥ كتاب ابن القيم موصولة — ٢٥ صف كانوا `hidden` والمل	جديد في الكوميت	(مفيش نسخة قبلها)
+ibnqyikhwan01.lzma	10983	35293	24310	ca134d2	مكتبة: ٢٥ كتاب ابن القيم موصولة — ٢٥ صف كانوا `hidden` والمل	جديد في الكوميت	(مفيش نسخة قبلها)
+x059_idx.lzma	101	16151	16050	ae023c7	محتوى: x059 معاد البناء (٢١٠٨ مدخل بصفر عنوان فاضي) + ٤ فهار	نص مزوّد	الأسماء والصفات للبيهقي بسم الله الرحمن 
+ibnqyaclam_idx.lzma	3810	10054	6244	ca134d2	مكتبة: ٢٥ كتاب ابن القيم موصولة — ٢٥ صف كانوا `hidden` والمل	جديد في الكوميت	(مفيش نسخة قبلها)
+mizan01.lzma	892308	898216	5908	d15f643	merge-28: 1a16918 + 28 patches, 873 pins, BUILD SUCCESSFUL	جديد في الكوميت	(مفيش نسخة قبلها)
+mizan_idx.lzma	445090	450245	5155	d15f643	merge-28: 1a16918 + 28 patches, 873 pins, BUILD SUCCESSFUL	جديد في الكوميت	(مفيش نسخة قبلها)
+ms109_idx.lzma	24286	29336	5050	ae023c7	محتوى: x059 معاد البناء (٢١٠٨ مدخل بصفر عنوان فاضي) + ٤ فهار	جديد في الكوميت	(مفيش نسخة قبلها)
+ibnqytibyan_idx.lzma	147	2592	2445	ca134d2	مكتبة: ٢٥ كتاب ابن القيم موصولة — ٢٥ صف كانوا `hidden` والمل	جديد في الكوميت	(مفيش نسخة قبلها)
+ibnqyhayara_idx.lzma	1021	2958	1937	ca134d2	مكتبة: ٢٥ كتاب ابن القيم موصولة — ٢٥ صف كانوا `hidden` والمل	جديد في الكوميت	(مفيش نسخة قبلها)
+bk110_idx.lzma	80869	82363	1494	ae023c7	محتوى: x059 معاد البناء (٢١٠٨ مدخل بصفر عنوان فاضي) + ٤ فهار	جديد في الكوميت	(مفيش نسخة قبلها)
+x05901.lzma	110590	111658	1068	d15f643	merge-28: 1a16918 + 28 patches, 873 pins, BUILD SUCCESSFUL	نص مزوّد	مقدمة", "الأسماء والصفات للبيهقي بسم الل
+nasi_idx.lzma	28498	29564	1066	ae023c7	محتوى: x059 معاد البناء (٢١٠٨ مدخل بصفر عنوان فاضي) + ٤ فهار	جديد في الكوميت	(مفيش نسخة قبلها)
+ibnqyshifa_idx.lzma	1107	1955	848	ca134d2	مكتبة: ٢٥ كتاب ابن القيم موصولة — ٢٥ صف كانوا `hidden` والمل	جديد في الكوميت	(مفيش نسخة قبلها)
+x05902.lzma	113878	114717	839	d15f643	merge-28: 1a16918 + 28 patches, 873 pins, BUILD SUCCESSFUL	نص مزوّد	مقدمة", "أبي عاصم "], ["مسألة 458", "458
+ibnqynaqd_idx.lzma	139	959	820	ca134d2	مكتبة: ٢٥ كتاب ابن القيم موصولة — ٢٥ صف كانوا `hidden` والمل	جديد في الكوميت	(مفيش نسخة قبلها)
+ibnqyasma_idx.lzma	171	805	634	ca134d2	مكتبة: ٢٥ كتاب ابن القيم موصولة — ٢٥ صف كانوا `hidden` والمل	جديد في الكوميت	(مفيش نسخة قبلها)
+had_malik.js	1218246	1218661	415	d654ae6	assets/data: the 34-file hadith pack (139,672,830 bytes unpa	جديد في الكوميت	(مفيش نسخة قبلها)
+ibnqyturuq_idx.lzma	734	984	250	ca134d2	مكتبة: ٢٥ كتاب ابن القيم موصولة — ٢٥ صف كانوا `hidden` والمل	جديد في الكوميت	(مفيش نسخة قبلها)
+x05903.lzma	30329	30577	248	d15f643	merge-28: 1a16918 + 28 patches, 873 pins, BUILD SUCCESSFUL	نص مزوّد	مقدمة", "918 - فأما الحديث الذي أخبرنا أ
+had_muslim.js	4365463	4365679	216	7468b52	hadith text: 9,443 deterministic spelling corrections in 29 	جديد في الكوميت	(مفيش نسخة قبلها)
+bidaya01.lzma	493551	493754	203	83a75a6	content: ole01 45,785 (42,756 empty sections removed) + ibnh	نص مزوّد	| الباب الثاني", ""], ["أما معرفة علامات
+ibnqyikhwan_idx.lzma	182	361	179	ca134d2	مكتبة: ٢٥ كتاب ابن القيم موصولة — ٢٥ صف كانوا `hidden` والمل	جديد في الكوميت	(مفيش نسخة قبلها)
+nasi04.lzma	47371	47546	175	a632767	content(oi_lz): ola01 LZMA-alone correct text + 19 pack-only	جديد في الكوميت	(مفيش نسخة قبلها)
+ibnqyhamd_idx.lzma	146	278	132	ca134d2	مكتبة: ٢٥ كتاب ابن القيم موصولة — ٢٥ صف كانوا `hidden` والمل	جديد في الكوميت	(مفيش نسخة قبلها)
+ojk01.lzma	268056	268132	76	d15f643	merge-28: 1a16918 + 28 patches, 873 pins, BUILD SUCCESSFUL	جديد في الكوميت	(مفيش نسخة قبلها)
+khuz01.lzma	110173	110245	72	f8c337f	content: 6 books rebuilt (one markup entry removed each), 4 	تغليف/إعادة ضغط	(نفس النص)
+ojv_idx.lzma	6988	7056	68	2067eda	مكتبة: ٣٢ كتاب (١٩ صف جديد + ١٣ اتكشفوا) — ٩٨ ظاهر · ظاهر_بل	جديد في الكوميت	(مفيش نسخة قبلها)
+ibnqytafsir_idx.lzma	1544	1602	58	ca134d2	مكتبة: ٢٥ كتاب ابن القيم موصولة — ٢٥ صف كانوا `hidden` والمل	جديد في الكوميت	(مفيش نسخة قبلها)
+ojg_idx.lzma	173420	173477	57	d15f643	merge-28: 1a16918 + 28 patches, 873 pins, BUILD SUCCESSFUL	جديد في الكوميت	(مفيش نسخة قبلها)
+bidaya_idx.lzma	177453	177505	52	83a75a6	content: ole01 45,785 (42,756 empty sections removed) + ibnh	نص مزوّد	| الباب الثاني", "أما معرفة علامات انتقا
+ojk_idx.lzma	93583	93631	48	d15f643	merge-28: 1a16918 + 28 patches, 873 pins, BUILD SUCCESSFUL	جديد في الكوميت	(مفيش نسخة قبلها)
+khuz_idx.lzma	39878	39915	37	f8c337f	content: 6 books rebuilt (one markup entry removed each), 4 	تغليف/إعادة ضغط	(نفس النص)
+oumd_idx.lzma	940568	940604	36	d15f643	merge-28: 1a16918 + 28 patches, 873 pins, BUILD SUCCESSFUL	جديد في الكوميت	(مفيش نسخة قبلها)
+ibnqyzad01.lzma	154886	154914	28	f8c337f	content: 6 books rebuilt (one markup entry removed each), 4 	تغليف/إعادة ضغط	(نفس النص)
+x08501.lzma	382487	382504	17	f8c337f	content: 6 books rebuilt (one markup entry removed each), 4 	تغليف/إعادة ضغط	(نفس النص)
+ibnqytibyan01.lzma	161874	161891	17	ca134d2	مكتبة: ٢٥ كتاب ابن القيم موصولة — ٢٥ صف كانوا `hidden` والمل	جديد في الكوميت	(مفيش نسخة قبلها)
+osndn08.lzma	73698	73712	14	8f93154	تنظيف علامة CHECK من 911 عنوانًا في 34 مجلدًا — النص ما اتغي	نص مزوّد	[سنن النسائي]","أمر رجلا بصيام ثلاث عشرة
+maja01.lzma	162726	162739	13	f8c337f	content: 6 books rebuilt (one markup entry removed each), 4 	تغليف/إعادة ضغط	(نفس النص)
+osndn07.lzma	72521	72532	11	8f93154	تنظيف علامة CHECK من 911 عنوانًا في 34 مجلدًا — النص ما اتغي	نص مزوّد	[سنن النسائي]","خرج مهاجرا في سبيلك فقتل
+osndn06.lzma	60722	60731	9	8f93154	تنظيف علامة CHECK من 911 عنوانًا في 34 مجلدًا — النص ما اتغي	نص مزوّد	[سنن النسائي]","قال الوتر ركعة من آخر ال
+osndn03.lzma	53815	53824	9	8f93154	تنظيف علامة CHECK من 911 عنوانًا في 34 مجلدًا — النص ما اتغي	نص مزوّد	[سنن النسائي]","فضل الصلاة في المسجد الح
+bk168101.lzma	481709	481715	6	e2bc88c	content: 11 cleaned books (0 new texts, prefix kept) + retir	نص مزوّد	1 -", "حدثنا قتيبة، حدثنا إسماعيل بن جعف
+tm14001.lzma	37115	37118	3	d01ad4b	content: 40 of the 43 cleaned books installed + ole01 tag cl	نص مزوّد	142", "حدثنا هناد بن السري حدثنا أبو معا
+ibnqysalat_idx.lzma	1214	1216	2	ca134d2	مكتبة: ٢٥ كتاب ابن القيم موصولة — ٢٥ صف كانوا `hidden` والمل	جديد في الكوميت	(مفيش نسخة قبلها)
+had_adabmufrad.js	669829	669831	2	7468b52	hadith text: 9,443 deterministic spelling corrections in 29 	جديد في الكوميت	(مفيش نسخة قبلها)
+ibnhs01.lzma	479449	479450	1	83a75a6	content: ole01 45,785 (42,756 empty sections removed) + ibnh	نص مزوّد	ومن بني ضبيعة بن زيد بن مالك بن عوف بن ع

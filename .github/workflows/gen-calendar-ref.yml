@@ -1,0 +1,66 @@
+# توليد مرجع التقويم مرة واحدة (G67). مفيش كوميت من جوه الرن: الملف بيطلع artifact،
+# واللي بيدفعه بيدفعه كوميت عادي بالـsha. (2026-12-14: Coptic.kt اتغيّر بعد آخر قياس.)
+name: Gen calendar reference
+
+on:
+  # 2026-12-14: `workflow_dispatch` بيتسجّل من الفرع الافتراضي بس، و`main` متجمّد.
+  # فالـpush على فرع مؤقت هو الطريق اللي بيشتغل من أي فرع. **متضيفش integ10 هنا.**
+  push:
+    branches: [gen-calendar-ref]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gen:
+    name: tools/calendar_ref.json
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # نفس الوصفة المستخدمة في apk-only.yml:120 و deliver.yml — الـstdlib جوّه الـzip
+      # في /opt/kotlinc/lib، و calendar_ref.py:60 بيدوّر عليه جنب الـcompiler.
+      - name: kotlinc
+        run: |
+          set -euo pipefail
+          curl -sSL -o /tmp/kotlin.zip https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip
+          unzip -q /tmp/kotlin.zip -d /opt
+          echo "/opt/kotlinc/bin" >> $GITHUB_PATH
+          test -x /opt/kotlinc/bin/kotlinc
+          test -f /opt/kotlinc/lib/kotlin-stdlib.jar
+          kotlinc -version
+          # 2026-12-14 (عطل مقيس، رن 49249706089): calendar_ref.py بيكومبايل **كل** core/ بـkotlinc
+          # عريان، و core فيها AdhanJavaTimes.kt اللي بيستورد com.batoulapps.adhan ⇒ unresolved reference.
+          # الجار متشحّن في الشجرة (tools/m2repo) ومابيحتاجش نت. بنلف kotlinc في wrapper بيضيف -cp.
+          ADHAN=$(ls tools/m2repo/com/batoulapps/adhan/adhan/*/adhan-*.jar | head -1)
+          test -f "$ADHAN"
+          echo "ADHAN_JAR=$ADHAN"
+          printf '#!/bin/bash\nexec /opt/kotlinc/bin/kotlinc -cp "%s/%s" "$@"\n' "$PWD" "$ADHAN" > /opt/kotlinc/bin/kotlinc-cp
+          chmod +x /opt/kotlinc/bin/kotlinc-cp
+          head -2 /opt/kotlinc/bin/kotlinc-cp
+
+      - name: توليد المرجع
+        env:
+          ZAD_KOTLINC: /opt/kotlinc/bin/kotlinc-cp
+        run: |
+          set -euo pipefail
+          test -n "${JAVA_HOME:?setup-java لازم يضبطه}"
+          python3 tools/calendar_ref.py .
+          echo "=== الملف اتغيّر؟ ==="
+          git status --porcelain tools/calendar_ref.json
+          echo "=== أول مفاتيح الملف ==="
+          head -c 400 tools/calendar_ref.json
+          echo
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: calendar-ref
+          path: tools/calendar_ref.json
+          if-no-files-found: error

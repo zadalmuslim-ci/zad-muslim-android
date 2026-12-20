@@ -1,11 +1,15 @@
 # سجل فعل البطل (قاعدة آبل ٤) — قرار لكل شاشة مسجّلة في Screens.kt.
 # الشكل: معرّف الشاشة|التصنيف|السبب
 # read = شاشة قراءة · info = إعدادات/معلومات · one = فعل واحد سليم · competing = فعلين بيتنافسوا (عيب) · exempt = مش محتاجة فعل بسبب
+# قاعدة الفعل البطل (قرار المالك 2026-12-12): الفعل البطل هو اللي بيكمّل غرض الشاشة — مش أول زرار في الترتيب، ولا الأخطر.
+# التاني يتحول لـZadTextButton تحت، أو لـoverflow (⋮) لو مش مستعجل.
+# صيغة الفعل المعلن: `one:<testTag>` — والبوابة بتتأكد إن الـtag ده موجود في كود الشاشة، مش بس مكتوب هنا.
+# زرّين ممتلئين في نطاقين مختلفين (حالة/حالة أو فرع/فرع) مش بيتنافسوا: عمرهم ما بيظهروا مع بعض.
 prayerWeek|read|شاشة قراءة/تصفّح: مفيش مهمة بتتعمل — القراءة والتنقّل بين المحتوى هما الغرض
 skinPreviews|info|إعدادات/معلومات: بتعرض حالة أو شرح أو تفضيلات، مش مهمة
-tasbih|competing|عدّاد السبحة: زرار تصفير + زرار إضافة — الاتنين ممتلئين ومفيش واحد أساسي
+tasbih|one:tasbih_add|البطل «زيادة واحدة» (العدّ). «تصفير العداد» و«تراجع عن واحدة» أزرار نصّية ثانوية. الزرار الممتلئ التاني جزء من مُحدِّد «هدف اختياري» (اختيار واحد من ٤) مش فعل تاني
 settings|info|إعدادات/معلومات: بتعرض حالة أو شرح أو تفضيلات، مش مهمة
-autostart|info|إعدادات/معلومات: بتعرض حالة أو شرح أو تفضيلات، مش مهمة
+autostart|one:autostart_open|البطل «افتح إعدادات التشغيل التلقائي» — زرار واحد في الـdock، والنتيجة بتظهر كنص إرشادي تحته مش كزرار
 quran|read|شاشة قراءة/تصفّح: مفيش مهمة بتتعمل — القراءة والتنقّل بين المحتوى هما الغرض
 duaJami|read|شاشة قراءة/تصفّح: مفيش مهمة بتتعمل — القراءة والتنقّل بين المحتوى هما الغرض
 wisdom|read|شاشة قراءة/تصفّح: مفيش مهمة بتتعمل — القراءة والتنقّل بين المحتوى هما الغرض
@@ -84,7 +88,7 @@ guide|info|إعدادات/معلومات: بتعرض حالة أو شرح أو �
 emergencyCorner|read|شاشة قراءة/تصفّح: مفيش مهمة بتتعمل — القراءة والتنقّل بين المحتوى هما الغرض
 themes22|info|إعدادات/معلومات: بتعرض حالة أو شرح أو تفضيلات، مش مهمة
 hifz|one|فعل واحد: حفظ التقييم — سليم
-khatma|competing|«احسب الخطة» + حفظ التقدّم + فعل تالت — تلات أفعال ممتلئة على شاشة واحدة
+khatma|one:khatma_calc|تلات حالات متبادلة، لكل واحدة فعل بطل واحد: «احسب الخطة» (إعداد) · «قرأت ورد النهاردة» (خطة شغالة) · «اعتمد الاقتراح» (خطة مستحيلة). عمرهم ما بيظهروا مع بعض
 takhrij|read|شاشة قراءة/تصفّح: مفيش مهمة بتتعمل — القراءة والتنقّل بين المحتوى هما الغرض
 hadithBooks|read|شاشة قراءة/تصفّح: مفيش مهمة بتتعمل — القراءة والتنقّل بين المحتوى هما الغرض
 gharib|read|شاشة قراءة/تصفّح: مفيش مهمة بتتعمل — القراءة والتنقّل بين المحتوى هما الغرض
@@ -104,6 +108,23 @@ deeds|read|شاشة قراءة/تصفّح: مفيش مهمة بتتعمل — ا
 talqeen|one|فعل واحد: تشغيل التلقين — سليم
 recovery|info|إعدادات/معلومات: بتعرض حالة أو شرح أو تفضيلات، مش مهمة
 guides|info|إعدادات/معلومات: بتعرض حالة أو شرح أو تفضيلات، مش مهمة
-shareApp|competing|«مشاركة» + فعل تاني ممتلئ
+shareApp|one:share_go|البطل «مشاركة» — زرار واحد في الـdock، والنص اللي هيتشارك ظاهر قبله
 rootSearch|read|شاشة قراءة/تصفّح: مفيش مهمة بتتعمل — القراءة والتنقّل بين المحتوى هما الغرض
-blindReader|competing|«اقرأ بالتتابع» + فعل تاني ممتلئ
+blindReader|read|شاشة قراءة متتابعة: غرضها القراءة نفسها. الفعل الوحيد الممتلئ «اقرأ بالتتابع من أول السورة» (blind_play)، والتنقّل «السابق»/«التالي» و«إيقاف» أزرار نصّية — مفيش تنافس (قرار المالك 2026-12-12)
+surahmap|read|شاشة تصفّح/قراءة «خريطة السورة»: صفر ZadFilledButton وصفر ZadTextButton في SurahMap.kt — مفيش فعل بطل مطلوب (اتسجّلت 2026-12-12 لما الالتزامات الجديدة ضافتها)
+honor|read|شاشة قراءة: ترتيب أعمال المستخدم على إنجازه هو (سلسلة · أطول سلسلة · أيام · الشهر). صفر `ZadFilledButton`/`ZadBottomAction`/`ZadTextButton` في HonorBoardScreen.kt؛ والسجل الفاضي بيعرض سببًا مكتوبًا (honor_empty) بدل قايمة فاضية
+challenge|read|شاشة عرض تقدّم: عنوان · شهر · شريط تقدّم · أهداف. صفر `ZadFilledButton`/`ZadOutlinedButton`/`ZadBottomAction` في MonthChallengeScreen.kt؛ الـ`ZadTextButton` الوحيد بيتكرر جوه لوب الأهداف (tag `_goal_<g>`) — فعل عنصر مش فعل بطل
+feelings|one|فعل واحد: اختيار الحالة اللي حاسس بيها (`FeelStateButton` لكل حالة، tag `feeling_<id>`). صفر `ZadFilledButton`/`ZadOutlinedButton`/`ZadBottomAction` في FeelingsScreen.kt — الاختيار نفسه هو الفعل، ومفيش زرار تنفيذ منفصل
+hifzHide|read|شاشة قراءة: مصحف يخفي غير المحفوظ ويفتحه بضغطة. صفر `ZadFilledButton`/`ZadBottomAction` في HifzHideScreen.kt (زرار `ZadTextButton` واحد للكشف)؛ والحالة بلا سورة محددة بتعرض سببًا مكتوبًا (hifzhide_empty_surah) مش صفحة فاضية
+mosques|read|شاشة تصفّح/قراءة: قايمة «أقرب مسجد» مرتّبة بالمسافة من مسجد المستخدم. صفر `ZadFilledButton`/`ZadBottomAction` في MosquesScreen.kt؛ فيه خانة بحث + قايمة، والحالة اللي بلا مسجد محفوظ بتعرض سببًا مكتوبًا بدل قايمة فاضية (mosquesBlocker)
+pdfReader|one|فعل واحد: اختيار الملف (`ZadOutlinedButton` ×٣: pdf_pick · pdf_prev · pdf_next، وصفر `ZadFilledButton`/`ZadBottomAction`). السابق/التالي تنقّل بيظهر بس لما فيه ملف وبيكون معطّل على أول/آخر صفحة — مش فعل تاني بينافس. الزرار الممتلئ اتساب عن قصد: الشاشة قارئ، والإجراء الحقيقي هو اختيار الملف من SAF
+placeDetail|read|شاشة قراءة: مكان واحد بآياته وسيرته. صفر `ZadFilledButton`/`ZadBottomAction` في PlaceDetailScreen.kt؛ «اقرأ في المصحف» و«افتح صفحة المصدر» `ZadTextButton` جوه العناصر
+placeItem|read|صفحة قراءة: تفاصيل مكان بسكرول (ملخص · آيات · قصة · تفسير · مصادر). صفر `ZadFilledButton`/`ZadOutlinedButton`/`ZadBottomAction`، و٥ `ZadTextButton` كلها ثانوية (اقرأ في المصحف · افتح المصدر · مكان قريب · الخريطة). مفيش فعل بطل عن قصد — الغرض إنك تقرا المكان، والقفزات كلها اختيارية
+places|read|شاشة تصفّح: بحث + قايمة أماكن. صفر `ZadFilledButton`/`ZadBottomAction` في PlacesScreen.kt؛ «التفاصيل» و«على الخريطة» `ZadTextButton` جوه كل صف (فعل عنصر، مش فعل شاشة)
+stories|read|شاشة تصفّح: خط زمني للقصة. صفر `ZadFilledButton`/`ZadBottomAction` في StoryTimelineScreen.kt؛ التنقّل بين المراحل `ZadTextButton`
+surahPages|read|شاشة تصفّح: قايمة سور بصفوف قابلة للضغط (`surahpages_row_<n>`). صفر `ZadFilledButton`/`ZadOutlinedButton`/`ZadTextButton`/`ZadBottomAction` في SurahPagesScreen (TopicPageScreen.kt) — الفعل هو الصف نفسه
+tafsirList|read|شاشة تصفّح: قايمة تفاسير بـ`ZadListRow` وكل صف بيفتح تفسيره (onClick). صفر `ZadFilledButton`/`ZadOutlinedButton`/`ZadTextButton`/`ZadBottomAction` في TafsirListScreen.kt — الفعل هو الصف نفسه
+topicPage|read|شاشة قراءة: صفحة سورة بأفرعها وآياتها ومصادرها. صفر `ZadFilledButton`/`ZadOutlinedButton`/`ZadBottomAction`؛ `ZadTextButton` ×٢ للزوم فقط (`topicpage_zoom_in` · `topicpage_zoom_out`) — تحكّم في العرض، مش فعل بطل
+repair|one:repair_run|شاشة «الإصلاح والإنعاش»: فعل بطل واحد `repair_run` (ممتلئ، RepairScreen.kt) و«إنعاش» `revive_run` بقى `ZadOutlinedButton` — ثانوي. صفر `ZadBottomAction` تاني، والـ`ZadOutlinedButton` التاني (`repair_copy`) نسخ تقرير مش فعل بطل
+muhasaba|one|فعل بطل واحد: «مراجعة اليوم» (tag muhasaba_review في DailyPage) هو اللي بيكمّل غرض اليوم؛ التقييم نفسه إدخال مباشر على الأسئلة مش زرار، والتصدير/الاستيراد مساندين
+dailyHadith|read|شاشة قراءة: حديث اليوم والأرشيف والبحث — القراءة والتنقّل هما الغرض، ومشاركة الصورة مساندة

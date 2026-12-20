@@ -1,0 +1,275 @@
+metric	value	unit	commit	measured_by	command
+kt_main_files	372	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+kt_main_lines	66413	lines	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+kt_test_files	494	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+kt_test_lines	47737	lines	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+kt_declarations	6953	declarations	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+dead_declarations_total	49	declarations	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+dead_functions	9	functions	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+dead_values	39	vals/consts	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+dead_objects	1	objects	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+dead_files	0	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+test_only_declarations	167	declarations	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+assets_files	894	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+assets_bytes	438441873	bytes	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+assets_zero_reference	0	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+assets_pin_only	18	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+assets_pin_only_bytes	34546809	bytes	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+assets_pack_identical	289	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	finalize.py
+assets_pack_identical_bytes	51158547	bytes	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	finalize.py
+assets_pack_drift	102	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	finalize.py
+assets_pack_drift_bytes	17689074	bytes	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	finalize.py
+gradle_external_deps	27	deps	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+gradle_unused_deps_confirmed	1	deps	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	"rg -l ""chrisbanes"" app/src  (haze: zero imports)"
+duplicate_blocks_exact	110	blocks	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py (K=50 tokens)
+duplicate_blocks_near	195	blocks	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py (normalized)
+duplicate_lines_exact	898	lines	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+files_over_500_lines	25	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+lines_in_files_over_500	18150	lines	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+layer_app_uses_zpk_direct	37	sites	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+layer_ui_raw_io	17	sites	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+arabic_hardcoded_literals	5399	literals	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+arabic_files_with_literals	249	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	inv.py
+oi_lz_files	643	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	oilz3.py
+oi_lz_bytes	120933325	bytes	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	oilz3.py
+oi_lz_reachable	639	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	oilz3.py
+oi_lz_reachable_bytes	116946005	bytes	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	oilz3.py
+oi_lz_unreachable	4	files	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	oilz3.py
+oi_lz_unreachable_bytes	3987320	bytes	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	oilz3.py
+feature_registry_unavailable	63	rows	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	reg3.py
+feature_registry_missing	8	rows	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	reg3.py
+feature_registry_unavailable_with_screendef	0	rows	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	reg3.py
+feature_registry_control_screen_with_screendef	12	rows (12 of 12)	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	reg3.py
+hidden_books	167	rows	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	HIDDEN_BOOKS classification (oi_books.json + tools/HIDDEN.tsv)
+hidden_books_corpus_only	131	rows	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	oi_books.json + tools/HIDDEN.tsv
+hidden_books_with_named_source_file	127	rows	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	oi_books.json lic field
+hidden_books_source_url_only	4	rows	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	oi_books.json lic field
+hidden_books_duplicate_rows	28	rows	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	tools/HIDDEN.tsv
+ojg_source_ratio	0.9811	ratio	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	tools/measure_source.py functions + OpenITI 0346Mascudi.MurujDhahab.JK010344-ara1.completed
+olq_source_ratio	0.985	ratio	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	tools/measure_source.py functions + OpenITI 0463KhatibBaghdadi.TarikhBaghdad.Sham30K0000736-ara1
+gate_names_cover_books	511	books	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	python3 tools/gate_names_cover.py .
+gate_names_cover_named	329	books	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	python3 tools/gate_names_cover.py .
+gate_names_cover_missing	182	books	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	python3 tools/gate_names_cover.py .
+gate_visible_books_notitled	2	books (okc, oke)	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	python3 tools/gate_visible_books.py .
+okc_sections	794	sections	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	lzma decode of okc01.lzma
+okc_titled_sections	0	sections	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	lzma decode of okc01.lzma
+oke_sections	34	sections	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	lzma decode of oke01.lzma
+oke_titled_sections	0	sections	fac08284	task-agent:architecture-inventory (agent-01M9PZ2MN9J660D48B6P9MTMV6)	lzma decode of oke01.lzma
+search_index_raw	36731579	bytes	ace6f952	task-agent:ci	cmd
+search_index_gz	10164314	bytes	ace6f952	task-agent:ci	cmd
+search_index_sha	27b8147efd38c3ef80bc758d9c2ca37bdb9eb099667a5451734ccd3e795f0e19	sha256	ace6f952	task-agent:ci	cmd
+search_index_stamp_md5	ba54383f979ed28fba522b355cac7859	md5	ace6f952	task-agent:ci	cmd
+titles_with_tag_residue	2	titles	ace6f952	task-agent:ci	cmd
+titles_scanned	137554	titles	ace6f952	task-agent:ci	cmd
+v7_names_covered	511/511	books	ace6f952	task-agent:ci	cmd
+screen_census_defs	62	screens	ace6f952	task-agent:ci	cmd
+test_fork_every	0	jvm	dfe313ad	task-agent:ci	app/build.gradle.kts forkEvery (كان 1 = JVM لكل كلاس)
+test_heap	1200m	heap	dfe313ad	task-agent:ci	-PtestHeap في app-tests.yml
+test_forks	2	workers	dfe313ad	task-agent:ci	-PtestForks في app-tests.yml (كان nproc)
+defects_registry_rows	388	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	wc -l docs/DEFECTS_REGISTRY.tsv (389 سطر − ١ هيدر)
+defects_root_causes	7	clusters	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	docs/DEFECTS_TRIAGE_20261213.tsv | cut -f3 | sort -u | wc -l
+defects_classified_by_root_cause	388	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	docs/DEFECTS_TRIAGE_20261213.tsv (صف لكل عطل)
+defects_root_C1_pack_path	46	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -c 'C1-PACK' docs/DEFECTS_TRIAGE_20261213.tsv
+defects_root_C2_wait_cap	55	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -c 'C2-WAIT' docs/DEFECTS_TRIAGE_20261213.tsv
+defects_root_C3_pinned_numbers	105	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -c 'C3-PIN' docs/DEFECTS_TRIAGE_20261213.tsv
+defects_root_C4_robolectric_env	25	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -c 'C4-ENV' docs/DEFECTS_TRIAGE_20261213.tsv
+defects_root_C5_selfrepair_apk_assets	6	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -c 'C5-REPAIR' docs/DEFECTS_TRIAGE_20261213.tsv
+defects_root_C6_npe	7	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -c 'C6-NPE' docs/DEFECTS_TRIAGE_20261213.tsv
+defects_root_C7_tail	144	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -c 'C7-TAIL' docs/DEFECTS_TRIAGE_20261213.tsv
+defects_rows_fixed_at_head	12	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -c 'مقفول على HEAD' docs/DEFECTS_TRIAGE_20261213.tsv
+defects_rows_live	376	defects	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	388 − 12
+gate_G209_violations_before	7	sites	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	python3 tools/gate/gate_test_artifacts.py --tree .
+gate_G209_violations_after	0	sites	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	python3 tools/gate/gate_test_artifacts.py --tree . (بعد patch1)
+gate_G210_sites_below_30000ms_before	60	sites	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	python3 tools/gate/gate_ui_wait.py --tree .
+gate_G210_files_below_30000ms_before	29	files	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	python3 tools/gate/gate_ui_wait.py --tree .
+gate_G210_sites_below_30000ms_after	0	sites	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	python3 tools/gate/gate_ui_wait.py --tree . (بعد patch2)
+waituntil_literal_sites_total	93	sites	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -rn 'waitUntil(' app/src/test --include=*.kt | wc -l
+ui_wait_consumers	29	files	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	grep -rln 'UiWait.CAP_MS' app/src/test --include=*.kt | wc -l
+junit_suite_runs_here	0	runs	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	لا gradle ولا Android SDK في البيئة (java 11 فقط)
+patches_merged_into_repo	0	patches	dfe313a	task-agent:335-defects-rootcause (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	مفيش push — وكيل الـCI هو الكاتب الوحيد
+ui_wait_cap_ms	60000	ms	89635426	task-agent:ci	UiWait.CAP_MS (قابل للتمرير -Dzad.uiWait · مدى 1000-600000)
+ui_wait_sites	63	sites	89635426	task-agent:ci	عدد مواضع CAP_MS في app/src/test
+# سجل القياسات — أي رقم بيتقال في تقرير لازم يكون له سطر هنا.
+# القاعدة: metric · value · unit · commit · measured_by · command
+# القياس كله على شجرة /tmp/zq عند الكوميت المكتوب، بأمر معاد توليده.
+screens_registered_total	281	screen	c9b4361	themes/41 task	ScreenDef literals (121) + SpecRegistry.of (10, واحد منهم مكرر مع حرفي) + UDSpec defs() (62) + genDefs live (89)
+screens_home_entries	279	screen	c9b4361	themes/41 task	same minus Registry.HOME_HIDDEN (situation, ayahNow)
+screens_literal_screendef	121	screen	c9b4361	themes/41 task	grep 'ScreenDef("' بعد شيل سطور التعليقات — 120 في Screens.kt + 1 في MushafFrames.kt:80
+screens_specregistry	10	screen	c9b4361	themes/41 task	grep 'SpecRegistry.of("' في Screens.kt — أسماؤها في SpecRegistry.kt:41+
+screens_udspec	62	screen	c9b4361	themes/41 task	UserData.kt:112-176 (ALL) + UserData.kt:181-182 (ALL.map { ScreenDef(...) }) · UserDataTest.kt:33-36
+screens_generated_live	89	screen	c9b4361	themes/41 task	GEN_ENTRIES (187) بعد فلتر SnapReader.hasText/LegacyRoutes/GEN_REAL_BODY وقبل Showable
+screens_forward_only	56	screen	c9b4361	themes/41 task	من الـ89: بتفتح LegacyForward وتحوّل على شاشة موجودة (GenScreens.kt:65-66)
+screens_static_snapshot	33	screen	c9b4361	themes/41 task	من الـ89: بتفتح ContentScreen بلقطة نص قديمة (GenScreens.kt:66)
+screens_interface_without_feature	9	screen	c9b4361	themes/41 task	3 UdNeedsSource + hijriage + 2 CardScreen + 2 toggle بلا تنفيذ + b10dnd
+assets_dead_files	13	file	c9b4361	themes/41 task	/sim:/tmp/an/assets.py + oilz2.py (oi_lz بمفاتيح oi_books.json غير المخفية) + قراءة القوالب في الكود
+assets_dead_bytes	12473782	byte	c9b4361	themes/41 task	same
+assets_unreachable_oilz	6	file	c9b4361	themes/41 task	olq01 · olq_idx · ojg01 · ojg_idx (كتاب مخفي: OiLib.kt:94) · riyad01 · riyad_idx (صفر صف كتاب)
+assets_unwired_tafsir_muyassar	2863775	byte	c9b4361	themes/41 task	المسار الوحيد من SituationScreen.kt:90 وAyahNowScreen.kt:84 (شاشتين في HOME_HIDDEN · Screens.kt:60)
+kotlin_declarations	12892	declaration	c9b4361	themes/41 task	/sim:/tmp/an/reach5.py (regex تصريح + شيل تعليقات ونصوص)
+kotlin_dead_declarations	15	declaration	c9b4361	themes/41 task	same — صفر مسار من أي شاشة مسجّلة
+kotlin_zero_ref_declarations	14	declaration	c9b4361	themes/41 task	same — صفر مرجع في 371 ملف إنتاج
+gates_total	84	gate	c9b4361	themes/41 task	ls tools/gate_*.py
+gates_unused	24	gate	c9b4361	themes/41 task	grep في tools/*.py + .github/workflows/*.yml + docs
+features_total	260	feature	c9b4361	themes/41 task	feature_registry.tsv (319 صف) + requested_features.tsv (20) بعد دمج 53 اسم مكرر + 5 صفوف من كلام محمد
+features_wired	202	feature	c9b4361	themes/41 task	same
+features_unwired	37	feature	c9b4361	themes/41 task	same
+features_missing	21	feature	c9b4361	themes/41 task	same
+features_cancelled	32	feature	c9b4361	themes/41 task	tools/REMOVED.tsv (state=gone)
+themes_built	22	theme	c9b4361	themes/41 task	Themes22.kt SPEC count · DesignSpecTest.kt:11
+themes_specified	37	theme	c9b4361	themes/41 task	spec/themes_37.json
+themes_requested	41	theme	c9b4361	themes/41 task	طلب محمد ٢ ديسمبر (٣٠ ثم ٤٠ ثم ٤١) — /memory salawati.md
+dead_assets	10	file	f26dc4d	themes/41 task	python3 /tmp/an/measure_dead.py — vol/data/oi_lz/olq01.lzma, vol/data/oi_lz/olq_idx.lzma, vol/data/oi_lz/ojg01.lzma, vol/data/oi_lz/ojg_idx.lzma, vol/data/dp/sira_hisham.js, v7_names.tsv, quran_quote_no_brackets.tsv, vol/manifest.json, data/dropped_empty.tsv, vol/data/HIDDEN.tsv
+dead_assets_bytes	6740273	byte	f26dc4d	themes/41 task	python3 /tmp/an/measure_dead.py
+pending_decision_assets	2	file	f26dc4d	themes/41 task	رياض الصالحين — نسخة oi_lz مكررة؛ القرار عند main
+pending_decision_bytes	253931	byte	f26dc4d	themes/41 task	python3 /tmp/an/measure_dead.py
+stems_lexicon_rows	145890	word	f26dc4d	themes/41 task	wc -l app/src/main/assets/ar-stems.tsv ناقص سطر العنوان — معجم جذور بلا قارئ: ميزة ناقصة مش مخلفات
+stems_quran_distinct_words	13986	word	f26dc4d	themes/41 task	python3 /tmp/an/stems_cov.py — quran.js بعد شيل التشكيل
+stems_quran_coverage_distinct	51.8	percent	f26dc4d	themes/41 task	python3 /tmp/an/stems_cov.py
+stems_quran_coverage_tokens	69.8	percent	f26dc4d	themes/41 task	python3 /tmp/an/stems_cov.py
+screens_displayed_total	279	screen	f26dc4d	themes/41 task	Registry.homeEntries(Registry.all()) · MainActivity.kt:489 · HomeScreen بلا فلتر
+screens_displayed_static_snapshot	33	screen	f26dc4d	themes/41 task	من الـ89: ContentScreen بلقطة قديمة (GenScreens.kt:66) وبتُعرض في الرئيسية
+screens_displayed_forward_only	56	screen	f26dc4d	themes/41 task	LegacyForward بيحوّل على شاشة موجودة (GenScreens.kt:65) وبتُعرض في الرئيسية
+stems_root_coverage_before	70.8	percent	c9b4361	themes/41 task	python3 /tmp/an/stems_ba.py — القواعد لوحدها على 13986 كلمة مختلفة من المصحف (بعد تطبيع الجذور)
+stems_root_coverage_after	77.0	percent	c9b4361	themes/41 task	python3 /tmp/an/stems_ba.py — المعجم أولًا والقواعد بديل
+stems_words_gained	876	word	c9b4361	themes/41 task	10775 - 9899 كلمة بقت توصل جذر موجود في المعجم
+screens_static_snapshot_displayed_after	0	screen	197f17a	themes/41 task	بعد التوجيه والتحفية: كان 33 — قياس بمحاكاة genDefs + HOME_HIDDEN
+screens_registered_after	278	screen	197f17a	themes/41 task	281 - 3 صفوف اتشالوا من GEN_ENTRIES (home/imam169/mnq)
+screens_displayed_after	271	screen	197f17a	themes/41 task	278 - 7 في HOME_HIDDEN
+routes_forwarding_to_real_screen	78	screen	197f17a	themes/41 task	genDefs: 53 قديم + 25 جديد (LegacyRoutes)
+themes_in_catalogue	41	theme	fbf97c0	themes41-parse	Themes22.SPEC(22)+Themes41.EXTRA(15)+Themes41.NEW4(4)
+theme_combos_distinct	41	combo	fbf97c0	themes41-parse	layout|buttonShape|cardShape, zero duplicates
+theme_layout_texts	29	text	fbf97c0	themes41-parse	distinct layout strings
+theme_home_layouts_used	11	layout	fbf97c0	themes41-parse	all HomeLayout enum values used (incl. ORNATE)
+theme_proof_images	4	image	fbf97c0	tools/render_themes.py	1080x1920 PNG per new theme
+theme_ink_contrast_min	15.63	ratio	fbf97c0	spec/contrast_new4_measured.csv	measured from rendered pixels
+theme_accent_contrast_min	5.34	ratio	fbf97c0	spec/contrast_new4_measured.csv	measured from rendered pixels
+themes_total	41	theme	a862249e	ci (task)	Themes22.SPEC + Themes41.(METALS+HERITAGE+APPROVED+NEW4) — عدّ Theme22( في الملفين
+themes_distinct_fingerprints	41	fingerprint	a862249e	ci (task)	بعد شيل الاسم: mode+bgTop+bgBottom+accent+text+blob+hueDeg+font+buttonShape+cardShape+cardRadiusDp+layout — كلهم متمايزين
+theme_images	41	png	a862249e	ci (task)	git ls-tree -r HEAD -- themes/*.png | wc -l (كل سمة ملفها 1080x1920)
+theme_test_classes_modified	7	files	a862249e	ci (task)	git diff --name-only 86c55337 HEAD -- app/src/test app/src/androidTest
+ui_wait_literal_ge_30000	40	sites	a862249e	ci (task)	رقم مكتوب بالإيد >= 30000 (خارج شرط G210 الحالي اللي بيقيس < 30000)
+ui_wait_literal_lt_30000	0	sites	a862249e	ci (task)	رقم مكتوب بالإيد < 30000 — شرط G210 الحالي
+test_capture_to_image_sites	21	sites	a862249e	ci (task)	grep -rn 'captureToImage' app/src/test app/src/androidTest --include=*.kt | wc -l (٩ ملفات) — السقف 2000ms جوه Compose نفسه
+test_capture_to_image_files	9	files	a862249e	ci (task)	grep -rlc 'captureToImage' — DirectionShots(3) · MushafToneRender(4) · الباقي 2 لكل ملف
+test_capture_robo_image_sites	7	sites	a862249e	ci (task)	grep -rn 'captureRoboImage' --include=*.kt | wc -l — المسار اللي مش بيمر على WindowCapture.forceRedraw
+books_fail	0	books	cfc4157a	main	SOURCE_RATIOS_511-b8f6d62e.tsv: status=fail
+books_no_source	3	books	cfc4157a	main	oir_hilal · oir_tabacina (سيرة شعبية، مخفيين) · riyad (نسخة مكررة من riyad.js)
+sources_pinned	137	sources	cfc4157a	main	SOURCES_PIN-39e47b11.tsv — ٦١٧٫١ ميجا (commit مثبّت + sha256 لكل مصدر)
+
+source_verify_peak_rss	671	MB	cfc4157a	main	gate_source_anchors على الـ137 مرة واحدة — السقف بقى 900MB والبوابة تفشل لو عدّته بدل ما تتقتل بـOOM
+source_verify_seconds	42	s	cfc4157a	main	زمن قياس الـ137 مصدرًا · مطابق=137 · غير مطابق=0
+source_verified	135	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	content-agent	SOURCE_RATIOS_511: status=verified (٥/٥ فقط). shifa ٤/٥ ⇒ partial
+source_partial	2	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	content-agent	status=partial (٤/٥)
+source_no_source	3	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	content-agent	oir_hilal · oir_tabacina · riyad
+source_fail	0	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	content-agent	status=fail
+catalogue_full	38	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	content-agent	verdict=full
+catalogue_partial	87	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	content-agent	verdict=partial (حالة العرض)
+catalogue_hidden_short	13	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	content-agent	أقل من ٨٠٪ من المرجع ⇒ مخفي
+catalogue_hidden_no_text	138	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	content-agent	مخفي بلا متن
+books_verified_legacy	136	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	ci	اسم قديم اتشال — كان بيخلط محور المطابقة بمحور العرض. الصح source_verified=135
+books_partial_legacy	87	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	ci	اسم قديم اتشال — نفس السبب. محور العرض catalogue_partial=87
+books_no_text_visible_legacy	0	books	6c37cc99dbe22a2b6762e392cabeaa759f5a66c7	ci	اسم قديم اتشال — الظاهر بلا متن 0 · المخفي بلا متن catalogue_hidden_no_text=138write_silent_paths_before	13	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	gate_write_results.py (W1) على HEAD
+write_silent_paths_after	0	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	gate_write_results.py (W1) بعد الإصلاح
+gate_G212_violations_before	16	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	W1=13 + W3=3
+gate_G212_violations_after	0	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	verdict=PASS
+write_async_paths_counted	21	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	CryptoStore.writeAsync في app/src/main — بتتعدّ في commit
+write_userdata_callsites_handled	18	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	نداءات put/add/removeAt/setFlag/setInput في الشاشات
+tests_written_not_run	21	checks	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	مكتوب ومش متشغّل = صفر إثبات: WriteFaultsTest(4)+UserDataWriteFaultTest(5)+UserDataScreenWriteFaultTest(3)+SaveNoteTest(4)+UserDataReadPathTest(5) — محتاجة رانر
+tests_runner_unavailable	1	gates	29875bae	G81 (N/A)	«محتاج gradle + Android SDK» — البوابة اللي المفروض تشغّل التستات معطّلة على أي ماكينة مفيهاش الـSDK
+tests_run	0	checks	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	مفيش رانر على صندوق الوكيل — الرقم لازم يفضل 0 لحد ما الـCI يشغّلها
+tests_passed	0	checks	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	نفس السبب: مكتوب ≠ متشغّل ≠ عدّى
+gate_script_from_repo_when_absent	1	state	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	حالة معروفة مش تحايل: الشجرة المصنوعة مالهاش tools/gate، فـG209·G210·G212 بياخدوا سكربت البوابة من جنب gates.py (السكربت أداة، مش ملف بيتقاس)
+gate_G203_red_before_any_work	2	problems	29875bae	G203 على HEAD قبل أي شغل	أحمر قبل وبعد: gate_guards_exit مش متوصّل · C-08 وA11Y-REDUCE-MOTION بلا حارس حقيقي — محتاج مالك
+g81_measured_in_ci	0	runs	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	ZAD_CI=1 اتوصل في gates.yml:Run the gates — القياس الحقيقي لسه محتاج أول رن على Actions
+gate_G203_problems_before	2	problems	29875bae	G203 على HEAD قبل أي شغل	موديول ميت (gate_guards_exit) + عيبين مقفولين بلا حارس (C-08 · A11Y-REDUCE-MOTION)
+gate_G203_problems_after	0	problems	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	موديولات=91 (ميتة=0) · بوابات=187 (بلا كاناري=0) · عيوب مقفولة=10 (بلا بوابة=0)
+gate_G221_canary_caught	1/1	cases	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	خطوة «مامقاسش» بلا خروج غير صفري ⇒ G221 حمرا
+gate_G223_canary_caught	1/1	cases	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	مدخل الحركة بيبطل يحترم «تقليل الحركة» ⇒ G223 حمرا (R3)
+gate_G224_canary_caught	1/1	cases	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	BASE_UNCOVERED فيها اسم ⇒ G224 حمرا (R2)
+g81_canary_on_synthetic_tree	0	caught	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	حالة معروفة: G81 N/A على الشجرة المصنوعة (مفيش toolchain)، فكاناريها «فوتت» هناك — مش دليل فشل، وإثباتها رن حقيقي على Actions
+gate_text_scan_must_strip_comments	3	incidents	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	قاعدة اتكسرت ٣ مرات النهاردة: G221 وG223 حمرّوا على تعليق، وP7 لقى العضو في سطر الاستخدام — أي بوابة بتقرا نص لازم تشيل التعليقات والنصوص الحرفية بمحلل، مش بـregex
+a11y_motion_sites	22	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	animateFloatAsState·animateDpAsState·AnimatedVisibility·AnimatedContent·Crossfade·Animatable·animateColorAsState في app/src/main
+a11y_motion_unguarded	18	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	مش بتمر على reduceMotion: ModeReader(3)·ZadNavTop(2)·NavDrawerFab(2)·HomeStrip·HomeCarousel·ZadMushafPage·rememberBackProgress·skinPress·ZadButtonSurface·zadClickable·ZadRise (٤ محترمين بس)
+a11y_icon_calls	40	calls	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	Icon/Image/AsyncImage في app/src/main
+a11y_icon_null_description	16	calls	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	contentDescription = null (٤٠٪) — بعضها زخرفي جوه زرار بنص، والباقي محتاج وصف أو إخفاء صريح
+a11y_clickable_sites	90	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	zadClickable·clickable·toggleable
+a11y_clickable_without_min_size	53	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	مفيش TOUCH_TARGET_DP/heightIn(min في سلسلة الموديفاير (٥١ بره ملفات الأزرار) — حد أعلى تقريبي، القياس الدقيق محتاج تحليل سلسلة
+a11y_font_fixed_dp	0	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	صفر حجم خط ثابت بالـdp — الـ١١٣ حجم كلهم على spx/sp فبيتجاوبوا مع إعداد التكبير في النظام
+g108_entry_point_anchored	1	occurrences	bc90ff3	task-agent:ci (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	G108 بتستخدم ^if __name__ == __main__: مع re.M وبتشترط ظهور واحد بالظبط؛ الأربعة التانية جوّه نصوص قوالب ومش بداية سطر فمش بتتطابق. أي بحث بـindex على أول ظهور بيغلط في 4 من 5 (وده اللي كسر P5 القديم)
+py_files_broken	0	files	bc90ff3	task-agent:ci (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	py_compile على 403 ملف .py في الشجرة · bash -n على 20 ملف .sh · صفر مكسور
+a11y_motion_sites_strict	20	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	نفس الـ٧ APIs، بس الحساب بالدالة الحاوية مش بالسطر: animateFloatAsState·animateDpAsState·animateColorAsState·AnimatedVisibility·AnimatedContent·Crossfade·Animatable — supersedes a11y_motion_sites=22 (العدّ القديم كان بيعتبر أي ذكر لـMotionSpec كفاية)
+a11y_motion_unguarded_before	20	sites	29875bae	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	بنفس المدقق الصارم: ModeReader(3)·ZadNavTop(2)·NavDrawerFab(2)·ZadDirectedSwitch·ZadMushafPage·HomeStrip·HomeCarousel·rememberBackProgress·SurahMapScreen·skinPress·ZadButtonSurface·zadClickable·ZadRise·zadTouchRipple·ZadScreenSwitch·zadEnterD
+a11y_motion_unguarded_after	0	sites	29875bae+P1P2P3+motion	task-agent:silent-writes (agent-01M9QG8JGH2CQRZYNTJHSRRQ5F)	LocalReduceMotion (compositionLocalOf) بيتقرا من MainActivity مرة واحدة، وكل موقع حركة بيمر على motionSpec/motionEnter/motionExit أو بيقرا الـlocal
+a11y_reduce_motion_readers	1	files	29875bae+P1P2P3+motion	G223 R1	قراءة ANIMATOR_DURATION_SCALE فضلت في MotionSpec.kt بس — السياسة مصدر واحد
+gate_G223_rules	5	rules	29875bae+P1P2P3+motion	G223	R1 قراءة واحدة · R2 الجسم بيقرا الإعداد · R3 zadEnter بيحترم · R4 تست بالاسم · R5 كل موقع حركة في app/src/main محروس
+gate_G223_on_HEAD	FAIL	verdict	29875bae	G223 --tree على HEAD	R5: 20 موقع حركة بلا سياسة — البوابة بتمسك العيب الحقيقي قبل الإصلاح
+gate_registry_total	204	gates	ad1385a+patch15	number-gates (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	python3 -c "import gates,sys;sys.path.insert(0,'tools');print(len(gates.GATES))"
+gate_G400_files	8	files	ad1385a+patch15	G400 --tree .	python3 tools/gate/gate_content_numbers.py --tree .
+gate_G400_literal_sites	40	sites	ad1385a+patch15	G400 --tree .	python3 tools/gate/gate_content_numbers.py --tree .
+gate_G400_baseline_sites	40	sites	ad1385a+patch15	G400 --tree .	python3 tools/gate/gate_content_numbers.py --tree .
+gate_G401_verdict	PASS	verdict	ad1385a+patch15	G401 --tree .	python3 tools/gate/gate_unit_report.py --tree .
+gate_G402_files	420	files	ad1385a+patch15	G402 --tree .	python3 tools/gate/gate_py_compile.py --tree .
+gate_G403_scanned	438	files	ad1385a+patch15	G403 --tree .	python3 tools/gate/gate_optional_bang.py --tree .
+gate_G403_bang_sites	0	sites	ad1385a+patch15	G403 --tree .	python3 tools/gate/gate_optional_bang.py --tree .
+gate_G404_manual_rewire	0	sites	ad1385a+patch15	G404 --tree .	python3 tools/gate/gate_b64_seam.py --tree .
+gate_canaries_caught	5	cases	ad1385a+patch15	number-gates (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	زرع كل CANARY[G400..G404] في شجرة مؤقتة وتشغيل بوابته — ٥/٥ حمرت
+gate_id_claims_registered_before_regex_fix	90	ids	ad1385a	gate_id_claims.py --tree .	python3 tools/gate/gate_id_claims.py --tree .
+gate_id_claims_registered_after_regex_fix	113	ids	ad1385a+patch15	gate_id_claims.py --tree .	python3 tools/gate/gate_id_claims.py --tree .
+gate_id_claims_unclaimed_seeded	18	ids	ad1385a+patch15	gate_id_claims.py registered_ids()	البوابات المتسجلة بالطريقة الحديثة اللي السجل ما كانش شايفها
+gate_id_claims_verdict	PASS	verdict	ad1385a+patch15	gate_id_claims.py --tree .	python3 tools/gate/gate_id_claims.py --tree . (CLAIMED=113 REGISTERED=113)
+defects_rows_total	388	rows	ad1385a	number-gates	awk over DEFECTS_OWNERS_20261213.tsv
+defects_open	281	rows	ad1385a	number-gates	awk -F"\t" status column
+defects_root_fixed	101	rows	ad1385a	number-gates	awk -F"\t" status column
+defects_closed_at_head	6	rows	ad1385a	number-gates	awk -F"\t" status column
+defects_need_run_rows	202	rows	ad1385a	number-gates	C8-RELATION 38 + C9-LOGIC 20 + C7-TAIL 144
+defects_need_run_classes	91	classes	ad1385a	number-gates	distinct classes in NEEDS_RUN_CLASSES_20261213.tsv
+junit_runs_here	0	runs	ad1385a	number-gates	لا gradle ولا Android SDK في البيئة — الرن عند وكيل الكومبايلر
+defects_master_rows	444	rows	5551c07	number-gates (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	awk over MASTER_DEFECTS-6b8e1dbc.tsv (D-388 + 56 مش من سجلي)
+defects_master_open_before	390	rows	5551c07	number-gates	awk -F"\t" state column
+defects_master_open_after	48	rows	5551c07	number-gates	awk -F"\t" state column على MASTER_DEFECTS_OWNED_20261213.tsv
+defects_master_open_mine_after	46	rows	5551c07	number-gates	40 C3-CONTENT + 6 C5-REPAIR (مجمّد)
+defects_master_root_fixed_after	149	rows	5551c07	number-gates	101 مدموج (C1 46 + C2 55) + 39 في patch15 (C4 25 + C6 7 + C3-DESIGN 7) + 9 مش من سجلي
+defects_master_needs_run_after	235	rows	5551c07	number-gates	202 من سجلي (C7 144 + C8 38 + C9 20) + 33 مش من سجلي
+defects_master_unowned_after	202	rows	5551c07	number-gates	صفوف needs_run بلا مالك لحد ما وكيل الكومبايلر يترشح
+content_number_sites_before	40	sites	ad1385a	number-gates (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	python3 tools/gate/gate_content_numbers.py --tree . (قبل التعليم)
+content_number_sites_after	0	sites	ad1385a+patch15	number-gates	python3 tools/gate/gate_content_numbers.py --tree . (بعد تعليم ٤٠ سطر)
+content_design_labels_pinned	31	lines	ad1385a+patch15	number-gates	// design: pinned-by-contract — قرار main: وصف المحتوى المشحون عقد مش مرآة
+content_design_labels_behavior	9	lines	ad1385a+patch15	number-gates	// design: behavior — ثوابت API وعدّادات سلوك
+gate_G400_listed	20	files	ad1385a+patch15	G400 --tree .	python3 tools/gate/gate_content_numbers.py --tree . (listed=20 present=20)
+gate_canary_cases	6	cases	ad1385a+patch15	number-gates	٦ حالات مزروعة على ٥ بوابات: G400 حالتين (رقم بلا سبب · سبب مش مطابق) + G401 + G402 + G403 + G404
+c3_rows_closed_by_labels	0	rows	ad1385a+patch15	number-gates	التعليم بينزّل الدين، مش بيقفل صف: القفل محتاج XML
+canary_absent_ms	MISSING	ms	39fe818	task-agent:scroll-cap (agent-01M9QK1WJJEPKT2SNMG5Z10NFH)	gradle :app:testDebugUnitTest --tests '*UiWaitCanaryTest*' --no-daemon — مش مقيس: رن «App tests (sharded)» 49140605956 على 39fe818 فشل في «Compile every test source once» وكل الـ20 شِردة + button sweep = skipped ⇒ الكاناري ما اشتغلش؛ اللوج actions/jobs/*/logs = 403 بلا توكن؛ ومفيش تولتشين محلي (١ CPU · ٢ جيجا · لا SDK ولا Gradle ولا كاش)
+app_tests_total	4186	tests	9d2cd17	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	App tests (sharded) run 49141394963 — ٢٠ شردة، ٦٩٢ ملف XML مجموع tests=4186
+app_tests_failed	1594	tests	9d2cd17	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	نفس الرن — failed=1594 (errors+failures)، الأغلبية بيئة: robolectric maven + أصول مش على كلاس باث التست
+app_tests_passed	2592	tests	9d2cd17	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	نفس الرن — passed=2592 · skipped=0
+sweep_button_measure	0	screens	9d2cd17	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	ButtonSweepRobolectricTest: content load failed ready=false failedFiles=0 ⇒ صفر شاشة مقاسة (PASS=1 FAIL=2)
+canary_realdata_cases	30	cases	25dd56a+patch18	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	ZAD_SELFTEST_ONLY على مفاتيح _REQUIRES_REAL_DATA، مقسوم على أمرين ١٥+١٥؛ كل أمر طبع سطر SELFTEST كامل
+canary_caught	27	cases	25dd56a+patch18	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	اتمسك=13/13 في الشوط الأول + 14/14 في التاني؛ صفر فوتت بلا إعفاء
+canary_missed_unexcused	0	cases	25dd56a+patch18	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	فوتت=[] في الشوطين
+canary_missed_allowed	3	cases	25dd56a+patch18	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	فوتت_مسموح: G63:__quran__ · G77:__files__ · G125:__append__ — patch18 ادّعى ١، والمقاس ٣
+canary_planted	30	cases	25dd56a+patch18	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	زرع_نجح=15/15 + 15/15 — كل عطل مزروع اتزرع فعلًا
+gate_G303_canary	1	cases	25dd56a+G303	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	python3 tools/gates.py --selftest بـZAD_SELFTEST_ONLY=G303: G303 PASS على النضيفة · أمسكت zzorphan01.lzma(30) · 1/1
+robolectric_fetchfail_49146814058	0	test-failures	d958db7	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	لوجات الرن الـ46 ملف: صفر «Failed to fetch maven artifact» ⇒ الجرة اتحمّلت، ورقم ٨١٠ مش ملوّث بفشل تحميل
+robolectric_fetchfail_49141394963	42	test-failures	9d2cd17	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	FAIL_MSG فيها «Failed to fetch maven artifact» من 611 FAIL_MSG مطبوعة ⇒ رقم 1594 المبلَّغ عنه ملوّث بالقدر ده
+robolectric_fetchfail_49143042979	40	test-failures	cf08e58	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	نفس القياس على نفس النمط: 40 من 626 FAIL_MSG
+robolectric_fetchfail_runs_clean	6	runs	d958db7	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	٦ رنات متتالية بعد إضافة خطوة الزرع (49143253779 · 49144445965 · 49144681065 · 49145423471 · 49146772068 · 49146814058) كلها صفر فشل تحميل؛ الفشل باقي في جوب sweep بس (25dd56a · رن 49170558721) لأن الخطوة مكنتش فيه
+screens_without_test	2	screens	e50026ef	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	libLicenses + worldmap — مسجّلين في BASE_UNCOVERED (G79/G46)؛ التستات بند منفصل
+gates_py_evaluated_before_oom	86	gates	e50026ef	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	tools/gates.py محليًا: 69 PASS · 10 FAIL · 7 N/A قبل ما العملية تتقتل (exit 137) — البوابة مش قادرة تشغّل كل بواباتها، وده بند
+gate_G233_red_on_integration	3	mismatches	84f90002	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	gate_generated_files.py على شجرة 84f90002 = CHECKED=3 MISMATCH=3 rc=1 — السجل عمره ما طابق الشجرة؛ بصمات السجل = ملفات ab46f9f7 بالظبط
+idle_probe_a_bare_text	1	pass	72cde89d	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	IdleProbeTest.a_bareTextSettles — البيئة سليمة والـIdling شغال (رن 49183712417 بعد GRADLE_OPTS=-Xmx4g)
+idle_probe_c_zadlist	1	pass	72cde89d	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	IdleProbeTest.c_zadListStateSettles — مسار ZadListState بيسكن
+idle_probe_d_calendars	1	pass	72cde89d	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	IdleProbeTest.d_calendarsScreenSettles — سكنت **قبل** پاتش N1 ⇒ فرضية قراءة Faults بره التركيب مرفوضة بالقياس
+appnotidle_verdict	code	verdict	72cde89d	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	a عدّى ⇒ صفوف AppNotIdle كود حقيقي مش INFRA ⇒ الـ203 كلهم عيوب حقيقية لحد ما يثبت العكس
+single_test_oom_before_fix	1100	MiB	8fec70c5	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	gradle.properties -Xmx1100m ⇒ packageDebugUnitTestForUnitTest OutOfMemoryError بعد 2m28s · STARTED=0 (رن 49182605593)
+emulator_boot_after_kvm_fix	1	boot	8fec70c5	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	Emulator booted 00:13:33Z بعد chmod 666 /dev/kvm + -accel on (رن 49182560462) — قبل الإصلاح: Timeout بعد ١٠ دقايق
+ci_test_apk_bytes	454805176	bytes	8fec70c5	task-agent:ci-build (agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F)	out/app-ciTest.apk — ciTest مش release · الحجم بند تسليم
+catalogue_books_checked	293	books	1d5ac175	task-agent:defects (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	tools/gen_catalogue_volumes.py . --check
+catalogue_volumes_stale_before	4	books	c81653d2	task-agent:defects (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	olc 4→1 · omq 35→1 · fbari 13→1 · umdat 25→1
+catalogue_volumes_stale_after	0	books	1d5ac175	task-agent:defects (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	--write ثم --check = exit 0
+catalogue_books_absent	3	books	1d5ac175	task-agent:defects (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	mkht · mysr · hisn — مش في الشجرة ولا في باك
+oi_vol_files	697	files	1d5ac175	task-agent:defects (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	app/src/main/assets/vol/data/oi_lz/*.lzma بلا _idx
+oi_vol_readable_stored_key	660	files	1d5ac175	task-agent:defects (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	DB.oi من بايتات الملف — tools/_measure_keys_new.py
+oi_vol_key_fault	23	files	1d5ac175	task-agent:defects (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	ojc: مفتاح مجرّد في كتاب متعدد — Faults.bad بقصد
+oi_vol_no_db_key	0	files	1d5ac175	task-agent:defects (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	tools/_measure_keys_new.py
+oi_vol_unreadable_before	231	files	b51f9921	task-agent:defects (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	201 مرقّم غلط + 23 ojc + 7 بلا مفتاح
+sync_pins_stale_lines_before_6664ec88	1193	lines	c81653d2	task-agent:defects (agent-01M9Q9M064PVSJXG3XY8N93V3Z)	sync_pins.py --check exit 1 — اتقفل بـ6664ec88

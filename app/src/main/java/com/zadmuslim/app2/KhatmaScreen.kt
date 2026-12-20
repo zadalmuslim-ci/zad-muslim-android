@@ -49,12 +49,18 @@ fun KhatmaScreen() {
 
     fun setPlan(next: Khatma.Plan) {
         // SAFE-MAIN: setPlan بيتنادى من أزرار الشاشة بس (onClick) — على الـmain
-        plan = next
-        HifzStore.savePlan(next)
-        error = null
+        // 2026-12-13 (G212): الخطة على الشاشة ما بتتغيّرش غير لما تتكتب على القرص.
+        if (HifzStore.savePlan(next)) {
+            plan = next
+            error = null
+        } else {
+            error = SaveNote.FAILED
+        }
     }
 
     val state = plan?.let { Khatma.reschedule(it, today) }
+    // 2026-12-13 (توصيل): «دفتر نيّات الختمات» كان بيتخزن ومحدش بيقراه — النية تظهر فوق الخطة.
+    val niyya = remember { UserDataDigest.last("niyyat") }
 
     // 2026-12-12 (تصحيح كومبايل): كان معرّفًا جوه `item("form")` ومستخدمًا في `item("empty")` كمان،
     // فالكومبايلر رجّعه Unresolved reference (KhatmaScreen.kt:153) و«No value passed for content»
@@ -83,6 +89,14 @@ fun KhatmaScreen() {
                 p,
                 tag = "khatma_title",
                 sub = "حدّد تاريخ الختام، والتطبيق يحسب وردك كل يوم من موضعك، ولو فات يوم بيعيد التوزيع على الأيام الباقية",
+            )
+        }
+        if (niyya != null) item(key = "niyya") {
+            ZadType(
+                "نيّتك: " + niyya.title,
+                ZadIdentity.Role.BODY, d, p.primaryInk,
+                modifier = Modifier.padding(horizontal = dpx(d.rowPadDp), vertical = dpx(ZadIdentity.space(1))),
+                tag = "khatma_niyya",
             )
         }
         item(key = "form") {
@@ -175,7 +189,7 @@ fun KhatmaScreen() {
                         d, p,
                         Modifier.fillMaxWidth().padding(horizontal = dpx(d.rowPadDp), vertical = dpx(ZadIdentity.space(1)))
                             .testTag("khatma_plan")
-                            .zadClickable { Nav.go("mushaf", todayPage) }
+                            .testTag("khatma_a").zadClickable { Nav.go("mushaf", todayPage) }
                             .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
                     ) {
                         ZadType("ورد النهاردة", ZadIdentity.Role.LABEL, d, p.inkMuted, tag = "khatma_portion_head")

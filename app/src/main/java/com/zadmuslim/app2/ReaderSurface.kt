@@ -1,5 +1,6 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
+import zadcore.DisplayText
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -37,7 +39,7 @@ private const val SECTION_REF = "section"
  * معرّف ثابت قصير للكتاب: مخزن المفاتيح بيتكتب كملفات، واسم الملف ما بيتحملش عنوان فصل طويل
  * (سقف ٢٥٥ بايت، والعنوان العربي بيتضاعف). نفس الكتاب بيدي نفس المعرّف في كل تشغيل.
  */
-private fun keyId(s: String): String {
+internal fun keyId(s: String): String {
     var h1 = 1125899906842597L
     var h2 = -7046029254386353131L
     for (c in s) {
@@ -77,11 +79,23 @@ fun BookReaderSurface(paras: List<String>, bookKey: String, source: String, tag:
     var ruler by remember(bookKey) { mutableStateOf(false) }
     var paper by remember(bookKey) { mutableStateOf(false) }
     var inkMode by remember(bookKey) { mutableStateOf(false) }
+    // حجم الخط وعلامة الفصل: كانوا في شاشة الأرشيف بس. المفتاحين هنا هما هما اللي فيها
+    // (Reader.font / Reader.bookmark) فالقيمة اللي المستخدم ظبطها في شاشة بتظهر في التانية.
+    // الكلمة اللي المستخدم دوس عليها: null معناها مفيش نافذة معجم مفتوحة.
+    var word by remember(bookKey) { mutableStateOf<String?>(null) }
+    var font by remember(bookKey) { mutableStateOf(Reader.font()) }
+    var book by remember(bookKey) { mutableStateOf(Reader.bookmark(bookId)) }
     var lockOn by remember(bookKey) { mutableStateOf(BiometricLock.enabled()) }
     var noteText by remember(bookKey) { mutableStateOf(Notes.read(bookId, SECTION_REF)) }
+    // 2026-12-14: «مفيش ملاحظة» و«مش قادر أقرأ» بقوا مختلفين — الشاشة بتقول التاني.
+    var noteError by remember(bookKey) { mutableStateOf(Notes.lastError) }
     var noteState by remember(bookKey) { mutableStateOf("") }
-    var hlPara by remember(bookKey) { mutableIntStateOf(-1) }
-    var hlRange by remember(bookKey) { mutableStateOf<IntRange?>(null) }
+    // التظليل المحفوظ بيبدأ الشاشة: كان بيتصفّر مع آخر كلمة قُرِئت، فالمستخدم كان بيضيّع علامته.
+    val savedHl = remember(bookKey) { ReaderHighlight.read(bookId) }
+    var hlPara by remember(bookKey) { mutableIntStateOf(savedHl?.first ?: -1) }
+    var hlRange by remember(bookKey) { mutableStateOf<IntRange?>(savedHl?.second) }
+    // سطر واحد أول مرة المستخدم يعلّم: بيقول إن الضغط المطوّل التاني بيشيلها.
+    var hlHint by remember(bookKey) { mutableStateOf(false) }
     val speaker = remember(bookKey) { Speaker(ctx) }
     DisposableEffect(bookKey) { onDispose { speaker.release() } }
     val scope = rememberCoroutineScope()
@@ -90,7 +104,7 @@ fun BookReaderSurface(paras: List<String>, bookKey: String, source: String, tag:
     )
     // البحث بيفلتر الفقرات بنفس مطبِّع شاشة الأرشيف، والنص المعروض ما بيتغيّرش.
     val hits = remember(bookKey, q) { if (q.isBlank()) null else SnapReader.hits(paras, q) }
-    val body = remember(bookKey, q) { hits?.map { i -> paras[i] } ?: paras }
+    val body = remember(bookKey, q) { (hits?.map { i -> paras[i] } ?: paras).map { DisplayText.of(it) } }
     // القراءة المزدوجة: نصّان لنفس الكتاب، كل جزء بحالة تمرير مستقلة.
     val half = (body.size + 1) / 2
     val listL = rememberLazyListState()
@@ -137,6 +151,11 @@ fun BookReaderSurface(paras: List<String>, bookKey: String, source: String, tag:
             }
             Text(ar(noteText.length) + " من " + ar(Notes.MAX_CHARS), color = bar, fontSize = Type.caption,
                 modifier = Modifier.testTag(tag + "_note_count"))
+            // 2026-12-14: فشل القراءة بيظهر هنا؛ «مفيش ملاحظة» مش هيتقال غلط بدل «مش قادر أقرا».
+            noteError?.let {
+                Text(it, color = bar, fontSize = Type.caption,
+                    modifier = Modifier.testTag(tag + "_note_read_error"))
+            }
             if (noteState.isNotEmpty()) {
                 Text(noteState, color = bar, fontSize = Type.caption,
                     modifier = Modifier.testTag(tag + "_note_state"))
@@ -173,13 +192,30 @@ fun BookReaderSurface(paras: List<String>, bookKey: String, source: String, tag:
             ruler = ToolToggle(ruler) { ruler = it },
             paper = ToolToggle(paper) { paper = it },
             ink = ToolToggle(inkMode) { inkMode = it },
-            lock = ToolToggle(lockOn) { lockOn = it; BiometricLock.setEnabled(it); SecureScreen.apply(ctx, it) },
+            lock = ToolToggle(lockOn) {
+                lockOn = it
+                // 2026-12-13: قفل البصمة بيتفعّل على الشاشة بس لما يتكتب على القرص؛
+                // الفشل بيتعدّ في WriteFaults وبيتسجل باسمه بدل ما يتبلع.
+                if (!BiometricLock.setEnabled(it)) ErrLog.log("STATE", "biometric lock pref not saved")
+                SecureScreen.apply(ctx, it)
+            },
+            font = font,
+            onFontUp = { font = Reader.bigger(font) },
+            onFontDown = { font = Reader.smaller(font) },
+            book = ToolToggle(book) { book = it; Reader.setBookmark(bookId, it) },
+            onShare = { shareText(ctx, bookId, body.joinToString("\n")) },
             speaking = speaker.state == Speaker.State.SPEAKING,
             onSpeak = {
                 if (speaker.state == Speaker.State.SPEAKING) speaker.stop()
                 else speaker.startParagraphs(body, here,
                     onWord = { p, r -> hlPara = p; hlRange = r },
-                    onDone = { hlPara = -1; hlRange = null })
+                    // بعد القراءة الصوتية: نرجّع التظليل المحفوظ بدل ما نمسحه — التظليل بتاع المستخدم
+                    // مش بتاع المحرك، والمحرك كان بيمسحه.
+                    onDone = {
+                        val s = ReaderHighlight.read(bookId)
+                        hlPara = s?.first ?: -1
+                        hlRange = s?.second
+                    })
             },
             reason = speaker.reason,
             quoteText = body.getOrElse(here) { "" },
@@ -188,19 +224,21 @@ fun BookReaderSurface(paras: List<String>, bookKey: String, source: String, tag:
             onQuery = { q = it },
             searchLabel = "بحث الكتاب",
             searchPad = Pad.s6,
-            countLine = ar(body.size) + " من " + ar(paras.size) + " فقرة",
+            countLine = ar(body.size) + " من " + ar(paras.size) + " فقرة" + if (book) " · علامة محفوظة" else "",
         )
         Box(Modifier.fillMaxSize()) {
             when {
                 dual -> DualReader(tag = tag + "_dual_panes",
                     left = {
                         ModeReader(body.subList(0, half), tag = tag + "_l", givenState = listL,
-                            hlPara = hlPara, hlRange = hlRange, paper = paper, inkMode = inkMode, showBar = false)
+                            hlPara = hlPara, hlRange = hlRange, paper = paper, inkMode = inkMode, showBar = false,
+                            fontScale = font, onWord = { w -> word = w })
                     },
                     right = {
                         ModeReader(body.subList(half, body.size), tag = tag + "_r", givenState = listR,
                             hlPara = if (hlPara >= half) hlPara - half else -1, hlRange = hlRange,
-                            paper = paper, inkMode = inkMode, showBar = false)
+                            paper = paper, inkMode = inkMode, showBar = false, fontScale = font,
+                            onWord = { w -> word = w })
                     })
                 map -> if (chapters.size > 1) Column(Modifier.fillMaxSize()) {
                     Text("فهرس الكتاب · " + ar(chapters.size) + " بابًا", color = bar, fontSize = Type.caption,
@@ -221,9 +259,38 @@ fun BookReaderSurface(paras: List<String>, bookKey: String, source: String, tag:
                     }
                 )
                 note -> notePane()
-                else -> ModeReader(body, tag, list, hlPara, hlRange, paper, inkMode)
+                else -> ModeReader(body, tag, list, hlPara, hlRange, paper, inkMode, fontScale = font,
+                    onWord = { w -> word = w },
+                    // ضغط مطوّل = علّم/شيل جملة. ضغطة = قاموس. إيماءة واحدة لكل فعل، ومفيش وضع يتنسى.
+                    // (القراءة المزدوجة مش موصولة عن قصد: فهرس الفقرة فيها نسبي للنص الأيسر/الأيمن.)
+                    onLongPress = { para, off ->
+                        val txt = body.getOrNull(para)
+                        val r = if (txt != null) zadcore.SentenceSplit.rangeAt(txt, off) else null
+                        if (r != null) {
+                            if (hlPara == para && hlRange == r) {
+                                hlPara = -1
+                                hlRange = null
+                                // 2026-12-13 (G212): مسح التظليل — الفشل بيتسجل بدل ما يتبلع.
+                                if (!ReaderHighlight.write(bookId, para, null)) ErrLog.log("HL", "highlight clear not saved")
+                            } else {
+                                hlPara = para
+                                hlRange = r
+                                // 2026-12-13 (G212): التلميح بيظهر لما التظليل يتحفظ فعلًا.
+                                hlHint = ReaderHighlight.write(bookId, para, r)
+                            }
+                        }
+                    })
             }
             if (ruler) ReadingRuler(lineHeightPx = RULER_LINE_PX, tag = tag + "_ruler_view")
+            if (hlHint) {
+                Text("علّمت جملة — اضغط مطوّل تاني تشيلها", color = bar, fontSize = Type.caption,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Pad.s8)
+                        .testTag("hl_hint"))
+            }
         }
     }
+    // نفس نافذة المعجم اللي في شاشة السورة ([WordMeaningDialog]) — نسخة واحدة في التطبيق، مش نسخة تانية هنا.
+    // الكلمة اللي مش في المعجم بتقول «مفيش معنى» بنص [Gharib.NOT_FOUND]، ومفيش معنى بيتألّف.
+    val w = word
+    if (w != null) WordMeaningDialog(word = w, onDismiss = { word = null })
 }

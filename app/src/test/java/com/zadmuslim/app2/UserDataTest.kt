@@ -10,7 +10,7 @@ import org.junit.Test
  *
  * اللي بيتقاس هنا:
  *  ١. كل معرّف في [UserDataSpecs.ALL] موجود في `GEN_ENTRIES` — مفيش معرّف مخترع.
- *  ٢. مفيش تكرار، والعدد ٦٤.
+ *  ٢. مفيش تكرار، والعدد ٦٢ (٦٤ ← ٦٣ بحذف حاسبة الزكاة في 59d6bd74، و٦٣ ← ٦٢ بحذف بند الإحالة b20Mashaeri).
  *  ٣. ترميز الصفوف والمفاتيح بيرجع زي ما دخل (round-trip).
  *  ٤. **العقد الأساسي:** المخزن الفاضي بيرجّع قائمة فاضية، مش null ومش رسالة عطل — الشاشة بتعرض
  *     «مفيش عناصر بعد» وبتفضل شغالة.
@@ -24,9 +24,13 @@ class UserDataTest {
         assertTrue("معرّفات مش في GEN_ENTRIES: $stray", stray.isEmpty())
     }
 
-    @Test fun specsAreUniqueAndSixtyFour() {
+    // ٦٢ مش ٦٤ — الصف الرابع والستين كان حاسبة الزكاة، اتشال في الكوميت 59d6bd74 مع حذف الحاسبة.
+    // (الأثر: `git log -S'UDSpec('` — d329500b أنشأ الـ٦٤، و59d6bd74 نزّلهم لـ٦٣.)
+    // والـ٦٣ بقى ٦٢ في 2026-12-13: «مصحف يراعي حالتك» (b20Mashaeri) كان بند إحالة مش شاشة بيانات،
+    // فاتشال وبقى زرار في شاشة السورة بيفتح `hifzHide` — قرار main، والنص اتنقل للزرار.
+    @Test fun specsAreUniqueAndSixtyTwo() {
         val ids = UserDataSpecs.ALL.map { it.id }
-        assertEquals("عدد الشاشات", 64, ids.size)
+        assertEquals("عدد الشاشات", 62, ids.size)
         assertEquals("معرّفات مكررة", ids.size, ids.toSet().size)
     }
 

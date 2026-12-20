@@ -73,8 +73,11 @@ class AlarmDriftWiringTest {
         val bigComp = 600_000L                     // ten minutes of drift
         assertEquals("an adjusted trigger behind the clock falls back to the prayer time",
             prayer, DriftGuard.adjustTrigger(prayer, bigComp, now))
-        assertEquals("a compensation that still lands in the future is applied",
-            prayer - 30_000L, DriftGuard.adjustTrigger(prayer, 30_000L, now))
+        // 2026-12-13 (قرار main): التعويض الموجب ما بيقدّمش منبّه الصلاة. الوقت المحسوب هو الحد الأدنى.
+        assertEquals("تعويض موجب ما يقدّمش المنبّه أبدًا",
+            prayer, DriftGuard.adjustTrigger(prayer, 30_000L, now))
+        assertEquals("تعويض سالب بيأخّر (متأخر مسموح)",
+            prayer + 30_000L, DriftGuard.adjustTrigger(prayer, -30_000L, now))
         println("V42 pastGuard now=$now prayer=$prayer comp=$bigComp armed=${DriftGuard.adjustTrigger(prayer, bigComp, now)}")
     }
 }

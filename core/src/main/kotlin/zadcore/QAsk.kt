@@ -24,6 +24,11 @@ interface Reader {
     fun paths(): List<String>
     /** نص المسار، أو null لو مش موجود/تالف. */
     fun text(path: String): String?
+    /**
+     * هل المسار مقروء؟ الافتراضي بيجرّب النص — التطبيق بيجاوب من خريطة البصمات من غير فك ضغط.
+     * 2026-12-12: من غير السؤال ده، [AskData.build] كان بيسكت على كل مسار مش حديث.
+     */
+    fun readable(path: String): Boolean = text(path) != null
     /** كتالوج الكتب (اسم للعرض + مسارات أجزائه + مفاتيح DB) — فاضي معناها نطاق «كتاب معيّن» مش مدعوم. */
     fun catalog(): List<AskBook> = emptyList()
 }
@@ -135,10 +140,20 @@ object ArWord {
      */
     fun pre(text: String): String = text.replace('\u0670', 'ا')
 
+    /**
+     * معجم الجذور المشحون (`ar-stems.tsv` — ١٤٥٬٨٩٠ مدخلًا: كلمة ← جذع + تكرار) بيركّبه التطبيق عند الإقلاع.
+     * المحور في `core` بيفضل نقي وبلا قراءة ملفات: لو محدش ركّب معجم، السلوك القديم (قواعد بس) زي ما هو.
+     * المدخل هنا مطبَّع بـ[SearchNorm]، فالمفاتيح بتتطبّع عند التحميل في الطرف اللي بيركّب.
+     */
+    @Volatile var lexicon: ((String) -> String?)? = null
+
     /** الجذر المعدود لكلمة واحدة (المدخل مفروض مطبَّع مسبقًا بـ[SearchNorm]). */
     fun root(word: String): String {
         val sp = SPECIAL[word]
         if (sp != null) return sp
+        /* المعجم الأول، والقواعد بديل: الجذع المشحون أصح من إزالة سوابق/لواحق بالحدس. */
+        val lex = lexicon?.invoke(word)
+        if (!lex.isNullOrBlank()) return lex
         var w = word
         for (p in PREFIX) if (w.length - p.length >= 3 && w.startsWith(p)) { w = w.substring(p.length); break }
         for (s in SUFFIX) if (w.length - s.length >= 3 && w.endsWith(s)) { w = w.substring(0, w.length - s.length); break }
@@ -304,6 +319,12 @@ object AskData {
             if (rows.isEmpty()) { sources.add("ناقص: " + p); continue }
             for (r in rows) { hadiths.add(r); collections[r.book] = r.bookName }
             sources.add(p)
+        }
+        // 2026-12-12: كل مسار مطلوب ومش مقروء بيتسجل باسمه. الحلقة فوق بتتخطى أي مسار مش `isHadithPath`
+        // بـ`continue` صامت، فكتالوج كتاب كامل (٢٠ مسار) كان بيقرا صفر جزء و`sources` بيقول «ناقص ٠».
+        for (p in reader.paths()) {
+            if (sources.contains(p) || sources.contains("ناقص: " + p)) continue
+            if (!reader.readable(p)) sources.add("ناقص: " + p)
         }
         return AskIndex(ayahs, surahs, hadiths, sujud, books, collections, sources, reader)
     }

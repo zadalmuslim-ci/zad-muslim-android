@@ -1,7 +1,6 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,7 +30,12 @@ object AboutApp {
     val changesLine: String
         get() = Changelog.entries.first().let { "آخر ما اتسجل: " + it.version + " — " + it.date }
 
-    val dedicationLine: String get() = Dedication.LINE + " — " + Dedication.PHONE
+    // 2026-12-13: الرقم اتشال من الواجهة (قرار المالك: لا بيانات شخصية في الشاشات).
+    // السطر بقى الإهداء بس — الاسم والتليفون مكانهمش هنا ولا في أي شاشة.
+    val dedicationLine: String get() = Dedication.LINE
+
+    /** 2026-12-13 (قرار main): إسناد إلزامي — رخصة MIT بتطلب ذكر المؤلف والمصدر. */
+    val creditsLine: String get() = "Zain Mahmood — arabic-diacritizer-public-release (MIT)"
 
     /** نص البروب: من مصدر حقيقي (BuildConfig)، مش ثابت مكتوب في الشاشة. */
     fun probe(): String = versionLine
@@ -59,6 +63,11 @@ fun AboutAppScreen(onOpen: (String) -> Unit) {
         )
         Text(AboutApp.dedicationLine, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("aboutapp_dedication"))
         Text(
+            AboutApp.creditsLine,
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(top = Pad.s12).testTag("aboutapp_credits"),
+        )
+        Text(
             AboutApp.sourcesLine(),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(top = Pad.s12).testTag("aboutapp_sources"),
@@ -68,7 +77,7 @@ fun AboutAppScreen(onOpen: (String) -> Unit) {
             Text(
                 label,
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.fillMaxWidth().zadClickable { onOpen(id) }.padding(top = Pad.s12).testTag("aboutapp_open_" + id),
+                modifier = Modifier.fillMaxWidth().testTag("aboutApp_open").zadClickable { onOpen(id) }.padding(top = Pad.s12).testTag("aboutapp_open_" + id),
             )
         }
     }

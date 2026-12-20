@@ -53,6 +53,15 @@ class StateNameRoundTripTest {
         assertEquals("نص الملاحظة", String(CryptoStore.read(logical) ?: ByteArray(0)))
         assertEquals(logical, CryptoStore.logicalName(disk.name))
 
+        // 2026-12-14 (BEHAVIOR_CHANGE): الاسم المؤهّل بعائلة (`note:…`) — اللي التست ده بيثبته فوق — لسه
+        // بيتخزن تحت اسم مشتق وبيتقرا زي ما هو. اللي اتغيّر إن **المسار بلا مؤهّل** بقى مرفوض: المخزن كان
+        // بيقبل مسار جاي من إدخال (ملف نسخة احتياطية) ويخزّنه كأنه مفتاح. التأكيدات دي أشد من الأول:
+        // بتثبت الرفض وبتثبت إن المؤهّل لسه شغّال، فمفيش سلوك اتساب بلا حرس.
+        assertFalse("مسار بلا مؤهّل عائلة لازم يترفض", CryptoStore.nameOk("a/b"))
+        assertFalse("ومفيش كتابة", CryptoStore.writeNow("a/b", "x".toByteArray()))
+        assertFalse("ومفيش ملف مشتق اتعمل", File(dir, CryptoStore.diskName("a/b")).exists())
+        assertTrue("والمؤهّل لسه مقبول", CryptoStore.nameOk("note:a/b:1"))
+
         assertFalse("اتعمل مجلد متداخل", File(dir, "note:data").exists())
         val dirs = dir.listFiles()?.filter { it.isDirectory && it.name != "stale" } ?: emptyList()
         assertEquals("مجلدات متداخلة: " + dirs.map { it.name }, 0, dirs.size)

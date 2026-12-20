@@ -7,20 +7,20 @@ name: Motion (behavior + device rig)
 
 on:
   workflow_dispatch:
-  workflow_run:
-    # 2026-12-12 (قرار main): الكومبايل بوابة واحدة، والباقي بيتزنّد بعد نجاحه. الـworkflow ده
-    # محتاج نسخة مترجمة، فمش معقول يزنّد مع كل دفع ويزاحم الـrunners. الاسم هنا لازم يطابق
-    # `name:` في ci.yml بالحرف، و`tools/ci_guard_triggers.py` بيفشل بصوت عالي لو ما طابقش:
-    # بوابة بتقف بصمت أسوأ من طابور.
-    workflows: ["CI"]
-    types: [completed]
-    branches: [main]
-
+  # 2026-12-13 (قرار محمد عبر main): الرَنَر واحد، وكل جوب على push بيأخّر الشغل اللي بيتسلّم.
+  # الملف ده بقى بالطلب بس — مفيش تريجر أوتوماتيك من أي فرع.
 concurrency:
   # 2026-12-12 (قرار main): على الـref + cancel-in-progress. الـsha في المجموعة كان بيبني طابور
   # (١٥ دفع × ١٢ workflow = ١٨٠ رن). التمن: الكوميتات الوسيطة بيتلغى رنها.
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # 2026-12-13 (قرار main، مقيس): الإلغاء التلقائي هو اللي خلّى المشروع كله يبان فيه «صفر قياس» —
+  # كل دفع بيقتل رن اللي قبله قبل ما يخلّص، والنتيجة بتتكتب على الـsha بتاعها فمفيش سبب يقتلها.
+  # الإلغاء يفضل للبناء بس. القياس مايتلغيش عشان فيه كوميت أحدث.
+  cancel-in-progress: false
+env:
+  # 2026-12-14 (G620): كل workflow فيه Gradle بيحدّد الـheap صراحةً — الـfallback من
+  # gradle.properties كان بيقتل جوبات في التغليف بـOutOfMemoryError قبل أي تست.
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
 
 jobs:
   motion-behavior:
@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      RELEASE_CERT_PIN: 0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4
+      RELEASE_CERT_PIN: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,7 +54,16 @@ jobs:
         run: |
           set -o pipefail
           if ! gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin --no-daemon 2>&1 | tee compile.log; then
-            echo "::error::COMPILE=FAIL:"; grep -E "^e: |error:" compile.log | head -40 || true; exit 1
+            # 2026-12-13 (أمر main): النص جوّه الأنوتيشن، مش على stdout — اللي بيقرا من
+            # الـAPI العام بيشوف العنوان بس، والباقي مقفول ورا التوكن.
+            # 2026-12-14 (أمر main · صنف أ): `grep` بيرجع 1 على صفر مطابقات، والرَنَر بيشغّل
+            # `bash -e` ⇒ الخطوة كانت بتموت **قبل** الأنوتيشن، فيطلع `COMPILE=FAIL — ` بلا سبب.
+            L=$(grep -E "^e: |error:" compile.log | head -40 | sed ':a;N;$!ba;s/\n/%0A/g') || true
+            [ -n "$L" ] || L="مفيش سطر يطابق فلتر الأخطاء في اللوج — السبب في آخر ٤٠ سطر تحت"
+            echo "::error::COMPILE=FAIL — $L"
+            echo "----- آخر ٤٠ سطر من compile.log -----"
+            tail -40 compile.log || true
+            exit 1
           fi
           echo "COMPILE=OK targets=compileDebugKotlin,compileDebugUnitTestKotlin"
       - name: MotionBehaviorTest
@@ -64,27 +73,12 @@ jobs:
           rc=${PIPESTATUS[0]}
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest | tee -a motion.log
           echo "MOTION_EXIT=$rc" >> "$GITHUB_ENV"
-      - name: Throwaway ciTest key
-        run: |
-          set -euo pipefail
-          mkdir -p .ci/ci-key
-          KS="$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks"
-          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
-          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad-ci -keyalg RSA -keysize 3072 \
-            -validity 2 -storepass "$PW" -keypass "$PW" -dname "CN=Zad CI Test, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
-          printf '%s' "$PW" > .ci/ci-key/store.pw
-          chmod 600 "$KS" .ci/ci-key/store.pw
-          PIN="$(keytool -exportcert -keystore "$KS" -alias zad-ci -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
-          echo "CI_CERT_SHA=$PIN" >> "$GITHUB_ENV"
-          echo "ZAD_CI_STORE_FILE=$KS" >> "$GITHUB_ENV"
-          echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw" >> "$GITHUB_ENV"
-      - name: Re-wrap keys.bin under the ciTest certificate
-        run: |
-          set -euo pipefail
-          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null \
-            || python3 -m pip install --quiet cryptography 2>/dev/null || true
-          python3 tools/zpk_unseal.py --keys-bin app/src/main/assets/keys.bin \
-            --from-pin "$RELEASE_CERT_PIN" --to-pin "$CI_CERT_SHA" --out app/src/ciTest/assets/keys.bin
+      # 2026-12-13 (DEC-2026-12-13-ONE-KEY): مفتاح واحد من مكان واحد، جاي من أسرار الريبو. مفيش توليد مفتاح هنا.
+      - name: The one release key (repo secrets) — no signing key is generated here
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+        run: bash tools/ci_release_key.sh
       - name: assembleCiTest
         run: |
           set -euo pipefail
@@ -111,7 +105,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      RELEASE_CERT_PIN: 0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4
+      RELEASE_CERT_PIN: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
       APP_ID: com.zadmuslim.app2
     steps:
       - uses: actions/checkout@v4
@@ -133,27 +127,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Throwaway ciTest key
-        run: |
-          set -euo pipefail
-          mkdir -p .ci/ci-key
-          KS="$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks"
-          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
-          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad-ci -keyalg RSA -keysize 3072 \
-            -validity 2 -storepass "$PW" -keypass "$PW" -dname "CN=Zad CI Test, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
-          printf '%s' "$PW" > .ci/ci-key/store.pw
-          chmod 600 "$KS" .ci/ci-key/store.pw
-          PIN="$(keytool -exportcert -keystore "$KS" -alias zad-ci -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
-          echo "CI_CERT_SHA=$PIN" >> "$GITHUB_ENV"
-          echo "ZAD_CI_STORE_FILE=$KS" >> "$GITHUB_ENV"
-          echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw" >> "$GITHUB_ENV"
-      - name: Re-wrap keys.bin under the ciTest certificate
-        run: |
-          set -euo pipefail
-          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null \
-            || python3 -m pip install --quiet cryptography 2>/dev/null || true
-          python3 tools/zpk_unseal.py --keys-bin app/src/main/assets/keys.bin \
-            --from-pin "$RELEASE_CERT_PIN" --to-pin "$CI_CERT_SHA" --out app/src/ciTest/assets/keys.bin
+      # 2026-12-13 (DEC-2026-12-13-ONE-KEY): مفتاح واحد من مكان واحد، جاي من أسرار الريبو. مفيش توليد مفتاح هنا.
+      - name: The one release key (repo secrets) — no signing key is generated here
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+        run: bash tools/ci_release_key.sh
       - name: Build the ciTest APK and its test APK
         run: |
           gradle :app:assembleCiTest :app:assembleCiTestAndroidTest -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.testBuildType=ciTest --no-daemon --stacktrace
@@ -172,16 +151,7 @@ jobs:
           profile: pixel_5
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: |
-            set -x
-            adb install -r app/build/outputs/apk/ciTest/*.apk
-            adb install -r app/build/outputs/apk/androidTest/ciTest/*.apk
-            adb shell am instrument -w -e class com.zadmuslim.app2.MotionPerfTest \
-              com.zadmuslim.app2.test/androidx.test.runner.AndroidJUnitRunner | tee instrument.txt
-            adb pull /sdcard/Android/data/$APP_ID/files/motion.tsv motion.tsv || true
-            echo "--- motion.tsv ---"; cat motion.tsv || echo "NO motion.tsv"
-            python3 tools/motion_publish.py motion.tsv --device | tee publish.txt || true
-            echo "--- RESULTS/motion.json ---"; cat RESULTS/motion.json
+          script: bash tools/ci/emu_motion_rig.sh
       - name: Upload the rig output
         if: always()
         uses: actions/upload-artifact@v4

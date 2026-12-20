@@ -9,7 +9,7 @@ import org.junit.Test
  * تخطيطات الرئيسية — تست JVM نقي، بلا Robolectric وبلا Compose rule.
  *
  * بيقيس تلات حاجات:
- *  ١. كل سمة من الـ٣٧ بتتحل لتخطيط معروف، والتخطيط المتوقّع لكل سمة مثبّت بالاسم (مش بس «مش null»).
+ *  ١. كل سمة من الـ٤١ بتتحل لتخطيط معروف، والتخطيط المتوقّع لكل سمة مثبّت بالاسم (مش بس «مش null»).
  *     من غير التثبيت ده، أي نص اتغيّر بيرجع للاحتياطي (الشبكة ٣×٢) والتست يعدّي وهو مش شايف حاجة.
  *  ٢. العشرة تخطيطات كلهم معلنين فعلاً في الكتالوج، وعدد الأعمدة المتوقّع لكل واحد صح.
  *  ٣. `homePages` و`homeRows`: كل شاشة مرة واحدة، الترتيب محفوظ، ومفيش صفحة زيادة.
@@ -47,7 +47,7 @@ class HomeLayoutTest {
         "شفق" to HomeLayout.COLLAPSIBLE,
         "ورد" to HomeLayout.GRID_3X2,
         "جلّنار" to HomeLayout.LIST_ROWS,
-        // ١٥ سمة من Themes37.EXTRA
+        // ١٥ سمة من Themes41.EXTRA
         "فضة" to HomeLayout.TIMELINE,
         "برونز" to HomeLayout.GRID_3X2,
         "بلاتين" to HomeLayout.BENTO,
@@ -62,12 +62,17 @@ class HomeLayoutTest {
         "كسوة" to HomeLayout.LIST_ROWS,
         "النيل" to HomeLayout.HERO_STRIP,
         "الأزهر" to HomeLayout.WIDE_CARDS,
-        "مصحف الليل" to HomeLayout.COLLAPSIBLE,
+        "مصحف الليل" to HomeLayout.ORNATE,
+        // ٤ سمات من Themes41.NEW4 (2026-12-13) — طلب المستخدم ٤١ سمة
+        "الأوقات" to HomeLayout.HERO_STRIP,
+        "الفسيفساء" to HomeLayout.BENTO,
+        "الرخام والذهب" to HomeLayout.WIDE_CARDS,
+        "الزجاج" to HomeLayout.GRID_2X3_LARGE,
     )
 
     @Test fun everyThemeResolvesToItsOwnLayout() {
-        val all = Themes37.all()
-        assertEquals("عدد السمات في الكتالوج", 37, all.size)
+        val all = Themes41.all()
+        assertEquals("عدد السمات في الكتالوج", 41, all.size)
         assertEquals("الكتالوج والتوقّعات لازم يكونوا نفس الأسماء",
             expected.keys, all.map { it.name }.toSet())
         for (t in all) {
@@ -78,13 +83,15 @@ class HomeLayoutTest {
         }
     }
 
-    @Test fun theCatalogueDeclaresAllTenLayouts() {
-        val declared = Themes37.all().map { HomeLayout.of(it.layout) }.toSet()
-        assertEquals("كل التخطيطات العشرة لازم يكونوا معلنين في الـ٣٧ سمة",
+    @Test fun theCatalogueDeclaresEveryLayout() {
+        val declared = Themes41.all().map { HomeLayout.of(it.layout) }.toSet()
+        // ١١ قيمة في enum مش ١٠: ORNATE («مدالية») كانت معلنة ومستخدمة بسمة واحدة (مصحف الليل)
+        // والرقم القديم كان بيعدّها ناقصة. المقيس على الشجرة: ١١ قيمة · ١١ مستخدمة.
+        assertEquals("كل التخطيطات لازم يكونوا معلنين في الـ٤١ سمة",
             HomeLayout.values().toSet(), declared)
-        assertEquals("عدد التخطيطات", 10, HomeLayout.values().size)
-        // ٣٧ سمة و٢٧ نص مختلف — الرقم ده هو سبب الشغل كله، ولو اتغيّر لازم حد يعرف.
-        assertEquals("عدد نصوص التخطيط المختلفة", 27, Themes37.all().map { it.layout }.toSet().size)
+        assertEquals("عدد التخطيطات", 11, HomeLayout.values().size)
+        // ٤١ سمة و٢٩ نص مختلف — الرقم ده هو سبب الشغل كله، ولو اتغيّر لازم حد يعرف.
+        assertEquals("عدد نصوص التخطيط المختلفة", 29, Themes41.all().map { it.layout }.toSet().size)
     }
 
     @Test fun columnCountsAreTheLayoutsOwn() {

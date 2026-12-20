@@ -32,7 +32,7 @@ class AdhanIntegrityTest {
     }
 
     private fun entries(): JSONArray = JSONArray(
-        ctx.assets.open("adhan/muezzins.json").use { it.readBytes().toString(Charsets.UTF_8) })
+        AssetIo.open(ctx, "adhan/muezzins.json").use { it.readBytes().toString(Charsets.UTF_8) })
 
     private fun keys(arr: JSONArray): List<String> =
         (0 until arr.length()).map { arr.getJSONObject(it).optString("key") }

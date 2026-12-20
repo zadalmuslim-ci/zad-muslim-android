@@ -51,6 +51,6 @@ object TzOffset {
     fun label(minutes: Int): String = when {
         minutes == 0 -> ""
         minutes % 60 == 0 -> "معدّل ${if (minutes > 0) "+" else "−"}${kotlin.math.abs(minutes) / 60} ساعة"
-        else -> "معدّل ${if (minutes > 0) "+" else "−"}${kotlin.math.abs(minutes)} دقيقة"
+        else -> "معدّل ${if (minutes > 0) "+" else "−"}${ar(kotlin.math.abs(minutes))} دقيقة"
     }
 }

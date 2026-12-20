@@ -50,26 +50,33 @@ object PrayerTracker {
 
     fun isDone(day: String, p: Prayer): Boolean = read(day)[p.ordinal] == 1
 
-    private fun write(day: String, mask: IntArray) {
+    /** `true` = الماسك على القرص. */
+    private fun write(day: String, mask: IntArray): Boolean {
         val s = mask.joinToString("") { if (it == 1) "1" else "0" }
-        Guard.safe("ptrack-write", false) { CryptoStore.writeNow(key(day), s.toByteArray()) }
+        return Guard.safe("ptrack-write", false) { CryptoStore.writeNow(key(day), s.toByteArray()) }
     }
 
     /** الضغطة الواحدة: بتقلب الحالة وترجّع الجديدة. الكتابة متزامنة قبل الرجوع. */
-    fun toggle(day: String, p: Prayer): Boolean {
+    fun toggle(day: String, p: Prayer): Boolean = toggleAttempt(day, p).value
+
+    /**
+     * نفس [toggle] بس بتقول كمان إذا كانت الكتابة نجحت (`ok`).
+     * 2026-12-13: الشاشة كانت بتعرض «اتصلّت» على ضغطة ما اتحفظتش — القيمة على الشاشة مش دليل.
+     * اللي بيقرا `ok` يعرض الحالة المحفوظة فعلًا ويقول للمستخدم لو الحفظ فشل.
+     */
+    fun toggleAttempt(day: String, p: Prayer): Guard.Attempt<Boolean> {
         val mask = read(day)
         mask[p.ordinal] = if (mask[p.ordinal] == 1) 0 else 1
-        write(day, mask)
-        return mask[p.ordinal] == 1
+        val ok = write(day, mask)
+        return Guard.Attempt(mask[p.ordinal] == 1, ok)
     }
 
+    /** `true` = الحالة على القرص. (قبل 2026-12-13 كانت بترجع الحالة المطلوبة، والكتابة ترمي نتيجتها.) */
     fun set(day: String, p: Prayer, on: Boolean): Boolean {
         val mask = read(day)
         mask[p.ordinal] = if (on) 1 else 0
-        write(day, mask)
-        return on
+        return write(day, mask)
     }
-
     /** الأسبوع: ٧ أيام تنتهي بـ[lastDay] (اليوم أولًا في الترتيب). */
     fun week(lastDay: LocalDate = LocalDate.now()): List<Pair<String, IntArray>> =
         (0 until 7).map { back ->
@@ -104,8 +111,9 @@ object PrayerTracker {
             if (day.isEmpty() || mask.length != Prayer.values().size) continue
             val arr = IntArray(Prayer.values().size) { k -> if (mask[k] == '1') 1 else 0 }
             if (arr.any { it == 1 }) {
-                write(day, arr)
-                n++
+                // 2026-12-13: اليوم اللي ما اتحفظش ما بيتعدّش «اتقرا» — الرقم اللي بيرجع للمستخدم
+                // هو عدد الأيام اللي على القرص فعلًا.
+                if (write(day, arr)) n++
             }
         }
         return n

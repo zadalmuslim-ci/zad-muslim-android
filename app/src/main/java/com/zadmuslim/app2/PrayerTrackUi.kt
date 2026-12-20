@@ -5,7 +5,6 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,10 +23,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -60,7 +62,6 @@ fun PrayerTrackChips(
         // سهم صغير يفتح شاشة الأسبوع — المدخل من الكروت نفسها، مش من الإعدادات.
         Box(
             Modifier
-                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                 .clip(RoundedCornerShape(SkinC.R.chip))
                 .zadClickable(onClick = { onOpenWeek() })
                 .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
@@ -70,9 +71,11 @@ fun PrayerTrackChips(
         ) {
             // السهم بيتقلب في RTL: «افتح التفاصيل» بيشاور ناحية نهاية السطر.
             val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+            // 2026-12-13: الزر ده أيقونة بس — كان `contentDescription = null` وبلا نص ظاهر،
+            // فقارئ الشاشة كان بيقول «زر» من غير اسم. الوصف بقى على الأيقونة نفسها.
             Icon(
                 ZadVectors.of(VIcon.CHEVRON),
-                null,
+                "افتح تفاصيل الأسبوع",
                 Modifier.size(SkinC.S.inlineIcon).graphicsLayer { scaleX = if (rtl) -1f else 1f },
                 tint = p.inkSoft,
             )
@@ -83,7 +86,6 @@ fun PrayerTrackChips(
             val on = mask[i] == 1
             Box(
                 Modifier.weight(1f)
-                    .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                     .clip(RoundedCornerShape(SkinC.R.chip))
                     .background(if (on) p.gold else p.surface)
                     .border(
@@ -92,7 +94,9 @@ fun PrayerTrackChips(
                         RoundedCornerShape(SkinC.R.chip),
                     )
                     .zadClickable(onClick = {
-                        PrayerTracker.toggle(day, pr)
+                        // 2026-12-13: اللي اتحفظ هو اللي بيتعرض — القراءة تحت من المخزن. الضغطة اللي
+                        // كتابتها فشلت بتترجع لحالتها المحفوظة، والفشل بيتعدّ في WriteFaults (مش بيتبلع).
+                        if (!PrayerTracker.toggleAttempt(day, pr).ok) ErrLog.log("STATE", "prayer tick not saved: " + day)
                         tick++
                         onChanged()
                     })
@@ -128,7 +132,9 @@ fun PrayerWeekScreen(
 ) {
     val p = SkinC.pal(dark)
     val today = LocalDate.now()
-    val week = remember { PrayerTracker.week(today) }
+    // 2026-12-14 (سويب ٣٣٠ صف): الضغطة كانت بتتكتب على القرص فعلًا، لكن `week` كان `remember{}`
+    // فما بيتقراش تاني ⇒ لون المربع ما بيتغيّرش أبدًا ⇒ ٣٥ ضغطة «بلا أثر» على الشاشة دي.
+    var week by remember { mutableStateOf(PrayerTracker.week(today)) }
     val month = remember { PrayerTracker.monthCounts(YearMonth.now()) }
     val fmt = DateTimeFormatter.ofPattern("EEEE d", Locale("ar"))
     // الأيام اللي فيها صلاة واحدة على الأقل — منها بتتقرر حالة الفراغ.
@@ -159,7 +165,7 @@ fun PrayerWeekScreen(
         week.forEachIndexed { row, (day, mask) ->
             Row(Modifier.fillMaxWidth().weight(1f).heightIn(min = SkinC.S.touch), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    LocalDate.parse(day).format(fmt),
+                    ar(LocalDate.parse(day).format(fmt)),
                     style = SkinC.style(SkinC.Role.CAPTION, if (row == 0) p.ink else p.inkSoft, fonts),
                     maxLines = 1,
                     modifier = Modifier.width(SkinC.S.g48 + SkinC.S.g8),
@@ -174,7 +180,16 @@ fun PrayerWeekScreen(
                                     if (mask[i] == 1) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                                     RoundedCornerShape(SkinC.R.chip),
                                 )
-                                .zadClickable(onClick = { PrayerTracker.toggle(day, pr) })
+                                .zadClickable(onClick = {
+                                    if (!PrayerTracker.toggleAttempt(day, pr).ok) ErrLog.log("STATE", "prayer tick not saved: " + day)
+                                    week = PrayerTracker.week(today)
+                                })
+                                // الاسم: المربع كان بلا نص وبلا تاج وبلا وصف ⇒ عقدة قابلة للضغط بلا اسم.
+                                .testTag("pray_" + day + "_" + pr.ordinal)
+                                .semantics {
+                                    contentDescription = ar(LocalDate.parse(day).format(fmt)) + " · " + pr.label +
+                                        (if (mask[i] == 1) " ✓" else "")
+                                }
                                 .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
                         )
                     }

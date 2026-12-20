@@ -1,9 +1,10 @@
 file	line	token	reason	owner	date
-core/src/main/kotlin/zadcore/Isnad.kt	72	اذا	كلمة تطبيع بحث — الهمزات مشالة بالتصميم	zadalmuslim-ci	2026-12-11
-core/src/main/kotlin/zadcore/Isnad.kt	76	الي	كلمة تطبيع بحث — الهمزات مشالة بالتصميم	zadalmuslim-ci	2026-12-11
+core/src/main/kotlin/zadcore/Isnad.kt	83	اذا	كلمة تطبيع بحث — الهمزات مشالة بالتصميم	zadalmuslim-ci	2026-12-11
+core/src/main/kotlin/zadcore/Isnad.kt	87	الي	كلمة تطبيع بحث — الهمزات مشالة بالتصميم	zadalmuslim-ci	2026-12-11
 core/src/main/kotlin/zadcore/QAsk.kt	160	الي	كلمة تطبيع بحث — الهمزات مشالة بالتصميم	zadalmuslim-ci	2026-12-11
 core/src/main/kotlin/zadcore/QAsk.kt	161	انا	كلمة تطبيع بحث — الهمزات مشالة بالتصميم	zadalmuslim-ci	2026-12-11
 core/src/main/kotlin/zadcore/SearchEngine.kt	65	الي	كلمة تطبيع بحث جوّه قايمة STOP — الهمزات مشالة بالتصميم	zadalmuslim-ci	2026-12-12
 core/src/main/kotlin/zadcore/SearchEngine.kt	68	اذا	كلمة تطبيع بحث جوّه قايمة STOP — الهمزات مشالة بالتصميم	zadalmuslim-ci	2026-12-12
 core/src/main/kotlin/zadcore/SearchEngine.kt	69	اين	كلمة تطبيع بحث جوّه قايمة STOP — الهمزات مشالة بالتصميم	zadalmuslim-ci	2026-12-12
 core/src/main/kotlin/zadcore/SearchEngine.kt	79	اين	كلمة تطبيع بحث جوّه قايمة STOP — الهمزات مشالة بالتصميم	zadalmuslim-ci	2026-12-12
+app/src/main/java/com/zadmuslim/app2/QuranQuoteDisplay.kt	512	اين	قايمة أدوات نفي/استفهام مطبَّعة (أ→ا · ى→ي) لمطابقة نص الآية — بيانات مطابقة، مش نص ظاهر	zadalmuslim-ci	2026-12-13

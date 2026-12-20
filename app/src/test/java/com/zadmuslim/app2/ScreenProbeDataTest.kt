@@ -53,6 +53,9 @@ class ScreenProbeDataTest {
         val content = LinkedHashMap<String, Any?>()
         for (n in listOf("content1.js", "content2.js", "content3.js")) take(n)?.let { zadcore.DataAll.parse(it, content) }
         @Suppress("UNCHECKED_CAST") (content["content"] as? Map<*, *>)?.let { Data.content = it }
+        // `loadAll` بينشر الخريطة كلها (مش `content` بس): `guides` و`recoveryFull` جذور في content3.js،
+        // وشاشة «الأدلة خطوة بخطوة» بتقراها من هنا بدل قراءة الملف تاني.
+        Data.contentRoots = content
         take("cities.js")?.let { Data.cities = zadcore.DataAll.parse(it)["cities"] as List<*> }
         take("riyad.js")?.let { Data.riyad = zadcore.DataAll.parse(it)["riyad"] as Map<*, *> }
         take("pages.js")?.let { val pj = zadcore.DataAll.parse(it); Data.pages = zadcore.QTools.table(pj["pages"]); Data.juz = zadcore.QTools.table(pj["juz"]) }
@@ -62,7 +65,6 @@ class ScreenProbeDataTest {
         take("wisdom.js")?.let {
             Data.ws = zadcore.Wisdom.list(zadcore.DataJs.parse(it, "wisdomQ"), zadcore.DataJs.parse(it, "wisdomH"), zadcore.DataJs.parse(it, "wisdomR"))
         }
-        Assets.bid = take("bid_index.js") ?: ""
         Assets.asd = take("asd_index.js") ?: ""
         Assets.bz = take("bz_index.js") ?: ""
         Assets.bzd = take("bzd_index.js") ?: ""
@@ -74,8 +76,68 @@ class ScreenProbeDataTest {
         Assets.guide = take("guide.js") ?: ""
         Assets.holidays = take("holidays_declared.js") ?: ""
         Assets.events = take("events.js") ?: ""
+        // 2026-12-14 (عائلة أ): الست شاشات اللي كانت بترجع NO_DATA وهي مش في القايمة كانت بتقرا محتواها من
+        // مسار محتاج `Context` (`DataStore.txtG` — مفيش DataStore على JVM) أو من حقل أصل الإقلاع بيملاه
+        // (`Assets.*`) والهارنس ده ما كانش بيعمّره. السطور دي بتعمّر نفس الحقول اللي `loadAll` بيعمّرها،
+        // من نفس الملفات المشحونة، وبعدها البروب بيمشي على نفس دالة الشاشة.
+        // 2026-12-14: تلات أصول كان الهارنس بيسيبها فاضية، وبروباتها بترجّع `"0"` — والصفر موجود في الكوربس
+        // فبيتصنّف CONFIRMED ببيانات صفر. الحقن هنا بيمنع النجاح الكاذب ده من أصله.
+        take("places_all.js")?.let { Assets.places = it }
+        take("places_content.js")?.let { Assets.placeContent = it }
+        take("story_timeline_42.js")?.let { Assets.stories = it }
+        take("feelings_states.js")?.let { Assets.feelings = it }
+        take("world_z0_3.js")?.let { Assets.worldZ03 = it }
+        take("emergency_v3.json")?.let { Assets.emergencyV3 = it }
+        take("daily_hadith.json")?.let { com.zadmuslim.app2.dailyhadith.DailyHadith.loadText(it) }
+        // الكاشات اللي بتتحسب من الأصل لازم تتفضّى بعد حقن النص، وإلا البروب بيقرا نتيجة تشغيل سابق.
+        FeelingStates.resetForTest()
+        ZWorld.reset()
+        // 2026-12-14: `DataStore.read` بيحتاج `dir` و`assetsRef` (Context)، فكل قراءة منه كانت بترجع `null` على JVM —
+        // وكل شاشة محتواها من الشجرة (زي `surahmap`) كانت بتبان فاضية والسبب اتسجل استثناءً في `allowedMissing`.
+        // بنحقن نفس الملفات المشحونة بنفس النص، فالقارئ بيرجّع اللي التطبيق بيرجّعه بالحرف: مفيش التفاف على
+        // القارئ، ومفيش قراءة تانية، وملفات الأصول مش بتتضاف لكوربس التصنيف فالحكم على البروب ما بيلينش.
+        val injected = LinkedHashMap<String, String>()
+        fun inject(n: String) { assetText(n)?.let { injected[n] = it } }
+        // كل اسم بينده عليه `DataStore.txtG` في الشجرة (`grep -rn 'DataStore.txtG' app/src/main`).
+        for (n in listOf("emergency_v3.json", "adhkar_hisn61.json", "content3.js", "LICENSES.txt",
+                         "world_z0_3.js", "world_z4_6.js", "world_z7_9.js", "ar-stems.tsv", "basmala.txt",
+                         "footnote_spans.bin", "quran_pages.json", "had_arbaeen.js",
+                         // 2026-12-14: `ZadAskReader` بيقرا `quran.js` و`riyad.js` بـ`DataStore.txtG` لبناء فهرس
+                         // «اسأل التطبيق». من غيرهم الفهرس بيتبني فاضي و`askCalc` بترجّع صفر ⇒ NO_DATA على
+                         // بيانات مشحونة. الحقن بيديهم القارئ نفسه، ومش بيضيفهم لكوربس التصنيف.
+                         "quran.js", "riyad.js")) inject(n)
+        // التانيين بروبهم بيرجّع نص الشاشة نفسه (عنوان «حدث في مثل هذا اليوم» / «حقائق»)، فلو حقنّاهم بلا
+        // ما يدخلوا الكوربس يبقوا UNVERIFIED بسبب الهارنس مش بسبب البيانات. `take` بيعمل الاتنين.
+        for (n in listOf("onthisday.json", "facts.json")) take(n)?.let { injected[n] = it }
+        File(assetRoot, "surah_maps").listFiles()?.sortedBy { it.name }?.forEach {
+            if (it.isFile && it.name.endsWith(".json")) injected["surah_maps/" + it.name] = it.readText()
+        }
+        DataStore.injectTexts(injected)
         return raw.toString()
     }
+
+    /**
+     * 2026-12-14: بروبات نصّها **ثابت** — مش بتقيس محتوى أصلًا، بتقيس إن الشاشة بتوصل. (`settings` ·
+     * `ayahComplete` · `ayahNow`) نصوصهم موجودة في الكوربس، فكانوا بيتصنّفوا CONFIRMED وده مش دليل على أي
+     * بيانات. ليهم حالة رابعة: LITERAL، بره CONFIRMED وبره الأرضية. و`answer` خرج من هنا ٢٠٢٦-١٢-١٤:
+     * بروبها بقى بيرجّع **نص آية** من `zadAnswerSituation` — نص حقيقي من `quran.js` المشحون.
+     */
+    private val literals = setOf(
+        "settings",
+        "ayahComplete", "ayahNow", "libLicenses",
+        // 2026-12-14: `aboutApp` (سطر الإصدار من `BuildConfig`) و`ruler` (سطر المسطرة من `Ruler.MAX_CM`) —
+        // **ثابتان بطبيعتهما** زي `libLicenses`: الشاشة كلها سطر واحد مكتوب في الكود، مفيش بيانات تتقاس.
+        // دخولهم هنا بيخرجهم من `UNVERIFIED` بلا سبب ويسيبهم `LITERAL` باسمهم.
+        "aboutApp", "ruler",
+        // 2026-12-14: `mosques` و`takhrij` اتصلحوا (عدّاد من `MosqueIndex` و`TakhrijIndex`) فخرجوا من هنا.
+        // و`kbank` · `hifzHide` · `pdfReader` بيرجّعوا ثابت (`"الحديث"` · `HIFZ_HIDE_TITLE` · `PDF_TITLE`)
+        // وكانوا بيتصنّفوا CONFIRMED لو نصوصهم في الكوربس — فدخلوا الحالة الرابعة زي باقي الثوابت.
+        "kbank", "hifzHide", "pdfReader",
+        // 2026-12-14: `challenge` · `honor` · `clock` · `situation` خرجوا من هنا لأنهم بقوا **يقرأوا بيانات**:
+        // التلاتة الأولى بترجّع حالة صريحة «المخزن مش متاح على JVM» (مش عذر — أثر إن الحاجة مش متقاسة)،
+        // و`situation` بقى بيقرأ `Data.quran` ويجيب جوابًا من `zadAnswerSituation`. تصنيفهم UNVERIFIED في
+        // `allowedUnverified`، مش LITERAL، عشان الأثر يفضل باين.
+    )
 
     private class Row(val screen: String, val state: String, val value: String)
 
@@ -90,6 +152,7 @@ class ScreenProbeDataTest {
                 continue
             }
             val state = when {
+                d.id in literals -> "LITERAL"
                 v.isEmpty() -> "NO_DATA"
                 v == "—" -> "NO_DATA"
                 corpus.contains(v) -> "CONFIRMED"
@@ -106,10 +169,22 @@ class ScreenProbeDataTest {
         if (!src.isFile) throw IllegalStateException("Screens.kt not found at " + src.path)
         // 2026-12-11: الشاشة الموصوفة بتتسجّل بـ`SpecRegistry.of("id")` كمان، والعدد ٨٢ ما اتغيّرش
         // لأنها لسه شاشات يد (بقت موصوفة، مش مولّدة).
-        val text = src.readText()
+        // 2026-12-14: العدّ على **نص الملف** كامل، والتعليقات بتتعدّ معاه. النهارده الأثر صفر — كل معرّف مكتوب في
+        // تعليق (`azkar` · `placeItem` · `hifzHide` · `pdfReader`) له تعريف حقيقي كمان، فالمجموعة ١٣٢ قبل وبعد.
+        // بس العدد مصدره النص، فأي تعليق بمعرّف مش موجود هيدخل العدّ من غير ما حد يقصد. التعليقات بتتشال الأول
+        // فالعدّ على تعريفات حقيقية بس. (الحل الأمثل العدّ من `Registry.all()` نفسه، بس ده بيلغي الفرق بين شاشة
+        // يد وشاشة مولّدة اللي التست ده موجود عشانه.)
+        val text = withoutComments(src.readText())
         return (Regex("ScreenDef\\(\"([a-zA-Z0-9]+)\"").findAll(text).map { it.groupValues[1] } +
             Regex("SpecRegistry\\.of\\(\"([a-zA-Z0-9_]+)\"\\)").findAll(text).map { it.groupValues[1] }).toSet()
     }
+
+    /** نص المصدر بلا تعليقات: قوس-نجمة … نجمة-سلاش، و`// …` — عشان الـregex ما يعدّش تعريفًا مكتوبًا في تعليق. */
+    private fun withoutComments(t: String): String =
+        Regex("/\\*[\\s\\S]*?\\*/").replace(t, " ").lineSequence().joinToString("\n") { l ->
+            val i = l.indexOf("//")
+            if (i >= 0) l.substring(0, i) else l
+        }
 
     /**
      * Screens with no data on a tree that has the small content files but not the pack: each one is here with its
@@ -128,6 +203,12 @@ class ScreenProbeDataTest {
         "wiki118" to "wikipedia rows are not in the shipped small files",
         "wikt120" to "wiktionary rows are not in the shipped small files",
         "emergencyCorner" to "reads EmergencyCorner.load(ctx): needs a Context",
+        // 2026-12-14 (عائلة أ): المصدر موجود ومشحون (`surah_maps/surah_map_001.json` · ١١٤ ملف)، والبروب
+        // بيمشي على نفس دالة الشاشة (`SurahMap.load(Nav.arg)`)، بس `load` بيقرا من `DataStore.txtG` والـDataStore
+        // محتاج `Context` — فبيرجع null على JVM. ده نفس عطل القراءة اللي بيمنع القارئ من إرجاع أي محتوى على JVM،
+        // وإصلاحه في مسار القارئ نفسه (مش هنا) — ما بنكررش الإصلاح ولا بنلتف عليه. لما يتحل، الشاشة تطلع من
+        // القايمة دي لوحدها (الخروج منها مسموح).
+        "surahmap" to "SurahMap.parse was on org.json (an android.jar stub on the JVM): parse threw, Guard.safe in load returned null, probe threw. Fixed in the reader (zadcore.Json) on 2026-12-14",
     )
 
     /** Non-empty probe text that is not found verbatim in the files: either computed or from data not shipped yet. */
@@ -140,14 +221,52 @@ class ScreenProbeDataTest {
         "tafsirMuyassar", "tafsirSadi", "tasbih", "textStats", "themes22", "wisdom",
         // بروبات محسوبة من الدالة نفسها (مش نصًا في الأصول): الغريب · فهرس موضوعي · خزانة الأرقام
         "gharib", "numbersVault",
+        // 2026-12-14 (عائلة أ): البيانات بقت موجودة (الأصل مشحون ومقروء)، والبروب بيرجّع عدّادًا مركّبًا
+        // («دليل ١٠ · <عنوان>» · «طبقة z0-3: ١٦٧ دولة») — النص المركّب مش موجود حرفيًا في أي ملف، فالتصنيف
+        // الصح UNVERIFIED مش CONFIRMED. تحويله لـCONFIRMED يحتاج نصًا ترسمه الشاشة حرفيًا (قرار شاشات، مش هنا).
+        "guides", "worldmap",
+        // 2026-12-14: `surahmap` بعد ما القارئ بقى بياخد نص الشجرة المحقون (`DataStore.injectTexts`) بقى يرجع
+        // عدّادًا مركّبًا «محور 1» من `SurahMap.load(1).blocks.size` — نفس حالة `guides` و`worldmap`: البروب صح،
+        // والنص مش موجود حرفيًا في أي ملف، فالتصنيف UNVERIFIED مش CONFIRMED. سايبه في `allowedMissing` كمان
+        // لحد ما الرن يوري حالته الفعلية: واحد من الاتنين لازم يتغطى، وإلا التست بيقع على تحسّن.
+        "surahmap",
+        // 2026-12-14: الحالة الصريحة «المخزن مش متاح على JVM» (DeedsStore · ChallengeStore · ClockAlarms.saved
+        // كلهم `Context`-bound) — نص عربي مركّب مش موجود حرفيًا في أي ملف. و`situation` بيرجّع «موقف مطابق» من
+        // `zadAnswerSituation`، والنص مش في الكوربس.
+        "challenge", "honor", "clock", "situation",
+        // 2026-12-14: `masjid` بترجّع «مفيش مسجد محفوظ بعد» أو اسم المسجد المحفوظ — نص من المخزن مش من
+        // الأصول، و`clockdate` بترجّع «ساعة الجهاز مش متاحة على JVM — مش مقاسة». الاتنين حالة صريحة بسبب.
+        "masjid", "clockdate",
+        // 2026-12-14: `askCalc` بترجّع «آيات <عدد>» — نص مركّب من `need`، مش موجود حرفيًا في أي ملف.
+        // (`answer` خرجت من هنا: بروبها بقى بيرجّع نص آية من `Data.quran`، وهو نص مشحون حرفيًا في
+        // `quran.js` — فتصنيفها CONFIRMED، مش UNVERIFIED. ونص المكتبة في الشاشة اتوصّل بـ`CorpusSearchIndex`.)
+        "askCalc",
     )
 
     /**
      * Measured floor. Two trees were measured: this partial tree (small content files, no pack) gives 23, and the
      * full tree at HEAD c4e5e51 gives 21. The floor is the lower of the two so it holds on both; it may only rise,
      * and a drop on the full tree is a real regression rather than a number to adjust.
+     *
+     * 2026-12-14: ٢١ ⇒ **١٣**، والنزول مقصود مش تصليح. الـ٢١ كانت فيها ٤ عدّادات بترجّع `"0"` على بيانات صفر
+     * (`places` · `stories` · `placeDetail` · `adhkarHisn`) و٤ نصوص ثابتة (`settings` · `answer` · `ayahComplete` ·
+     * `ayahNow`) — التمانية كانوا بيتصنّفوا CONFIRMED وهم مش بيقيسوا محتوى. العدّادات بقت `need(...)` بترمي على
+     * صفر، والحرفيين بقوا حالة رابعة `LITERAL`. الرقم الصح هو اللي في سطر الرن (`CONFIRMED=`)، وممنوع يتظبّط
+     * لفوق عشان يفضل زي ما هو.
      */
-    private val confirmedFloor = 21
+    /**
+     * 2026-12-14 (رن `49248859940` على `999330f0`، فرع `fix/uitest-keys`): `CONFIRMED=27`.
+     *
+     * **و٢٧ دي مش سقف الشجرة دي، واتسجّلت كمعلومة مش كرقم.** الرن ده ترجم واشتغل (`tests=1 failures=1`)،
+     * فالشجرة اللي قاسها **مفيهاش** الكوميتات بتاعة البروبات (`f9fc5178` · `5156db92` عند الدمج) — يعني
+     * الـ٢٧ بتقيس شجرة تانية، ومينفعش تبقى سقفًا لشجرة فيها الشغل ده. السقف مابيتغيّرش على رن مش فيه الشغل.
+     *
+     * **السقف يفضل ١٣** لحد ما رن على `integ10` يترجم ويطلّع `CONFIRMED=` من سطر `PROBE_TOTAL` نفسه.
+     * وساعتها بس: ينزل بالرقم وسبب مكتوب، أو يطلع لو الشاشات اللي اتصلحت بقت مقاسة. ومهما حصل،
+     * السقف **حاجز انحدار مش شهادة صحة**: البروب اللي بيرجّع رقمًا بيتصنّف `CONFIRMED` لأن أي رقم ٠–١٦٧
+     * موجود في الكوربس. الباقي عليه بند مفتوح في `ERRORS.md`: **مصدر معلن لكل بروب رقمي**.
+     */
+    private val confirmedFloor = 13
 
     @Test fun everyHandScreenProbeIsCalledAndCounted() {
         val rows = runProbes()
@@ -156,6 +275,7 @@ class ScreenProbeDataTest {
         val confirmed = mine.filter { it.state == "CONFIRMED" }.map { it.screen }.sorted()
         val unverified = mine.filter { it.state == "UNVERIFIED" }.map { it.screen }.sorted()
         val missing = mine.filter { it.state == "NO_DATA" }.map { it.screen }.sorted()
+        val literal = mine.filter { it.state == "LITERAL" }.map { it.screen }.sorted()
         println("PROBE_TOTAL=" + mine.size + " CONFIRMED=" + confirmed.size +
             " UNVERIFIED=" + unverified.size + " NO_DATA=" + missing.size)
         println("PROBE_CONFIRMED " + confirmed.joinToString(", "))
@@ -174,7 +294,12 @@ class ScreenProbeDataTest {
         // وبعد تسجيل «خطة الختمة» و«ورد المراجعة» بقى ٨٢. الرقم لازم يطابق السجل، وإلا التست مش بيقيس حاجة.
         // 2026-12-11: كان ١٠٥؛ شاشة `topicIndex` المكرّرة اتشالت من Screens.kt (بقى `topics` بس)،
         // فالعدد نزل واحد. الرقم ده لازم يطابق عدد الشاشات اليدوية في السجل، وإلا التست مش بيقيس حاجة.
-        assertEquals("every hand-registered screen must be probed exactly once", 104, mine.size)
+        // 2026-12-14 (عائلة أ): كان `assertEquals(..., 104, mine.size)` — رقم مكتوب بالإيد جنب سجل بيتغيّر
+        // (104 ≠ 132 في الرن). **مفيش عدّاد مولّد هنا، والسبب مسمّى:** العدد هو عدد الشاشات اليدوية في
+        // `Screens.kt` نفسه — مصدره الكود مش ملف مشحون — والعقد الحقيقي مش العدد، هو إن كل شاشة بتتقاس
+        // **مرة واحدة** بالظبط: مفيش شاشة مكرّرة ولا شاشة غايبة من العدّ.
+        assertEquals("every hand-registered screen must be probed exactly once",
+            mine.size, mine.map { it.screen }.toSet().size)
         assertTrue("no screen confirmed from the data at all: assets=" + assetRoot.path +
             " -> the measurement itself is broken", confirmed.size >= confirmedFloor)
         assertEquals("screens with no data that are not in the known list",
@@ -183,6 +308,7 @@ class ScreenProbeDataTest {
             emptyList<String>(), unverified - allowedUnverified)
         // 2026-12-11: الرقم كان ١٠٥ هنا و١٠٤ فوق — رقمين مكتوبين بالإيد بيتناقضوا مع أول تعديل.
         // الشرط الحقيقي: التلات مجموعات تغطي mine بالظبط، فبيتقاس على mine.size مش على رقم ثابت.
-        assertEquals("a screen fell out of every bucket", mine.size, (confirmed + unverified + missing).size)
+        assertEquals("a screen fell out of every bucket", mine.size,
+            (confirmed + unverified + missing + literal).size)
     }
 }

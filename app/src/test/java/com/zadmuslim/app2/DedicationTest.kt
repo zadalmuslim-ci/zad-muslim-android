@@ -8,6 +8,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -22,9 +23,9 @@ import org.robolectric.annotation.Config
 class DedicationTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
-    @org.junit.Before fun dataReady() { rule.waitUntil(10000) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value); CorpusImport.skipped = true; // قرار 2026-12-07: انتظار ٩٠ ثانية على Packs.ready مستحيل ينجح على شجرة من غير حزمة المحتوى،
+    @org.junit.Before fun dataReady() { rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value); CorpusImport.skipped = true; // قرار 2026-12-07: انتظار ٩٠ ثانية على Packs.ready مستحيل ينجح على شجرة من غير حزمة المحتوى،
         // وبيحرق ٩٠ ثانية في كل تست. بنستنى ١٠ ثوانى وبعدها التست بيكمّل — والنتيجة بتتسجّل زي ما هي.
-        try { rule.waitUntil(10_000) { Packs.ready } } catch (e: Throwable) { } }
+        try { rule.waitUntil(UiWait.CAP_MS) { Packs.ready } } catch (e: Throwable) { } }
 
     /** The footer is on home and on a sample of real screens (light, runs in the fast gate). */
     @Test fun footerIsOnHomeAndOnSampleScreens() {
@@ -33,7 +34,7 @@ class DedicationTest {
         var ok = 0; val failed = ArrayList<String>()
         for (id in sample) {
             try {
-                rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_" + id))
+                rule.scrollToAndAssert(hasTestTag("home_" + id), scrollCapFor(Registry.all().size))
                 rule.onNodeWithTag("home_" + id).performClick()
                 rule.onNodeWithTag("dedication_footer").assertTextEquals(Dedication.FOOTER)
                 ok++
@@ -57,17 +58,16 @@ class DedicationTest {
         assertEquals("DedicationFooter() must be in both branches of App()", 2, n)
     }
 
-    @Test fun dedicationPageShowsBrandNumberAndTheDeceased() {
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_dedication"))
+    @Test fun dedicationPageShowsTheBrandLineAndTheDeceased() {
+        rule.scrollToAndAssert(hasTestTag("home_dedication"), scrollCapFor(Registry.all().size))
         rule.onNodeWithTag("home_dedication").performClick()
         rule.onNodeWithTag("ded_line").assertTextEquals(Dedication.LINE)
-        rule.onNodeWithTag("ded_phone").assertTextEquals(Dedication.PHONE)
         rule.onNodeWithTag("ded_name").assertTextEquals(Dedication.DEDICATEE)
         rule.onNodeWithTag("ded_phrase").assertTextEquals(Dedication.PHRASE)
     }
 
     @Test fun changelogListsEveryVersionWithItsDateAndLines() {
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_changelog"))
+        rule.scrollToAndAssert(hasTestTag("home_changelog"), scrollCapFor(Registry.all().size))
         rule.onNodeWithTag("home_changelog").performClick()
         for (e in Changelog.entries) {
             rule.onNodeWithTag("chg_ver_" + e.version).assertTextEquals("${e.version} — ${e.date}")
@@ -113,14 +113,15 @@ class DedicationTest {
             // on what a screen can show (string literals in code), not on comments.
             val t = stripComments(f.readText())
             for (w in forbiddenNames) if (w in t) hits.add("${f.name}: $w")
-            for (m in egyptianMobile.findAll(t)) if (m.value != Dedication.PHONE) hits.add("${f.name}: ${m.value}")
+            for (m in egyptianMobile.findAll(t)) hits.add("${f.name}: ${m.value}")
         }
         for (n in listOf("src/main/AndroidManifest.xml")) {
             val t = File(n).readText()
             for (w in forbiddenNames) if (w in t) hits.add("$n: $w")
-            for (m in egyptianMobile.findAll(t)) if (m.value != Dedication.PHONE) hits.add("$n: ${m.value}")
+            for (m in egyptianMobile.findAll(t)) hits.add("$n: ${m.value}")
         }
         assertEquals(emptyList<String>(), hits)
-        assertTrue("the brand line must be an Egyptian mobile", egyptianMobile.matches(Dedication.PHONE))
+        assertFalse("no Egyptian mobile may appear in any dedication text",
+            egyptianMobile.containsMatchIn(listOf(Dedication.LINE, Dedication.FOOTER, Dedication.DEDICATEE, Dedication.PHRASE).joinToString(" ")))
     }
 }

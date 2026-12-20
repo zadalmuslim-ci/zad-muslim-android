@@ -4,6 +4,8 @@
  */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 
 import android.content.Context
 import java.io.File
@@ -66,9 +68,18 @@ object SafeMode {
 
     fun line() = "الوضع الآمن: التطبيق يعمل للقراءة فقط (${reasons.joinToString("، ")})."
 
-    private fun persist() {
-        val f = file ?: return
-        Guard.safe("safemode-write", Unit) { AtomicIo.writeText(f, SafeState.encode(reasons)) }
+    /**
+     * 2026-12-12 (المحور ٣): الوضع الآمن اتفتح بسبب حلقة إقلاعات — هنا بس يظهر
+     * زرار «حاول التشغيل الكامل». لو السبب حاجة تانية (نص أساسى مش متحقق مثلًا)
+     * الزرار مش هينفع، فما بيظهرش.
+     */
+    val bootLoop: Boolean get() = reasons.any { it.startsWith("BOOT_LOOP") }
+
+    private fun persist(): Boolean {
+        val f = file ?: return false
+        if (Guard.safe("safemode-write", false) { AtomicIo.writeText(f, SafeState.encode(reasons)); true }) return true
+        WriteFaults.fail("safemode")
+        return false
     }
 
     private fun wipe() {
@@ -105,7 +116,7 @@ object SignatureGuard {
      * من «شهادة غلط» — والتفرقة بتتحسب مع `actualSha == null`، وده على جهاز معناه شهادة غلط.
      * ⚠️ ممنوع `Class.forName` هنا: `AtomicIoTest` بيمنع الانعكاس في المصدر الأساسي.
      */
-    private fun onJvmHost(): Boolean {
+    internal fun onJvmHost(): Boolean {
         val vm = System.getProperty("java.vm.name") ?: ""
         if (!vm.contains("Dalvik", ignoreCase = true)) return true
         val marks = listOf(android.os.Build.FINGERPRINT, android.os.Build.PRODUCT, android.os.Build.MODEL)
@@ -121,6 +132,12 @@ object SignatureGuard {
         val info = pi.signingInfo ?: run { ErrLog.log("SIGNATURE", "no signingInfo on this build"); return@safe null }
         val signers = info.apkContentsSigners ?: run { ErrLog.log("SIGNATURE", "no apkContentsSigners"); return@safe null }
         certOf(signers.map { it.toByteArray() }) }
+
+    /** هل المنصة سلّمت شهادات فعلًا (موجودة، وممكن تكون مرفوضة)؟ بيفرّق «مفيش قياس» من «رفض». */
+    fun signersPresent(ctx: Context): Boolean = Guard.safe("signers", false) {
+        @Suppress("DEPRECATION") val pi = ctx.packageManager.getPackageInfo(ctx.packageName, android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES)
+        pi.signingInfo?.apkContentsSigners?.isNotEmpty() == true
+    }
 
     /** The decision on a signer set. The rule is [CertPolicy] (no Android, testable on a plain JVM); the log line is here.
      *  Null means "not our build", never "trust it": one signer only, so a second one is refused even when the
@@ -170,7 +187,10 @@ object SignatureGuard {
         // 2026-12-12 (مقيس): على مضيف اختبار مفيش signingInfo، فـ`actual` بترجع null. غياب الشهادة **مش دليل
         // تلاعب** — ده «مش متقاس». الشرط على (actualSha == null) و(onJvmHost) معًا: أي جهاز حقيقي بيرجّع null
         // يفضل مرفوض زي ما هو، والفرع ده مش بيتنفّذ على جهاز. صفر تغيير في مسار الإصدار.
-        if (actualSha == null && onJvmHost()) {
+        // 2026-12-14: الشرط زاد `!signersPresent`. `certOf` بترجّع null للغياب **وللرفض** مع بعض، فالفرع ده
+        // كان بيحوّل «شهادة موجودة ومرفوضة» لـ«مش متقاس» ويعدّيها — رفض أمني بيتحوّل لقبول بجملة لوج.
+        // الرفض حكم (بيوصل تحت للسطر اللي بيدخل الوضع الآمن)، والنقص الحقيقي هو إن المنصة ما سلّمتش شهادات.
+        if (actualSha == null && onJvmHost() && !signersPresent(ctx)) {
             notMeasured = true
             ErrLog.log("SIGNATURE", "not measured: no signingInfo on a JVM host (vm=" + (System.getProperty("java.vm.name") ?: "?") + ", fp=" + android.os.Build.FINGERPRINT + ") — neither accepted nor refused")
             return true
@@ -225,7 +245,9 @@ object SchemaGuard {
         "quran.js", "emergency_v3.json", "screens_snap.json", "pages.js", "riyad.js", "cities.js", "asma.js", "basmala.txt",
         "azkar.js", "dua_jami107.js", "hijri.js", "wisdom.js", "content1.js", "content2.js", "content3.js", "bid_index.js",
         "asd_index.js", "bz_index.js", "bzd_index.js", "bzj_index.js", "bzn_index.js", "oi_index.js", "oi_books.json",
-        "events.js", "guide.js", "holidays_declared.js", "world_map.js")
+        "events.js", "guide.js", "holidays_declared.js", "world_map.js",
+        "places_all.js", "places_content.js", "story_timeline_42.js",
+        "feelings_states.js", "places_hist.js")
     fun known(name: String): Boolean = name in schemas
     /** What the reader must do with a file. There are two outcomes and no third: a file with a schema is validated,
      *  a file without one is read and reported. "Refuse" is what hung the app and it no longer exists (V80). */
@@ -309,7 +331,6 @@ object SchemaGuard {
             "content1.js", "content2.js" -> all(name, text).containsKey("content")
             "content3.js" -> all(name, text).let { it.containsKey("content") || it.containsKey("guides") }
             "bid_index.js" -> (js("bid_index.js", text, "bidIdx") as List<*>).isNotEmpty()
-            "asd_index.js" -> (js("asd_index.js", text, "asdIdx") as List<*>).isNotEmpty()
             "bz_index.js" -> (js("bz_index.js", text, "bzIndex") as List<*>).isNotEmpty()
             "bzd_index.js" -> (js("bzd_index.js", text, "bzdIndex") as List<*>).isNotEmpty()
             "bzj_index.js" -> (js("bzj_index.js", text, "bzjIndex") as List<*>).isNotEmpty()
@@ -323,6 +344,14 @@ object SchemaGuard {
             // heap, twice per boot. The structural scan proves the same thing (present, well formed, has members)
             // and cannot pass a truncated or half-written file; nothing is built, so nothing is retained.
             "oi_index.js" -> zadcore.Struct.assignmentsOk(text, "oiIdx", 1)
+            // 2026-12-12: الأصول الخمسة دخلت `schemas` بلا فرع في `check`، فـG17 كانت تعدّها «بلا schema».
+            // كل فرع بينادي **نفس القارئ اللي التطبيق بينادي**، مش بيتحقق من نص: ملف بيمرّ من هنا هو ملف
+            // هيتقرا فعلًا. لو القارئ رجّع قائمة فاضية، الملف تالف أو فاضي — والاتنين عيب.
+            "feelings_states.js" -> FeelingStates.parse(text).isNotEmpty()
+            "places_all.js" -> KPlacesData.parse(text).isNotEmpty()
+            "places_content.js" -> KPlaceContent.parse(text).isNotEmpty()
+            "places_hist.js" -> KPlaceHist.parse(text).isNotEmpty()
+            "story_timeline_42.js" -> StoryData.parse(text).isNotEmpty()
             "events.js" -> { val m = js("events.js", Calendars.stripComments(text), "events") as? Map<*, *>
                 (m?.get("g") as? List<*>)?.isNotEmpty() == true && (m?.get("seasons") as? List<*>)?.isNotEmpty() == true }
             "guide.js" -> (js("guide.js", text, "guide") as List<*>).isNotEmpty()
@@ -336,11 +365,57 @@ object SchemaGuard {
 }
 
 /** Keys: Android Keystore (StrongBox when present) on the device. If the Keystore is not available (JVM tests) a software key is used and that is logged. */
+/**
+ * نتيجة فكّ بلوب — **الفرق محفوظ في النوع، مش في نصّ رسالة** (طلب main، 2026-12-14).
+ *
+ * ليه: `decrypt` كانت بترجّع `null` لكل فشل، فـ«مفتاح الجهاز اتلغى» و«الملف اتلاعب فيه» بقوا نفس
+ * النتيجة. والخطوة مختلفة تمامًا: مفتاح ملغي ⇒ **تصريح جديد**؛ ملف متلاعب فيه ⇒ **بلاغ ومراجعة،
+ * ومفيش حاجة تتصدّق**. رسالة واحدة للاتنين = قرار غلط وارد عند المستخدم.
+ */
+sealed class Decrypt {
+    class Ok(val plain: ByteArray) : Decrypt()
+    /** مفتاح الجهاز نفسه مش متاح (الكيستور فشل) — التفضيلات للقراءة بس ومفيش كتابة. */
+    object NoKey : Decrypt()
+    /** مفتاح الكيستور اتولّد من جديد (الكيستور اتمسح أو الجهاز اتغيّر): ده **مش** مفتاح البلوب.
+     *  الدليل علامة الجيل في [KeyGen]، والخطوة إعادة دخول/تصريح — مش بلاغ عن تلاعب. */
+    object KeyChanged : Decrypt()
+    /** البلوب مش بيفكّ بمفتاح سليم: اتغيّر أو جه من مكان/جهاز تاني. */
+    object Tampered : Decrypt()
+    /** بلوب مبتور: تلف نقل، مش بالضرورة تلاعب. */
+    object Truncated : Decrypt()
+
+    val plainOrNull: ByteArray? get() = (this as? Ok)?.plain
+
+    /** الكود اللي بيتسجّل وبيتحط في معرّف العطل. */
+    val code: String get() = when (this) {
+        is Ok -> "OK"
+        NoKey -> "NO_KEY"
+        KeyChanged -> "KEY_CHANGED"
+        Tampered -> "TAMPERED"
+        Truncated -> "TRUNCATED"
+    }
+
+    /** النص اللي الشاشة بتعرضه: اللي حصل **و** الخطوة اللي بعدها — مختلف لكل حالة. */
+    fun step(): String = when (this) {
+        is Ok -> ""
+        NoKey -> "مفتاح الجهاز مش متاح، فالتفضيلات للقراءة بس. الخطوة: اقفل التطبيق وافتحه تاني؛ ولو فضل كده افتح «الفحص الشامل» وابعت التقرير."
+        KeyChanged -> "مفتاح التشفير على الجهاز اتولّد من جديد (الكيستور اتمسح أو الجهاز اتغيّر)، فالملفات القديمة مش بتفتح بيه. الخطوة: إعادة دخول/تصريح جديد — «إعادة تهيئة» من شاشة الفحص الشامل بتحفظ الملفات القديمة في مجلد جانبى ومش بتمسحها."
+        Tampered -> "ملف محفوظ مش بيفكّ بمفتاح سليم — اتغيّر أو جه من جهاز تاني، فمفيش حاجة تتصدّق منه. الخطوة: متغيّرش إعداداتك، وابعت «تقرير الفحص» من الإعدادات؛ الملف بيتحفظ في مجلد جانبى للمراجعة."
+        Truncated -> "ملف محفوظ ناقص (اتقطع في النص). الخطوة: اقفل التطبيق وافتحه تاني؛ ولو فضل كده ابعت «تقرير الفحص»."
+    }
+}
+
 interface Keys {
     val kind: String
     fun encrypt(plain: ByteArray, aad: String): ByteArray
     fun decrypt(blob: ByteArray, aad: String): ByteArray?
     fun hmac(data: ByteArray): ByteArray
+    /** زي [decrypt] بس بيرجّع النوع. الافتراضي بيحافظ على العقد القديم؛ التنفيذات بتفرّق الحالات. */
+    fun open(blob: ByteArray, aad: String): Decrypt =
+        when (val b = decrypt(blob, aad)) {
+            null -> Decrypt.Tampered
+            else -> Decrypt.Ok(b)
+        }
     /** No AAD. For tests and for a payload that has no name. */
     fun encrypt(plain: ByteArray): ByteArray = encrypt(plain, "")
     fun decrypt(blob: ByteArray): ByteArray? = decrypt(blob, "")
@@ -354,8 +429,27 @@ class SoftKeys : Keys {
     override fun encrypt(plain: ByteArray, aad: String): ByteArray { val iv = ByteArray(Seal.IV).also { java.security.SecureRandom().nextBytes(it) }; return Seal.encrypt(aes, plain, aad, iv) }
     override fun decrypt(blob: ByteArray, aad: String): ByteArray? {
         val r = Seal.open(aes, blob, aad)
-        if (!r.ok) ErrLog.log("SEAL", "open " + aad + ": " + r.fault + " " + r.why)
+        if (!r.ok) {
+            ErrLog.log("SEAL", "open " + aad + ": " + r.fault + " " + r.why)
+            // 2026-12-14: نفس العيب بتاع الكيستور: `null` بلا سبب معناه «مفيش بيانات». السبب بقى مسمّى.
+            CryptoFault.note(aad.take(60) + ": " + r.fault)
+        }
         return r.plain
+    }
+
+    /** التصنيف من `Seal.Fault` نفسه: مبتور ≠ متلاعب فيه، والاتنين مش «مفيش بيانات». */
+    override fun open(blob: ByteArray, aad: String): Decrypt {
+        val r = Seal.open(aes, blob, aad)
+        if (r.ok) return Decrypt.Ok(r.plain!!)
+        val d = when (r.fault) {
+            Seal.Fault.TOO_SHORT -> Decrypt.Truncated
+            Seal.Fault.TAG_MISMATCH -> Decrypt.Tampered
+            Seal.Fault.UNAVAILABLE -> Decrypt.Tampered
+            Seal.Fault.NONE -> Decrypt.Tampered
+        }
+        ErrLog.log("SEAL", "open " + aad + ": " + r.fault + " " + r.why)
+        CryptoFault.mark(d, aad)
+        return d
     }
     override fun hmac(data: ByteArray): ByteArray = Mac.getInstance("HmacSHA256").also { it.init(mac) }.doFinal(data)
 }
@@ -366,6 +460,9 @@ class KeystoreKeys : Keys {
     private val ks = KeyStore.getInstance("AndroidKeyStore").also { it.load(null) }
     private fun aesKey(): SecretKey {
         (ks.getKey("zad_aes", null) as? SecretKey)?.let { return it }
+        // 2026-12-14: الوصول لهنا معناه إن الكيستور مالوش مفتاح — يعني اللي جاي مفتاح **جديد**.
+        // العلامة بتتحرّك هنا، فالبلوبات القديمة بتتعرف كـ«مفتاح تاني» مش كتلاعب.
+        KeyGen.rotate()
         fun gen(strong: Boolean) { val g = javax.crypto.KeyGenerator.getInstance(android.security.keystore.KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
             val b = android.security.keystore.KeyGenParameterSpec.Builder("zad_aes", android.security.keystore.KeyProperties.PURPOSE_ENCRYPT or android.security.keystore.KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE).setKeySize(256).setRandomizedEncryptionRequired(true)
@@ -385,10 +482,83 @@ class KeystoreKeys : Keys {
         c.updateAAD(aad.toByteArray(Charsets.UTF_8)); c.doFinal(blob.copyOfRange(12, blob.size))
     } catch (e: Throwable) {
         // المفتاح في الكيستور مش بيطلع بره، فالتشخيص هنا هو اسم الاستثناء بس — ومن غيره كان `null` بلا سبب.
-        ErrLog.log("KEYSTORE", "decrypt " + aad + ": " + e.javaClass.simpleName)
+        // 2026-12-14: السبب بقى مسمّى ومتعدّد، و`NO_KEY` بتفرّق «مفتاح الجهاز مش موجود» عن «الملف اتغيّر».
+        CryptoFault.note((if (KeyHolder.readOnly) "NO_KEY " else "") + aad.take(60) + ": " + e.javaClass.simpleName)
         null
     }
     override fun hmac(data: ByteArray): ByteArray = Mac.getInstance("HmacSHA256").also { it.init(macKey()) }.doFinal(data)
+
+    /**
+     * 2026-12-14 (طلب main): «مفتاح ملغي» و«ملف متلاعب فيه» كانوا بيرجّعوا نفس `null`.
+     * أندرويد بيدي استثناء مختلف لكل حالة، والتصنيف هنا هو الفرق بين «اعمل تصريح جديد» و«بلّغ».
+     */
+    override fun open(blob: ByteArray, aad: String): Decrypt {
+        if (KeyHolder.readOnly) {
+            val d = Decrypt.NoKey
+            CryptoFault.mark(d, aad)
+            return d
+        }
+        if (blob.size < 12 + 16) {
+            val d = Decrypt.Truncated
+            CryptoFault.mark(d, aad)
+            return d
+        }
+        // المقارنة **قبل** الفك: مفتاح اتولّد في التشغيل ده مش مفتاح البلوب، ومحاولة الفك هترمي
+        // نفس استثناء التلاعب بالحرف — فالعلامة هي اللي بتفرّق، مش الاستثناء.
+        if (KeyGen.rotatedInThisRun) {
+            val d = Decrypt.KeyChanged
+            CryptoFault.mark(d, aad)
+            return d
+        }
+        return try {
+            val c = Cipher.getInstance("AES/GCM/NoPadding"); c.init(Cipher.DECRYPT_MODE, aesKey(), GCMParameterSpec(128, blob.copyOf(12)))
+            c.updateAAD(aad.toByteArray(Charsets.UTF_8)); Decrypt.Ok(c.doFinal(blob.copyOfRange(12, blob.size)))
+        } catch (e: java.security.UnrecoverableKeyException) {
+            // المفتاح اختفى من الكيستور في النص: اللي جاي مفتاح جديد = مسار إعادة الدخول.
+            CryptoFault.mark(Decrypt.KeyChanged, aad); Decrypt.KeyChanged
+        } catch (e: javax.crypto.AEADBadTagException) {
+            CryptoFault.mark(Decrypt.Tampered, aad); Decrypt.Tampered
+        } catch (e: Throwable) {
+            // فشل aesKey()/المزوّد: مفيش مفتاح نشتغل بيه أصلًا — حالة تالتة، مش تلاعب.
+            val d = if (e is java.security.GeneralSecurityException) Decrypt.Tampered else Decrypt.NoKey
+            CryptoFault.mark(d, aad); d
+        }
+    }
+}
+
+/**
+ * سبب فشل الفكّ الأخير. قبل 2026-12-14 كان `decrypt` بيرجّع `null` لمّا يفشل،
+ * و`null` نفسه معناه «مفيش بيانات» عند كل مستدعي: تفضيل مشفّر بيرجع لافتراضي
+ * بلا رسالة، والفرق بين «مفتاح غلط» و«الملف اتغيّر» كان ضايع.
+ * السبب بقى مسمّى هنا، و`CryptoStore.read` بيعدّه في [ReadFail] باسم الملف المنطقي.
+ */
+/**
+ * علامة جيل مفتاح الكيستور (2026-12-14، تشخيص main).
+ *
+ * العيب الحقيقي مكانش `catch` واسع: `aesKey()` لما `ks.getKey("zad_aes")` يرجّع `null` (كيستور متمسوح،
+ * أو جهاز اتغيّر) **بيولّد مفتاح جديد ويكمّل بصمت**. بعدها كل بلوب قديم بيرمي `AEADBadTagException` —
+ * نفس الاستثناء اللي التلاعب بيرميه بالحرف. فالفرق بين «المفتاح اتغيّر» و«الملف اتلعب فيه» كان بيضيع
+ * في **توليد مفتاح بلا علامة**، مش في الـ`catch`.
+ *
+ * الحل: علامة عشوائية بتتكتب أول مرة، وبتتغيّر **كل مرة** المفتاح بيتولّد من جديد. `open` بيقارنها
+ * **قبل** الفك: علامة اتغيّرت في نفس تشغيل التطبيق ⇒ المفتاح ده مش مفتاح البلوب ⇒ [Decrypt.KeyChanged]
+ * (مسار إعادة دخول)، مش [Decrypt.Tampered] (مسار بلاغ).
+ *
+ * حد مقيس: العلامة بتتكشف التوليد **في نفس التشغيل**. لو المفتاح اتولّد في تشغيل سابق، البلوب بيترمي
+ * `AEADBadTag` زي التلاعب بالحرف — الفصل الكامل بينهم محتاج العلامة تتحفظ جوّه البلوب نفسه، وده
+ * تغيير صيغة بيتكتب في بند لوحده.
+ */
+object CryptoFault {
+    @Volatile var last: String? = null
+    @Volatile var count: Int = 0
+    /** نوع آخر فشل — الفرق اللي المستخدم بيعتمد عليه في الخطوة الجاية. */
+    @Volatile var kind: Decrypt? = null
+    fun note(why: String) { last = why; count++; ErrLog.log("KEYSTORE", "decrypt failed: " + why) }
+    fun mark(d: Decrypt, aad: String) {
+        kind = d
+        note(aad.take(60) + ": " + d.code)
+    }
+    fun resetForTest() { last = null; count = 0; kind = null }
 }
 
 object KeyHolder {
@@ -402,6 +572,7 @@ object KeyHolder {
 
     fun init(ctx: Context) {
         val k = Guard.safe("keystore", null as Keys?) { val k = KeystoreKeys(); check((k.decrypt(k.encrypt(byteArrayOf(1, 2, 3))) ?: ByteArray(0)).contentEquals(byteArrayOf(1, 2, 3))); k }
+        KeyGen.attach(ctx.filesDir)
         if (k != null) { keys = k; readOnly = false; persistent = true; why = ""; return }
         // A JVM test runtime has no Android Keystore. The key stays in memory and there is no earlier state to lose.
         if (android.os.Build.FINGERPRINT.startsWith("robolectric")) {
@@ -454,6 +625,9 @@ object CryptoStore {
     private const val LEDGER_AAD = "zad.state.seq"
     /** true لما مفيش أي كوبي لوحة سليم والقرص فيه بلوبات: مفيش خدمة ولا كتابة، والبلوبات بتفضل مكانها. */
     var locked = false; private set
+    /** نوع آخر بلوب مش بيفكّ — الشاشة بتعرض [Decrypt.step] بتاعه، فكل حالة ليها خطوتها. */
+    @Volatile var lastOpen: Decrypt? = null
+        private set
 
     /** العدّاد بيكبر بس، فبعد أي قتل أقصى قيمة بين الكوبيين هي الصح. */
     private fun mergeCounters(body: String) {
@@ -505,16 +679,22 @@ object CryptoStore {
         return n
     }
 
-    private fun ledgerSave() {
-        if (SafeMode.on || KeyHolder.readOnly) return
+    private fun ledgerSave(): Boolean {
+        if (SafeMode.on || KeyHolder.readOnly) return false
         val body = seqs.entries.sortedBy { it.key }.joinToString("\n") { it.key + "|" + it.value }
         // المختوم الأول: مفتاح في الذاكرة ما بيختمش ملف على القرص (نفس قاعدة `keys.enc`).
-        if (KeyHolder.persistent) Guard.safe("seq-save", Unit) {
-            AtomicIo.write(ledgerFile(), KeyHolder.keys.encrypt(body.toByteArray(Charsets.UTF_8), LEDGER_AAD))
+        // 2026-12-13: السجل ده بيحمي من إعادة التشغيل (replay). لو الحفظ فشل بلا أثر، الحماية بتضعف
+        // في السكوت — فالفشل بيتعدّ في WriteFaults ويظهر في تقرير الفحص.
+        var ok = true
+        if (KeyHolder.persistent) {
+            if (!Guard.safe("seq-save", false) {
+                    AtomicIo.write(ledgerFile(), KeyHolder.keys.encrypt(body.toByteArray(Charsets.UTF_8), LEDGER_AAD)); true
+                }) { WriteFaults.fail("seq-ledger"); ok = false }
         }
-        Guard.safe("seq-save-legacy", Unit) {
-            AtomicIo.writeText(legacyLedgerFile(), KeyHolder.keys.hmac(body.toByteArray()).joinToString("") { "%02x".format(it) } + "\n" + body)
-        }
+        if (!Guard.safe("seq-save-legacy", false) {
+                AtomicIo.writeText(legacyLedgerFile(), KeyHolder.keys.hmac(body.toByteArray()).joinToString("") { "%02x".format(it) } + "\n" + body); true
+            }) { WriteFaults.fail("seq-ledger-legacy"); ok = false }
+        return ok
     }
 
     /* 2026-12-11 (red team، عيب عالي): `nextSeq` كان بيفلّش اللوحة على القرص **قبل** ما البلوب يتكتب. قتل
@@ -576,6 +756,11 @@ object CryptoStore {
         if (name.startsWith(".")) return false
         if (name.contains('\\')) return false
         if (name.contains("..")) return false
+        // 2026-12-14 (BEHAVIOR_CHANGE): اسم بشكل مسار نسبي (`a/b`) كان بيعدّي هنا ويتحوّل base64url على
+        // القرص — القرص آمن، بس المخزن كان بيقبل **مسار** جاي من إدخال (ملف نسخة احتياطية مثلًا) ويخزّنه
+        // كأنه مفتاح. الأسماء الشرعية اللي فيها `/` كلها مؤهّلة بعائلة (`note:data/asd/asd01.js:screen`)،
+        // فالقاعدة: `/` مسموح بس مع مؤهّل عائلة (`:`)، وغير كده مرفوض.
+        if (name.contains('/') && !name.contains(':')) return false
         // `x-` reserved for the derived name.
         if (name.startsWith("x-")) return false
         // محارف التحكّم بتكسر اللوحة (سطر جديد = مدخل وهمى باسم تانى) وبتخلى الاسم غير قابل للتسجيل.
@@ -619,8 +804,33 @@ object CryptoStore {
 
     fun write(name: String, plain: ByteArray): Boolean = commit(name, plain, "enc-write")
 
+    /**
+     * 2026-12-13: نقطة واحدة بتعدّ **كل** كتابة فاشلة ([WriteFaults]) قبل ما النتيجة ترجع.
+     *
+     * العيب اللي اتقاس: `commit` كانت بترجّع `false` واللي فوقها بيرمي القيمة — ١٢ مسار كتابة في
+     * الشجرة كانوا بيفشلوا في السكوت، وأخطرهم `UserData.put` (ورد · ذكر · ملاحظة: الشاشة بتعرض
+     * العنصر وبعد إعادة التشغيل بيروح). العدّ هنا بيغطي كمان المسارات اللي بتكتب على خيط في الخلفية
+     * (`writeAsync`) واللي معندهاش مستدعي يقرا النتيجة أصلًا، فمفيش كتابة تفشل من غير رقم. **النتيجة
+     * نفسها ما اتغيّرتش**: اللي بيقرا القيمة لسه بيشوف `false`.
+     */
     private fun commit(name: String, plain: ByteArray, tag: String): Boolean {
-        if (!ready) return false
+        val ok = commitInner(name, plain, tag)
+        if (!ok) WriteFaults.fail(name)
+        return ok
+    }
+
+    /** خطّاف تست: كل كتابة تفشل كأن القرص رفض — لإثبات إن الشاشة بتقول للمستخدم بدل ما تعرض «اتحفظ». */
+    internal var failWritesForTest = false
+
+    private fun commitInner(name: String, plain: ByteArray, tag: String): Boolean {
+        if (failWritesForTest) { ErrLog.log("STATE", tag + ": injected write failure (test) — " + LogRedact.clean(name).take(80)); return false }
+        // 2026-12-13: كان بيرجّع false في السكوت، و٢٤ موضع في التطبيق بينادوا `writeNow` جوه `Guard.safe`
+        // وبيرموا النتيجة (PaperTone.set واحد منهم). يعني المستخدم يغيّر اختيار والشاشة تتغيّر والاختيار
+        // ما يتكتبش ومحدش يعرف. السطر ده مش بيغيّر السلوك: بيخلّي الصمت مقروء في اللوج باسم المفتاح.
+        if (!ready) {
+            ErrLog.log("STATE", tag + ": refused, the store is not initialised — " + LogRedact.clean(name).take(80) + " was NOT written")
+            return false
+        }
         if (!nameOk(name)) { ErrLog.log("STATE", tag + ": refused name " + LogRedact.clean(name).take(80)); return false }
         if (SafeMode.on || KeyHolder.readOnly) return false
         val key = diskName(name)
@@ -653,19 +863,36 @@ object CryptoStore {
            كانت لسه بتحوّل الاسم مسارًا: `read("../zad_corpus.pack")` بيفتح ملف بره المجلد، والاسم المتخزن
            في `stale/` محمي، لكن **المصدر** مش محمي — ولما الفك يفشل `keepStale` بينقل الملف من مكانه.
            يعني قراءة واحدة باسم فيه `../` بتشيل الكوربس. التحقق هنا قبل أي `File(dir, name)` وقبل `keepStale`. */
-        if (!nameOk(name)) { ErrLog.log("STATE", "enc-read: refused name " + LogRedact.clean(name).take(80)); return null }
+        if (!nameOk(name)) {
+            ErrLog.log("STATE", "enc-read: refused name " + LogRedact.clean(name).take(80))
+            // 2026-12-14: اسم مرفوض مش «مفيش بيانات» — طلب خراب ولازم يتعدّ.
+            ReadFail.fail("crypto.name", LogRedact.clean(name).take(80), "BAD_NAME")
+            return null
+        }
         val stored = File(dir, diskName(name))
         // ملف قديم بالاسم المنطقي (أو في مجلد متداخل من قبل الترميز) بيتقري مرة، وبيتنقل لاسمه المشتق.
         ledgerLoad()
-        if (locked) { ErrLog.log("CRYPTO", name + " not served: state is locked, no counter ledger survived"); return null }
+        if (locked) {
+            ErrLog.log("CRYPTO", name + " not served: state is locked, no counter ledger survived")
+            // 2026-12-14: الحالة المقفولة كانت بترجّع `null` لكل مفتاح — أي تفضيل يبان كأنه مش محفوظ.
+            ReadFail.fail("crypto.locked", name, "STATE_LOCKED")
+            return null
+        }
         val oldPath: File? = if (stored.isFile) null else legacyFile(name)
         val f = if (stored.isFile) stored else (oldPath ?: return null)
         var legacy = false
-        val raw = Guard.safe("enc-read", null as ByteArray?) { SafeRead.bytesOrNull(f, SafeRead.MAX_PACK)?.let { b ->
-            KeyHolder.keys.decrypt(b, name) ?: KeyHolder.keys.decrypt(b, "").also { if (it != null) legacy = true } } }
+        val opened = Guard.safe("enc-read", null as Decrypt?) { SafeRead.bytesOrNull(f, SafeRead.MAX_PACK)?.let { b ->
+            val first = KeyHolder.keys.open(b, name)
+            if (first is Decrypt.Ok) first else KeyHolder.keys.open(b, "").also { if (it is Decrypt.Ok) legacy = true } } }
+        val raw = opened?.plainOrNull
         if (raw == null) {
+            // 2026-12-14 (فقدان بيانات، وطلب main): الحالة محفوظة في النوع في [lastOpen]، مش في نصّ.
+            // مفتاح ملغي ⇒ تصريح جديد · ملف متلاعب فيه ⇒ بلاغ. الاتنين كانوا `null` واحد.
+            val kind = opened ?: Decrypt.NoKey
+            lastOpen = kind
             if (StatePolicy.outcome(existed = true, opened = false) == StatePolicy.Outcome.LOST) keepStale(name, f, "will not authenticate")
-            ErrLog.log("CRYPTO", name + " failed authentication and was ignored")
+            ErrLog.log("CRYPTO", name + " failed authentication and was ignored: " + kind.code)
+            ReadFail.fail("crypto." + kind.code.lowercase(), name, kind.code + " " + (CryptoFault.last ?: ""))
             return null
         }
         if (oldPath != null && oldPath.name != stored.name) Guard.safe("enc-migrate", Unit) { if (oldPath.renameTo(stored)) ErrLog.log("STATE", name + " moved to its derived file name") }
@@ -677,6 +904,7 @@ object CryptoStore {
             if (!Seq.verdict(seen, n)) {
                 keepStale(name, f, "counter " + n + " older than " + seen)
                 ErrLog.log("ROLLBACK", name + ": counter " + n + " is older than " + seen + " — refused")
+                ReadFail.fail("crypto.rollback", name, "counter " + n + " < " + seen)
                 return null
             }
             if (n > seen) { seqs[key] = n; ledgerSave() }
@@ -689,13 +917,43 @@ object CryptoStore {
 object HmacManifest {
     class Entry(val size: Long, val mtime: Long, val sha: String)
     private fun body(m: Map<String, Entry>) = m.entries.sortedBy { it.key }.joinToString("\n") { "${it.key}|${it.value.size}|${it.value.mtime}|${it.value.sha}" }
-    fun save(f: File, m: Map<String, Entry>) { if (SafeMode.on || KeyHolder.readOnly) return; val b = body(m); AtomicIo.writeText(f, KeyHolder.keys.hmac(b.toByteArray()).joinToString("") { "%02x".format(it) } + "\n" + b) }
+    fun save(f: File, m: Map<String, Entry>): Boolean {
+        // 2026-12-13: بصمة الملفات (HMAC) — لو ما اتكتبتش، التطبيق بيعيد حساب كل حاجة بلا ما يقول؛
+        // والنتيجة كانت بتتبلع في سطر واحد.
+        if (SafeMode.on || KeyHolder.readOnly) return false
+        val b = body(m)
+        val ok = Guard.safe("manifest-write", false) {
+            AtomicIo.writeText(f, KeyHolder.keys.hmac(b.toByteArray()).joinToString("") { "%02x".format(it) } + "\n" + b); true
+        }
+        if (!ok) WriteFaults.fail("manifest")
+        return ok
+    }
     /** Empty map when the file is missing, forged or damaged (everything is then re-hashed). */
     fun load(f: File): Map<String, Entry> = Guard.safe("sums-load", emptyMap()) {
         if (!f.isFile) return@safe emptyMap<String, Entry>()
         val t = SafeRead.text(f); val i = t.indexOf('\n'); val b = t.substring(i + 1)
         if (t.substring(0, i) != KeyHolder.keys.hmac(b.toByteArray()).joinToString("") { "%02x".format(it) }) { ErrLog.log("HMAC", "fingerprint cache failed its HMAC check, re-hashing everything"); return@safe emptyMap<String, Entry>() }
-        b.lines().filter { it.isNotEmpty() }.associate { l -> val p = l.split("|"); p[0] to Entry(p[1].toLong(), p[2].toLong(), p[3]) } }
+        b.lines().filter { it.isNotEmpty() }.let { rows ->
+            // 2026-12-14: كان `associate { val p = l.split("|"); Entry(p[1], p[2], p[3]) }` — سطر مش مطابق
+            // للصيغة (أو ناقص) كان بيفهرس بره الحدود فيوقع الشاشة. والأخطر: التخطّي الصامت كان بيحوّل
+            // ملف حالة متلاعب بيه لملف سليم. القرار هنا **fail-closed**: أي سطر مش مطابق ⇒ الحالة كلها
+            // INVALID بسبب مكتوب، و`emptyMap` (يعني كل البصمات تتعاد) — صفر تخطّي وصفر كريش.
+            val out = LinkedHashMap<String, Entry>()
+            val bad = ArrayList<String>()
+            for ((n, l) in rows.withIndex()) {
+                val p = l.split("|")
+                if (p.size != 4) { bad.add("سطر " + (n + 1)); continue }
+                val a = p[1].toLongOrNull(); val b2 = p[2].toLongOrNull()
+                if (a == null || b2 == null) { bad.add("سطر " + (n + 1)); continue }
+                out[p[0]] = Entry(a, b2, p[3])
+            }
+            if (bad.isNotEmpty()) {
+                ErrLog.log("HMAC", "state INVALID: " + bad.size + " سطر مش مطابق للصيغة (" + bad.first() +
+                    " من " + rows.size + ") — الحالة اتقفلت وكل البصمات هتتعاد")
+                return@safe emptyMap<String, Entry>()
+            }
+            out
+        } }
 }
 
 /**
@@ -713,6 +971,9 @@ object HmacManifest {
  * 2026-12-11 (F1، مقيس): اللى معاه الـAPK معاه `keys.bin` والـpin، فبيشتق كل DEK — ده مقيس في
  * `ContentSealingLevelTest` مش مُدّعى. يعنى الطبقة دى تشويش (obfuscation) وليست سرية: بتزوّد تكلفة إعادة
  * التغليف، وما بتمنعش قراءة المحتوى من اللى فكّ الكود. أى كلام للمستخدم بيقول غير كده لازم يتصلّح.
+ *
+ * 2026-12-13 (سطر واحد للحقيقة): `keys.bin` **مشحون في الـAPK** — التشفير بيمنع الاستخراج العابر،
+ * مش الاستخراج المتعمّد. اللى معاه الـAPK والـpin بيشتق الـDEK.
  */
 object KeyRing {
     private const val SALT = "zad-muslim-kek-v1"
@@ -788,10 +1049,20 @@ object KeyRing {
         // The KEK must come from the certificate this APK is ACTUALLY signed with, not from the embedded pin: only then
         // does an APK re-signed with another key derive a different KEK and stay shut. A debug build therefore has to be
         // signed with the release key as well (app/build.gradle.kts does that), otherwise the packs stay closed by design.
-        val pin = certPin ?: SignatureGuard.actual(ctx)
+        // 2026-12-13: الحكم بقى واحد مع SignatureGuard.verify. على مضيف اختبار مفيش signingInfo، فـ`actual` بترجع null؛
+        // `verify()` بيقراها «مش متقاس» (Security.kt:100) والـkeyring كان لسه بيقراها «مفيش شهادة» ⇒ الحزم ما بتفتحش في أي
+        // تست JVM ⇒ كل شاشة محتوى بتقع على «تعذّر تحميل محتوى هذه الشاشة» (٦٥ من ٩٨) و`Packs.ready=false`.
+        // الحزمة مختومة بالشهادة المتوقّعة، فالمفتاح بيتحسب منها؛ وعلى أي جهاز حقيقي `actual` مش بترجع null فالفرع ما بيتنفّذش.
+        val actualPin = certPin ?: SignatureGuard.actual(ctx)
+        // 2026-12-14: نفس ثغرة `verify` بالحرف — `actual` بترجّع null للغياب **وللرفض**، فالفرع ده كان بيفتح
+        // الـkeyring بالشهادة المتوقّعة لو الشهادة موجودة ومرفوضة. الشرط بقى يشترط **غياب الشهادة فعلًا**.
+        val pin = actualPin ?: if (SignatureGuard.onJvmHost() && !SignatureGuard.signersPresent(ctx)) {
+            ErrLog.log("KEYRING", "not measured: no signingInfo on a JVM host — opening with the pinned release certificate")
+            CertPolicy.EXPECTED_CERT_SHA256
+        } else null
         if (pin.isNullOrBlank()) { ErrLog.log("KEYRING", "no signing certificate readable"); Snapshot.withMutableSnapshot { state = "no certificate" }; return false }
         return loadFrom(ctx.filesDir, pin) {
-            ctx.assets.open(asset).use { SafeRead.bytesOrNull(it, SafeRead.MAX_CONTENT)?.toString(Charsets.US_ASCII) } ?: ""
+            AssetIo.open(ctx, asset).use { SafeRead.bytesOrNull(it, SafeRead.MAX_CONTENT)?.toString(Charsets.US_ASCII) } ?: ""
         }
     }
 
@@ -851,8 +1122,15 @@ object KeyRing {
             ErrLog.log("KEYRING", "keys.enc not written: " + why)
             Snapshot.withMutableSnapshot { state = "first run, " + ok + " packs, nothing written (" + KeyHolder.keys.kind + " key)" }
         } else {
-            Guard.safe("keys-enc", Unit) { AtomicIo.write(f, KeyHolder.keys.encrypt(KeyGen.compose(KeyGen.CURRENT, String(body, Charsets.UTF_8)).toByteArray(Charsets.UTF_8), "keys.enc")) }
-            Snapshot.withMutableSnapshot { state = "first run, " + ok + " packs re-wrapped by the device key" }
+            // 2026-12-13: لو keys.enc ما اتكتبش، المفاتيح هتتولد من جديد في الإقلاع الجاي والمحتوى
+            // المشفّر بيهم يبقى غير قابل للفتح. الفشل بيتعدّ ويظهر، مش يتبلع.
+            val wrapped = Guard.safe("keys-enc", false) {
+                AtomicIo.write(f, KeyHolder.keys.encrypt(KeyGen.compose(KeyGen.CURRENT, String(body, Charsets.UTF_8)).toByteArray(Charsets.UTF_8), "keys.enc")); true
+            }
+            if (!wrapped) WriteFaults.fail("keys-enc")
+            Snapshot.withMutableSnapshot {
+                state = "first run, " + ok + " packs re-wrapped by the device key" + (if (wrapped) "" else " — keys.enc NOT written")
+            }
         }
         java.util.Arrays.fill(body, 0)
         ok > 0

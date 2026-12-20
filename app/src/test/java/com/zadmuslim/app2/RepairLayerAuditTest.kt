@@ -41,8 +41,12 @@ class RepairLayerAuditTest {
      * المجلد نفسه مش بصمة، فكان بيتعزل كـ«ملف غريب» كل إقلاع وتترجع الملفات من الأصل من جديد.
      */
     @Test fun pinnedDirectoryIsNotAStrayFile() {
-        val d = ctx.filesDir
-        val nested = File(d, "data/oi_lz/probe.lzma")
+        // 2026-12-14: نفس مسار الإنتاج بالحرف — البصمة `data/oi_lz/probe.lzma` بتتكتب `File(dir, name)`
+        // (Guard.kt:230) و`dir` = `File(filesDir, "data")` (Guard.kt:190)، يعني على القرص
+        // `filesDir/data/data/oi_lz/…`. التست كان بيكتب `filesDir/data/oi_lz/…` (مستوى أعلى)، فالمجلد اللي
+        // المسح بيشوفه اسمه `oi_lz` مش `data`، و`knownTops` (أول مقطع من البصمة = `data`) ما بيغطيهوش
+        // ⇒ اتعزل كملف غريب والملف اتحرك من مساره.
+        val nested = File(File(ctx.filesDir, "data"), "data/oi_lz/probe.lzma")
         nested.parentFile.mkdirs()
         nested.writeBytes(ByteArray(4) { 7 })
         val files = mapOf("data/oi_lz/probe.lzma" to Pair(sha256Hex(nested.readBytes()), 4L))
@@ -169,6 +173,12 @@ class RepairLayerAuditTest {
     @Test fun skippedFoldersAreCountedAndReported() {
         val nested = "data/oi_lz/a.js".toByteArray()
         val files = mapOf("data/oi_lz/a.js" to Pair(sha256Hex(nested), nested.size.toLong()))
+        // 2026-12-14: المسح بيمشي على **مستوى واحد** جوّه `DataStore.dir` (Guard.kt:203-204)، و`dir` نفسه
+        // `File(filesDir, "data")` (Guard.kt:190). فبصمة اسمها `data/oi_lz/a.js` بتتحط على `File(dir, name)` =
+        // `filesDir/data/data/oi_lz/a.js` (Guard.kt:230) — يعني المجلد اللي المسح بيشوفه اسمه `data`.
+        // التست كان بيبعت الماب بس ومفيش أي مجلد على القرص، فالمسح مش لاقي حاجة يتخطّاها و`skippedDirs`
+        // بيفضل فاضي. السطر ده بيحط المجلد في نفس المكان اللي الإنتاج بيحطه فيه.
+        File(File(ctx.filesDir, "data"), "data/oi_lz").mkdirs()
         DataStore.init(ctx, files)
         val r = DataStore.init(ctx, files)
         assertEquals("the pinned folder is reported as skipped", listOf("data"), r.skippedDirs)
@@ -215,7 +225,7 @@ class RepairLayerAuditTest {
         DataStore.init(ctx)
         val f = File(DataStore.dir, "basmala.txt")
         assertTrue("the tree ships basmala.txt", f.isFile)
-        val good = ctx.assets.open("basmala.txt").use { it.readBytes() }
+        val good = AssetIo.open(ctx, "basmala.txt").use { it.readBytes() }
         assertEquals("the shipped file matches its pin", Integrity.FILES.getValue("basmala.txt").second, good.size.toLong())
         val mtime = f.lastModified()
         f.writeBytes(ByteArray(good.size) { (good[it].toInt() xor 0x20).toByte() }); f.setLastModified(mtime)

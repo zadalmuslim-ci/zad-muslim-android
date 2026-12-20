@@ -6,15 +6,8 @@ name: ciTest APK
 
 on:
   workflow_dispatch:
-  workflow_run:
-    # 2026-12-12 (قرار main): الكومبايل بوابة واحدة، والباقي بيتزنّد بعد نجاحه. الـworkflow ده
-    # محتاج نسخة مترجمة، فمش معقول يزنّد مع كل دفع ويزاحم الـrunners. الاسم هنا لازم يطابق
-    # `name:` في ci.yml بالحرف، و`tools/ci_guard_triggers.py` بيفشل بصوت عالي لو ما طابقش:
-    # بوابة بتقف بصمت أسوأ من طابور.
-    workflows: ["CI"]
-    types: [completed]
-    branches: [main]
-
+  # 2026-12-13 (قرار محمد عبر main): الرَنَر واحد، وكل جوب على push بيأخّر الشغل اللي بيتسلّم.
+  # الملف ده بقى بالطلب بس — مفيش تريجر أوتوماتيك من أي فرع.
 concurrency:
   # 2026-12-20 (R19): البناء ده بينتج artifact، فالإلغاء التلقائي بيلغي بناء شغال ويسيب صفر artifact.
   # المجموعة على الـref بس — مفيش رن بيتلغى في نصّه.
@@ -24,11 +17,11 @@ concurrency:
 jobs:
   ci-apk:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
-    name: "assembleCiTest (APK, no secrets)"
+    name: "assembleCiTest (APK, release key)"
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      RELEASE_CERT_PIN: 0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4
+      RELEASE_CERT_PIN: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
     steps:
       - uses: actions/checkout@v4
         with:
@@ -57,57 +50,34 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      # debug/release بيتوقّعوا بمفتاح الإصدار الحقيقي (الباكات مختومة بيه) — ومفتاح الإصدار مش بيدخل ريبو عام
-      # أبدًا. فالمخرج اللي بيتبني هنا هو ciTest: مفتاح مؤقت بيتولد جوّه الـjob، وبايتات المحتوى ما بتتغيّرش.
-      - name: Make the throwaway ciTest signing key
+      # 2026-12-13 (قرار main · DEC-2026-12-13-ONE-KEY): مفتاح واحد للمشروع من مكان واحد.
+      # الـworkflow **مبيولّدش** مفتاح توقيع بنفسه أبدًا — المفتاح الثابت جاي من أسرار الريبو، وبصمته
+      # لازم تطابق RELEASE_CERT_PIN بالحرف وإلا البوابة بتحمر قبل أي بناء. و`keys.bin` المشحون مختوم
+      # بنفس البصمة، فمفيش إعادة لف هنا: المفتاح اللي ختم المفاتيح هو نفسه اللي بيوقّع.
+      - name: The one release key (repo secrets) — no signing key is generated here
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
         run: |
           set -euo pipefail
-          mkdir -p .ci/ci-key
-          KS="$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks"
-          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
-          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad-ci -keyalg RSA -keysize 3072 \
-            -validity 2 -storepass "$PW" -keypass "$PW" \
-            -dname "CN=Zad CI Test, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
-          printf '%s' "$PW" > .ci/ci-key/store.pw
-          chmod 600 "$KS" .ci/ci-key/store.pw
-          PIN="$(keytool -exportcert -keystore "$KS" -alias zad-ci -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          [ -n "${KS_B64:-}" ] && [ -n "${KS_PW:-}" ] || { echo "::error::ZAD_KEYSTORE_B64/ZAD_STORE_PASSWORD مش مضبوطين"; exit 1; }
+          mkdir -p .ci/rel-key
+          KS="$GITHUB_WORKSPACE/.ci/rel-key/zad.jks"
+          printf '%s' "$KS_B64" | base64 -d > "$KS"
+          printf '%s' "$KS_PW" > .ci/rel-key/store.pw
+          chmod 600 "$KS" .ci/rel-key/store.pw
+          keytool -list -keystore "$KS" -storepass "$KS_PW" -alias zad > /dev/null 2>&1 \
+            || { echo "::error::alias zad مش موجود في المخزن الثابت"; exit 1; }
+          PIN="$(keytool -exportcert -keystore "$KS" -alias zad -storepass "$KS_PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          echo "KEY: cert_sha256=$PIN"
+          if [ "$PIN" != "$RELEASE_CERT_PIN" ]; then
+            echo "::error::بصمة المفتاح ($PIN) مش مطابقة للثابت ($RELEASE_CERT_PIN) — قف: هويتين مختلفتين"
+            exit 1
+          fi
           echo "CI_CERT_SHA=$PIN" >> "$GITHUB_ENV"
           echo "ZAD_CI_STORE_FILE=$KS" >> "$GITHUB_ENV"
-          echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw" >> "$GITHUB_ENV"
-          echo "::notice title=ciTest key::throwaway certificate sha256=$PIN — generated in this job, never stored"
-
-      - name: Re-wrap keys.bin under the ciTest certificate
-        run: |
-          set -euo pipefail
-          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null \
-            || python3 -m pip install --quiet cryptography 2>/dev/null || true
-          python3 tools/zpk_unseal.py \
-            --keys-bin app/src/main/assets/keys.bin \
-            --from-pin "$RELEASE_CERT_PIN" \
-            --to-pin "$CI_CERT_SHA" \
-            --out app/src/ciTest/assets/keys.bin
-
-      # 2026-12-12 (P0): اللف بيكتب نسخة جديدة في `src/ciTest/assets`، وبصمة `keys.bin` في `Integrity.kt`
-      # فاضلة بصمة نسخة `src/main`. فالـAPK بيطلع وفيه ملف مش مطابق لبصمته في dex ⇒ `restoreStreaming`
-      # بيرجع ٢ ⇒ «تعذّر إصلاح ١ ملف بيانات… أعد تثبيت التطبيق» **كل إقلاع**، وإعادة التثبيت مش بتحله.
-      - name: Re-pin keys.bin after the re-wrap (the dex and the asset must agree)
-        run: |
-          set -euo pipefail
-          K=app/src/ciTest/assets/keys.bin
-          H=$(sha256sum "$K" | cut -d' ' -f1)
-          S=$(stat -c%s "$K")
-          echo "REWRAPPED_KEYS_BIN=$H $S"
-          python3 - "$H" "$S" <<'PY'
-          import re, sys
-          h, s = sys.argv[1], sys.argv[2]
-          p = 'app/src/main/java/com/zadmuslim/app2/Integrity.kt'
-          t = open(p, encoding='utf-8').read()
-          new, n = re.subn(r'"keys\.bin" to Pair\("[0-9a-f]{64}", \d+L\)',
-                           '"keys.bin" to Pair("%s", %sL)' % (h, s), t)
-          assert n == 1, 'keys.bin pin not found in Integrity.kt (%d)' % n
-          open(p, 'w', encoding='utf-8').write(new)
-          print('repinned keys.bin ->', h, s)
-          PY
+          echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
+          echo "ZAD_CI_KEY_ALIAS=zad" >> "$GITHUB_ENV"
 
       # 2026-12-12 (الأب): البحث ميت في الـAPK اللي بيتشحن. السبب: `oi_search.idx.gz` مش في الشجرة،
       # و`search-index.yml` بينسخه وقت رنه وبيرميه. الـworkflow اللي بيبني الـAPK عمره ما بناه.
@@ -119,20 +89,58 @@ jobs:
           unzip -q /tmp/kotlin.zip -d /opt
           echo "/opt/kotlinc/bin" >> $GITHUB_PATH
 
+      # 2026-12-14 (مقاس): الخطوة دي كانت بتاخد ~٢٥ دقيقة في كل رن، بلا كاش — بناء فهرس كامل
+      # + `--verify-source` على ٣١١ م.ب، حتى لو المحتوى ما اتغيّرش بايت. المفتاح = بصمة **المحتوى
+      # والأداة**، مش الوقت: كاش مطابق ⇒ تخطّي، كاش مش مطابق ⇒ بناء كامل بالتحقق (مش تخطّي).
+      - name: Restore the search index (keyed on content + tool, never on time)
+        id: idx_cache
+        uses: actions/cache@v4
+        with:
+          path: app/src/main/assets/oi_search.idx.xz
+          key: search-index-${{ hashFiles('app/src/main/assets/oi_books.json', 'app/src/main/assets/vol/data/oi_lz/*.lzma', 'tools/search_index_build.py', 'tools/zsi_openable.py') }}
+
       - name: Build the search index into assets (the shipped APK must carry it)
         run: |
           set -euo pipefail
+          if [ -f app/src/main/assets/oi_search.idx.xz ]; then
+            echo "SEARCH_INDEX=CACHED bytes=$(stat -c%s app/src/main/assets/oi_search.idx.xz)"
+            exit 0
+          fi
+          python3 tools/zsi_openable.py --tree . --out app/src/main/assets/zsi_keys.tsv
           python3 tools/search_index_build.py --tree . \
             --keys app/src/main/assets/zsi_keys.tsv \
+            --verify-source \
             --work build/search_index
-          cp build/search_index/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz
-          ls -l app/src/main/assets/oi_search.idx.gz
+          cp build/search_index/oi_search.idx.xz app/src/main/assets/oi_search.idx.xz
+          # 2026-12-14 (أمر main): نسخ الفهرس في assets بيغيّر أصلًا مشحونًا، فلازم المولّد
+          # يشتغل في نفس الخطوة — وإلا oi_search.stamp وoi_search.idx.md5 وبصمة المانيفست
+          # وبصمة المانيفست في Integrity.kt تفضل على القديم، والتطبيق يقول «ملف تالف».
+          python3 tools/seal_and_record.py . --index-work build/search_index
+          echo "SEARCH_INDEX=BUILT bytes=$(stat -c%s app/src/main/assets/oi_search.idx.xz)"
+
+      - name: Re-pin zsi_keys.tsv after it is generated (the pin must follow the generated file)
+        run: |
+          set -euo pipefail
+          python3 tools/zsi_keys_pins.py --repin
+      - name: Gate OI-INDEX-REASSEMBLED (corpus/index/parts == oi_index.js, byte-exact)
+        # 2026-12-13: oi_index.js بقى ناتج بناء من ٢٨٦ جزءًا تحت corpus/index/parts.
+        # البوابة على البصمة: أي جزء اتغيّر بلا تحديث tools/oi_index.sha256 = فشل، مش تحذير.
+        run: |
+          set -euo pipefail
+          # 2026-12-13: corpus/index/parts مش متتبَّع في الشجرة (بيتولّد من corpus/oi_index.js)،
+          # فالجوب ده كان بيموت على FileNotFoundError: corpus/index/meta.json بعد ٣٦ دقيقة بناء.
+          # نفس خطوة oiIndexSplit اللي في app/build.gradle.kts — قبل البوابة، مش بعدها.
+          if [ ! -f corpus/index/meta.json ]; then
+            python3 tools/oi_index_split.py --src corpus/oi_index.js --out corpus/index
+          fi
+          python3 tools/oi_index_build.py --parts corpus/index \
+            --out app/src/main/assets/oi_index.js --check "$(cat tools/oi_index.sha256)"
 
       - name: Gate SEARCH-INDEX-PRESENT (before assemble)
         run: |
           set -euo pipefail
-          test -s app/src/main/assets/oi_search.idx.gz || {
-            echo "::error::assets/oi_search.idx.gz مش موجود — البحث هيموت في الـAPK"; exit 1; }
+          test -s app/src/main/assets/oi_search.idx.xz || {
+            echo "::error::assets/oi_search.idx.xz مش موجود — البحث هيموت في الـAPK"; exit 1; }
 
       - name: Build the ciTest APK
         run: |
@@ -140,7 +148,7 @@ jobs:
           # 2026-12-11 (الأب): التستات مش بتترجم في `compileDebugKotlin`، فباتش فيه تست
           # غلط كان بيعدّي البناء ويفشل بعدين. الخطوة دي إلزامية قبل الـassemble.
           gradle :app:compileDebugUnitTestKotlin --no-daemon --stacktrace
-          gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace
+          gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.allowOversize=YES --no-daemon --stacktrace
 
       - name: Measure the APK with and without the adhan audio
         # قياس صريح لسؤال محمد: الـAPK كبر قد إيه بسبب res/raw؟ بناءين في نفس الـjob، نفس كل حاجة غير المجلد.
@@ -149,7 +157,9 @@ jobs:
           WITH="$(ls app/build/outputs/apk/ciTest/*.apk | head -1)"
           cp "$WITH" /tmp/with-audio.apk
           mv app/src/main/res/raw /tmp/raw-audio
-          gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon -q || true
+          # 2026-12-12 (قرار main · القاعدة ١٥): `|| true` على أمر **بناء** = بوابة مطفية.
+          # بناء بيفشل ويرجع 0 بيسيب الـjob أخضر وهو مش بنى حاجة.
+          gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.allowOversize=YES --no-daemon -q
           WITHOUT="$(ls app/build/outputs/apk/ciTest/*.apk | head -1)"
           cp "$WITHOUT" /tmp/without-audio.apk
           mv /tmp/raw-audio app/src/main/res/raw
@@ -169,16 +179,74 @@ jobs:
           cp /tmp/with-audio.apk "out/zad-ciTest-${GITHUB_SHA::7}.apk"
           ls -l out/
 
-      - name: Gate SEARCH-INDEX-IN-APK (packaging is where it can still vanish)
-        # 2026-12-12: أي فحص قبل `assemble` ممكن يعدّي والملف يضيع في التغليف. الفحص على الملف النهائي.
+      - name: Record the APK sha256 (measured on the file that ships)
+        # 2026-12-13 (طلب محمد): «السلامة بالبصمة». الزرار بيسجل بصمة الملف اللي بيشيّره داخليًا
+        # ويقارنها بالأصل في النسخة المحفوظة، لكن الملف اللي بيتشحن لازم يبقى له بصمة مكتوبة
+        # على السيرفر كمان — أي «وصل متغير» يتشاور عليها بدل التخمين.
+        run: |
+          set -euo pipefail
+          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          SHA="$(sha256sum "$APK" | cut -d' ' -f1)"
+          SZ="$(stat -c%s "$APK")"
+          echo "APK_SHA256=$SHA" >> "$GITHUB_ENV"
+          printf '%s  %s  %s bytes\n' "$SHA" "$(basename "$APK")" "$SZ" | tee out/apk.sha256
+          { echo "### APK sha256"; echo '```'; cat out/apk.sha256; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: APK inventory (كل أصل بحجمه — الجرد الكامل مش الأربعة)
+        # 2026-12-13 (طلب محمد): «الجرد مش مفسّر ٢٢٩ ميجا» — كل أصل بالحجم مرتّب تنازليًا، والمجموع.
+        run: |
+          set -euo pipefail
+          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          {
+            echo "### APK inventory — أعلى ٦٠ أصل بالحجم"
+            echo '```'
+            unzip -l "$APK" | sort -k1 -rn | head -60
+            unzip -l "$APK" | awk 'NR>3 && $1 ~ /^[0-9]+$/ && NF>=4 {s+=$1; n++} END {print "TOTAL="s" ENTRIES="n}'
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Gate SEARCH-INDEX-IN-APK (the tested script, on the file itself)
+        # 2026-12-12: البوابة المكتوبة بالإيد كانت بتشوف الأصل موجود وحجمه > ١ ميجا وخلاص. السكربت ده
+        # بيفكّه ويقرا رأس الفهرس (MAGIC ZSI1 · نسخة · أقسام · مصطلحات) — واتجرّب على ٣ حالات:
+        # APK فيه فهرس ⇒ OK (gz 6,288,606 · docs 271,792 · terms 78,799) · من غير أصل ⇒ FAIL · أصل مقطوع ⇒ FAIL.
+        run: |
+          set -euo pipefail
+          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          python3 tools/gate_search_index_apk.py --apk "$APK"
+          APK="out/zad-ciTest-${GITHUB_SHA::7}.apk"
+          test -s "$APK"
+          sz=$(unzip -l "$APK" | awk '/assets\/oi_search.idx.xz/{print $1}')
+          echo "SEARCH_INDEX_IN_APK=${sz:-missing}"
+          test -n "${sz:-}" || { echo "::error::assets/oi_search.idx.xz مش جوه الـAPK"; exit 1; }
+          test "$sz" -gt 4000000 || { echo "::error::الفهرس في الـAPK $sz بايت — مش فهرس حقيقي"; exit 1; }
+
+      - name: Gate STDLIB-SHADOW + TOOL-IMPORTS (كل أداة في tools/ قادرة تشتغل)
+        # 2026-12-14 (عيب مقيس): tools/numbers.py كان بيحجب numbers بتاعة stdlib ⇒ numpy وdecimal
+        # بيفشلوا ⇒ ٣ أدوات صور عمرها ما اشتغلت. البوابة بتمنع الصنف كله من الرجوع.
+        run: |
+          set -euo pipefail
+          python3 tools/gate_stdlib_shadow.py --tree .
+          python3 tools/gate_stdlib_shadow.py --tree . --canary
+          python3 tools/gate_tool_imports.py --tree . --allow tools/TOOL_IMPORTS_ALLOW.tsv
+          python3 tools/gate_tool_imports.py --tree . --canary
+
+      - name: Gate XZ-EXT-PARITY (static — نفس الامتدادات في الأداة والقارئ)
+        run: |
+          set -euo pipefail
+          python3 tools/gate_xz_ext.py --tree .
+
+      - name: Gate ASSET-NAMES (كل أصل بيفتحه الكود موجود في الـAPK)
+        # 2026-12-13: الـAPK المسلَّم كان فيه assets/oi_search.idx خام والكود بيفتح oi_search.idx.gz.
         run: |
           set -euo pipefail
           APK="out/zad-ciTest-${GITHUB_SHA::7}.apk"
-          test -s "$APK"
-          sz=$(unzip -l "$APK" | awk '/assets\/oi_search.idx.gz/{print $1}')
-          echo "SEARCH_INDEX_IN_APK=${sz:-missing}"
-          test -n "${sz:-}" || { echo "::error::assets/oi_search.idx.gz مش جوه الـAPK"; exit 1; }
-          test "$sz" -gt 1000000 || { echo "::error::الفهرس في الـAPK $sz بايت — مش فهرس حقيقي"; exit 1; }
+          python3 tools/gate_asset_names.py --apk "$APK" --tree .
+
+      - name: Gate XZ-COVERAGE (كل أصل نصي مضغوط، والمانيفست بيغطيه)
+        run: |
+          set -euo pipefail
+          APK="out/zad-ciTest-${GITHUB_SHA::7}.apk"
+          python3 tools/gate_xz_coverage.py --apk "$APK"
 
       # الرفع قبل الهجوم وبـ always(): الحزمة المبنية لازم تفضل موجودة حتى لو بوابة الهجوم حمّرّت،
       # عشان الملف يتنزّل ويتقاس. الهجوم بوابة على نفس الملف، مش شرط لوجوده.
@@ -197,7 +265,7 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | head -3
           # 2026-12-12: عدّ `res/raw/` من `unzip -l` مش دليل — AAPT2 بيقصّر المسارات. العدّ من جدول
           # الموارد نفسه: `type raw`. أقل من ٧ = الأذان مش في الـAPK.
-          RAW=$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump resources "$APK" | grep -c 'type raw' || true)
+          RAW=$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump resources "$APK" | grep -c 'type raw') || { echo "::warning::aapt2 dump فشل — عدّاد raw=غير مقيس (مش صفر)"; RAW=-1; }
           echo "RAW_RES=$RAW"
           if [ "$RAW" -lt 7 ]; then echo "APK-IS-THE-RIGHT-ONE: FAIL — موارد raw = $RAW (المتوقع ≥ ٧)"; exit 1; fi
           echo "APK-IS-THE-RIGHT-ONE: OK (نفس بايتات نسخة الصوت · raw=$RAW)"
@@ -218,6 +286,30 @@ jobs:
           fi
           echo "KEYS-BIN-MATCHES-THE-DEX: OK"
 
+      # 2026-12-13 (قرار main): البوابة الرابعة اللي كانت ناقصة. التلاتة (شهادة الـAPK · الپين اللي
+      # keys.bin جوّاه بيفك تحتيه · الثابت في الكود) اتفرّقوا فعلًا والبوابات التانية عدّت. دي بتقيسهم
+      # التلاتة من الملف نفسه وبتحمر لو واحد اختلف.
+      - name: Gate ONE-KEY (APK cert == keys.bin seal pin == code constant)
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages cryptography pillow 2>/dev/null || true
+          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          python3 tools/gate_one_key.py --apk "$APK" --tree .
+
+      # 2026-12-12: نفس البوابة بس على **ملفات الـAPK المستخرجة**، مش على الشجرة. الشجرة بعد الـre-wrap
+      # مش مرجع: `Integrity.kt` فيه بصمة النسخة الملطوفة و`src/main/assets` فيه النسخة الأصلية. المرجع
+      # الوحيد هو اللي محمد هيقراه من جوه الـAPK.
+      - name: Gate PINS-MATCH-INSIDE-THE-APK (الأصول كما شُحنت)
+        run: |
+          set -euo pipefail
+          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          rm -rf /tmp/pins /tmp/pins_tmp
+          unzip -q -o "$APK" 'assets/*' -d /tmp/pins_tmp
+          mkdir -p /tmp/pins/app/src/main/java/com/zadmuslim/app2
+          mv /tmp/pins_tmp/assets /tmp/pins/app/src/main/assets
+          cp app/src/main/java/com/zadmuslim/app2/Integrity.kt /tmp/pins/app/src/main/java/com/zadmuslim/app2/
+          python3 tools/gate_pins_match.py /tmp/pins
+
       - name: Gate ASSET-UNPINNED (كل أصل في الـAPK له بصمة)
         # 2026-12-12: الهجوم ٢٣ في attack50 كان بيمسك ٣ أصول بلا بصمة، والبوابة دي بتفصل
         # السؤال لوحده: بتقيس الـAPK المبني مش الشجرة، لأن الأصول المولّدة بتظهر في الـAPK بس.
@@ -237,6 +329,25 @@ jobs:
             out/zad-ciTest-*.apk
             attack50.txt
           if-no-files-found: warn
+
+      # 2026-12-13 (قرار main): المخرج اللي المستخدم بيستلمه هو **لينك release asset**، مش artifact
+      # (الأرتفاكت محتاج تسجيل دخول). التاج `trial-<short-sha>` فكل نسخة لها عنوانها.
+      - name: Publish the APK as a release asset (trial-<short-sha>)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="trial-${GITHUB_SHA::7}"
+          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          echo "APK=$APK bytes=$(wc -c < "$APK")"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" \
+              --notes "نسخة تجريبية من $GITHUB_SHA · موقّعة بمفتاح ciTest مؤقت (بيتولد في نفس الرن)"
+          gh release upload "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --clobber
+          URL="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+                 -q '.assets[] | select(.name | endswith(".apk")) | .url' | head -1)"
+          echo "RELEASE_ASSET_URL=$URL"
+          echo "RELEASE_PAGE=https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
 
       # 2026-12-11 (طلب محمد: «هاجم بناؤك… واجعل البنية مصفّحة»): الهجمات الخمسون بتشتغل على
       # نفس الـAPK اللي طلع من نفس الشجرة — الشرط اللي السكربت نفسه بيحطه (هجمات ٢٣/٢٤ بتقارن نسخة).

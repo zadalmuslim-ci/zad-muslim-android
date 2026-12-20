@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
   <cache-path name="ayah_cards" path="ayah_cards/" />
+  <!-- 2026-12-12 (زرار «مشاركة البرنامج»): الـAPK المثبَّت في /data/app/… مش تحت مسار FileProvider،
+       فالتطبيق بينسخه في cacheDir/apk_share/ وبيشاركه من هنا. ApkShare.DIR لازم يطابق الاسم ده. -->
+  <cache-path name="apk_share" path="apk_share/" />
 </paths>

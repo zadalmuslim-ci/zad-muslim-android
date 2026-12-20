@@ -119,8 +119,21 @@ object Gharib {
 
     /** سطر الشاشة تحت الكلمة: معنى من المصدر، أو الرفض الصريح. */
     fun lineFor(word: String): String {
-        val e = meaning(word) ?: return NOT_FOUND
+        val e = meaning(word) ?: return if (entries().isEmpty()) NOT_LOADED else NOT_FOUND
         return e.body
+    }
+
+    /**
+     * نص الحالة لكلمة: معناها، أو **سبب** عدم وجودها.
+     *
+     * **التفريق اللي كان ناقص:** «ملف الغريب مش مقروء» ≠ «الكلمة مش في المعجم». الأول عطل في تحميل
+     * الباك، والتاني معلومة. لما الاتنين يطلعوا `NOT_FOUND`، المستخدم بيفتكر المعجم ناقص وهو مش محمّل،
+     * وده نفي كاذب في تطبيق ديني.
+     */
+    fun statusFor(word: String): String {
+        val e = meaning(word)
+        if (e != null) return e.body
+        return if (entries().isEmpty()) NOT_LOADED else NOT_FOUND
     }
 
     /** بحث في المعجم: مطابقة بادئة على الكلمة أو على المعنى، بحد أقصى [limit]. */
@@ -379,7 +392,19 @@ fun WordMeaningDialog(
     /** إجراء إضافي تحت المعنى (حفظ علامة عند الآية مثلًا). الشاشة اللي بتفتحه هي اللي بتحدده. */
     extraLabel: String? = null,
     onExtra: (() -> Unit)? = null,
+    /** موضع الكلمة: (سورة، آية) تفتح بطاقة النوع والجذر من MAQAM. صفر = مفيش بطاقة (زي شاشة الكتاب). */
+    surah: Int = 0,
+    ayah: Int = 0,
 ) {
+    // 2026-12-13 (توصيل — الموجة ١): «قاموسي الشخصي» كان بيتخزن ومحدش بيقراه.
+    // مدخل المستخدم بيظهر قبل المعجم، والتطبيع بنفس دالة المعجم (تشكيل/تطويل/ألف/ياء/تاء).
+    val mine = remember(word) {
+        val q = Gharib.norm(word)
+        if (q.isBlank()) null else UserData.rows("myGloss").firstOrNull {
+            val t = Gharib.norm(it.title)
+            t == q || (t.isNotEmpty() && q.isNotEmpty() && (t.contains(q) || q.contains(t)))
+        }
+    }
     val e = remember(word) { Gharib.meaning(word) }
     val st = remember(word) { Gharib.stats() }
     AlertDialog(
@@ -388,8 +413,23 @@ fun WordMeaningDialog(
         title = { Text(word, modifier = Modifier.testTag("word_dialog_head"), fontWeight = FontWeight.Bold) },
         text = {
             Column(Modifier.testTag("word_dialog_body")) {
+                // 2026-12-13 (`DEC-2033`): بطاقة النوع والجذر من MAQAM — **معلومة منفصلة** فوق المعنى،
+                // ومش ملزوقة في نص الآية. الوسم من الملف كما هو؛ «—» معناها مش موجود، مش تخمين.
+                val mq = remember(word, surah, ayah) {
+                    if (surah > 0 && ayah > 0) MaqamWords.tag(surah, ayah, word) else null
+                }
+                if (mq != null) {
+                    Text(mq.line(), modifier = Modifier.testTag("word_card_maqam"))
+                    Spacer(Modifier.height(dpx(ZadIdentity.space(3))))
+                }
+                val m = mine
+                if (m != null) {
+                    Text("من قاموسك: " + m.text.ifBlank { m.title }, modifier = Modifier.testTag("word_dialog_mine"))
+                    Spacer(Modifier.height(dpx(ZadIdentity.space(3))))
+                }
                 if (e == null) {
-                    Text(Gharib.NOT_FOUND, modifier = Modifier.testTag("word_dialog_none"))
+                    // سبب عدم الوجود، مش نص واحد للاتنين: «مش محمّل» عطل، و«مش في المعجم» معلومة.
+                    Text(Gharib.statusFor(word), modifier = Modifier.testTag("word_dialog_none"))
                     if (!st.ok) {
                         Spacer(Modifier.height(dpx(ZadIdentity.space(3))))
                         Text("القارئ: " + st.note + " · شاف " + st.seen + " · قبل " + st.accepted + " · رفض " + st.dropped,

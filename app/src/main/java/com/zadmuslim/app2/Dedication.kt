@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
@@ -15,16 +16,15 @@ import com.zadmuslim.app2.ui.Pad
 
 /** Item 35: the dedication line that must be on every screen, and the dedication page.
  *
- *  The words come from صاحب المشروع order, not from memory: the brand line and its number, and the
- *  dedication for the deceased. His own name and number are NOT shown anywhere in the app. */
+ *  The words come from صاحب المشروع order, not from memory: the brand line, and the dedication for the
+ *  deceased. No name and no phone number of anyone is shown anywhere in the app (2026-12-13). */
 object Dedication {
     const val LINE = "إهداء عسل نحل زاد"
-    const val PHONE = "01032634121"
     const val DEDICATEE = "يوسف عادل فؤاد"
     const val PHRASE = "صدقة جارية على روحه"
 
     /** The one line every screen carries. Kept as a single string so a test can compare it exactly. */
-    const val FOOTER = "$LINE — $PHONE"
+    const val FOOTER = LINE
 }
 
 /** Rendered under the content of every screen (home and every open screen). */
@@ -42,9 +42,26 @@ fun DedicationFooter() {
 fun DedicationScreen() {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(Pad.s16)) {
         Text(Dedication.LINE, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("ded_line"))
-        Text(Dedication.PHONE, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("ded_phone"))
         Text(Dedication.DEDICATEE, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = Pad.s16).testTag("ded_name"))
         Text(Dedication.PHRASE, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("ded_phrase"))
+        // 2026-12-13 (توصيل — الموجة ١): بطاقة الصدقة الجارية · الدعاء بالاسم · سجل الأموات.
+        // التلاتة كانوا بيتخزنوا ومحدش بيقراهم. صفحة الإهداء مكانهم الطبيعي: صدقة على روحه ودعاء بأسماء من رحلوا.
+        val sadaqaCards = remember { UserDataDigest.count("b20Sadaqa") }
+        val names = remember { UserDataDigest.count("duanames") }
+        val dead = remember { UserDataDigest.count("b3Dead") }
+        val sadaqaCard = remember { UserDataDigest.last("b20Sadaqa") }
+        val duaa = remember { UserDataDigest.last("duanames") }
+        Text(
+            "بطاقات صدقة: " + ar(sadaqaCards) + " · أسماء في الدعاء: " + ar(names) + " · سجل الأموات: " + ar(dead),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(top = Pad.s16).testTag("ded_records"),
+        )
+        if (sadaqaCard != null) {
+            Text("بطاقة صدقة جارية: " + sadaqaCard.title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("ded_sadaqa_card"))
+        }
+        if (duaa != null) {
+            Text("دعاء لـ: " + duaa.title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("ded_dua_name"))
+        }
     }
 }
 

@@ -15,7 +15,27 @@ class AtomicIoTest {
         val f = File("atomic_rel_" + System.nanoTime())
         try { AtomicIo.writeText(f, "ok"); assertEquals("ok", f.readText()); assertTrue(f.isFile) } finally { f.delete() }
     }
-    @Test fun replacesDirectoryInPlace() { val f = File(dir, "c"); File(f, "x").mkdirs(); AtomicIo.writeText(f, "ok"); assertTrue(f.isFile) }
+    /**
+     * 2026-12-13 (أول قياس لـ:app:testDebugUnitTest، رن 150895990680 على bb70ba99):
+     * التست ده كان اسمه `replacesDirectoryInPlace` وبيطلب إن `writeText` على مجلد **يستبدله بملف**.
+     * ده عكس القرار المسجّل في `AtomicIo.kt:31` (2026-12-11، هجوم أحمر بند ١): الاسم لو جاي من
+     * محتوى (نسخة احتياطية مثلًا) بيبقى `../data`، والكتابة كانت بتمسح مجلد البيانات كله وتخلّيه
+     * ملف عادي — فالتطبيق مبقاش يقدر يستخرج أو يصلح أي محتوى. القرار: **الكتابة على مجلد = رفض**.
+     * فالتست هو اللي كان بايظ مش الكود. بقى يثبت الرفض، وإن المجلد ومحتواه مااتمسحوش.
+     */
+    @Test fun refusesADirectoryTargetAndLeavesItIntact() {
+        val f = File(dir, "c")
+        File(f, "x").mkdirs()
+        val refused = try {
+            AtomicIo.writeText(f, "ok")
+            false
+        } catch (e: IllegalArgumentException) {
+            true
+        }
+        assertTrue("AtomicIo.writeText قبل هدف مجلد — المفروض يرفض (AtomicIo.kt:31)", refused)
+        assertTrue("المجلد نفسه اتمسح — ده اللي القرار بيمنعه", f.isDirectory)
+        assertTrue("المحتوى اللي جوّه المجلد اتمسح", File(f, "x").isDirectory)
+    }
     /** الكود من غير تعليقات: التست بيفحص اللي بيتنفّذ، والتعليقات بتذكر أسماء ممنوعة للشرح بس. */
     private fun code(f: java.io.File): String =
         f.readText()

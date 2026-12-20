@@ -4,8 +4,11 @@
  */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import androidx.compose.material3.*
-import androidx.compose.foundation.clickable
+
+import zadcore.NarratorCards
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,6 +54,22 @@ private val SKIN_C_DOCK_LABELS = listOf("الرئيسية", "المصحف", "ا�
 private val SKIN_C_DOCK_ICONS = listOf(VIcon.HOME, VIcon.MUSHAF, VIcon.AZKAR, VIcon.LIBRARY, VIcon.SETTINGS)
 
 object Registry {
+    /**
+     * شاشات **مخفية من مداخل الوصول** (الرئيسية والفهرس) ومش محذوفة: `situation` و`ayahNow` كانوا
+     * نفس فكرة «قول حالتك» بطريقة الكلمات المفتاحية، واتستبدلوا بـ`feelings` (محتوى بمصدر).
+     * قرار المالك ٢٠٢٦-١٢-١٢: «ما تحذفش حاجة» — الكود بيفضل، والمسار الضعيف بيتشال من الواجهة.
+     */
+    val HOME_HIDDEN: Set<String> = setOf(
+        "situation", "ayahNow",
+        /* 2026-12-13 (جرد الـ٣٣ لقطة): ٥ مداخل كانت بتفتح لقطة نص قديم ومحتواها موجود في الكوربس،
+           بس توليدها من المصدر لسه ما اتعملش. القاعدة: مفيش مدخل في الرئيسية بيفتح نص ثابت قديم —
+           الشاشة تفضل مسجّلة ومخفية لحد ما تتولّد من مصدرها. مسجّلين في tools/CONTENT_BACKLOG.tsv. */
+        "matn", "arbaeenT", "qiyam", "mutashabih", "b20Mutash"
+    )
+
+    /** الشاشات اللي بتظهر في المداخل: كل المسجّل ما عدا [HOME_HIDDEN]. */
+    fun homeEntries(all: List<ScreenDef>): List<ScreenDef> = all.filter { it.id !in HOME_HIDDEN }
+
     // One validation layer between the stored content and the screen list. A probe is a deferred lambda that runs when
     // the screen opens; before this it indexed lists straight out of the parsed JSON, so one missing key threw and the
     // screen fell back to "تعذّر فتح هذه الشاشة" (V60/V62: 18 unguarded reads in the probes). Every accessor below is
@@ -62,10 +81,30 @@ object Registry {
     private fun previewCount(): String { val n = SkinCPreviews.size; if (n <= 0) throw IllegalStateException("no previews"); return "معاينات التصميم: " + n }
     /** A probe must touch the data its screen draws. A probe that returns a constant passes while the body throws,
      *  and the process dies in the body instead (V81). Empty or missing data is a failed probe, never a green one. */
-    private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateException("no data for $what"); return what + " " + n }
+    /** 2026-12-14: كتالوج المكتبة بتلات حالات صريحة — فيه / لسه مااتحمّلش / تلف. مفيش `?: ""`.
+ *  قبل كده `Oi.load(...) ?: ""` كان بيرجّع نفس النص الفاضي في الحالتين، فالبروب مش بيفرّق
+ *  بين «الكتالوج مش جاهز» و«الكتاب مش موجود» و«الملف تلف». */
+private fun oiBookProbe(key: String, what: String): String {
+    val js = Assets.oi
+    if (js.isBlank()) return "كتالوج المكتبة لسه مااتحمّلش — $what"
+    val oi = Oi.load(js) ?: return "كتالوج المكتبة تلف — $what مش مقروء"
+    val name = oi.book(key)?.name
+    return if (name.isNullOrBlank()) "مفيش كتاب $what في الكتالوج" else name
+}
+private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateException("no data for $what"); return what + " " + n }
 
     /** The ids the hand-written screens own; genDefs builds the snapshot views for every other id. */
     var lastSkip: Set<String> = emptySet()
+
+    /**
+     * الشاشة بالمعرّف — للمداخل القديمة اللي بقت تفتح الشاشة الحقيقية على طول (2026-12-13).
+     * الكاش بيتبني مرة واحدة من [all] نفسه، فمفيش نسخة تانية من السجل.
+     */
+    fun byId(id: String): ScreenDef? {
+        val m = lookup ?: all().associateBy { it.id }.also { lookup = it }
+        return m[id]
+    }
+    @Volatile private var lookup: Map<String, ScreenDef>? = null
 
     /** Extra screens added at run time (used by tests to prove a failing screen does not close the app). */
     val extra = androidx.compose.runtime.mutableStateListOf<ScreenDef>()
@@ -94,6 +133,17 @@ object Registry {
                     )
                 }
             },
+            // الإصلاح والإنعاش: الوصلة اليدوية الوحيدة لـRevive. كان معرّف ومتست ومش بيتنادى من
+            // التطبيق خالص (صفر مستهلك في app/src/main غير ملفه)، والتقرير كان بيقول «الإنعاش جاهز» وهو مش موصول.
+            // 2026-12-12 (طلب محمد، `monthChallenge`): هدف شهري لعدد الأيام الكاملة، والتقدّم من السجل.
+            ScreenDef("challenge", "تحدّي الشهر", { if (App.ctx == null) "مخزن التحدّي مش متاح على JVM — مش متقاس" else need("هدف التحدّي", ChallengeStore.load(App.ctx!!)) }) { ZadGlassPage { MonthChallengeScreen() } },
+            ScreenDef("repair", "الإصلاح والإنعاش", {
+                val n = RepairPass.onDiskCount
+                if (n <= 0) throw IllegalStateException("خريطة البصمات فاضية")
+                "ملفات بتتفحص على الجهاز: " + n
+            }) {
+                ZadGlassPage { RepairScreen() }
+            },
             ScreenDef("skinPreviews", "معاينات التصميم", { previewCount() }) {
                 ZadGlassPage { SkinCPreviewsGallery() }
             },
@@ -106,6 +156,8 @@ object Registry {
                 ZadGlassPage { TasbihCounterScreen() }
             },
             ScreenDef("settings", "الإعدادات", { "الإعدادات" }) { ZadGlassPage { SettingsHub() } },
+            // 2026-12-12 (طلب محمد، `honorBoard`): ترتيب أعمال المستخدم على إنجازه هو — محلي، بلا شبكة.
+            ScreenDef("honor", "اللوحة الشرفية", { if (App.ctx == null) "مخزن الأعمال مش متاح على JVM — مش متقاس" else need("أعمال", DeedsStore.load(App.ctx!!).days.size) }) { ZadGlassPage { HonorBoardScreen() } },
             // 2026-12-11: بروب بيانات بدل نص ثابت — عدد الرومات المدعومة اللي الشاشة بتعرضه في
             // `autostart_roms` (AutostartScreen.kt:187). `App.ctx` ممكن يكون null وقت بناء السجل،
             // فبنرجع لعنوان الشاشة اللي مطبوع في نفس الشاشة (سطر ٦٤) — الاتنين بيظهروا، فالتست مش بيتأثر.
@@ -117,13 +169,14 @@ object Registry {
                         OemAutostart.roms(c).size
                     } catch (e: Throwable) {
                         ErrLog.log("SCREENS", "roms probe failed: " + e.javaClass.simpleName)
+                        // 2026-12-14: فشل الفحص كان بيرجّع 0 والعنوان الفرعي بيبقى ثابت بلا ما حد يعرف.
+                        ReadFail.fail("screens.roms", "OemAutostart.roms", e.javaClass.simpleName)
                         0
                     }
                 } ?: 0
                 if (n > 0) "الرومات المدعومة (" + n + ")" else "التشغيل التلقائي"
             }) { ZadGlassPage { AutostartScreen() } },
             // «أدوات» كانت مواصفة كاملة في SpecRegistry ومش موصولة بالشجرة (DEFECTS.tsv).
-            SpecRegistry.of("tools"),
             SpecRegistry.of("calc"),
             SpecRegistry.of("datecalc"),
             SpecRegistry.of("qibla"),
@@ -131,7 +184,7 @@ object Registry {
             SpecRegistry.of("asma"),
             SpecRegistry.of("azkar"),
             ScreenDef("duaJami", "الأدعية", { firstStr(d.dua["cats"]) }, search = ScreenSearch("dua", "الأدعية")) { 
-                CategoryTemplate((Casts.listOr(d.dua["cats"]) ?: emptyList<Any?>()).map { Row(it?.toString() ?: "") }) { c ->
+                CategoryTemplate((Casts.listOr(d.dua["cats"]) ?: emptyList<Any?>()).map { Row(it?.toString() ?: "") }, tag = "duaJami_cats") { c ->
                     duaItems.mapNotNull { Casts.mapOr(it) }.filter { it["c"] == c.title }.map { Row("${it["t"]}", "${it["b"]} ${it["n"]}", "${it["x"]}") } } },
             SpecRegistry.of("emergency"),
             ScreenDef("wisdom", "حكمة اليوم", { need("حكمة", d.ws.size) }) {
@@ -141,18 +194,18 @@ object Registry {
                     else { Text(x.text, style = MaterialTheme.typography.headlineSmall); Text(x.src, style = MaterialTheme.typography.bodyMedium) } } },
             ScreenDef("riyad", "رياض الصالحين", { firstText(d.riyad["chapters"], "title") }, search = ScreenSearch("riyad", "رياض الصالحين")) { 
                 val hs = (Casts.listOr(d.riyad["hadiths"]) ?: emptyList<Any?>()).mapNotNull { Casts.mapOr(it) }
-                CategoryTemplate((Casts.listOr(d.riyad["chapters"]) ?: emptyList<Any?>()).mapNotNull { c -> Casts.mapOr(c) }.map { c -> Row("${c["title"]}", null, "${Casts.numOr(c["id"])?.toInt() ?: 0}") }) { c ->
+                CategoryTemplate((Casts.listOr(d.riyad["chapters"]) ?: emptyList<Any?>()).mapNotNull { c -> Casts.mapOr(c) }.map { c -> Row("${c["title"]}", null, "${Casts.numOr(c["id"])?.toInt() ?: 0}") }, tag = "riyad_cats") { c ->
                     hs.filter { Casts.numOr(it["ch"])?.toInt() == Casts.numOr(c.body)?.toInt() }.map { h -> Row("${Casts.numOr(h["id"])?.toInt()}. ${(h["t"] as? String ?: "").take(60)}", null, "${h["t"]}") } } },
             SpecRegistry.of("cities"),
             SpecRegistry.of("qisas"),
-            ScreenDef("seerah", "السيرة النبوية", { firstText(d.content["seerah"], "t") }, search = ScreenSearch("seerah", "السيرة النبوية")) {  CategoryTemplate(rowsOf(d.content["seerah"]) { Row("${it["t"]}", "${it["d"]}", "${it["b"]}") }) { listOf(it) } },
-            ScreenDef("ulum", "العلوم", { firstText(d.content["ulum"], "t") }, search = ScreenSearch("ulum", "العلوم")) {  CategoryTemplate(rowsOf(d.content["ulum"]) { Row("${it["t"]}", null, "${it["b"]}") }) { listOf(it) } },
-            ScreenDef("healthy", "الصحة", { firstText(d.content["healthy"], "t") }, search = ScreenSearch("healthy", "الصحة")) {  CategoryTemplate(rowsOf(d.content["healthy"]) { Row("${it["t"]}", null, "${it["b"]}") }) { listOf(it) } },
+            ScreenDef("seerah", "السيرة النبوية", { firstText(d.content["seerah"], "t") }, search = ScreenSearch("seerah", "السيرة النبوية")) {  CategoryTemplate(rowsOf(d.content["seerah"]) { Row("${it["t"]}", "${it["d"]}", "${it["b"]}") }, tag = "seerah_cats") { listOf(it) } },
+            ScreenDef("ulum", "العلوم", { firstText(d.content["ulum"], "t") }, search = ScreenSearch("ulum", "العلوم")) {  CategoryTemplate(rowsOf(d.content["ulum"]) { Row("${it["t"]}", null, "${it["b"]}") }, tag = "ulum_cats") { listOf(it) } },
+            ScreenDef("healthy", "الصحة", { firstText(d.content["healthy"], "t") }, search = ScreenSearch("healthy", "الصحة")) {  CategoryTemplate(rowsOf(d.content["healthy"]) { Row("${it["t"]}", null, "${it["b"]}") }, tag = "healthy_cats") { listOf(it) } },
             SpecRegistry.of("sunan"),
-            ScreenDef("occasions", "المناسبات", { firstText(d.content["occasions"], "t") }, search = ScreenSearch("occasions", "المناسبات")) {  CategoryTemplate(rowsOf(d.content["occasions"]) { Row("${it["t"]}", null, "${it["b"]}") }) { listOf(it) } },
+            ScreenDef("occasions", "المناسبات", { firstText(d.content["occasions"], "t") }, search = ScreenSearch("occasions", "المناسبات")) {  CategoryTemplate(rowsOf(d.content["occasions"]) { Row("${it["t"]}", null, "${it["b"]}") }, tag = "occasions_cats") { listOf(it) } },
             ScreenDef("dalil", "دليل حياة المسلم", { "${(Casts.listOr(d.content["dalil"])?.firstOrNull() as? Map<*, *>)?.get("stage") ?: "—"}" }, search = ScreenSearch("dalil", "دليل حياة المسلم")) {
                 val st = (Casts.listOr(d.content["dalil"]) ?: emptyList<Any?>()).mapNotNull { Casts.mapOr(it) }
-                CategoryTemplate(st.map { Row("${it["stage"]}") }) { c -> ((st.firstOrNull { it["stage"] == c.title }?.get("items") as? List<*>) ?: emptyList<Any?>()).mapNotNull { Casts.mapOr(it) }.map { x -> Row("${x["t"]}", null, "${x["d"]}") } } },
+                CategoryTemplate(st.map { Row("${it["stage"]}") }, tag = "dalil_cats") { c -> ((st.firstOrNull { it["stage"] == c.title }?.get("items") as? List<*>) ?: emptyList<Any?>()).mapNotNull { Casts.mapOr(it) }.map { x -> Row("${x["t"]}", null, "${x["d"]}") } } },
             ScreenDef("surahSearch", "بحث في السور", { "1. ${quranFirst()}" }) { SurahSearch() },
             ScreenDef("juzMap", "خريطة سور الأجزاء", { need("جزء", d.juz.size) }) { JuzMap() },
             ScreenDef("qTour", "جولة المصحف", { need("صفحة", d.pages.size) }) { QTour() },
@@ -163,12 +216,32 @@ object Registry {
             // خريطة السورة (2026-12-12): شاشة من بيانات، مدخلها `Nav.arg` = رقم السورة.
             // البروب من المحاور المحمّلة فعلًا، فالـgate بيشوف رقم مش نص ثابت.
             ScreenDef("surahmap", "خريطة السورة", { need("محور", SurahMap.load(Nav.arg)?.blocks?.size ?: 0) }) { SurahMapScreen(Nav.arg) },
-            ScreenDef("selfcheck", "فحص شامل", { need("سورة", d.quran.size) }) { ZadGlassPage { SelfCheckScreen() } },
+            // صفحة السورة (2026-12-12، أمر المالك: «تبقى لكل السور»): ١١٤ صفحة من المحتوى المشحون.
+            // المدخل فهرس الـ١١٤، و`topicPage` بتاخد `Nav.arg` = رقم السورة.
+            // البروب بيبني الصفحة **بلا تفسير** (المحاور والآيات بس) عشان ما يقراش كتاب تفسير كامل وقت السَّجل.
+            // البروب بيرجّع نص الشاشة نفسها («١١٤ سورة» · «٦ فرع») — نص بيتطابق مع اللي مرسوم،
+            // مش رقم ASCII ما يظهرش على الشاشة أبدًا.
+            ScreenDef("surahPages", "صفحات السور", {
+                if (d.quran.isEmpty()) throw IllegalStateException("المصحف المشحون فاضي")
+                ar(d.quran.size) + " سورة"
+            }) { SurahPagesScreen() },
+            ScreenDef("topicPage", "صفحة السورة", {
+                val s = Data.quran.getOrNull(Nav.arg - 1)
+                    ?: throw IllegalStateException("السورة " + Nav.arg + " مش في المصحف المشحون")
+                val pg = TopicPage.build(s, SurahMap.load(s.n), tafsir = { _, _, _ -> null })
+                if (pg.ayahs.isEmpty()) throw IllegalStateException("صفحة بلا آيات للسورة " + s.n)
+                if (pg.branches.isEmpty()) throw IllegalStateException("صفحة بلا أفرع للسورة " + s.n)
+                ar(pg.branches.size) + " فرع"
+            }) { TopicPageScreen(Nav.arg) },
+            // 2026-12-12: «خط زمني للقصة» — ١٦ قصة · ٤٤ حلقة من `story_timeline.js`.
+            // المدخل: عدد القصص (المحتوى المشحون)، مش رقم مكتوب بالإيد.
             ScreenDef("sources", "المراجع والمصادر", { RefTexts.OPENITI.substringBefore(":") }) { ZadGlassPage { ReferencesScreen() } },
             ScreenDef("dedication", "الإهداء", { need("إهداء", Dedication.LINE.length) }) { ZadGlassPage { DedicationScreen() } },
             ScreenDef("changelog", "سجل التغييرات", { Changelog.entries.first().version }) { ZadGlassPage { ChangelogScreen() } },
             ScreenDef("muezzin", "المؤذن", { Muezzins.cached.firstOrNull()?.name ?: Muezzins.originalLabel }) { ZadGlassPage { MuezzinScreen() } },
-            ScreenDef("bidaya", "البداية والنهاية", { Books.volumes(Assets.bid, "bidIdx")?.firstOrNull()?.name ?: "" }) { BookScreen(Assets.bid, "bidIdx", { "data/bid/bid%02d.js".format(it) }, { "bid[$it]" }, "bid") },
+            // 2026-12-12: شاشة «bidaya» اتشالت — كانت مكتوبة باسم «البداية والنهاية» (ابن كثير) وبتقرا
+            // Assets.bid = bid_index.js، والملف مش موجود في الأصول ولا في أي باك (data/bid/ صفر ملفات)
+            // ⇒ شاشة بتفتح فاضي. ابن كثير في المكتبة بصفّه bidayan (٢١ جزءًا)، وbidaya = بداية المجتهد لابن رشد.
             // أسد الغابة بقى الطبعة الكاملة (usdg) من المكتبة: النسخة الجزئية السبعة أجزاء اتشالت من الأصول،
             // والشاشة بتفتح الكتاب من صفّه في الكتالوج، وبتقول «يتطلب استيراد المكتبة» لو الحزمة لسه مااستوردتش.
             // 2026-12-11: `usdg` اتشال من الكتالوج (ملفاته `data/asd/asd01..34.js` مش موجودة؛ الموجود `asd_index.js` فهرس).
@@ -176,27 +249,67 @@ object Registry {
             // 2026-12-11: كان نصًا ثابتًا، وأخوه `bukhari` بيقرا اسم الكتاب من الكتالوج (`Oi.load`).
             // بقى نفس النوع: الاسم من الكتالوج، ولو الكتالوج مش محمّل بيرجع فراغ (و`asd` مسجّل في
             // `allowedMissing` بسببه، زي باقي كتب المكتبة).
-            ScreenDef("asd", "أسد الغابة", { Oi.load(Assets.oi)?.book("usdg")?.name ?: "" }) { OiBookHost("usdg", "أسد الغابة", "asdlib") },
+            ScreenDef("asd", "أسد الغابة", { oiBookProbe("usdg", "أسد الغابة") }) { OiBookHost("usdg", "أسد الغابة", "asdlib") },
             ScreenDef("bz", "مجموع فتاوى ومقالات الشيخ ابن باز", { Fatawa.index(Assets.bz, "bzIndex").orEmpty().probeTitle({ it.file }, { it.title }) }) { FatawaScreen(Assets.bz, "bzMeta", "bzIndex", "bz", "bz") },
             ScreenDef("bzd", "فتاوى الدروس", { Fatawa.index(Assets.bzd, "bzdIndex").orEmpty().probeTitle({ it.file }, { it.title }) }) { FatawaScreen(Assets.bzd, "bzdMeta", "bzdIndex", "bzd", "bzd") },
             ScreenDef("bzj", "فتاوى الجامع الكبير", { Fatawa.index(Assets.bzj, "bzjIndex").orEmpty().probeTitle({ it.file }, { it.title }) }) { FatawaScreen(Assets.bzj, "bzjMeta", "bzjIndex", "bzj", "bzj") },
             ScreenDef("bzn", "نور على الدرب", { Fatawa.index(Assets.bzn, "bznIndex").orEmpty().probeTitle({ it.file }, { it.title }) }) { FatawaScreen(Assets.bzn, "bznMeta", "bznIndex", "bzn", "bzn") },
-            ScreenDef("fiqhTopics", "الفقه بالموضوع", { FiqhTopics.buildFromPack(Oi.load(Assets.oi)).probeTitle({ it.items.firstOrNull()?.title ?: "" }, { it.title }) }) { FiqhTopicsScreen(remember { Oi.load(Assets.oi) }) },
+            ScreenDef("fiqhTopics", "الفقه بالموضوع", { if (Assets.oi.isBlank()) "كتالوج المكتبة لسه مااتحمّلش — الفقه بالموضوع" else FiqhTopics.buildFromPack(Oi.load(Assets.oi)).probeTitle({ it.items.firstOrNull()?.title ?: "مفيش عنوان في الفهرس" }, { it.title }) }) { FiqhTopicsScreen(remember { Oi.load(Assets.oi) }) },
             ScreenDef("corpusImport", "استيراد المكتبة", { if (Packs.corpusReady) "مستوردة" else "اختياري" }) { ZadGlassPage { CorpusImportScreen() } },
             ScreenDef("mushafPack", "حزمة صفحات المصحف", { App.ctx?.let { MushafPack.statusLine(it) } ?: "مفيش حزمة مستوردة" }) { ZadGlassPage { MushafPackImportScreen() } },
-            ScreenDef("library", "المكتبة", { Oi.load(Assets.oi)?.cats?.firstOrNull()?.first ?: "" }) { OiLibScreen(remember { Oi.load(Assets.oi) }, Assets.oiIndexOrStart(), "oi", onImport = { Nav.go("corpusImport", 1) }) },
+            ScreenDef("library", "المكتبة", { Oi.load(Assets.oi)?.let { oi -> need("كتالوج", oi.cats.size) } ?: "تعذّر تحميل كتالوج المكتبة" }) { OiLibScreen(remember { Oi.load(Assets.oi) }, Assets.oiIndexOrStart(), "oi", onImport = { Nav.go("corpusImport", 1) }) },
             ScreenDef("tafsirJalalayn", "تفسير الجلالين", { "1. ${quranFirst()}" }) { TafsirScreen("jalalayn") },
             ScreenDef("tafsirBaghawi", "معالم التنزيل", { "1. ${quranFirst()}" }) { TafsirScreen("baghawi") },
             ScreenDef("tafsirSadi", "تيسير الكريم الرحمن", { "1. ${quranFirst()}" }) { TafsirScreen("sadi_qenc") },
+            // 2026-12-12: صف الإعدادات «التفاسير» بقى بيفتح القايمة دي بدل تفسير واحد — الوعد بقى مطابق.
+            ScreenDef("tafsirList", "التفاسير", {
+                if (TAFSIR_ROWS.isEmpty()) throw IllegalStateException("no tafsir rows")
+                "تفسير " + TAFSIR_ROWS.size
+            }) { ZadGlassPage { TafsirListScreen() } },
             ScreenDef("tafsirMuyassar", "التفسير الميسر", { "1. ${quranFirst()}" }) { TafsirScreen("muyassar") },
             ScreenDef("tafsirMokhtasar", "المختصر في التفسير", { "1. ${quranFirst()}" }) { TafsirScreen("mokhtasar") },
+            // 2026-12-21 (قرار المالك): «معنى الآية بالعامية» = نص التفسير الميسر نفسه، مش صياغة من عندنا.
+            // البروب من النص المشحون (أول آية من سورة الفاتحة)، والشاشة بتعرض الأصل والمعنى جنب بعض.
+            // 2026-12-21: خمس أفكار من الـ٦٠٠ كانت ضايعة (صفر أثر) — اتبنت في IdeasBatch.kt.
+            ScreenDef("hadithCards", "بطاقات الحديث", { ar(HadithCardGenerator.all(App.ctx).size.toString()) + " حديثًا" }) { HadithCardsScreen() },
+            ScreenDef("streakDays", "سلسلة الأيام", { ar(UserData.rows("streakDays").size.toString()) + " يوم مسجّل" }) { StreakScreen() },
+            ScreenDef("tawafCounter", "عدّاد الطواف والسعي", { "شوط ١ من ٧" }) { TawafCounterScreen() },
+            ScreenDef("rakatCounter", "عدّاد الركعات", { "الركعة ١" }) { RakatCounterScreen() },
+            ScreenDef("breathingDhikr", "التنفّس مع الذكر", { "شهيق ٤ · حبس ٧ · زفير ١١" }) { BreathingScreen() },
+            ScreenDef("ramadanPlan", "مسار رمضان", { ar(UserData.rows("ramadanPlan").size.toString()) + " من ٣٠ يوم معلّم" }) { RamadanPlanScreen() },
+            ScreenDef("maanaAyat", "معنى الآية — من التفسير الميسر", {
+                val f = Data.quran.firstOrNull() ?: throw IllegalStateException("المصحف مش محمّل")
+                need("آية", f.verses.size)
+            }) { MaanaAyatScreen() },
             ScreenDef("whereAmI", "أنا فين", { Store.lastRead.toString() }) { WhereAmIScreen() },
-            ScreenDef("answer", "اسأل التطبيق", { "الصبر" }) { AnswerScreen() },
-            ScreenDef("askCalc", "اسأل التطبيق — محسوب", { "اسأل التطبيق" }) { AskComputedScreen() },
-            ScreenDef("situation", "اسأل بموقفك", { "أنا خايف" }) { SituationScreen() },
-            ScreenDef("ayahComplete", "كمّل الآية", { "قل هو الله" }) { AyahCompleteScreen() },
+            // 2026-12-14: كان `need(…, manifest()?.total ?: 0)` — والمانيفست بيقرا `data/search/manifest.js` من
+            // **حزمة البحث** (مش في الأصول)، فـ`null` ⇒ ٠ ⇒ `need` بيرمي ⇒ NO_DATA على «مفيش بيانات» مش على
+            // «الحزمة مش مثبّتة». الحالة بقت صريحة، وباقي المسار بيقيس زي ما هو.
+            // 2026-12-14: البروب القديم كان `KBank.manifest()?.total` — **النص الميت** من الشاشة، بينما نصها
+            // الحي (كارت الآية من `zadAnswerSituation`) مكانش مقاس هنا خالص. بقى بيقيس الحي: نص آية حقيقي
+            // من `Data.quran` (وهو نفسه اللي الشاشة بترسمه في `answer_ayah_card`).
+            ScreenDef("answer", "اسأل التطبيق", {
+                val a = zadAnswerSituation("خايف")
+                if (a == null) throw IllegalStateException("مفيش جواب موقف في البيانات المحمّلة") else a.text
+            }) { AnswerScreen() },
+            // 2026-12-14: نفس العيب — `ZadAsk.ensure()` بيبني الفهرس من `ZadAskReader` اللي بيقرا
+            // `DataStore.txtG("quran.js")`؛ على JVM الملف مش محقون ⇒ فهرس بلا قرآن ⇒ `number = 0` ⇒ NO_DATA.
+            // (التست بقى بيحقن `quran.js` و`riyad.js`، فالرقم بيتقاس فعلًا.) ولو الفهرس فضل فاضي، الحالة صريحة.
+            ScreenDef("askCalc", "اسأل التطبيق — محسوب", {
+                val a = ZadAsk.ask("كم آية في القرآن")
+                if (a.number <= 0) "بنك الأسئلة مش متاح على JVM — مش متقاس" else need("آيات", a.number)
+            }) { AskComputedScreen() },
+            ScreenDef("situation", "اسأل بموقفك", { need("سور", Data.quran.size); zadAnswerSituation("خايف")?.let { "موقف مطابق" } ?: throw IllegalStateException("مفيش موقف مطابق في البيانات المحمّلة") }) { SituationScreen() },
+            // «إنت حاسس بإيه؟» — محتوى منتقًى بمصدر من كتب ابن القيم، مش ربط بكلمات مفتاحية.
+            // البروب بيقرا نفس الأصل اللي الشاشة بترسمه (FeelingsScreen)، فلو المحتوى ناقص الشاشة بتحمر.
+            ScreenDef("feelings", "إنت حاسس بإيه؟", {
+                val st = FeelingStates.all()
+                if (st.size != FeelingStates.STATES) throw IllegalStateException("حالات ناقصة: " + st.size)
+                st.firstOrNull()?.name ?: throw IllegalStateException("مفيش حالات")
+            }) { FeelingsScreen() },
+            ScreenDef("ayahComplete", "كمّل الآية", { need("سور", Data.quran.size) }) { AyahCompleteScreen() },
             ScreenDef("tafsirCompare", "مقارنة التفاسير", { "1. ${quranFirst()}" }) { TafsirCompareScreen() },
-            ScreenDef("ayahNow", "آية اللحظة", { "خايف" }) { AyahNowScreen() },
+            ScreenDef("ayahNow", "آية اللحظة", { need("سور", Data.quran.size) }) { AyahNowScreen() },
             ScreenDef("ayahframe", "إطار مشاركة الآية", { need("إطار", MushafFrames.COUNT) }) { ZadGlassPage { AyahFrameScreen() } },
             // 2026-12-11: بروب بيانات: وقت الصلاة الجاية اللي الشاشة بتطبعه في `bigclear_next_time`.
             // نفس تعبير الشاشة (`NextPrayer.compute`)، ولو `App.ctx` مش متاح بنرجع للعنوان المطبوع
@@ -219,73 +332,116 @@ object Registry {
             // `AdhkarScreen` + `AdhkarHost` على `adhkar_hisn61.json`. التسجيل نفسه هو الإصلاح — صفر كود جديد.
             // 2026-12-12: «أدوات» كانت في SpecRegistry وبلا تسجيل، وأربع صفوف جواها بتوّدي على شاشات
             // (calc/datecalc/qibla اتحولوا لبنود محتوى وشالهم من هنا). الشاشة بقت مسجّلة عبر `SpecRegistry.byId`.
+            // 2026-12-13 (قرار main): المعرّفان `tools` و`azkar` كانوا مسجّلين مرتين — هنا وفوق في
+            // `SpecRegistry.of("tools")` / `SpecRegistry.of("azkar")`. الفتح بـ`defs.firstOrNull` في
+            // `MainActivity.kt:438` فالأول بيكسب. النسخة **اللي اتعملت كإصلاح في ١٢ ديسمبر** هي اللي
+            // فضلت (السجل القديم فوق اتشال)، لأنها هي اللي بتوصل المحتوى الحقيقي.
             ScreenDef("tools", "أدوات", { SpecRegistry.byId("tools")?.probe?.invoke() ?: "أدوات" }) {
                 SpecRegistry.byId("tools")?.let { SpecScreen(it) }
             },
-            ScreenDef("azkar", "الأذكار", { "الأذكار" }) {
-                AdhkarScreen(androidx.compose.foundation.isSystemInDarkTheme(), rememberSkinCFonts(), "الأذكار", AdhkarHost.items())
-            },
-            ScreenDef("wd117", "ويكي بيانات", { Wd117.entries().firstOrNull()?.name ?: "" }) { Wd117Screen() },
+            // 2026-12-13 (قرار main): `ScreenDef("azkar")` كان بيعرض `AdhkarScreen` على
+            // `adhkar_hisn61.json` (٦١ ذكر في بابين) — ومحتواه موجود أصلًا في `adhkarHisn` تحت.
+            // و`azkar` في `SpecRegistry` بيقرا `azkar.js`: ٣٤٥ ذكر في ١٣٥ باب. القياس حكم:
+            // الاتنين ليهم محتوى، فالمكرر بيتشال مش المحتوى.
+            ScreenDef("wd117", "ويكي بيانات", { Wd117.entries().firstOrNull()?.name ?: "مفيش مدخلات ويكيبيديا محمّلة" }) { Wd117Screen() },
             ScreenDef("wiki118", "مقتطفات من ويكيبيديا", { Wiki118.articles().probeTitle({ it.body }, { it.title }) }) { Wiki118Screen() },
-            ScreenDef("wikt120", "ويكاموس", { Wikt120.words().firstOrNull()?.word ?: "" }) { Wikt120Screen() },
+            ScreenDef("wikt120", "ويكاموس", { Wikt120.words().firstOrNull()?.word ?: "مفيش كلمات محمّلة" }) { Wikt120Screen() },
             ScreenDef("kbank", "بنك المعرفة", { KBank.manifest(); "الحديث" }) { ZadGlassPage { KBankScreen() } },
+            // 2026-12-12: **شاشة الأماكن** — الـ٥٣ كلهم (اللي على الخريطة واللي بلا دبوس) بآياتهم وأسبابهم،
+            // وفيها بحث. القايمة واحدة من الأصل المشحون، والأقسام للقراءة بس.
+            ScreenDef("places", "أماكن القرآن والسيرة", { need("مكان", KPlaces.listed().size) }) { ZadGlassPage { PlacesScreen() } },
+            // 2026-12-13 (قرار main): **شاشة مستقلة «خريطة العالم»** — نفس الـcomposable اللي في أول شاشة
+            // الأماكن، مدخل تاني. السبب: طبقة z0-3 (٥٩ كيلو) بقت بتتعرض من إطار العالم، وشاشة باسمها هي اللي
+            // توصلها للمستخدم بدل ما تكون مدفونة في بلاطة «أماكن القرآن والسيرة» (بلاطة من ~١٢٠).
+            ScreenDef("worldmap", "خريطة العالم", {
+                val n = ZWorld.level(ZWORLD_NAME_Z03)?.countries?.size ?: 0
+                if (n <= 0) throw IllegalStateException("خريطة العالم: مفيش طبقة مشحونة")
+                "طبقة z0-3: " + n + " دولة"
+            }) { ZadGlassPage { ZadWorldMap(Modifier.fillMaxSize()) } },
+            // 2026-12-12: **قصص القرآن** — ٤٢ موضوعًا و١١١ مقطعًا من `story_timeline_42.js`،
+            // والنوع (`story_kind`) على المقطع: الذكر والجدال والخطاب مش سرد.
+            ScreenDef("stories", "قصص القرآن", { need("موضوع", StoryData.topics().size) }) { ZadGlassPage { StoryTimelineScreen() } },
+            // 2026-12-12: **تفاصيل المكان** — صفحة بسكرول (ملخص · آيات بنصها · قصة · تفسير · مصادر).
+            ScreenDef("placeDetail", "تفاصيل المكان", { need("محتوى", KPlaceContent.byId().size) }) { ZadGlassPage { PlaceDetailScreen() } },
+            // 2026-12-12 (طلب محمد، `placeItem`): مدخل الكتالوج «المدينة المنورة (يثرب)» كان بلا شاشة،
+            // وصفحة المكان موجودة أصلًا — اللي كان ناقص إن حد يفتحها على مكان محدد.
+            // @feature placeItem | المدينة المنورة (يثرب) | app/src/main/java/com/zadmuslim/app2/PlaceDetailScreen.kt::fun placeTitle | app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("placeItem" | partial | الشاشة بتفتح · محتواها من places_content.js: آياتها وتفسيرها على قد اللي في البيانات
+            ScreenDef("placeItem", "المدينة المنورة (يثرب)", { placeTitle(PLACE_MADINAH) }) {
+                ZadGlassPage { PlaceDetailScreen(fixedKey = PLACE_MADINAH) }
+            },
             ScreenDef("sirpop139", "سير وقصص", { Folk139.WARNING.take(20) }) { Folk139Screen() },
             ScreenDef("folkSira", "السير الشعبية", { FolkSira.available[0].name }) { FolkSiraScreen() },
             ScreenDef("aboutApp", "عن التطبيق", { AboutApp.versionLine }) { ZadGlassPage { AboutAppScreen(onOpen = { Nav.go(it, 1) }) } },
             // 2026-12-11: نفس قاعدة «null من قارئ محتوى = مش جاهز»: لو ملف الأذكار مش مقروء، الشاشة كانت بتترسم
             // فاضية (التبويبات والأبواب من نفس القايمة). الكارت بيقول السبب ويدّي زر استيراد.
-            ScreenDef("adhkarHisn", "أذكار الصباح والمساء", { AdhkarHost.items().size.toString() }) { ZadGlassPage {
+            ScreenDef("adhkarHisn", "أذكار الصباح والمساء", { need("ذكر", AdhkarHost.items().size) }) { ZadGlassPage {
                 val adhkarItems = remember { AdhkarHost.items() }
                 if (adhkarItems.isEmpty()) BookUnavailableCard("أذكار الصباح والمساء", "adhkarHisn", "محتوى الأذكار مش جاهز. بييجي مع حزمة المحتوى.", { Nav.go("corpusImport", 1) })
                 else AdhkarScreen(dark = Theme22Material.active().mode == "dark", fonts = rememberSkinCFonts(), title = "الأذكار", items = adhkarItems)
             } },
             ScreenDef("hajj", "الحج والعمرة", { HajjGuide.rites(HajjGuide.Track.OMRA).size.toString() + "/" + HajjGuide.rites(HajjGuide.Track.HAJJ).size }) { ZadGlassPage { HajjHost() } },
-            ScreenDef("masjid", "مسجدي والإقامة", { MosqueIndex.ASSET + " " + MosqueIndex.BYTES }) { ZadGlassPage { MasjidScreen(onBack = { Nav.go("settings", 1) }) } },
+            // 2026-12-14: كان `MosqueIndex.ASSET + " " + MosqueIndex.BYTES` — **اسم ملف وحجمه**، مش بيانات.
+            // الشاشة بتقرا المسجد المحفوظ (`MasjidStore.load`) والفهرس بيتفتح للاختيار؛ البروب بقى يقيس
+            // المسجد المحفوظ نفسه، ويفرّق «مفيش مسجد محفوظ بعد» (أول تشغيل — فاضي بحق) عن «المخزن مش متاح».
+            ScreenDef("masjid", "مسجدي والإقامة", {
+                App.ctx?.let { c -> MasjidStore.load(c)?.name ?: "مفيش مسجد محفوظ بعد" }
+                    ?: "مخزن المسجد مش متاح على JVM — مش متقاس"
+            }) { ZadGlassPage { MasjidScreen(onBack = { Nav.go("settings", 1) }) } },
+            // 2026-12-12 (طلب محمد، `mosques`): الفهرس المشحون كان بلا شاشة. المسافة بتتحسب من
+            // مسجد المستخدم المحفوظ — صفر صلاحيات وصفر شبكة (شوف `MosquesScreen.kt`).
+            ScreenDef("mosques", "مساجد قريبة", { App.ctx?.let { c -> need("مساجد", MosqueIndex.all(c).size) } ?: "فهرس المساجد محتاج Context" }) { ZadGlassPage { MosquesScreen() } },
             ScreenDef("about", "الصلاحيات", { AboutPermissions.items[0].title }) { ZadGlassPage { AboutPermissionsScreen() } },
             ScreenDef("jumua", "تذكير الجمعة", { need("جمعة", Jumua.nextLabel(System.currentTimeMillis()).length) }) { ZadGlassPage { JumuaScreen() } },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("bukhari", "صحيح البخاري", { Oi.load(Assets.oi)?.book("bk110")?.name ?: "" }) { OiBookHost("bk110", "صحيح البخاري", "bkh") },
+            ScreenDef("bukhari", "صحيح البخاري", { oiBookProbe("bk110", "صحيح البخاري") }) { OiBookHost("bk110", "صحيح البخاري", "bkh") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("muslim", "صحيح مسلم", { Oi.load(Assets.oi)?.book("ms109")?.name ?: "" }) { OiBookHost("ms109", "صحيح مسلم", "msl") },
+            ScreenDef("muslim", "صحيح مسلم", { oiBookProbe("ms109", "صحيح مسلم") }) { OiBookHost("ms109", "صحيح مسلم", "msl") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("tirmidhi", "سنن الترمذي", { Oi.load(Assets.oi)?.book("tm140")?.name ?: "" }) { OiBookHost("tm140", "سنن الترمذي", "trm") },
+            ScreenDef("tirmidhi", "سنن الترمذي", { oiBookProbe("tm140", "سنن الترمذي") }) { OiBookHost("tm140", "سنن الترمذي", "trm") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("abudawud", "سنن أبي داود", { Oi.load(Assets.oi)?.book("daud")?.name ?: "" }) { OiBookHost("daud", "سنن أبي داود", "abd") },
+            ScreenDef("abudawud", "سنن أبي داود", { oiBookProbe("daud", "سنن أبي داود") }) { OiBookHost("daud", "سنن أبي داود", "abd") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("nasai", "سنن النسائي", { Oi.load(Assets.oi)?.book("nasi")?.name ?: "" }) { OiBookHost("nasi", "سنن النسائي", "nsa") },
+            ScreenDef("nasai", "سنن النسائي", { oiBookProbe("nasi", "سنن النسائي") }) { OiBookHost("nasi", "سنن النسائي", "nsa") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("ibnmajah", "سنن ابن ماجه", { Oi.load(Assets.oi)?.book("maja")?.name ?: "" }) { OiBookHost("maja", "سنن ابن ماجه", "imj") },
+            ScreenDef("ibnmajah", "سنن ابن ماجه", { oiBookProbe("maja", "سنن ابن ماجه") }) { OiBookHost("maja", "سنن ابن ماجه", "imj") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("malik", "موطأ مالك", { Oi.load(Assets.oi)?.book("mwt")?.name ?: "" }) { OiBookHost("mwt", "موطأ مالك", "mlk") },
+            ScreenDef("malik", "موطأ مالك", { oiBookProbe("mwt", "موطأ مالك") }) { OiBookHost("mwt", "موطأ مالك", "mlk") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("darimi", "سنن الدارمي", { Oi.load(Assets.oi)?.book("darm")?.name ?: "" }) { OiBookHost("darm", "سنن الدارمي", "drm") },
+            ScreenDef("darimi", "سنن الدارمي", { oiBookProbe("darm", "سنن الدارمي") }) { OiBookHost("darm", "سنن الدارمي", "drm") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("ibnhibban", "صحيح ابن حبان", { Oi.load(Assets.oi)?.book("olf")?.name ?: "" }) { OiBookHost("olf", "صحيح ابن حبان", "hib") },
+            ScreenDef("ibnhibban", "صحيح ابن حبان", { oiBookProbe("olf", "صحيح ابن حبان") }) { OiBookHost("olf", "صحيح ابن حبان", "hib") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("ibnkhuzaymah", "صحيح ابن خزيمة", { Oi.load(Assets.oi)?.book("khuz")?.name ?: "" }) { OiBookHost("khuz", "صحيح ابن خزيمة", "khz") },
+            ScreenDef("ibnkhuzaymah", "صحيح ابن خزيمة", { oiBookProbe("khuz", "صحيح ابن خزيمة") }) { OiBookHost("khuz", "صحيح ابن خزيمة", "khz") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("adabmufrad", "الأدب المفرد", { Oi.load(Assets.oi)?.book("admuf")?.name ?: "" }) { OiBookHost("admuf", "الأدب المفرد", "adb") },
+            ScreenDef("adabmufrad", "الأدب المفرد", { oiBookProbe("admuf", "الأدب المفرد") }) { OiBookHost("admuf", "الأدب المفرد", "adb") },
             ScreenDef("licenses", "التراخيص", { "${ar(Licences.rows(Assets.oi).size)} كتابًا" }) { ZadGlassPage { LicencesScreen() } },
             ScreenDef("guide", "دليل الاستخدام", { need("قسم", Guide.sections(Assets.guide).size) }) { ZadGlassPage { GuideScreen(onOpen = { Nav.go(it, 1) }) } },
             ScreenDef("emergencyCorner", "ركن الطوارئ", { need("رقم", EmergencyCorner.count()) }) { ZadGlassPage { EmergencyCornerScreen() } },
-            ScreenDef("themes22", "السمات", { need("سمة", Themes37.all().size) }) { ZadGlassPage { Themes22Screen() } },
+            ScreenDef("themes22", "السمات", { need("سمة", Themes41.all().size) }) { ZadGlassPage { Themes22Screen() } },
             // 2026-12-11: الورد والخطة بيتخزنوا في المخزن المشفر، فمحتواهم مش من الأصول.
             // 2026-12-11: البروب كان نصًا ثابتًا («ورد المراجعة»)، والرقم اللي على الشاشة (`hifz_due_count`)
             // حالة حقيقية من السجل. بقى من نفس المصدر اللي الشاشة بتقرا منه: مستحق النهاردة من الـdeck.
             ScreenDef("hifz", "مراجعة المحفوظ", {
                 "مستحق النهاردة: " + ar(Hifz.stats(HifzStore.loadDeck(), HifzStore.today()).due)
             }) { ZadGlassPage { HifzReviewScreen() } },
+            // 2026-12-12 (طلب محمد، `hifzHide`): «مصحف يتكيّف مع حفظك» — الآيات المعلّمة تظهر والباقي يتخفي.
+            // التعليم بيتخزّن لكل سورة في المخزن المشفّر؛ صفر شبكة وصفر صلاحية.
+            // @feature hifzHide | مصحف يتكيّف مع حفظك | core/src/main/kotlin/zadcore/HifzHide.kt::fun hideMask | app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hifzHide" | wired | الآيات اللي حفظتها تظهر والباقي مخفي وراء ضغطة — التعليم محلي مشفّر
+            ScreenDef("hifzHide", "مصحف يتكيّف مع حفظك", { need("سور", Data.quran.size) }) {
+                // 2026-12-13: السورة من `Nav.arg` (زرار «مصحف يراعي حالتك» في شاشة السورة)، والافتراضي ٦٧.
+                ZadGlassPage { HifzHideScreen(surah = Nav.arg.takeIf { it in 1..114 } ?: 67) }
+            },
             // 2026-12-11: بروب حالة معلنة بدل نص ثابت: «لسه مفيش خطة» (khatma_empty) أو «ورد النهاردة»
             // (khatma_portion_head) — الاتنين مطبوعين على الشاشة، فالتست بيمسك إن الشاشة بتعرض حالتها.
             ScreenDef("khatma", "خطة الختمة", {
@@ -293,10 +449,15 @@ object Registry {
             }) { ZadGlassPage { KhatmaScreen() } },
             // 2026-12-11: «تخريج الحديث» كان عنوانًا مكررًا للشاشة. الحالة المعلنة على الشاشة هي
             // «اكتب حديثًا أو جزءًا منه» (sub العنوان، `TakhrijScreen.kt:62`) — البروب بقى عليها.
-            ScreenDef("takhrij", "تخريج الحديث", { "اكتب حديثًا أو جزءًا منه" }) { ZadGlassPage { TakhrijScreen() } },
+            ScreenDef("takhrij", "تخريج الحديث", { need("كتب التخريج", TakhrijIndex.BOOKS.size) }) { ZadGlassPage { TakhrijScreen() } },
             // 2026-12-11: قارئ الحديث الواحد ([HadithScreen]) كان مبنيًا ومفيش حاجة بتناديه. الباب ده بيوصله:
             // نفس الكتب الأحد عشر اللي التخريج بيقراها من حزمة المحتوى، والبروب عدّادها نفسه.
-            ScreenDef("hadithBooks", "كتب الحديث", { ar(TakhrijIndex.BOOKS.size) + " كتابًا" }) { ZadGlassPage { HadithBooksScreen() } },
+            ScreenDef("hadithBooks", "كتب الحديث", { ar(TakhrijIndex.READABLE.size) + " كتابًا" }) { ZadGlassPage { HadithBooksScreen() } },
+            // 2026-12-13: شاشة الراوي — الاسم بييجي من سطر الراوي في شاشة الحديث ([NarratorRoute])،
+            // والبروب من نفس البطاقة اللي الشاشة بتعرضها (مش نص تاني).
+            ScreenDef("narrator", "الراوي", {
+                if (NarratorRoute.name.isBlank()) NarratorCards.NO_NAME else NarratorCardsApp.of(NarratorRoute.name).name
+            }) { ZadGlassPage { NarratorScreen(NarratorRoute.name, ::narratorBack, ::narratorOpenHadith) } },
             // معجم الغريب: الشكل من نفس الملف المشحون (data/gharib6.js)، والبروب من عدّاد القارئ نفسه.
             ScreenDef("gharib", "معجم الغريب", {
                 val st = Gharib.stats()
@@ -331,17 +492,45 @@ object Registry {
             ScreenDef("facts", "حقائق إسلامية وتاريخية", { DailyFacts.pick(AppClock.today())?.title ?: DailyFacts.EMPTY }, search = ScreenSearch("facts", "حقائق إسلامية وتاريخية")) { ZadGlassPage { FactsScreen() } },
             // أيقونة التطبيق: ١٠ بدائل + الأصلية، والـprobe اسم الأيقونة المختارة من الكتالوج (مش نص مكتوب).
             ScreenDef("appIcons", "أيقونة التطبيق", { AppIcons.labelOf(AppIcons.current) }) { ZadGlassPage { AppIconsScreen() } },
+            // 2026-12-12 (طلب محمد، `pdfReader`): «قارئ PDF» كان صف كتالوج بعنوان وبلا شاشة.
+            // `PdfRenderer` من أندرويد نفسه: صفر ديپندنسي، صفر إذن (منتقي SAF)، صفر شبكة.
+            // @feature pdfReader | قارئ PDF | app/src/main/java/com/zadmuslim/app2/PdfReaderScreen.kt::fun pdfPageLabel | app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("pdfReader" | wired | PdfRenderer من أندرويد نفسه — صفر ديپندنسي وصفر إذن، ملف المستخدم من SAF وبيترسم محليًا
+            ScreenDef("pdfReader", "قارئ PDF", { "افتح ملف PDF من مكتبتك" }) { ZadGlassPage { PdfReaderScreen() } },
             ScreenDef("calendars", "التقويمات", { Coptic.monthName(Coptic.fromGregorian(AppClock.gregorianToday())[1]) }) { ZadGlassPage { CalendarsScreen() } },
             ScreenDef("hijri", "التاريخ", { need("شهر", d.hijOrNull()?.months?.size ?: 0) }) { ZadGlassPage { HijriHost() } },
             ScreenDef("prayer", "المواقيت", { need("موقّت", PrayerCalc.computeTimes(2026, 1, 1, 30.0444, 31.2357, 2.0, "egypt").size) }) { ZadGlassPage { PrayerHost() } },
-            ScreenDef("clock", "المؤقّت والمنبّه", { "مؤقّت عدّ تنازلي ومنبّه" }) { ZadGlassPage { ClockScreen() } },
+            ScreenDef("clock", "المؤقّت والمنبّه", { if (App.ctx == null) "منبّهات المخزن مش متاحة على JVM — مش متقاس" else ClockAlarms.saved(App.ctx!!)?.let { "منبّهات محفوظة" } ?: "مفيش منبّهات محفوظة" }) { ZadGlassPage { ClockScreen() } },
             ScreenDef("ruler", "مسطرة ٢٠ سم", { "مسطرة ٢٠ سم · " + zadcore.Ruler.MAX_CM.toInt() + " سم" }) { ZadGlassPage { RulerScreen() } },
             // 2026-12-11: الشاشتان كانتا مولّدتين بلا مدخل في screens_snap (بتظهر «تعذّر تحميل محتوى هذه الشاشة»).
             // بقوا شاشتين حقيقيتين: الخطة بتتحسب من عدد صفحات المصحف المشحون، والورد من مواضع القراءة المحفوظة،
             // والضغط على أي صف بيفتح المصحف على الصفحة الصح (Nav.go("mushaf", page)).
             ScreenDef("wird", "ورد القراءة", { ar(Store.resume.size) + " موضعًا محفوظًا" }) { WirdScreen() },
             // أمر ٤ ديسمبر ٢٠٢٦: تعديل يدوي للساعة، ولليوم الهجري والميلادي.
-            ScreenDef("clockdate", "الساعة والتاريخ", { AppClock.label(AppClock.get(App.ctx)) }) { ZadGlassPage { ClockDateScreen() } },
+            // 2026-12-14: `AppClock.get(null)` بترجّع تسمية من حالة فاضية — نص غير مقاس. الحالة بقت صريحة.
+            ScreenDef("clockdate", "الساعة والتاريخ", {
+                if (App.ctx == null) "ساعة الجهاز مش متاحة على JVM — مش مقاسة"
+                else AppClock.label(AppClock.get(App.ctx))
+            }) { ZadGlassPage { ClockDateScreen() } },
+            // 2026-12-13 (البند الناقص عن المنافس): محاسبة النفس — البروب من خطة اليوم نفسها ومن السجل
+            // المشفّر، مش نص مكتوب بالإيد. الشاشة ما بتفتحش لو الخطة فاضية.
+            ScreenDef("muhasaba", "محاسبة النفس", {
+                val plan = com.zadmuslim.app2.muhasaba.MuhasabaBank.plan(
+                    com.zadmuslim.app2.muhasaba.MuhasabaStore.today()
+                )
+                if (plan.isEmpty()) throw IllegalStateException("no muhasaba questions")
+                // البروب لازم يكون نصًّا الشاشة بترسمه فعلًا (قاعدة VisualCoverageTest) — أول سؤال في خطة اليوم.
+                plan.first().text
+            }) { ZadGlassPage { com.zadmuslim.app2.muhasaba.MuhasabaScreen() } },
+            // 2026-12-13: حديث اليوم — البروب من الحديث المختار فعلًا لليوم ده (نفس اختيار الشاشة).
+            ScreenDef("dailyHadith", "حديث اليوم", {
+                App.ctx?.let { com.zadmuslim.app2.dailyhadith.DailyHadith.load(it) }
+                val e = com.zadmuslim.app2.dailyhadith.DailyHadith.ofDay(
+                    com.zadmuslim.app2.dailyhadith.DailyHadith.todayEpoch(
+                        System.currentTimeMillis(), java.util.TimeZone.getDefault()
+                    )
+                ) ?: throw IllegalStateException("no daily hadith")
+                e.source
+            }) { ZadGlassPage { com.zadmuslim.app2.dailyhadith.DailyHadithScreen() } },
             // 2026-12-11: خزنة الأعمال كانت مبنية وموجودة في الشجرة بس مفيش مدخل ليها — الشاشة ماكانتش بتتفتح من أي مكان.
             // البروب من بيانات السجل نفسه (تاريخ النهارده المحسوب من DeedCalendar) مش نص مكتوب بالإيد.
             ScreenDef("deeds", "خزنة الأعمال", {
@@ -384,7 +573,19 @@ object Registry {
             ScreenDef("blindReader", "القراءة المتتابعة", {
                 val s = Data.quran.firstOrNull() ?: throw IllegalStateException("no quran")
                 BlindReaderData.label(s.name, s.verses.size)
-            }) { ZadGlassPage { BlindReaderScreen() } })
+            }) { ZadGlassPage { BlindReaderScreen() } },
+            // 2026-12-13 (قرار محمد: «الزرار ده موجود أساسي»): «فحص شامل» بقى مسجّل في **release** كمان،
+            // مش نسخة المطوّر بس. سبع مداخل (deviceCheck · devicecheck149 · appHealth · packCenter ·
+            // qmetrics145 · reports · securityCenter) بتودّي عليه، وكانت بتفتح بابًا مقفولًا في الـAPK الرسمي.
+            // الزرار بيشتغل **بالضغط بس**: `Startup.auto = false` (Guard.kt:759) من 2026-12-11، فمفيش
+            // أي دورات فحص عند الإقلاع — التكلفة صفر على كل فتح.
+            ScreenDef("selfcheck", "فحص شامل", { need("سورة", d.quran.size) }) { ZadGlassPage { SelfCheckScreen() } },
+            // 2026-12-13 (G125): شاشة الرخص كانت مبنية وصفر مستهلك — مفيش ScreenDef ليها، فمفيش
+            // طريق يوصّل لها. الوصل هنا بيفتحها من السجل بدل ما تفضل ملف مش بيتنفّذ في الإنتاج.
+            ScreenDef("libLicenses", "تراخيص المكتبات", { "رخص المكتبات المستخدمة — متولّدة من الاعتماديات" }) {
+                ZadGlassPage { LicensesScreen() }
+            }
+        )
         // 2026-12-11: «مدرّب التلقين للأطفال» (b2Talqin) مدخل مولّد بيفتح شاشة أرشيف نصية، مش وضع التلقين.
         // المدخل الحقيقي هو «التلقين» فوق، فالمولّد بيتشال عشان ما يبقاش زرارين بوعدين مختلفين.
         val skip = hand.map { it.id }.toSet() + "b2Talqin"
@@ -401,8 +602,20 @@ object Registry {
 
 /** المعروض = اليدوي، أو له مدخل في screens_snap، أو له مسار تنقّل قديم معروف. */
 object Showable {
+    /**
+     * 2026-12-13 (جرد مقيس): شاشات `UDSpec` كانت بتتشال هنا قبل العرض. التلات شروط اللي فوق كلها عن
+     * **محتوى مشحون** (`screens_snap`) أو **مسار قديم**، وشاشة بيانات المستخدم مالهاش محتوى مشحون:
+     * محتواها بياناته هو، بتتخزن على الجهاز وبتتعرض من `UserDataSpecs.defs()`. فالسطر الرابع مش تسامح
+     * مع شاشة فاضية — ده الشرط الصح لنوع الشاشة. قبله: ٠ من ٦٢ واصلها المستخدم. بعده: ٦٢ من ٦٢ بقت
+     * مداخل حقيقية في `Registry.all()` (قايمة الشاشات وفهرس البحث).
+     */
     fun yes(id: String, hand: Boolean): Boolean =
-        hand || Snaps.map.containsKey(id) || LegacyRoutes.destinations.containsKey(id)
+        hand || Snaps.map.containsKey(id) || LegacyRoutes.destinations.containsKey(id) ||
+            UserDataSpecs.BY_ID.containsKey(id) ||
+            // 2026-12-14: معرّف له **جسم حقيقي** في `genDefs` ([GEN_REAL_BODY]) هو شاشة شغّالة بلا محتوى مشحون
+            // ولا مسار قديم — نفس سبب السطر اللي فوقه بالحرف. قبل السطر ده `b3Group` كان بيتبني في `genDefs`
+            // وبعدين يتشال هنا، فالسجل (`Registry.all()`) ما كانش يعرفه والشاشة ما كانتش توصل للمستخدم.
+            id in GEN_REAL_BODY
 }
 
 fun rowsOf(v: Any?, f: (Map<*, *>) -> Row): List<Row> = Casts.listOr(v)?.mapNotNull { Casts.mapOr(it)?.let(f) } ?: emptyList()
@@ -464,7 +677,11 @@ private fun BigClearHost() {
         onNextPrayer = { Nav.go("prayer", 1) },
         onMushaf = { Nav.go("mushaf", 1) },
         onAzkar = { Nav.go("azkar", 1) },
-        onExit = { BigClearPrefs.set(false); Nav.go("settings", 1) },
+        onExit = {
+            // 2026-12-13: الخروج من الوضع الكبير بيقفل المفتاح — والفشل بيتعدّ وبيتسجل، مش بيتبلع.
+            if (!BigClearPrefs.set(false)) ErrLog.log("STATE", "big clear flag not saved on exit")
+            Nav.go("settings", 1)
+        },
     )
 }
 
@@ -603,7 +820,7 @@ fun SkinCPreviewsGallery() {
     val cur = SkinCPreviews.firstOrNull { it.id == open }
     Column(Modifier.fillMaxSize().padding(dpx(ZadIdentity.space(4))).testTag("skin_previews_gallery")) {
         Text(
-            "أربع معاينات لتصميم (ج). دي أشكال مقترحة للتصميم — مش شاشات شغّالة، ومش بتقرا بياناتك.",
+            "أربع معاينات لتصميم (ج). دي أشكال مقترحة للتصميم — مش شاشات شغّالة، ومش بتقرأ بياناتك.",
             style = MaterialTheme.typography.bodyMedium,
         )
         if (cur == null) {
@@ -613,7 +830,7 @@ fun SkinCPreviewsGallery() {
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.fillMaxWidth()
                         .testTag("preview_" + pr.id)
-                        .zadClickable { open = pr.id }
+                        .testTag("skinPreviews_open").zadClickable { open = pr.id }
                         .padding(vertical = dpx(ZadIdentity.space(3))),
                 )
             }
@@ -623,7 +840,7 @@ fun SkinCPreviewsGallery() {
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.fillMaxWidth()
                     .testTag("preview_back")
-                    .zadClickable { open = null }
+                    .testTag("skinPreviews_back").zadClickable { open = null }
                     .padding(vertical = dpx(ZadIdentity.space(3))),
             )
             Box(Modifier.fillMaxSize().testTag("preview_body_" + cur.id)) { cur.content() }

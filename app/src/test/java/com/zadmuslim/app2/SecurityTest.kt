@@ -17,7 +17,7 @@ import java.io.File
 @Config(sdk = [33, 34])
 class SecurityTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
-    @org.junit.Before fun dataReady() { rule.waitUntil(10000) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value) }
+    @org.junit.Before fun dataReady() { rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value) }
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
     private val ctx get() = rule.activity.applicationContext
     private fun clean() { SafeMode.reset(); DataStore.init(ctx, force = true) }
@@ -26,7 +26,10 @@ class SecurityTest {
         // the decision, on both kinds of build: the release build blocks a wrong certificate, the debug build logs it
         assertTrue(SignatureGuard.decide(false, SignatureGuard.EXPECTED_CERT_SHA256))
         assertFalse(SignatureGuard.decide(false, "ab".repeat(32)))
-        assertTrue(SignatureGuard.decide(true, "ab".repeat(32)))
+        // 2026-12-14: القاعدة المنفّذة (قرار المالك 2026-12-11 في `decide`): مفيش تجاوز وقت التشغيل،
+        // والاستثناء الوحيد علم وقت البناء `ALLOW_DEBUG_CERT` وهو false دايمًا في `build.gradle.kts:460`.
+        // البناء الـdebug مش بيفتح الباب لشهادة غلط؛ التست كان بيقيس سلوك قديم اتشال.
+        assertFalse(SignatureGuard.decide(true, "ab".repeat(32)))
         // the wiring: a rejected signature puts the app in safe mode and safe mode blocks every write
         SafeMode.enter("توقيع التطبيق غير مطابق")
         try {
@@ -37,7 +40,9 @@ class SecurityTest {
             Store.setResume(3, 4); assertNull(Store.resume[3])
             assertArrayEquals(before, File(ctx.filesDir, "enc/state").let { if (it.exists()) it.readBytes() else ByteArray(0) })   // nothing written in safe mode
         } finally { clean() }
-        assertTrue(SignatureGuard.verify(ctx, "ab".repeat(32))); assertFalse(SafeMode.on)   // debuggable build: logged, not blocked
+        // نفس القاعدة في التشغيل: شهادة موجودة وغالطة = رفض على أي بناء، والوضع الآمن بيتفعل.
+        assertFalse(SignatureGuard.verify(ctx, "ab".repeat(32))); assertTrue(SafeMode.on)
+        clean()
         assertTrue(SignatureGuard.verify(ctx, SignatureGuard.EXPECTED_CERT_SHA256)); assertFalse(SafeMode.on)
     }
 

@@ -37,6 +37,8 @@ fun NumbersVaultScreen() {
     var rows by remember { mutableStateOf<List<NumberIndex.Row>>(emptyList()) }
     var ready by remember { mutableStateOf(false) }
     var q by remember { mutableStateOf("") }
+    // 2026-12-14: حفظ موضع القراءة من هنا كان بيتبلع — سطر واحد بيقول للمستخدم إن الموضع ما اتحفظش.
+    var saveNote by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         val h = withContext(Dispatchers.Default) { NumberIndex.scan(Data.quran) }
@@ -69,6 +71,12 @@ fun NumbersVaultScreen() {
                 modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(ScreenTokens.PAD_20_DP), vertical = Pad.s6).testTag("numbers_status"),
             )
         }
+        item(key = "save_note") {
+            saveNote?.let {
+                Text(it, color = p.inkMuted, fontSize = spx(ScreenTokens.TEXT_12_SP),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(ScreenTokens.PAD_20_DP)).testTag("numbers_save_note"))
+            }
+        }
         item(key = "f") {
             OutlinedTextField(
                 value = q,
@@ -83,10 +91,10 @@ fun NumbersVaultScreen() {
                 val r = rows[i]
                 Column(
                     Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s6).testTag("numbers_row_$i")
-                        .zadClickable { q = r.value.toString() }
+                        .testTag("numbersVault_a").zadClickable { q = r.value.toString() }
                         .padding(horizontal = dpx(ScreenTokens.PAD_14_DP), vertical = dpx(ScreenTokens.PAD_10_DP)),
                 ) {
-                    Text(ar(r.value) + " · " + ar(r.count) + " مرة", color = p.primary, fontSize = spx(ScreenTokens.TEXT_15_SP),
+                    Text(ar(r.value) + " · " + ar(r.count) + " مرة", color = p.primary, fontSize = spx(ScreenTokens.TEXT_SMALL_SP),
                         modifier = Modifier.testTag("numbers_row_value_$i"))
                     Text(r.words.joinToString(" · "), color = p.inkMuted, fontSize = spx(ScreenTokens.TEXT_12_SP),
                         modifier = Modifier.testTag("numbers_row_words_$i"))
@@ -97,15 +105,15 @@ fun NumbersVaultScreen() {
                 val h = shown[i]
                 Column(
                     Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s6).testTag("numbers_hit_$i")
-                        .zadClickable {
-                            Store.setResume(h.surah, h.ayah)
+                        .testTag("numbersVault_b").zadClickable {
+                            saveNote = Store.setResume(h.surah, h.ayah)
                             Nav.go("surah", h.surah)
                         }
                         .padding(horizontal = dpx(ScreenTokens.PAD_14_DP), vertical = dpx(ScreenTokens.PAD_10_DP)),
                 ) {
                     Text(ar("سورة " + h.surahName + " · آية " + h.ayah) + " · " + h.word + " = " + ar(h.value),
                         color = p.primary, fontSize = spx(ScreenTokens.TEXT_12_SP), modifier = Modifier.testTag("numbers_hit_src_$i"))
-                    Text(h.text, color = p.ink, fontSize = spx(ScreenTokens.TEXT_15_SP), lineHeight = spx(ScreenTokens.LINE_28_SP), maxLines = 3)
+                    Text(h.text, color = p.ink, fontSize = spx(ScreenTokens.TEXT_SMALL_SP), lineHeight = spx(ScreenTokens.LINE_28_SP), maxLines = 3)
                 }
             }
         }

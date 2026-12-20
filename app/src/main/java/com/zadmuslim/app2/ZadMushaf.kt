@@ -122,7 +122,13 @@ const val MUSHAF_FRAME_ARGB = 0xFF966E32
 private const val MUSHAF_SKIN_LIGHT = "بني فاتح"
 private const val MUSHAF_SKIN_DARK = "بني ليلي"
 
-@Suppress("UNUSED_PARAMETER")
+/**
+ * لوحة المصحف.
+ *
+ * **[page] مش مستخدم عن قصد:** اللوحة **ثابتة** بقرار المالك — صفحة بصفحة اتجرّبت واترفضت
+ * (`ZadScreensTagsTest` بيثبت إن اللوحة ما بتتبدّلش بالصفحة، وبيكتب `mushafSkin(p0)`).
+ * الباراميتر فاضل عشان النداء يقول «الصفحة» صريح، واليوم اللي القرار يتغيّر ما يتغيّرش توقيع الدالة.
+ */
 fun mushafSkin(page: Int, dark: Boolean = false): MushafSkin {
     val list = if (dark) MUSHAF_SKINS_DARK else MUSHAF_SKINS
     val o = mushafSkinOverride

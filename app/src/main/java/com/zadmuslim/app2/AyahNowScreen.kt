@@ -136,7 +136,7 @@ fun AyahNowScreen() {
                                                 .weight(1f)
                                                 .background(if (on) p.primary else p.raised, V2.Shape.card())
                                                 .border(dpx(V2.Shape.HAIRLINE.toFloat()), p.border, V2.Shape.card())
-                                                .zadClickable {
+                                                .testTag("ayahNow_open").zadClickable {
                                                     val to = MOODS.indexOf(m)
                                                     if (to != moodIdx) {
                                                         forward = to > moodIdx
@@ -182,12 +182,12 @@ fun AyahNowScreen() {
                                         .padding(horizontal = v2space(4), vertical = v2space(4))
                                         .testTag("ayah_card")
                                 ) {
-                                    // نص قرآني: ٢٧/٥٢ مقاس مالك، ما اتغيّرش.
+                                    // نص قرآني: الحجم توكن (٢٦)، وارتفاع السطر ٥٢ مستثنى بسببه المكتوب (A2_EXCEPTIONS) — قرار المالك 2026-12-12.
                                     Text(
                                         ayahText,
                                         color = p.ink,
-                                        fontSize = 27.sp,
-                                        lineHeight = 52.sp,
+                                        fontSize = spx(DesignTokens.AYAH_NOW_TEXT_SP),
+                                        lineHeight = spx(DesignTokens.AYAH_NOW_LINE_SP),
                                         textAlign = TextAlign.Center,
                                         modifier = Modifier.fillMaxWidth()
                                     )

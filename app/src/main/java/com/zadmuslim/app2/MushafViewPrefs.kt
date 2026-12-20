@@ -17,17 +17,22 @@ object MushafViewPrefs {
         MushafTone.clamp(CryptoStore.read(KEY_TONE)?.let { String(it) }?.toIntOrNull() ?: 0)
     }
 
-    fun setTone(level: Int) {
+    fun setTone(level: Int): Boolean {
         val v = MushafTone.clamp(level)
-        Guard.safe("ms-tone-write", false) { CryptoStore.writeAsync(KEY_TONE, v.toString().toByteArray()) }
+        // 2026-12-13: القيمة بترجع للمستدعي — الكتابة المتزامنة هي اللي بتعرف الحقيقة.
+        if (CryptoStore.write(KEY_TONE, v.toString().toByteArray())) return true
+        WriteFaults.fail("mushaf-tone")
+        return false
     }
 
     fun margin(): Float = Guard.safe("ms-margin-read", 0f) {
         MushafTone.marginAt(MushafTone.marginIndex(CryptoStore.read(KEY_MARGIN)?.let { String(it) }?.toFloatOrNull() ?: 0f))
     }
 
-    fun setMargin(pct: Float) {
+    fun setMargin(pct: Float): Boolean {
         val v = MushafTone.marginAt(MushafTone.marginIndex(pct))
-        Guard.safe("ms-margin-write", false) { CryptoStore.writeAsync(KEY_MARGIN, v.toString().toByteArray()) }
+        if (CryptoStore.write(KEY_MARGIN, v.toString().toByteArray())) return true
+        WriteFaults.fail("mushaf-margin")
+        return false
     }
 }

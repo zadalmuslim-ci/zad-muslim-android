@@ -58,14 +58,41 @@ class VisualCoverageTest {
         return bmp
     }
 
+    /**
+     * تاجات الشاشة من **شجرة السيمانتكس وقت الرن**، مش تقدير نصي على الملفات.
+     *
+     * ليه: العدّ الستاتيكي بيدوّر على `testTag("…")` في نص الكومبوزابل، فبيعجز عن أي تاج
+     * جاي من قيمة محسوبة أو من دالة مشتركة، وبيعدّ تاج الشاشة اللي جوه `if` كأنه ظاهر.
+     * الشجرة هي اللي المستخدم بيشوفه فعلًا، فهي المصدر.
+     */
+    private fun tagsOf(tree: String): List<String> =
+        Regex("TestTag = '([^']*)'").findAll(tree)
+            .map { it.groupValues[1].replace('\t', ' ').replace('\n', ' ') }
+            .filter { it.isNotBlank() }
+            .distinct().sorted().toList()
+
+    /** عمودان في آخر الصف: عدد التاجات وأسماؤها. في الآخر عشان أعمدة التصدير القديمة ما تتزحلقش. */
+    private fun StringBuilder.withTags(tags: List<String>): StringBuilder =
+        append('\t').append(tags.size).append('\t').append(tags.joinToString(",").take(300))
+
     @Test fun everyRegisteredScreenOpensAndRenders() {
-        rule.waitUntil(180_000) { Data.ready.value || Data.loadFailed.value }
-        assertTrue(
-            "content load failed: ready=" + Data.ready.value + " loadFailed=" + Data.loadFailed.value +
-                " failedFiles=" + Data.failedFiles.value + " errors=" + ErrLog.snapshot().takeLast(3),
-            Data.ready.value)
+        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }
+        // 2026-12-12: **التحميل مش الرسم.** لو المحتوى ما اتحمّلش، التست كان بيرمي قبل أي شاشة، والنتيجة
+        // كانت تبان زي ١١٦ عطل رسم — وده يوجّه أي حد يفتّش في مكان غلط. الحالة `DATA_NOT_READY` بتقول
+        // الحقيقة بالاسم في نفس `coverage.tsv`، والتست لسه بيفشل (المحتوى شرط، مش اختيار).
+        if (!Data.ready.value) {
+            val why = "ready=" + Data.ready.value + " loadFailed=" + Data.loadFailed.value +
+                " failedFiles=" + Data.failedFiles.value + " errors=" + ErrLog.snapshot().takeLast(3)
+            val all = Registry.all()
+            val rows = StringBuilder("id\tstatus\tprobe\tpng\tcolors\tink\ttags\ttagnames\n")
+            for (def in all) rows.append(def.id).append("\tDATA_NOT_READY\tcontent load failed\t-\t-\t-\t-\t-\n")
+            val f = TestPaths.coverage()
+            f.parentFile?.mkdirs()
+            f.writeText(rows.toString())
+            assertTrue("content load failed (" + all.size + " screens marked DATA_NOT_READY, no render attempted): " + why, false)
+        }
         CorpusImport.skipped = true
-        try { rule.waitUntil(20_000) { Packs.ready } } catch (e: Throwable) { }
+        try { rule.waitUntil(UiWait.CAP_MS) { Packs.ready } } catch (e: Throwable) { }
         // 2026-12-12: ساعة يدوية. شاشات فيها أنيميشن ما بيخلصش (spinner/انتقال) كانت بتخلّي `waitForIdle`
         // يستنى للأبد (اتعلّق على wiki118). بالتحكم اليدوي بنقدّم ٥٠٠ms ثابتة لكل شاشة، فالرسم حتمي ومفيش تعليق.
         rule.mainClock.autoAdvance = false
@@ -80,7 +107,10 @@ class VisualCoverageTest {
         assertTrue("no registered screen (registry=" + all.size + ")", screens.isNotEmpty())
 
         val goldenDir = File("src/test/resources/golden")
-        val report = StringBuilder("id\tstatus\tprobe\tpng\tcolors\tink\n")
+        val report = StringBuilder("id\tstatus\tprobe\tpng\tcolors\tink\ttags\ttagnames\n")
+        // 2026-12-13 (طلب main): الملف كان بيتكتب مرة واحدة في الآخر، فأي انهيار/قتل (OOM عند 1500m)
+        // كان بيضيّع كل الصفوف. بقى بيتكتب بعد كل صف — الانهيار بيسيب الدليل اللي اتقاس لحد لحظته.
+        fun flushCoverage() { TestPaths.coverage().writeText(report.toString()) }
         val notReached = ArrayList<String>()
         val inkless = ArrayList<String>()
         var reached = 0
@@ -88,7 +118,7 @@ class VisualCoverageTest {
 
         // الرئيسية: مش شاشة مسجّلة في السجل — هي الحالة الافتراضية لما Nav.target = null.
         run {
-            val out = TestPaths.out("screens/render/home.png")
+            val out = TestPaths.render("home.png")
             var tree = ""
             try {
                 Nav.target = null
@@ -98,34 +128,62 @@ class VisualCoverageTest {
                 val bmp = shot(root, out)
                 tree = rule.onRoot(useUnmergedTree = true).printToString()
                 report.append("home\tREACHED\t(default shell)\t").append(bmp.width).append('x').append(bmp.height)
-                    .append('\t').append(PixelProof.distinctColors(bmp)).append('\t').append(PixelProof.nonWhite(bmp)).append('\n')
+                    .append('\t').append(PixelProof.distinctColors(bmp)).append('\t').append(PixelProof.nonWhite(bmp))
+                    .withTags(tagsOf(tree)).append('\n')
                 if (record) out.copyTo(File(goldenDir, "home.png"), overwrite = true)
                 reached++
+                flushCoverage()
             } catch (e: Throwable) {
                 notReached.add("home [RENDER_ERROR] " + e.javaClass.simpleName)
                 report.append("home\tRENDER_ERROR\t").append(e.javaClass.simpleName).append("\t-\t-\t-\n")
+                flushCoverage()
             }
             File(out.parentFile, "home.txt").writeText(tree)
         }
 
         for (def in screens) {
-            val out = TestPaths.out("screens/render/" + def.id + ".png")
+            val out = TestPaths.render(def.id + ".png")
             var bmp: Bitmap? = null
             var tree = ""
             var err = ""
+            // 2026-12-12: **عيب في شاشة واحدة مش المفروض يقتل تعداد الـ١١٦.** كل خطوة لوحدها في
+            // try — مش الستة مع بعض — لأن استثناء الكومبوزيشن ممكن يطلع من advanceTimeBy أو من
+            // waitForIdle أو من قراءة الشجرة، وكل واحدة لازم تتسجّل باسمها وبنصّها في coverage.tsv
+            // وبعدها نكمّل للشاشة اللي بعدها. اللي بيموت الأول بيخبّي اللي بعده.
             try {
                 Nav.target = null
+                // 2026-12-13 (عيب مقيس في أرتفاكت screens-render، رن 49059782528): ٢٧٨ صورة
+                // مقابل ١٥٢ فريدة — ١٢٦ مكررة **بالبايت**، وأزواجها شاشات متتالية
+                // (settings.png == tasbih.png · surahmap.png == surahPages.png ·
+                //  tafsirBaghawi.png == tafsirSadi.png)، وabout.png كانت بتصوّر «مساجد قريبة»،
+                // وtafsirJalalayn.png اتصورت وهي «جارٍ التحميل…».
+                // السبب: الصورة كانت بتتاخد بعد advanceTimeBy(500) + waitForIdle بس — والاتنين
+                // بيعنوا «مفيش شغل معلّق»، مش «الشاشة اللي طلبتها اترسمت». فبنصوّر اللي قبلها.
+                // الإصلاح: انتظار على **شرط الهوية** — الشجرة تحتوي على probe الشاشة — بحد أقصى ٤ ثواني.
+                // مش وقت ثابت، ومفيش صورة بتتكتب لشاشة ما استقرتش.
+                val probe = try { def.probe() } catch (e: Throwable) { "" }
                 Nav.go(def.id, 1)
-                rule.mainClock.advanceTimeBy(500)
-                rule.waitForIdle()
-                val act: Activity = rule.activity
-                val root = act.window.decorView
-                bmp = shot(root, out)
-                tree = rule.onRoot(useUnmergedTree = true).printToString()
+                var waited = 0
+                var matched = false
+                while (waited < 4000) {
+                    rule.mainClock.advanceTimeBy(250)
+                    rule.waitForIdle()
+                    tree = rule.onRoot(useUnmergedTree = true).printToString()
+                    matched = tree.isNotBlank() && probe.isNotBlank() && tree.contains(probe)
+                    if (matched) break
+                    waited += 250
+                }
+                if (!matched) {
+                    err = "SCREEN_NOT_SETTLED after " + waited + "ms (probe=" + probe.take(40) + ")"
+                } else {
+                    val act: Activity = rule.activity
+                    bmp = shot(act.window.decorView, out)
+                }
             } catch (e: Throwable) {
                 err = e.javaClass.simpleName + ": " + (e.message ?: "").take(120)
             }
             File(out.parentFile, def.id + ".txt").writeText(tree)
+            val tags = tagsOf(tree)
             val probe = try { def.probe() } catch (e: Throwable) { "" }
             val onScreen = tree.isNotBlank() && probe.isNotBlank() && tree.contains(probe)
             val status = when {
@@ -144,7 +202,9 @@ class VisualCoverageTest {
             report.append(def.id).append('\t').append(status)
                 .append('\t').append((if (err.isNotEmpty()) err else probe).replace('\t', ' ').replace('\n', ' ').take(90))
                 .append('\t').append(if (bmp != null) bmp.width.toString() + "x" + bmp.height else "-")
-                .append('\t').append(colors).append('\t').append(ink).append('\n')
+                .append('\t').append(colors).append('\t').append(ink)
+                .withTags(tags).append('\n')
+            flushCoverage()
             if (record && status == "REACHED" && bmp != null) {
                 val g = File(goldenDir, def.id + ".png")
                 g.parentFile?.mkdirs()
@@ -153,13 +213,26 @@ class VisualCoverageTest {
             }
         }
 
-        val cov = TestPaths.out("screens/coverage.tsv")
-        cov.parentFile?.mkdirs()
-        cov.writeText(report.toString())
+        flushCoverage()
+        // 2026-12-12: **REACHED الفاضي أخطر من RENDER_ERROR.** «وصلت» + صورة بيضا = صف أخضر بيثبت صفر،
+        // واكتشافه بيكلّف أسابيع. شاشة حقيقية مستحيل يكون فيها صفر بكسل غير أبيض، فده FAIL مش تحذير.
+        // ولو فيه شاشة فاضية بطبيعتها (شاشة تحميل مثلًا) تتسجّل في استثناء بالاسم والسبب، زي أي استثناء.
+        val contradictory = report.lineSequence().drop(1)
+            .map { it.split('\t') }
+            .filter { it.size >= 4 && it[1] == "REACHED" && it[3] == "-" }
+            .map { it[0] }.toList()
         println("VISUAL_COVERAGE total=" + screens.size + " reached=" + reached +
-            " notReached=" + notReached.size + " inkless=" + inkless.size + " recorded=" + recorded)
+            " notReached=" + notReached.size + " BLANK=" + inkless.size + " NO_PNG=" + contradictory.size +
+            " recorded=" + recorded)
         if (notReached.isNotEmpty()) println("VISUAL_NOT_REACHED=" + notReached.joinToString(" | "))
-        if (inkless.isNotEmpty()) println("VISUAL_INKLESS=" + inkless.joinToString(" | "))
+        if (inkless.isNotEmpty()) println("VISUAL_BLANK=" + inkless.joinToString(" | "))
+        if (contradictory.isNotEmpty()) println("VISUAL_NO_PNG=" + contradictory.joinToString(" | "))
         assertTrue("no screen reached: " + notReached.take(8), reached > 0)
+        assertTrue(
+            "REACHED بلا صورة (تناقض: صف بيقول وصلت ومفيهوش دليل): " + contradictory.take(10),
+            contradictory.isEmpty())
+        assertTrue(
+            "BLANK=" + inkless.size + " — REACHED بصورة فاضية (ink=0 أو لون واحد): " + inkless.take(10),
+            inkless.isEmpty())
     }
 }

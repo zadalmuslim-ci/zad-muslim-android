@@ -28,21 +28,15 @@ import androidx.compose.ui.unit.sp
  * البحث محلي بالكامل فوق [Data.quran] المشحون — مفيش فهرس جديد ولا بايت جديد. التطبيع بيشيل التشكيل
  * ويوحّد الألف والياء والتاء المربوطة، لأن اللي بيكتب من الذاكرة بيكتب بلا تشكيل وبإملاء مختلف.
  */
-internal fun zadNormAyah(s: String): String {
-    val sb = StringBuilder(s.length)
-    for (ch in s) {
-        when (ch) {
-            in '\u064B'..'\u0652', '\u0670', '\u0640' -> {}
-            'أ', 'إ', 'آ', 'ٱ' -> sb.append('ا')
-            'ى' -> sb.append('ي')
-            'ة' -> sb.append('ه')
-            'ؤ' -> sb.append('و')
-            'ئ' -> sb.append('ي')
-            else -> sb.append(ch)
-        }
-    }
-    return sb.toString()
-}
+/**
+ * تطبيع نص البحث — دالة واحدة للتطبيق كله: [zadcore.SearchNorm].
+ *
+ * 2026-12-13: كان هنا نسخة محلية بتشيل ٠٦٤B–٠٦٥٢ و٠٦٧٠ و٠٦٤٠ بس. الفاضل جوّه الكلمة: السكون
+ * U+06E1 (٣٧٬١٤٨ موضع في ٥٩٨١ آية)، المدّة U+0653 (٥٬٦٥٢)، وU+08F0–08F2 (٦٬٦٤٣) — فالكلمة عمرها
+ * ما بتتطابق مع استعلام مكتوب عادي: ٧٬٨٧٠ من ١٤٬٦٣٧ كلمة قرآنية (٥٣٫٨٪) مش بتتلاقى، ومثال الشاشة
+ * المكتوب في Screens.kt:268 («قل هو الله») كان بيرجّع صفر آية. النسخة اتشالت.
+ */
+internal fun zadNormAyah(s: String): String = zadcore.SearchNorm.norm(s)
 
 internal class AyahHit(val surah: Int, val ayah: Int, val surahName: String, val text: String)
 
@@ -55,7 +49,7 @@ internal fun zadCompleteAyah(query: String, limit: Int = 40): List<AyahHit> {
         val sr = Data.quran[si]
         for (vi in sr.verses.indices) {
             val v = sr.verses[vi]
-            if (zadNormAyah(v).contains(q)) {
+            if (zadcore.SearchNorm.hit(v, q)) {
                 out.add(AyahHit(si + 1, vi + 1, sr.name, v))
                 if (out.size >= limit) return out
             }
@@ -115,8 +109,8 @@ fun AyahCompleteScreen() {
             ) {
                 V2Type(ar("سورة ${h.surahName} · آية ${h.ayah}"), V2.Role.LABEL, p.primary, tag = "complete_src_$i")
                 Spacer(Modifier.height(dpx(V2.Space.S1.toFloat() / 2f)))
-                // نص قرآني: ١٧/٣٢ ما اتغيّرش.
-                Text(h.text, color = p.ink, fontSize = 17.sp, lineHeight = 32.sp)
+                // نص قرآني: توكنات مسمّاة (١٦/٣٢). كان ١٧/٣٢ مكتوب بالإيد واتقرّب بقرار المالك 2026-12-12.
+                Text(h.text, color = p.ink, fontSize = spx(DesignTokens.AYAH_SMALL_TEXT_SP), lineHeight = spx(DesignTokens.AYAH_SMALL_LINE_SP))
             }
         }
     }

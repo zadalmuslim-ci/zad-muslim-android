@@ -34,6 +34,17 @@ class LicencesTest {
         zadcore.Jx.list(root["books"])!!.map { zadcore.Jx.map(it)!! }
     }
     private val visible: List<Map<*, *>> by lazy { books.filter { zadcore.Jx.str(it["alias"]) == null } }
+    /**
+     * 2026-12-13: «ظاهر في المكتبة» ≠ «مش alias». `Oi.load` بتسقط **الـhidden كمان**، و١٥٤ من الـ٢٩٨
+     * غير المستعارة مخفيين (بيتشحنوا في حزمة المحتوى). التست كان بيقارن ٢٩٨ بـ١٤٤ ويحمرّ على ملف سليم.
+     * التعريفين اتفصلوا: [visible] = كل كتاب مشحون (الإسناد واجب عليه)، [live] = اللي المستخدم بيشوفه.
+     */
+    private val live: List<Map<*, *>> by lazy {
+        books.filter {
+            zadcore.Jx.str(it["alias"]) == null &&
+                !(it["hidden"] == true || zadcore.Jx.str(it["hidden"]) == "true")
+        }
+    }
     private val aliased: List<Map<*, *>> by lazy { books.filter { zadcore.Jx.str(it["alias"]) != null } }
     private fun name(b: Map<*, *>) = (zadcore.Jx.str(b["name"]) ?: "").trim()
     private fun licenceOf(b: Map<*, *>) = (zadcore.Jx.str(b["lic"]) ?: "").trim()
@@ -46,16 +57,16 @@ class LicencesTest {
     @Test fun everyVisibleBookHasANamedLicence() {
         assertTrue("the catalogue must carry books", visible.isNotEmpty())
         val empty = visible.count { licenceOf(it).isBlank() }
-        assertEquals("books with no licence text", 0, empty)
+        assertEquals("books with no licence text", 0, empty) // design: behavior
         val markers = listOf("CC BY", "الملك العام", "ملك عام", "The Unlicense", "بإذن", "الموسوعة القرآنية",
             "binbaz.org.sa", "wikisource", "naturalearthdata", "QuranEnc", "تأليف فريق زاد", "مصدر", "OpenITI")
         val unnamed = visible.count { b -> markers.none { licenceOf(b).contains(it) } }
-        assertEquals("books with an unnamed licence", 0, unnamed)
+        assertEquals("books with an unnamed licence", 0, unnamed) // design: behavior
         val keys = books.mapNotNull { zadcore.Jx.str(it["key"]) }.toSet()
         val badTarget = aliased.count { zadcore.Jx.str(it["alias"]) !in keys }
-        assertEquals("every alias points at a book that stays", 0, badTarget)
+        assertEquals("every alias points at a book that stays", 0, badTarget) // design: behavior
         val dups = visible.map { name(it) }.groupingBy { it }.eachCount().filterValues { it > 1 }
-        assertEquals("no two visible books share a name: $dups", 0, dups.size)
+        assertEquals("no two visible books share a name: $dups", 0, dups.size) // design: behavior
         assertEquals("one licence row per visible book", visible.size, Licences.rows(json).size)
         val ccsa = visible.count { licenceOf(it).contains("CC BY-SA") }
         val ccncsa = visible.count { licenceOf(it).contains("CC BY-NC-SA") }
@@ -76,11 +87,15 @@ class LicencesTest {
 
     @Test fun theLicenceFileGivesEveryVisibleBookAnAttributionLine() {
         val names = attribution.map { lineName(it) }
-        val declared = names.filter { n -> visible.any { name(it) == n } }.toSet()
+        // 2026-12-14 (قرار main): الكتاب المخفي كتاب بنحوزه، فسطر إسناده بيفضل في الملف المشحون
+        // وبيشاور عليه. الشرط اتوسّع من «ظاهر» لـ«معروف» — مش أوسع من كده: الكتاب اللي مش في
+        // الكتالوج خالص سطره اتنقل لـLICENSES_UNSHIPPED.txt، مش اتساب هنا.
+        val held = books.filter { zadcore.Jx.str(it["alias"]) == null }
+        val declared = names.filter { n -> held.any { name(it) == n } }.toSet()
         val covered = visible.map { name(it) }.filter { n -> n in declared || legacy.values.any { it == n } }
         val missing = visible.map { name(it) }.filter { it !in covered }
         val undeclared = names.filter { n -> n !in declared && n !in legacy.keys }.distinct()
-        val danglingTarget = legacy.filterValues { t -> t != "(بلا كتاب ظاهر)" && visible.none { name(it) == t } }
+        val danglingTarget = legacy.filterValues { t -> t != "(بلا كتاب ظاهر)" && held.none { name(it) == t } }
         val phantomSource = legacy.keys.filter { k -> k !in names }
         assertEquals("visible books with no attribution line and no legacy mapping: $missing", emptyList<String>(), missing)
         assertEquals("attribution lines that are neither a visible book nor declared in legacy_editions: $undeclared",
@@ -131,16 +146,16 @@ class LicencesTest {
             "(see OiBooksShapeTest), so the library is empty in the app", lib)
         val keys = books.mapNotNull { zadcore.Jx.str(it["key"]) }.toSet()
         val badTarget = aliased.count { zadcore.Jx.str(it["alias"]) !in keys }
-        assertEquals("every alias points at a book that stays", 0, badTarget)
-        assertEquals("the library shows the catalogue without the aliases", visible.size, lib!!.books.size)
+        assertEquals("every alias points at a book that stays", 0, badTarget) // design: behavior
+        assertEquals("the library shows every shipped book that is neither an alias nor hidden", live.size, lib!!.books.size)
         assertEquals("one attribution row per visible book", visible.size, Licences.rows(json).size)
         assertEquals("every alias row still travels in the file", aliased.size, lib.aliases.size)
         val unresolved = lib.aliases.keys.filter { lib.book(it) == null }
-        assertEquals("every alias key resolves to a book that stays", 0, unresolved.size)
+        assertEquals("every alias key resolves to a book that stays", 0, unresolved.size) // design: behavior
         val snames = lib.searchNames().map { it.first }
         assertTrue("an alias name is searchable", snames.contains("صحيح مسلم") && snames.contains("سنن الترمذي"))
         val byName = lib.searchNames().groupBy { it.first }.filterValues { v -> v.map { it.second.key }.distinct().size > 1 }
-        assertEquals("no search name opens two different books", 0, byName.size)
+        assertEquals("no search name opens two different books", 0, byName.size) // design: behavior
         val merged = mapOf("z069" to "dalayl", "omj" to "z048", "nw137" to "onaw", "z061" to "kitsunna")
         for ((k, t) in merged) {
             assertEquals("the merged key $k opens $t", t, lib.book(k)?.key)

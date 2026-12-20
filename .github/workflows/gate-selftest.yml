@@ -1,0 +1,87 @@
+name: gate-selftest
+
+# 2026-12-13 (أمر main): رقم البوابات مبقاش يتقال من ذاكرة حد. الـjob ده بيشغّل `gates.py --selftest`
+# ويطبع: len(GATES) · عدد الكاناري · اللي فاتوا بالاسم · اللي «غير مقيس» بالاسم.
+# **بوابة إلزامية:** أي فوتة أو «غير مقيس» توقف البناء. بوابة مش متحققة = بوابة مش موجودة.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.gate-selftest/**'
+      - 'tools/gates.py'
+      - 'tools/gate/**'
+      - 'tools/carousel/**'
+      - '.github/workflows/gate-selftest.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-selftest-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      # 2026-12-13 (مقاس على رن 49084297988): السيلفتست **عمره ما اشتغل على رانر**. الفشل مش في بوابة:
+      #   File "tools/g53_proof.py", line 32, in build_v3
+      #     assert AESGCM, "محتاج cryptography"
+      #   AssertionError: محتاج cryptography
+      # `ci.yml` و`ci-apk.yml` بينصّبوا `cryptography`، وده الوركفلو كان ناسيها — فبناء الشجرة المصنوعة
+      # نفسه بيقع قبل أي كاناري. النتيجة: «٠ اتمسك» كل مرة، ومحدش عرف الأرقام.
+      - name: Python deps (cryptography · pillow) — بناء الشجرة المصنوعة وبوابة الكاروسيل محتاجينهم
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --quiet 'cryptography==43.0.3' 'pillow==11.0.0'
+          python3 -c "import cryptography; print('cryptography', cryptography.__version__)"
+          python3 -c "import PIL; print('pillow', PIL.__version__)"
+      # 2026-12-14 (أربع مرات في ليلة واحدة): `assertExists` و`assertDoesNotExist` دوال **عضوية**
+      # في `SemanticsNodeInteraction`، مش دوال حرة — فـ`import androidx.compose.ui.test.assertExists`
+      # بيكسر `compileDebugUnitTestKotlin` بعد ~٢٠ دقيقة رن. البوابة دي بتلاقيه في ثانية.
+      - name: Gate — a member assertion is not imported
+        run: |
+          set -euo pipefail
+          HITS=$(grep -rnE '^import androidx\.compose\.ui\.test\.(assertExists|assertDoesNotExist)' app/src || true)
+          N=$(printf '%s' "$HITS" | grep -c . || true)
+          echo "MEMBER_ASSERT_IMPORTS=$N"
+          if [ "$N" != "0" ]; then
+            printf '%s\n' "$HITS"
+            echo "::error::$N سطر بيستورد دالة عضوية كأنها دالة حرة — الكومبايل هيفشل، شيل الـimport وسيب النداء"
+            exit 1
+          fi
+
+      - name: selftest — الأرقام والأسماء
+        run: python3 tools/gate_selftest_report.py .
+      # 2026-12-14 (أمر main · صنف ج): تأكيدين كانوا بيفشلوا بـ`exit 1` بلا سبب مسمّى.
+      - name: كاناري — التأكيد يقول سببه
+        run: |
+          set -euo pipefail
+          python3 tools/grep_e_assert_selftest.py
+
+      - name: الأرتيفاكت (اللوج الكامل)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-selftest
+          path: gate_selftest.log
+          if-no-files-found: warn
+
+  compile-fail-has-reason:
+    # 2026-12-14 (أمر main · صنف أ): ٩ مواضع في الوركفلوات كان الأنوتيشن فيها بيطلع
+    # «COMPILE=FAIL — » بلا نص، لأن `grep` بيرجع 1 على صفر مطابقات والرَنَر بيشغّل `bash -e`.
+    # الكاناري ده بيثبت إن الشكل القديم بيموت والجديد بيطلع سبب — على لوج فاشل ونضيف.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - name: كاناري — الفشل لازم يطلع بسببه
+        run: |
+          set -euo pipefail
+          python3 tools/compile_reason_selftest.py

@@ -27,10 +27,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
+import kotlinx.coroutines.launch
 
 /**
  * قدرات القارئ الثمانية — بند التدقيق 2026-12-10: «من ١٠ قدرات مطلوبة، ١ منفّذة و١ جزئية و٨ بلا أى دليل».
@@ -121,15 +125,47 @@ object QuoteCard {
         }.first
 }
 
+/** نص المشاركة البديل لما الصورة تفشل — النص موجود أصلًا، فمفيش سبب إن المستخدم يطلع بإيد فاضية. */
+fun quoteShareText(quote: String, source: String): String = QuoteCard.fit(quote) + "\n\n— " + source
+
+/** رسالة الفشل. **بتتنطق للمستخدم**، مش بتتكتب في السجل وبس. */
+const val QUOTE_SHARE_FAILED = "تعذّر تجهيز الصورة — ابعت النص بدل الصورة."
+
+/** نتيجة محاولة التقاط البطاقة كصورة. الحالة معناها قرار، والقرار بيتقاس في تست JVM. */
+enum class QuoteShareOutcome { IMAGE, TEXT_FALLBACK }
+
+/**
+ * القرار من غير واجهة: صورة لو الالتقاط رجّع حاجة، ونص بديل لو رجّع null.
+ * **مفيش حالة تالتة اسمها «سكوت»** — الفشل بيقول للمستخدم حاجة يعملها.
+ */
+fun quoteShareOutcome(captured: Any?): QuoteShareOutcome =
+    if (captured == null) QuoteShareOutcome.TEXT_FALLBACK else QuoteShareOutcome.IMAGE
+
 @Composable
-fun QuoteCardView(quote: String, source: String, modifier: Modifier = Modifier) {
+fun QuoteCardView(
+    quote: String,
+    source: String,
+    modifier: Modifier = Modifier,
+    onShareImage: ((androidx.compose.ui.graphics.ImageBitmap) -> Unit)? = null,
+    onShareText: ((String) -> Unit)? = null,
+) {
     val d = ZadIdentity.current
     val p = zadPalette(d)
     val theme = Theme22Material.active()
+    // نفس الـComposable هو اللي بيتصوّر: بنسجّل اللي بيترسم في طبقة، ومنها بنطلّع الصورة.
+    // **مفيش رسّام تاني** — فالبطاقة اللي على الشاشة هي اللي بتتصدّر، ومفيش انحراف بين نسختين.
+    val layer = androidx.compose.ui.graphics.rememberGraphicsLayer()
+    // سكوب للالتقاط: الالتقاط دالة suspend، فالنداء جوه coroutine (مش حجب الـmain).
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var failed by remember { mutableStateOf(false) }
     Column(
         modifier.fillMaxWidth().clip(zadShape(d, ZadIdentity.QUOTE_RADIUS_DP))
             .background(p.surface)
             .border(dpx(d.borderDp * 2), p.primary.copy(alpha = 0.35f), zadShape(d, ZadIdentity.QUOTE_RADIUS_DP))
+            .drawWithContent {
+                layer.record { this@drawWithContent.drawContent() }
+                drawLayer(layer)
+            }
             .padding(dpx(ZadIdentity.space(7))).testTag("quote_card")
     ) {
         Text(QuoteCard.fit(quote), color = p.ink, fontSize = spx(d.type.of(ZadIdentity.Role.DISPLAY).size),
@@ -137,6 +173,24 @@ fun QuoteCardView(quote: String, source: String, modifier: Modifier = Modifier) 
         Spacer(Modifier.height(dpx(ZadIdentity.space(5))))
         Text(source, color = p.primary, fontSize = spx(d.type.of(ZadIdentity.Role.HEADLINE).size),
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("quote_source"))
+        if (onShareImage != null) {
+            Spacer(Modifier.height(dpx(ZadIdentity.space(4))))
+            ZadTextButton({
+                // الالتقاط لازم يكون بعد ما المحتوى يترسم. لو رجّع null، **بنقول للمستخدم**،
+                // وبنديله النص بدل ما الضغطة تروح في الهوا.
+                scope.launch {
+                    val shot = runCatching { layer.toImageBitmap() }.getOrNull()
+                    when (quoteShareOutcome(shot)) {
+                        QuoteShareOutcome.IMAGE -> if (shot != null) { failed = false; onShareImage(shot) }
+                        QuoteShareOutcome.TEXT_FALLBACK -> { failed = true; onShareText?.invoke(quoteShareText(quote, source)) }
+                    }
+                }
+            }, Modifier.testTag("quote_share_image")) { Text("مشاركة كصورة", color = p.primary) }
+            if (failed) {
+                Text(QUOTE_SHARE_FAILED, color = p.ink, fontSize = spx(d.type.of(ZadIdentity.Role.CAPTION).size),
+                    modifier = Modifier.testTag("quote_share_failed"))
+            }
+        }
     }
 }
 
@@ -206,8 +260,26 @@ object Notes {
 
     fun sanitize(text: String): String = text.trim().take(MAX_CHARS)
 
-    fun read(book: String, ref: String): String =
-        Guard.safe("note-read", "") { CryptoStore.read(key(book, ref))?.let { String(it) } ?: "" }
+    /** سبب آخر فشل قراءة — `null` = القراءة نفسها نجحت (وساعتها `""` معناها «مفيش ملاحظة»). */
+    @Volatile var lastError: String? = null
+        private set
+
+    /**
+     * 2026-12-14: «مفيش ملاحظة» و«مش قادر أقرأ الملاحظة» كانوا نفس النص الفاضي — وده اللي بيخلي
+     * المستخدم يفتكر اللي كتبه ضاع. دلوقتي: `lastError == null` ⇒ القراءة نجحت، و`""` معناها مفيش
+     * ملاحظة محفوظة. `lastError != null` ⇒ القراءة فشلت، والشاشة بتقولها.
+     */
+    fun read(book: String, ref: String): String {
+        val raw = try {
+            CryptoStore.read(key(book, ref))
+        } catch (e: Throwable) {
+            lastError = "تعذّرت قراءة ملاحظة «" + ref.trim() + "» في " + book.trim() + ": " + e.javaClass.simpleName
+            ErrLog.log("NOTE", lastError!!)
+            return ""
+        }
+        lastError = null
+        return raw?.let { String(it) } ?: ""
+    }
 
     // WRITE-NOW-CAP: 2048
     // WRITE-NOW-NAME-OK: اسم المخزن مبني من معرّف الكتاب والمرجع — نص محتوى مقصوص بـtrim، مش حمولة. البايتات هي اللي مقصوصة على MAX_CHARS.
@@ -243,8 +315,8 @@ object BiometricLock {
         else LockPolicy.decide(java.io.File(CryptoStore.dir, PREF).isFile, CryptoStore.read(PREF)?.let { String(it) })
     }
 
-    fun setEnabled(on: Boolean) {
-        Guard.safe("bio-set", false) { CryptoStore.writeNow(PREF, (if (on) "1" else "0").toByteArray()) }
+    fun setEnabled(on: Boolean): Boolean {
+        return Guard.safe("bio-set", false) { CryptoStore.writeNow(PREF, (if (on) "1" else "0").toByteArray()) }
     }
 
     /** المستوى المطلوب من `BiometricManager`: بصمة قوية، ولو مش موجودة بيانات الجهاز. */

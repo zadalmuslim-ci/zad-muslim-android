@@ -11,10 +11,10 @@ class AyahCardTest {
 
     @Test
     fun cardSizesAreShareSizes() {
-        assertEquals(1080, CardSize.PORTRAIT.w)
-        assertEquals(1350, CardSize.PORTRAIT.h)
-        assertEquals(1080, CardSize.SQUARE.w)
-        assertEquals(1080, CardSize.SQUARE.h)
+        assertEquals(1080, CardSize.PORTRAIT.w) // design: dp
+        assertEquals(1350, CardSize.PORTRAIT.h) // design: dp
+        assertEquals(1080, CardSize.SQUARE.w) // design: dp
+        assertEquals(1080, CardSize.SQUARE.h) // design: dp
     }
 
     @Test
@@ -52,7 +52,7 @@ class AyahCardTest {
 
     @Test
     fun tenTemplates() {
-        assertEquals(10, MushafFrames.COUNT)
+        assertEquals(10, MushafFrames.COUNT) // design: behavior
     }
 
     @Test
@@ -70,6 +70,6 @@ class AyahCardTest {
     @Test
     fun onlyThreeFailurePaths() {
         val s = src("AyahCardGenerator.kt")
-        assertEquals(3, Regex("CardResult[.]Failed[(]").findAll(s).count())
+        assertEquals(3, Regex("CardResult[.]Failed[(]").findAll(s).count()) // design: behavior
     }
 }

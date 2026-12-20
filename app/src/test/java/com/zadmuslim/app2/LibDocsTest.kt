@@ -25,10 +25,20 @@ class LibDocsTest {
     @Test fun everyBookInTheLibraryIsWalked() {
         val docs = libSearchDocs(
             lib(book("a", "كتاب أ"), book("b", "كتاب ب"), book("c", "كتاب ج")), "",
+            // 2026-12-14: الكتب هنا وهمية ومفيش باك مفتوح في الـJVM، فـ`Oi.needsPack` الافتراضية بترجّع
+            // true لكل كتاب والمسح بيرجّع صفر مستندات — التست كان بيقيس بوابة الباك مش المشي. الافتراض
+            // الحقيقي متساب في مكانه، والتست بيستبدله صريحًا (زي ما الـKDoc بيقول) عشان يقيس المشي.
+            needsPack = { false },
             volumes = oneVolume, sections = oneSection,
         ).toList()
-        assertEquals(3, docs.size)
+        assertEquals(3, docs.size) // design: behavior
         assertEquals(listOf("كتاب أ", "كتاب ب", "كتاب ج"), docs.map { it.book })
+        // وكاناري على نفس الاستبدال: الكتاب اللي محتاج باك لسه بيتخطّى فعلًا، والاستبدال مش إعفاء.
+        val gated = libSearchDocs(
+            lib(book("a", "كتاب أ")), "", needsPack = { true },
+            volumes = oneVolume, sections = oneSection,
+        ).toList()
+        assertEquals("كتاب محتاج باك لازم يتخطّى", 0, gated.size) // design: behavior
     }
 
     @Test fun aBookThatNeedsAPackIsSkippedWithoutStoppingTheWalk() {
@@ -36,17 +46,18 @@ class LibDocsTest {
             lib(book("a", "كتاب أ"), book("b", "كتاب ب"), book("c", "كتاب ج")), "",
             needsPack = { it.key == "b" }, volumes = oneVolume, sections = oneSection,
         ).toList()
-        assertEquals(2, docs.size)
+        assertEquals(2, docs.size) // design: behavior
         assertEquals(listOf("كتاب أ", "كتاب ج"), docs.map { it.book })
     }
 
     @Test fun aBookWithNoVolumesIsSkipped() {
         val docs = libSearchDocs(
             lib(book("a", "كتاب أ"), book("b", "كتاب ب")), "",
+            needsPack = { false },   // 2026-12-14: نفس سبب التست اللي فوق — البوابة بتتقيس لوحدها.
             volumes = { b, _ -> if (b.key == "b") null else listOf(BookVolume(1, "", emptyList())) },
             sections = oneSection,
         ).toList()
-        assertEquals(1, docs.size)
+        assertEquals(1, docs.size) // design: behavior
         assertEquals("كتاب أ", docs[0].book)
     }
 
@@ -72,10 +83,11 @@ class LibDocsTest {
     @Test fun everyParagraphOfEverySectionBecomesADocument() {
         val docs = libSearchDocs(
             lib(book("a", "كتاب أ")), "",
+            needsPack = { false },   // 2026-12-14: نفس سبب التست الأول.
             volumes = { _, _ -> listOf(BookVolume(1, "", emptyList()), BookVolume(2, "", emptyList())) },
             sections = { _, v -> listOf(BookSection("فصل " + v.id, "سطر ١\nسطر ٢")) },
         ).toList()
-        assertEquals(2, docs.size)
+        assertEquals(2, docs.size) // design: behavior
         assertEquals(listOf("سطر ١", "سطر ٢"), docs[0].paras)
     }
 }

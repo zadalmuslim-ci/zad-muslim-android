@@ -56,9 +56,21 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
     // بيشوف «مفيش نتيجة» وهو ده مش صحيح: الفهرس ما اتقراش أصلًا. بنقرا fault() ونعرض السبب.
     val loaded = remember { if (TopicIndex.isLoaded()) true else TopicIndex.load() }
     val fault = if (loaded) null else TopicIndex.fault()
-    val results = remember(q, loaded) {
-        if (!loaded || q.isBlank()) null else TopicIndex.search(q)
+    // ٢٠٢٦-١٢-١٢: كتالوج المكتبة لترجمة مفاتيح الأبواب لأسماء، وفهرسه لفتح كتب المجموعات.
+    // `oiIndexOrStart()` مش `Assets.oiIndex` المباشر: قراءة الفهرس من الـcomposition بلوكد شاشة المكتبة (Books.kt:277).
+    val lib = remember { Oi.load(Assets.oi) }
+    val oiJs = remember { Assets.oiIndexOrStart() }
+    val results = remember(q, loaded, lib, oiJs) {
+        // مكتبة لسه ما اتحمّلتش ⇒ الفلتر كان هيشيل كل الأبواب. بنسيب `search` زي ما هو بدل ما نخبّي نتيجة.
+        if (!loaded || q.isBlank()) null
+        else if (lib == null) TopicIndex.search(q)
+        else TopicIndex.searchReadable(q, lib, oiJs)
     }
+    // ٢٠٢٦-١٢-١٢: الموضوعات المختارة بيد بتتحط **فوق** نتايج الكلمات المفتاحية، ومعلّمة إنها مختارة.
+    // السبب من `CuratedTopics`: فهرس الكلمات بيرجّع «آمنة بنت وهب» ⇒ «الايمان/الطعام»، و«الشرك» عنده
+    // الشرِك في المال مش في العقيدة. ده تصنيف ديني غلط، مش نتيجة أقل صلة — فالفصل في التخطيط
+    // بعنوان وشارة «مختار بيد»، ومش مدموج بصمت مع نتايج الكلمات.
+    val curated = remember(q) { if (q.isBlank()) CuratedTopics.Found(emptyList(), emptyList()) else CuratedTopics.found(q) }
     // ط٣ مخفية لحد ما المستخدم يضغط «وسّع البحث» — والحالة بترجع مقفولة مع كل استعلام جديد.
     var wide by remember(q) { mutableStateOf(false) }
     // العقد: كل شاشة بتحمل تاج معرّفها. المعرّف المعتمد `topics` (Screens.kt:271) — عليه بيعتمد
@@ -93,7 +105,7 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
             )
         } else if (r == null) {
             Spacer(Modifier.height(SkinC.S.g16))
-        } else if (r.empty) {
+        } else if (r.empty && curated.empty) {
             Spacer(Modifier.height(SkinC.S.g16))
             Column(Modifier.fillMaxWidth().padding(top = SkinC.S.g16)) {
                 Text(
@@ -135,12 +147,54 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
             val ahadithRows = tiered(r.ahadith, wideNow)
             val abwabRows = tiered(r.abwab, wideNow)
             LazyColumn(Modifier.fillMaxSize().testTag("topic_results")) {
+                // المختار بيد أولًا — قبل أي عدّاد أو مجموعة كلمات مفتاحية.
+                if (!curated.empty) {
+                    item(key = "curated_head") { CuratedHead(curated.rows.size + curated.missing.size, p, fonts) }
+                    items(curated.rows.size) { i ->
+                        val row = curated.rows[i]
+                        Column(Modifier.fillMaxWidth().testTag("topic_curated_" + i)) {
+                            Text(
+                                row.topic,
+                                style = SkinC.style(SkinC.Role.LABEL, p.ink, fonts), maxLines = 2,
+                                modifier = Modifier.testTag("topic_curated_topic_" + i),
+                            )
+                            Text(
+                                row.book + " · " + row.sectionTitle,
+                                style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 2,
+                                modifier = Modifier.testTag("topic_curated_src_" + i),
+                            )
+                            Text(
+                                row.snippet,
+                                style = SkinC.style(SkinC.Role.BODY, p.inkSoft, fonts), maxLines = 3,
+                                modifier = Modifier.testTag("topic_curated_text_" + i),
+                            )
+                            SkinC.Hairline(p)
+                        }
+                    }
+                    // موضوع مختار مفيش له قسم مقروء: بيظهر بسببه، مش بيتشال.
+                    items(curated.missing.size) { i ->
+                        val m = curated.missing[i]
+                        Text(
+                            m.topic + " — " + m.why,
+                            style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 3,
+                            modifier = Modifier.padding(top = SkinC.S.g4).testTag("topic_curated_missing_" + i),
+                        )
+                    }
+                }
                 // أرقام الملف المقيسة مرة واحدة فوق — مفيش رقم دقة بلا سند في الكود.
                 item(key = "counts") {
                     Text(
                         SkinC.num(TopicIndex.topicCount()) + " موضوعًا · " + SkinC.num(TopicIndex.postings()) + " موضعًا",
                         style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 1,
                         modifier = Modifier.padding(top = SkinC.S.g8).testTag("topic_counts"),
+                    )
+                }
+                // الغياب بيتقال: الأبواب اللي اتشالت لأن كتابها مش مشحون بتتعدّ للمستخدم، ما تختفيش.
+                if (r.droppedAbwab > 0) item(key = "dropped") {
+                    Text(
+                        SkinC.num(r.droppedAbwab) + " بابًا في كتب مش مشحونة — مش معروضة",
+                        style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 2,
+                        modifier = Modifier.padding(top = SkinC.S.g4).testTag("topic_dropped"),
                     )
                 }
                 if (r.ayatCount > 0) item(key = "g_ayat") {
@@ -174,9 +228,11 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                 }
                 items(ahadithRows.size) { i ->
                     val h = ahadithRows[i]
+                    // ٢٠٢٦-١٢-١٢: كان بيعرض مفتاح الكتاب الخام (`bukhari`) — الاسم من كتالوج كتب الحديث.
+                    val hadName = TakhrijIndex.READABLE.firstOrNull { it.id == h.book }?.label ?: "—"
                     Text(
                         // رقم الحديث في مجموعته ١-based في الفهرس ⇒ يتعرض زي ما هو.
-                        h.book + " · " + SkinC.num(h.index),
+                        hadName + " · " + SkinC.num(h.index),
                         style = SkinC.style(SkinC.Role.BODY, p.ink, fonts), maxLines = 2,
                         modifier = Modifier.testTag("topic_hadith_$i"),
                     )
@@ -187,9 +243,11 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                 }
                 items(abwabRows.size) { i ->
                     val h = abwabRows[i]
+                    // ٢٠٢٦-١٢-١٢: كان بيعرض مفتاح المكتبة الخام (`z144`) — الاسم من الكتالوج، ومفتاح مش موجود ⇒ «—».
+                    val babName = TopicIndex.bookName(h.book, lib)
                     Text(
                         // فهرس القسم في الكتاب ٠-based ⇒ +1 للعرض.
-                        h.book + " · " + SkinC.num(h.index + 1),
+                        babName + " · " + SkinC.num(h.index + 1),
                         style = SkinC.style(SkinC.Role.BODY, p.ink, fonts), maxLines = 2,
                         modifier = Modifier.testTag("topic_bab_$i"),
                     )
@@ -215,6 +273,25 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                 item(key = "tail") { Spacer(Modifier.height(SkinC.S.g24)) }
             }
         }
+    }
+}
+
+/**
+ * عنوان «مختار بيد» + شرح إن ده مش نتيجة كلمات مفتاحية.
+ * العدّاد = الصفوف + المواضيع اللي مالهاش قسم مقروء، عشان الرقم يطابق اللي تحت العنوان بالظبط.
+ */
+@Composable
+private fun CuratedHead(count: Int, p: SkinC.Pal, fonts: SkinCFonts) {
+    Column(Modifier.fillMaxWidth().padding(top = SkinC.S.g8).testTag("topic_curated_head")) {
+        Text(
+            "مختار بيد · " + SkinC.num(count),
+            style = SkinC.style(SkinC.Role.TITLE, p.ink, fonts), maxLines = 1,
+        )
+        Text(
+            "قسم مُشار إليه بيد من فهرس المكتبة — مش نتيجة كلمات مفتاحية",
+            style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 2,
+            modifier = Modifier.testTag("topic_curated_note"),
+        )
     }
 }
 

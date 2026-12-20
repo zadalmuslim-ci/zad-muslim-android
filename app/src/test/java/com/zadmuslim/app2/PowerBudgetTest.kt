@@ -33,6 +33,9 @@ class PowerBudgetTest {
         ".AlarmReceiver" to "أذان الصلاة وتذكير الجمعة — ينادى مرة واحدة عند وصول منبّه",
         ".BootReceiver" to "BOOT_COMPLETED / TIMEZONE_CHANGED / TIME_CHANGED / MY_PACKAGE_REPLACED / منح إذن المنبّه الدقيق — إعادة تسليح بعد حدث نظام",
         ".ZadWidget" to "APPWIDGET_UPDATE عند إضافة الودجت أو تغيير حجمه؛ updatePeriodMillis=0 فمافيش دورية",
+        // 2026-12-14: ودجت رمضان كان في المانيفست بلا سبب معلن في القايمة دي، فالبوابة كانت بتحمرّ عليه
+        // بلا إن حد يقدر يعرف هل ده عيب ولا نسيان تسجيل. السبب من `res/xml/widget_ramadan_info.xml` نفسه.
+        ".RamadanWidget" to "APPWIDGET_UPDATE عند إضافة ودجت رمضان أو تغيير حجمه؛ updatePeriodMillis=0 فمافيش دورية",
     )
 
     private fun stripComments(t: String): String =

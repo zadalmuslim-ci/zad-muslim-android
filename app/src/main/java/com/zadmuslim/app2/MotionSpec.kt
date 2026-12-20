@@ -95,6 +95,29 @@ object MotionSpec {
      * **دي مش اختيارية** — ناس كتير بتقفلها، والحركة عندهم بتبقى دوخة.
      * الافتراضي عند الفشل `false` (حركة شغالة) لأن غياب القراءة مش دليل على إن المستخدم قفلها.
      */
+    /**
+     * 2026-12-13: سياسة الحركة بقت **CompositionLocal** — أي موديفاير حركة بيقراها من هنا، مش من
+     * الإعداد مباشرة. السبب: `reduceMotion` كانت مستخدمة في ٤ مواضع بس من ٢٢، والباقي (١٨) كان
+     * بيتجاهل إعداد المستخدم — يعني «تقليل الحركة» كان مكتوب في مواصفة مش مفعّل في التطبيق.
+     * القيمة الافتراضية `false` (حركة شغالة): غياب المزوّد مش دليل إن المستخدم قفلها.
+     */
+    val LocalReduceMotion = androidx.compose.runtime.compositionLocalOf { false }
+
+    /** `snap()` لما النظام يطلب تقليل الحركة، و[spec] غير كده — سطر واحد لكل موضع حركة. */
+    // 2026-12-13 (إصلاح ترجمة): Crossfade وanimateFloatAsState بيطلبوا FiniteAnimationSpec<T>،
+    // والرجوع AnimationSpec<T> كان بيرفض عند نقطة الاستخدام (ZadDesign.kt:89). كل الـ18 مستدعي
+    // بيمرّروا tween() أو backSpring() — الاتنين FiniteAnimationSpec — فالتضييق مش كاسر.
+    fun <T> motionSpec(reduce: Boolean, spec: androidx.compose.animation.core.FiniteAnimationSpec<T>):
+        androidx.compose.animation.core.FiniteAnimationSpec<T> =
+        if (reduce) androidx.compose.animation.core.snap() else spec
+
+    /** نفس الفكرة لانتقالات الدخول/الخروج: `None` لما الحركة مقفولة. */
+    fun motionEnter(reduce: Boolean, t: androidx.compose.animation.EnterTransition) =
+        if (reduce) androidx.compose.animation.EnterTransition.None else t
+
+    fun motionExit(reduce: Boolean, t: androidx.compose.animation.ExitTransition) =
+        if (reduce) androidx.compose.animation.ExitTransition.None else t
+
     fun reduceMotion(context: android.content.Context): Boolean = Guard.safe("motion-reduce", false) {
         android.provider.Settings.Global.getFloat(
             context.contentResolver,
@@ -123,16 +146,22 @@ fun <S> ZadDirectedSwitch(
     content: @Composable AnimatedContentScope.(S) -> Unit,
 ) {
     val sign = if (forward) 1 else -1
+    val reduce = MotionSpec.LocalReduceMotion.current
     AnimatedContent(
         targetState = target,
         modifier = modifier,
         transitionSpec = {
-            (slideInHorizontally(MotionSpec.enterOffsetSpring()) { it / 6 * sign } +
-                fadeIn(tween(ZadMotion.DUR_SLOW_MS)))
-                .togetherWith(
-                    slideOutHorizontally(tween(ZadMotion.DUR_FAST_MS)) { -it / 6 * sign } +
-                        fadeOut(tween(ZadMotion.DUR_FAST_MS))
-                )
+            // 2026-12-13: انتقال الشاشات حركة — لما النظام يطلب تقليلها، الدخول والخروج بيبقوا None.
+            if (reduce) {
+                androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
+            } else {
+                (slideInHorizontally(MotionSpec.enterOffsetSpring()) { it / 6 * sign } +
+                    fadeIn(tween(ZadMotion.DUR_SLOW_MS)))
+                    .togetherWith(
+                        slideOutHorizontally(tween(ZadMotion.DUR_FAST_MS)) { -it / 6 * sign } +
+                            fadeOut(tween(ZadMotion.DUR_FAST_MS))
+                    )
+            }
         },
         label = "zad-directed-switch",
     ) { t -> content(t) }
@@ -169,16 +198,22 @@ fun ZadMushafPage(
     content: @Composable (Int) -> Unit,
 ) {
     val sign = if (dir == MotionSpec.Dir.FORWARD) 1 else -1
+    val reduce = MotionSpec.LocalReduceMotion.current
     AnimatedContent(
         targetState = page,
         modifier = modifier,
         transitionSpec = {
-            (slideInHorizontally(MotionSpec.enterOffsetSpring()) { it * sign } +
-                fadeIn(tween(ZadMotion.DUR_FAST_MS)))
-                .togetherWith(
-                    slideOutHorizontally(tween(ZadMotion.DUR_SLOW_MS)) { -it * sign } +
-                        fadeOut(tween(ZadMotion.DUR_FAST_MS))
-                )
+            // 2026-12-13: تقليب صفحة المصحف حركة — `None` لما النظام يطلب تقليل الحركة.
+            if (reduce) {
+                androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
+            } else {
+                (slideInHorizontally(MotionSpec.enterOffsetSpring()) { it * sign } +
+                    fadeIn(tween(ZadMotion.DUR_FAST_MS)))
+                    .togetherWith(
+                        slideOutHorizontally(tween(ZadMotion.DUR_SLOW_MS)) { -it * sign } +
+                            fadeOut(tween(ZadMotion.DUR_FAST_MS))
+                    )
+            }
         },
         label = "zad-mushaf-page",
     ) { p -> content(p) }
@@ -217,21 +252,28 @@ fun ZadStateLayer(
  * الشاشة بتحرّك بيها الانتقال (إزاحة/تلاشى)، ولما السحب يخلص بترجع ١. الرجوع العادي (زر) بيوصل ١
  * فورًا عبر [complete]. مفيش أنيميشن لا نهائي: النابض بيستقر.
  */
-class BackProgress internal constructor(private val a: Animatable<Float, AnimationVector1D>) {
+class BackProgress internal constructor(
+    private val a: Animatable<Float, AnimationVector1D>,
+    /** سياسة الحركة وقت الإنشاء — الافتراضي لأي complete/cancel، فمفيش مكان ينسى يمرّرها. */
+    val reduce: Boolean = false,
+) {
     val value: Float get() = a.value
 
     /** السحب بيمشي بالنسبة اللي المستخدم سحبها — بلا نابض، عشان الصباع هو اللي بيقود. */
     suspend fun drag(fraction: Float) = a.snapTo(fraction.coerceIn(0f, 1f))
 
-    /** السحب خلص (اتقفل الشاشة): النابض بيكمّل لـ١. */
-    suspend fun complete() = a.animateTo(1f, MotionSpec.backSpring())
+    /** السحب خلص (اتقفل الشاشة): النابض بيكمّل لـ١ — و`snap` لما النظام يطلب تقليل الحركة. */
+    suspend fun complete(reduce: Boolean = this.reduce) = a.animateTo(1f, MotionSpec.motionSpec(reduce, MotionSpec.backSpring()))
 
-    /** المستخدم ساب السحب (رجع): النابض بيرجع لـ٠. */
-    suspend fun cancel() = a.animateTo(0f, MotionSpec.backSpring())
+    /** المستخدم ساب السحب (رجع): النابض بيرجع لـ٠ (نفس سياسة الحركة). */
+    suspend fun cancel(reduce: Boolean = this.reduce) = a.animateTo(0f, MotionSpec.motionSpec(reduce, MotionSpec.backSpring()))
 }
 
 @Composable
 fun rememberBackProgress(): BackProgress {
+    // 2026-12-13: النابض بتاع الرجوع بياخد السياسة هنا — كل مستدعي بيتصرف عليها تلقائيًا.
+    // 2026-12-13 (إصلاح ترجمة): الدالة top-level وLocalReduceMotion عضو في object MotionSpec ⇒ لازم التأهيل.
+    val reduce = MotionSpec.LocalReduceMotion.current
     val a = remember { Animatable(0f) }
-    return remember(a) { BackProgress(a) }
+    return remember(a, reduce) { BackProgress(a, reduce) }
 }

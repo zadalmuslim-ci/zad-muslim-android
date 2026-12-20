@@ -1,0 +1,27 @@
+# إعادة حسم حالات اكتمال النص — الحالة المقيسة في VOLUME_DEFECTS.tsv مش بتتغير، والحسم بيتطبق فوقها
+# المصدر: وكيل الأثر عبر main · 2026-12-12 (الطبعة الصح)
+# ref_edition = النسخة المرجعية اللي طابقت 100% · مش الـid المعلن (قرار main 2026-12-12)
+# ref_status: مطابق-100% | جزئي | مستني النسخة المرجعية من وكيل الأثر
+book_key	volume	file	measured_status	adjudicated_status	source	note	ref_edition	ref_chars	ref_match_pct	ref_status
+shifa	1	shifa01.lzma	loss	loss	وكيل الأثر عبر main 2026-12-12	نص ضايع فعلًا · الباك فيه نفس البصمة 64a3d148 ⇒ الباك مش بيعوّض · المصدر OpenITI: Masaha002067Vols-ara1 · 1,049,789 حرف	Masaha002067Vols-ara1	1058075	100.0	مطابق-100%
+dalayl	1	dalayl01.lzma	loss	loss	وكيل الأثر عبر main 2026-12-12	نص ضايع فعلًا · الباك فيه نفس البصمة 7ee0650f ⇒ التعويض من مصدر OpenITI	Masaha002188Vols-ara1	3036245	100.0	مطابق-100%
+x104	1	x10401.lzma	loss	loss	وكيل الأثر عبر main 2026-12-12	نص ضايع فعلًا · الباك مختلف: tree 609f8785 · pack 2f05c6c3 ⇒ مين الصح مش محسوم	Sham19Y0013566-ara1	568193	100.0	مطابق-100%
+ola	1	ola01.lzma	loss	loss	وكيل الأثر عبر main 2026-12-12	نص ضايع فعلًا (مسند أحمد) · الباك فيه نفس البصمة 81eb3585 ⇒ التعويض من مصدر OpenITI	ShamAY0033964-ara2	7875760	98.8	جزئي
+nihayatsul	1	nihayatsul01.lzma	loss	identity-fail	وكيل الأثر عبر main 2026-12-12	0% مطابقة: ده فشل هوية (الملف مش الكتاب)، مش نقص نص	Shamela0007332-ara1	738736	0.0	جزئي
+nihayatsul	2	nihayatsul02.lzma	loss	identity-fail	وكيل الأثر عبر main 2026-12-12	0% مطابقة: فشل هوية، مش نقص نص	Shamela0007332-ara1	738736	0.0	جزئي
+arb40	1	arb4001.lzma	loss	ok	وكيل الأثر عبر main 2026-12-12	اتشال من قايمة النقص بعد إعادة الحسم على الطبعة الصح	Sham19Y0147927-ara2	27315	100.0	مطابق-100%
+ibnqyikhwan	1	ibnqyikhwan01.lzma	loss	ok	وكيل الأثر عبر main 2026-12-12	اتشال من قايمة النقص بعد إعادة الحسم على الطبعة الصح	ShamAY0038350-ara1	52065	100.0	مطابق-100%
+ibnqysalat	1	ibnqysalat01.lzma	loss	ok	وكيل الأثر عبر main 2026-12-12	اتشال من قايمة النقص بعد إعادة الحسم على الطبعة الصح	JK000099-ara1	196454	7.6	جزئي
+ojc	1	ojc01.lzma	ok	duplicate	وكيل الأثر عبر main 2026-12-12	مكرر مش ناقص (وكيل الأثر) — المجلد المكرر منه لسه مش محدد بالاسم	Shamela0010906-ara1	8906481	98.5	جزئي
+omh	1	omh01.lzma	unmeasured	ok	وكيل الأثر عبر main 2026-12-12	ratio المقيس 0.000 سببه معرّف محلي مكرر بيرجع 404 في أداة التتبع (غلط عندها) · بعد التصحيح: ratio 1.012 · 2,242 قسم مطابق · صفر مفقود	0456IbnHazm.MuhallaBiAthar.Shamela0000767-ara1.completed	5714889	100.0	مطابق-100%
+omh	2	omh02.lzma	unmeasured	ok	وكيل الأثر عبر main 2026-12-12	ratio المقيس 0.000 سببه معرّف محلي مكرر بيرجع 404 في أداة التتبع (غلط عندها) · بعد التصحيح: ratio 1.012 · 2,242 قسم مطابق · صفر مفقود	0456IbnHazm.MuhallaBiAthar.Shamela0000767-ara1.completed	5714889	100.0	مطابق-100%
+omh	3	omh03.lzma	unmeasured	ok	وكيل الأثر عبر main 2026-12-12	ratio المقيس 0.000 سببه معرّف محلي مكرر بيرجع 404 في أداة التتبع (غلط عندها) · بعد التصحيح: ratio 1.012 · 2,242 قسم مطابق · صفر مفقود	0456IbnHazm.MuhallaBiAthar.Shamela0000767-ara1.completed	5714889	100.0	مطابق-100%
+omh	4	omh04.lzma	unmeasured	ok	وكيل الأثر عبر main 2026-12-12	ratio المقيس 0.000 سببه معرّف محلي مكرر بيرجع 404 في أداة التتبع (غلط عندها) · بعد التصحيح: ratio 1.012 · 2,242 قسم مطابق · صفر مفقود	0456IbnHazm.MuhallaBiAthar.Shamela0000767-ara1.completed	5714889	100.0	مطابق-100%
+omh	5	omh05.lzma	unmeasured	ok	وكيل الأثر عبر main 2026-12-12	ratio المقيس 0.000 سببه معرّف محلي مكرر بيرجع 404 في أداة التتبع (غلط عندها) · بعد التصحيح: ratio 1.012 · 2,242 قسم مطابق · صفر مفقود	0456IbnHazm.MuhallaBiAthar.Shamela0000767-ara1.completed	5714889	100.0	مطابق-100%
+omh	6	omh06.lzma	unmeasured	ok	وكيل الأثر عبر main 2026-12-12	ratio المقيس 0.000 سببه معرّف محلي مكرر بيرجع 404 في أداة التتبع (غلط عندها) · بعد التصحيح: ratio 1.012 · 2,242 قسم مطابق · صفر مفقود	0456IbnHazm.MuhallaBiAthar.Shamela0000767-ara1.completed	5714889	100.0	مطابق-100%
+omh	7	omh07.lzma	unmeasured	ok	وكيل الأثر عبر main 2026-12-12	ratio المقيس 0.000 سببه معرّف محلي مكرر بيرجع 404 في أداة التتبع (غلط عندها) · بعد التصحيح: ratio 1.012 · 2,242 قسم مطابق · صفر مفقود	0456IbnHazm.MuhallaBiAthar.Shamela0000767-ara1.completed	5714889	100.0	مطابق-100%
+omh	8	omh08.lzma	unmeasured	ok	وكيل الأثر عبر main 2026-12-12	ratio المقيس 0.000 سببه معرّف محلي مكرر بيرجع 404 في أداة التتبع (غلط عندها) · بعد التصحيح: ratio 1.012 · 2,242 قسم مطابق · صفر مفقود	0456IbnHazm.MuhallaBiAthar.Shamela0000767-ara1.completed	5714889	100.0	مطابق-100%
+omh	9	omh09.lzma	unmeasured	ok	وكيل الأثر عبر main 2026-12-12	ratio المقيس 0.000 سببه معرّف محلي مكرر بيرجع 404 في أداة التتبع (غلط عندها) · بعد التصحيح: ratio 1.012 · 2,242 قسم مطابق · صفر مفقود	0456IbnHazm.MuhallaBiAthar.Shamela0000767-ara1.completed	5714889	100.0	مطابق-100%
+omh	10	omh10.lzma	unmeasured	ok	وكيل الأثر عبر main 2026-12-12	ratio المقيس 0.000 سببه معرّف محلي مكرر بيرجع 404 في أداة التتبع (غلط عندها) · بعد التصحيح: ratio 1.012 · 2,242 قسم مطابق · صفر مفقود	0456IbnHazm.MuhallaBiAthar.Shamela0000767-ara1.completed	5714889	100.0	مطابق-100%
+omh	11	omh11.lzma	unmeasured	ok	وكيل الأثر عبر main 2026-12-12	ratio المقيس 0.000 سببه معرّف محلي مكرر بيرجع 404 في أداة التتبع (غلط عندها) · بعد التصحيح: ratio 1.012 · 2,242 قسم مطابق · صفر مفقود	0456IbnHazm.MuhallaBiAthar.Shamela0000767-ara1.completed	5714889	100.0	مطابق-100%
+omh	12	omh12.lzma	unmeasured	ok	وكيل الأثر عبر main 2026-12-12	ratio المقيس 0.000 سببه معرّف محلي مكرر بيرجع 404 في أداة التتبع (غلط عندها) · بعد التصحيح: ratio 1.012 · 2,242 قسم مطابق · صفر مفقود	0456IbnHazm.MuhallaBiAthar.Shamela0000767-ara1.completed	5714889	100.0	مطابق-100%

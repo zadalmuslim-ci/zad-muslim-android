@@ -11,18 +11,17 @@ name: Emulator matrix
 
 on:
   workflow_dispatch:
-  # 2026-12-12 (قرار المالك): المصفوفة بتتزنّد على **main** (بقت بعد نجاح CI، مش مع كل دفع —
-  # شوف workflow_run تحت). قبل كده كانت مربوطة بفرع wip وملف تريجر، فـZadLiveSweepTest
-  # (١٠٤ شاشة · أي هدف <٤٨dp = فشل) عمره ما اشتغل على دفع عادي — يعني «مقيس على جهاز» كلمة بلا سند.
-  workflow_run:
-    # 2026-12-12 (قرار main): الكومبايل بوابة واحدة، والباقي بيتزنّد بعد نجاحه. الـworkflow ده
-    # محتاج نسخة مترجمة، فمش معقول يزنّد مع كل دفع ويزاحم الـrunners. الاسم هنا لازم يطابق
-    # `name:` في ci.yml بالحرف، و`tools/ci_guard_triggers.py` بيفشل بصوت عالي لو ما طابقش:
-    # بوابة بتقف بصمت أسوأ من طابور.
-    workflows: ["CI"]
-    types: [completed]
-    branches: [main]
-
+  # 2026-12-13 (قرار محمد عبر main): التطبيق لازم يشتغل على أندرويد ١٣، والمصفوفة هي اللي
+  # بتثبت ده على كل إصدار. رجعت على push. لو بقت تقيلة، تتضيّق لفرع التسليم بالاسم.
+  push:
+    branches: [main, 'ci/**']
+    paths:
+      - 'app/**'
+      - 'core/**'
+      - 'zpk/**'
+      - 'gradle/**'
+      - 'build.gradle.kts'
+      - '.github/workflows/emulator-matrix.yml'
 permissions:
   contents: read
 
@@ -30,32 +29,48 @@ concurrency:
   # 2026-12-12 (قرار main): على الـref + cancel-in-progress. الـsha في المجموعة كان بيبني طابور
   # (١٥ دفع × ١٢ workflow = ١٨٠ رن). التمن: الكوميتات الوسيطة بيتلغى رنها.
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # 2026-12-12 (عيب مقاس): كان `true`، ورن المصفوفة `48967361909` طلع **cancelled** لما جيت دفعة جديدة
+  # على نفس الفرع — ٥ أجهزة × ٢٠ دقيقة بيموتوا في النص، فصفر قياس على جهاز. القياس الغالي مايتلغيش
+  # عشان دفع جديد؛ اللي بيتلغى هو الرن الرخيص.
+  cancel-in-progress: false
 
 jobs:
   android:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
-    name: "API ${{ matrix.api }} · ${{ matrix.arch }}"
+    # 2026-12-12 (عيب مقاس): الشرط ده كان بيسمح بـworkflow_dispatch أو workflow_run ناجح بس،
+    # فأول ما ضفت تريجر `push` على ci/** الرن طلع **skipped** (48966366773) — التريجر موجود والبوابة مقفولة.
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
+    name: "API ${{ matrix.api }} · ${{ matrix.arch }} · ${{ matrix.mode }}"
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 120
+    timeout-minutes: 60
     strategy:
       fail-fast: false
+      # 2026-12-13 (429 مقيس في رن 49050454236): ٥ جوبات بتنزّل نفس التبعيات في نفس الثانية ⇒
+      # Maven Central بيرد 429 Too Many Requests ويسقّط الـbuild. السقف مش خسارة —
+      # إعادة تشغيل بعد ٤٢٩ أكبر خسارة.
+      max-parallel: 2
+      # 2026-12-13 (قرار main بعد رن 49050454236): المصفوفة بتتقسم على نوعين، مش تتشال:
+      #   mode: measure — جوب بيقيس فعلاً على المحاكي (x86_64 على Linux بـKVM).
+      #   mode: build   — جوب بيبني بس وبيقف. الحكم عليه `BUILD_OK`، ومش بيدّعي إنه شغّل حاجة.
+      # السبب: `API 33 · arm64-v8a` على macos-15 سقط بـ`HVF error: HV_UNSUPPORTED` وبعدها
+      # ١٢٠ مرة `adb: device 'emulator-5554' not found` — الـrunner ماعندهوش virtualization
+      # للـAVD ده، فالجوب ده **مستحيل يقيس** مهما اتصلّح في التطبيق. البناء عليه نجح وطلع
+      # APK ٢٥٩٬٢٥٧٬٤٩٦ بايت، وده دليل قيمته حقيقية — فبنسيب البناء ونشيل الادّعاء.
       matrix:
         include:
-          - { api: 33, arch: x86_64,    os: ubuntu-latest }
-          - { api: 34, arch: x86_64,    os: ubuntu-latest }
-          - { api: 35, arch: x86_64,    os: ubuntu-latest }
-          - { api: 36, arch: x86_64,    os: ubuntu-latest }
+          - { api: 33, arch: x86_64,    os: ubuntu-latest, mode: measure }
+          - { api: 34, arch: x86_64,    os: ubuntu-latest, mode: measure }
+          - { api: 35, arch: x86_64,    os: ubuntu-latest, mode: measure }
+          - { api: 36, arch: x86_64,    os: ubuntu-latest, mode: measure }
           # arm64 على مضيف x86 بيبقى محاكاة برمجية (ساعات ساعات). على macOS arm يبقى أصلي.
           # macos-14 اتقفل نهائيًا من GitHub في 2026-11-02، فالـjob كان بيفضل بلا runner
           # ويتلغي بصفر خطوات (runner_name=null). البديل الحالي arm64 هو macos-15.
-          - { api: 33, arch: arm64-v8a, os: macos-15 }
+          - { api: 33, arch: arm64-v8a, os: macos-15,      mode: build }
     env:
       APP_ID: com.zadmuslim.app2
       API_LEVEL: ${{ matrix.api }}
       ARCH: ${{ matrix.arch }}
       # بصمة شهادة مفتاح الإصدار — منها بيتولّد KEK مؤقت لإعادة لف keys.bin (الباكات ما بتتغيّرش).
-      RELEASE_CERT_PIN: 0bb9dec6d28a69d2bd2db165cf4e4997b14ffd1b853d5c9a614b6a986113aad4
+      RELEASE_CERT_PIN: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
     steps:
       - uses: actions/checkout@v4
         with:
@@ -89,48 +104,69 @@ jobs:
           "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
           echo "platforms:"; ls "$SDK/platforms"
 
+      # 2026-12-13 (429 مقيس): كاش مشترك للتبعيات — أول جوب ينزّل، والباقي يقرأ من الكاش.
+      # ده بيحل الـ429 من جذره مش بيأجّله. المفتاح على ملفات Gradle مش على الـsha،
+      # فكل المصفوفة بتشارك نفس المدخل.
+      - name: Cache Gradle modules (shared across the matrix)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-modules-${{ runner.os }}-${{ hashFiles('**/*.gradle*', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-modules-${{ runner.os }}-
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
-      - name: Make the throwaway ciTest signing key
-        run: |
-          set -euo pipefail
-          mkdir -p .ci/ci-key
-          KS="$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks"
-          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
-          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad-ci -keyalg RSA -keysize 3072 \
-            -validity 2 -storepass "$PW" -keypass "$PW" \
-            -dname "CN=Zad CI Test, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
-          printf '%s' "$PW" > .ci/ci-key/store.pw
-          chmod 600 "$KS" .ci/ci-key/store.pw
-          PIN="$(keytool -exportcert -keystore "$KS" -alias zad-ci -storepass "$PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
-          echo "CI_CERT_SHA=$PIN" >> "$GITHUB_ENV"
-          echo "ZAD_CI_STORE_FILE=$KS" >> "$GITHUB_ENV"
-          echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw" >> "$GITHUB_ENV"
-          echo "::notice title=ciTest key::throwaway certificate sha256=$PIN"
-
-      - name: Re-wrap keys.bin under the ciTest certificate
-        run: |
-          set -euo pipefail
-          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null \
-            || python3 -m pip install --quiet cryptography 2>/dev/null || true
-          python3 tools/zpk_unseal.py \
-            --keys-bin app/src/main/assets/keys.bin \
-            --from-pin "$RELEASE_CERT_PIN" \
-            --to-pin "$CI_CERT_SHA" \
-            --out app/src/ciTest/assets/keys.bin
-
+      # 2026-12-13 (DEC-2026-12-13-ONE-KEY): مفتاح واحد من مكان واحد، جاي من أسرار الريبو. مفيش توليد مفتاح هنا.
+      - name: The one release key (repo secrets) — no signing key is generated here
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+        run: bash tools/ci_release_key.sh
       - name: Build ciTest APK and its instrumented-test APK
+        # 2026-12-13 (عيب مقيس في الرن 49046734351): الـbuild هنا سقط بجوبات API 33/34/35 x86_64 بـ
+        #   java.lang.OutOfMemoryError: Metaspace · Not enough memory to run compilation
+        # لأن gradle.properties بيقول -Xmx1100m -XX:MaxMetaspaceSize=384m، والـjob ده ما كانش
+        # بياخد الهيب اللي ci.yml بياخده. نفس أرقام ci.yml بالحرف — هي اللي :app بيبني بيها هناك.
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
         run: |
           set -o pipefail
-          if ! gradle :app:assembleCiTest :app:assembleCiTestAndroidTest \
-              -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.testBuildType=ciTest \
-              --no-daemon --stacktrace 2>&1 | tail -60; then
-            echo "::error::build failed — اسم تاسك التستات المتاح فعلًا:"
+          # 2026-12-13: كان `| tail -60` بيقص رسالة Gradle نفسها (خطأ إعداد ١٨ ثانية وصلنا كـstack trace
+          # بلا عنوان). اللوج كامل بيتحفظ، وعند الفشل بنطبع سطور العطل + آخر ٢٠٠ سطر، وباقي اللوج يطلع artifact.
+          rc=0
+          # 2026-12-13 (429 مقيس): Maven Central بيرد 429 Too Many Requests على تنزيل التبعيات
+          # وسقّط الـbuild. إعادة المحاولة على 429 **بس** — أي فشل تاني بيطلع زي ما هو بلا إعادة،
+          # عشان الفشل الحقيقي ما يتخبّاش ورا محاولات.
+          for attempt in 1 2 3; do
+            rc=0
+            gradle :app:assembleCiTest :app:assembleCiTestAndroidTest \
+                -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.allowOversize=YES -Pzad.testBuildType=ciTest \
+                --no-daemon --stacktrace > build.log 2>&1 || rc=$?
+            [ "$rc" -eq 0 ] && break
+            if grep -q 'status code 429' build.log; then
+              echo "MAVEN_429 attempt=$attempt/3 — إعادة بعد ٦٠ ثانية"
+              [ "$attempt" -lt 3 ] && sleep 60
+              continue
+            fi
+            break
+          done
+          if [ "$rc" -ne 0 ]; then
+            echo "=== سطور العطل (كاملة، بلا قص) ==="
+            grep -nE "^(FAILURE|\* What went wrong|\* Where|\* Try|Caused by:|e: file|e: |Execution failed)" build.log || echo "(مفيش سطر عطل مطابق للأنماط)"
+            echo "=== آخر ٢٠٠ سطر من build.log ==="
+            tail -200 build.log
+            echo "=== إجمالي سطور build.log: $(wc -l < build.log) — الملف كامل في artifact build-log ==="
+            echo "::error::build failed (rc=$rc) — التفاصيل في السطور اللي فوق"
+            echo "اسم تاسك التستات المتاح فعلًا:"
             gradle :app:tasks --all 2>&1 | grep -iE "androidtest" | head -20 || true
             exit 1
           fi
+          tail -20 build.log
           mkdir -p out
           APK="$(ls app/build/outputs/apk/ciTest/*.apk | head -1)"
           cp "$APK" "out/zad-ciTest-${GITHUB_SHA::7}.apk"
@@ -138,14 +174,36 @@ jobs:
           cp "$TAPK" out/zad-ciTest-test.apk
           ls -l out/
 
+      # 2026-12-13: قدرة البيئة بتتقاس **قبل** أي تشغيل. لو الـrunner مش قادر يشغّل محاكي،
+      # الجوب بيكتب `N/A: السبب` وبينتهي بلا أحمر وبلا نجاح — لأن الاتنين كدب في حالة زي دي.
+      - name: Can this runner boot an emulator?
+        if: matrix.mode == 'measure'
+        run: |
+          set -uo pipefail
+          why=""
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            [ -e /dev/kvm ] || why="no /dev/kvm — الـrunner مش بيسلّم KVM"
+          elif [ "$RUNNER_OS" = "macOS" ]; then
+            hv="$(sysctl -n kern.hv_support 2>/dev/null || echo 0)"
+            [ "$hv" = "1" ] || why="HVF_UNSUPPORTED — الـrunner مش بيدعم virtualization (kern.hv_support=$hv)"
+          fi
+          if [ -n "$why" ]; then
+            printf 'N/A: %s\n' "$why" > emu_env.txt
+            echo "::warning::EMULATOR_ENV_N/A — $why"
+          else
+            echo OK > emu_env.txt
+          fi
+          cat emu_env.txt
+
       - name: Enable KVM
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && matrix.mode == 'measure'
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
       - name: Write the on-device script
+        if: matrix.mode == 'measure'
         # الـaction بيشغّل كل سطر من الـscript في sh -c لوحده، فالمتغيرات والدوال مش بتعيش من سطر لسطر.
         # الحل: كل المنطق في ملف واحد بيتشغّل في شل واحد.
         run: |
@@ -170,9 +228,10 @@ jobs:
           adb install -r -t "$APK" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t "$APK"; }
           # حوار أذونات الإشعارات كان بيغطي الشجرة كلها، فـuiautomator مكانش شايف ولا عنصر
           # من عناصر التطبيق وnav.tsv طلع NOT_FOUND على الستة. منمنح الصلاحية قبل التشغيل.
-          adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true
+          adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || echo "::warning::منح إذن التنبيهات فشل — نتايج التنبيه مش موثوقة"
           adb install -r -t "$TAPK" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t "$TAPK"; }
-          adb shell pm list packages | grep "$APP_ID"
+          # 2026-12-14 (أمر main · صنف ج): غياب المطابقة فشل حقيقي، بس كان بيطلع «exit 1» بلا سبب مسمّى.
+          adb shell pm list packages | grep "$APP_ID" || { echo "::error::APP_NOT_INSTALLED app=$APP_ID — التطبيق مش في قايمة الحزم بعد التسطيب"; exit 1; }
 
           # 1) فتح أول مرة: Cold start + هل العملية عايشة بعد 20 ثانية
           adb logcat -c >/dev/null 2>&1
@@ -201,8 +260,30 @@ jobs:
           # أول تشغيل بيفتح شاشة استيراد حزمة المحتوى (MainActivity:309 → CorpusImport.needed)،
           # ومفيش أي تنقّل قبلها. بنضغط «بعدين» (testTag=import_skip) عشان التطبيق يفتح على واجهته،
           # وبعدها بنعمل dump ابتدائي — الحلقة القديمة كانت بتضغط قبل أول dump أصلاً.
-          adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-          adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+          # 2026-12-13 (عيب مقيس في رن 49052677282 · API 34): المشي الخماسي طلع
+          # «الرئيسية NOT_FOUND» و«المصحف NOT_FOUND» والثلاثة الباقيين FOUND. السبب مش التطبيق:
+          # بعد «بعدين» كان فيه `sleep 3` ثابتة والقائمة السفلية لسه ما اترسمتش، فالدورة ١ و٢
+          # شافوا شجرة فاضية، والدورة ٣ (+١٠ ثواني) لقتها. الانتظار الثابت مش قياس — بنسأل.
+          dump_ui() {
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+            adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+          }
+          # بيرجع 0 أول ما أي ليبل من ليبلات الشريط السفلي يظهر، وبعد ٣٠ محاولة بيرجع 1.
+          wait_dock() {
+            for i in $(seq 1 30); do
+              dump_ui
+              for w in "الرئيسية" "المصحف" "الأذكار" "المكتبة" "الإعدادات"; do
+                if [ -n "$(python3 tap.py "$w" 2>/dev/null)" ]; then
+                  echo "DOCK_READY_AFTER=${i}s"
+                  return 0
+                fi
+              done
+              sleep 1
+            done
+            echo "DOCK_NOT_READY_AFTER=30s"
+            return 1
+          }
+          dump_ui
           SKIP_XY="$(python3 tap.py "بعدين" 2>/dev/null)"
           if [ -n "$SKIP_XY" ]; then
             echo "TAP_SKIP_IMPORT=[$SKIP_XY]"
@@ -211,22 +292,29 @@ jobs:
           else
             echo "TAP_SKIP_IMPORT=NOT_FOUND"
           fi
+          wait_dock || true
           : > nav.tsv
           for want in "الرئيسية" "المصحف" "الأذكار" "المكتبة" "الإعدادات"; do
-            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-            adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
-            xy="$(python3 tap.py "$want" 2>/dev/null)"
+            # ٥ محاولات × ١ ثانية لكل ليبل بدل قراءة واحدة: الشاشة اللي لسه بترسم بتتقرا فاضية.
+            xy=""
+            tries=0
+            while [ -z "$xy" ] && [ "$tries" -lt 5 ]; do
+              dump_ui
+              xy="$(python3 tap.py "$want" 2>/dev/null)"
+              tries=$((tries + 1))
+              [ -z "$xy" ] && sleep 1
+            done
             if [ -n "$xy" ]; then
               adb shell input tap $xy
               sleep 3
               alive="$(adb shell pidof "$APP_ID" | tr -d '\r')"
-              printf '%s\tFOUND\t%s\n' "$want" "${alive:-DIED}" >> nav.tsv
+              printf '%s\tFOUND\t%s\ttries=%s\n' "$want" "${alive:-DIED}" "$tries" >> nav.tsv
             else
-              printf '%s\tNOT_FOUND\t-\n' "$want" >> nav.tsv
+              printf '%s\tNOT_FOUND\t-\ttries=%s\n' "$want" "$tries" >> nav.tsv
             fi
           done
           cat nav.tsv
-          adb exec-out screencap -p > last-screen.png || true
+          adb exec-out screencap -p > last-screen.png || echo "::warning::screencap فشل — صفر دليل بصري للرن ده"
 
           # 3) sweep التصميم بالاسم الأول: ١٠٤ شاشة، وأي هدف لمس أقل من ٤٨dp = فشل.
           adb logcat -c >/dev/null 2>&1
@@ -245,6 +333,28 @@ jobs:
           echo "INSTRUMENT_EXIT=$IRC"
           echo "INSTRUMENT_SECONDS=$((T1 - T0))"
           tail -5 instr.txt
+          # 2026-12-12 (قرار main): كان بياخد IRC **ومش بيستخدمه**، وآخر أمر بيرجع 0 ⇒
+          # التستات تفشل والـjob أخضر. و`am instrument` بيرجّع 0 حتى لو فيه فشل في النص،
+          # فالحكم من ملخص التشغيل نفسه: FAILURES أو "FAILURES!!!" في instr.txt/sweep.txt.
+          FAILS=$(grep -hoE 'FAILURES!!!|Failures: [0-9]+|failed: [0-9]+' instr.txt sweep.txt 2>/dev/null | grep -oE '[0-9]+' | paste -sd+ - | bc 2>/dev/null || echo 0)
+          echo "INSTRUMENT_FAILURES=${FAILS:-0}"
+          if [ "${IRC:-0}" -ne 0 ] || [ "${SRC:-0}" -ne 0 ] || [ "${FAILS:-0}" -ne 0 ]; then
+            echo "::error::DEVICE_TESTS=FAIL — INSTRUMENT_EXIT=${IRC:-0} SWEEP_EXIT=${SRC:-0} FAILURES=${FAILS:-0}. الأداة كانت بترجع 0 على فشل، والـjob كان بيطلع أخضر."
+            exit 1
+          fi
+          echo "DEVICE_TESTS=OK"
+
+          # 2026-12-13 (قرار main): زمن «فحص شامل» على جهاز — ٣٠ دورة = ١٨٬١٢٠ حساب.
+          # الزرار بقى ظاهر في نسخة التسليم، فلازم رقم حقيقي مش تقدير. التست بيتخطّى لو الشرط
+          # مش مبعوت، فالسطر ده هو اللي بيشغّله فعلًا — وبيطبع ZAD_SELFCHECK_MS وZAD_SELFCHECK_WALL_S.
+          adb shell am instrument -w -r \
+            -e class com.zadmuslim.app2.SelfCheckDeviceTimingTest \
+            -e zad.selfcheck.timing 1 \
+            "$APP_ID.test/androidx.test.runner.AndroidJUnitRunner" > timing.txt 2>&1
+          TRC=$?
+          echo "TIMING_EXIT=$TRC"
+          grep -E 'ZAD_SELFCHECK_' timing.txt || echo "TIMING_NO_NUMBER — التست ماطلعش رقم"
+          tail -5 timing.txt
 
           # 4) بصمة الكراش
           adb logcat -d -b crash > crash.txt 2>/dev/null || true
@@ -253,9 +363,14 @@ jobs:
 
           # 2026-12-11 (طلب محمد): صورة حقيقية لكل شاشة اتفتحت في الـsweep + صورة الرئيسية.
           rm -rf shots; mkdir -p shots
-          adb pull "/sdcard/Android/data/$APP_ID/files/screens/." shots/ 2>/dev/null || true
+          adb pull "/sdcard/Android/data/$APP_ID/files/screens/." shots/ || echo "::warning::سحب صور الشاشات فشل — الأرتفاكت هيفضل فاضي"
           echo "SHOTS=$(ls shots/*.png 2>/dev/null | wc -l)"
           ls shots | head -5
+          # 2026-12-13 (قرار main): شاشات UDSpec كانت مخفية قبل إصلاح Showable.yes.
+          # وجود shots/<id>.png دليل مقيس إن الشاشة اتفتحت فعلًا، مش إن صفها في القايمة.
+          for want in b20Sadaqa b20Countdown budget b3Prio b20Shop; do
+            if [ -f "shots/$want.png" ]; then echo "SHOT_OK $want"; else echo "SHOT_MISSING $want"; fi
+          done
 
           python3 - "$API" "$ARCH" "$((T1 - T0))" <<'PY'
           import re, sys, os
@@ -311,19 +426,22 @@ jobs:
           chmod +x matrix.sh
 
       - name: Run on the emulator
+        if: matrix.mode == 'measure'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
           target: google_apis
           arch: ${{ matrix.arch }}
-          profile: pixel_5
+          # 2026-12-13 (قرار محمد): أحدث بروفايل متاح في الرَنَر — أقرب لجهاز حقيقي من pixel_5.
+          profile: pixel_7
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          # 2026-12-13: موارد صريحة — من غيرها المحاكي بياخد الافتراضي (٢ جيجا/٢ نواة) والقياس بيبقى أبطأ من جهاز حقيقي.
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -memory 4096 -cores 4 -no-snapshot
           script: |
             bash matrix.sh
 
       - name: Collect the row
-        if: always()
+        if: always() && matrix.mode == 'measure'
         run: |
           echo "=== row ==="; cat row.tsv 2>/dev/null || echo "NO_ROW (الـjob فشل قبل القياس — السبب في الخطوة اللي فشلت)"
           echo "=== nav ==="; cat nav.tsv 2>/dev/null || true
@@ -342,6 +460,82 @@ jobs:
             start.txt
             instr.txt
             crash.txt
+            timing.txt
             full-logcat.txt
             last-screen.png
+            build.log
           if-no-files-found: ignore
+
+      # 2026-12-13 (عيب مقيس في الرن 49048371087): `TESTS_RED failed=1 total=1` اتطبع في اللوج
+      # والجوب طلع **أخضر** — خطوة الـemulator ما بترجّعش كود الخروج للـjob. والنتيجة إن تطبيق
+      # بيسقط وهو بيفتح عدّى على إنه نجاح. البوابة بقت خطوة مستقلة بتقرا الملفات بنفسها:
+      # fatal_exception=YES · fail>0 · أي NOT_FOUND في nav.tsv · row.tsv غايب ⇒ الجوب يحمر.
+      # 2026-12-13: الجوب بقى له ٣ أحكام منفصلة ومش بتخلط:
+      #   BUILD_OK — جوب بناء بس، والـAPK اتبنى. مفيش ادّعاء تشغيل.
+      #   MATRIX_NA — البيئة نفسها مش قادرة تشغّل محاكي (KVM/HVF). بسبب مكتوب في emu_env.txt.
+      #   MATRIX_GREEN / MATRIX_RED — قياس حقيقي على الجهاز.
+      - name: Assert the matrix is honest (green must mean the app ran)
+        if: always()
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          set -uo pipefail
+          python3 - <<'PY'
+          import os, re, sys
+
+          def err(m):
+              print("::error::" + m)
+
+          # ١) جوب بناء بس: الحكم الوحيد إن الـAPK موجود. مفيش قياس فمفيش ادّعاء.
+          if os.environ.get("MODE", "measure") != "measure":
+              apks = sorted(f for f in os.listdir("out") if f.endswith(".apk")) if os.path.isdir("out") else []
+              if not apks:
+                  err("BUILD_RED — الجوب بناء بس ومفيش APK في out/")
+                  print("MATRIX_RED BUILD_RED — الجوب بناء بس ومفيش APK في out/")
+                  sys.exit(1)
+              a = os.path.join("out", apks[0])
+              print("BUILD_OK — الـAPK اتبنى: %s · %d بايت" % (apks[0], os.path.getsize(a)))
+              sys.exit(0)
+
+          # ٢) البيئة مش قادرة تشغّل محاكي: N/A بسبب مكتوب، مش نجاح ومش فشل.
+          if os.path.isfile("emu_env.txt"):
+              first = open("emu_env.txt", encoding="utf-8").read().strip()
+              if first.startswith("N/A:"):
+                  print("::notice::" + first)
+                  print("MATRIX_NA " + first)
+                  sys.exit(0)
+
+          bad = []
+
+          # 2026-12-13: خطوة قياس الزمن لازم تطلع رقم. خطوة بتقول «بتقيس» وما بتطلعش رقم = عيب.
+          if os.path.isfile("timing.txt"):
+              t = open("timing.txt", encoding="utf-8", errors="replace").read()
+              m = re.search(r"ZAD_SELFCHECK_MS=(-?\d+)", t)
+              if not m or int(m.group(1)) <= 0:
+                  bad.append("زمن «فحص شامل» ماطلعش رقم — الزرار مالوش قياس على الجهاز")
+          if not (os.path.isfile("row.tsv") and os.path.getsize("row.tsv") > 0):
+              bad.append("row.tsv مش موجود — مفيش قياس، وده أحمر مش N/A")
+          else:
+              lines = [l for l in open("row.tsv", encoding="utf-8").read().splitlines() if l.strip()]
+              hdr = lines[0].split("\t")
+              for l in lines[1:]:
+                  f = l.split("\t")
+                  d = dict(zip(hdr, f))
+                  if d.get("fatal_exception", "") == "YES":
+                      bad.append("fatal_exception=YES · API %s %s" % (d.get("api"), d.get("arch")))
+                  try:
+                      if int(d.get("fail") or 0) > 0:
+                          bad.append("tests failed=%s · API %s %s · %s" % (d.get("fail"), d.get("api"), d.get("arch"), d.get("failed_names")))
+                  except ValueError:
+                      bad.append("fail عمود مش رقم · API %s" % d.get("api"))
+          if os.path.isfile("nav.tsv"):
+              miss = [l for l in open("nav.tsv", encoding="utf-8").read().splitlines() if "NOT_FOUND" in l]
+              if miss:
+                  bad.append("شاشات NOT_FOUND (%d): %s" % (len(miss), " · ".join(m.split("\t")[0] for m in miss)))
+          if bad:
+              for b in bad:
+                  print("::error::" + b)
+              print("MATRIX_RED " + " | ".join(bad))
+              sys.exit(1)
+          print("MATRIX_GREEN — التطبيق فتح، الشاشات اتلاقت، وصفر سقوط")
+          PY

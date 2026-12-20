@@ -18,8 +18,10 @@ import java.security.MessageDigest
  */
 object TopicIndex {
     const val ASSET = "topic_index.js"
-    const val BYTES = 260236
-    const val SHA256 = "9a51fdcc6ae6ee3144de686270ba44d1682466ce16380cf14bb94667c5f48112"
+    /** **مولّدة من الأصل** — `tools/gen_topic_index_pins.py`، و`--check` بيرجّع ١ لو اتأخرت.
+     *  ممنوع تتكتب بالإيد: الرقم المكتوب (٢٦٠٢٢٠) فضل ثابت والأصل بقى ٢٦٠٢٢٤، فكل `load()` كان بيفشل. */
+    const val BYTES = TopicIndexPins.BYTES
+    const val SHA256 = TopicIndexPins.SHA256
 
     /** سقف الملف: أي ملف أكبر من ده بيترفض قبل القراءة. */
     /** سقف مواضع الموضوع الواحد (نفس سقف الباني). */
@@ -38,7 +40,9 @@ object TopicIndex {
     data class Results(val ayat: List<Hit>, val ahadith: List<Hit>, val abwab: List<Hit>,
                        val ayatCount: Int, val ahadithCount: Int, val abwabCount: Int,
                        /** عدّادات الطبقات: [type * 4 + tier] — المجموع الكلي مش المعروض. */
-                       val tiers: IntArray = IntArray(12)) {
+                       val tiers: IntArray = IntArray(12),
+                       /** الأبواب اللي اتشالت لأن كتابها مش مقروء — بتظهر للمستخدم، مش بتختفي. */
+                       val droppedAbwab: Int = 0) {
         val total: Int get() = ayatCount + ahadithCount + abwabCount
         val empty: Boolean get() = total == 0
 
@@ -84,6 +88,25 @@ object TopicIndex {
 
     @Volatile private var model: Model? = null
     @Volatile private var loadFault: String? = null
+    /**
+     * فشل مرة واحدة بس وافتكره.
+     *
+     * 2026-12-14: كان `model` بيفضل `null` بعد أي فشل، و`ScreenDef("topics")` الـlabel بتاعتها بتنادي
+     * `load()` في **كل پروب** — يعني قراءة ٢٦٠ كيلو + SHA-256 + فشل، مع كل دورة recomposition، على كل شاشة.
+     * النتيجة: الشجرة ما بتهداش (`Compose did not get idle`) و١٤ تست واقع على ٦ كلاسات مش مترابطة.
+     *
+     * **ونوعين فشل، مش نوع واحد (2026-12-14، عيب اتكشف بتست):** القفل الأعمى بيقتل الفهرس للجلسة كلها
+     * بسبب فشل **عابر** واحد (الأصول لسه مش متجهزة، مخزن مقفول، ترتيب بدء التشغيل).
+     *  • [failed] — **فشل حتمي**: الأصل اتقرا وبايتاته أو بصمته غلط، أو فك الترميز فشل. ده مش بيتصلّح
+     *    بإعادة المحاولة، فيتقفل فورًا.
+     *  • [absentAttempts] — **فشل عابر**: الأصل لسه مش متاح (`assetText` رجّعت null). بيتسمح بـ[3] محاولات
+     *    عشان فشل واحد ما يقتلش الفهرس، وبعدها يقفل — عشان الحلقة تموت في كل الأحوال.
+     */
+    @Volatile private var failed = false
+    /** عدّاد المحاولات اللي الأصل فيها مش موجود. صفر بعد أي قراءة ناجحة. */
+    @Volatile private var absentAttempts = 0
+    /** بعد كده الفشل العابر بيتعامل كحتمي — الحلقة لازم تموت حتى لو الأصل مش هييجي أبدًا. */
+    const val MAX_ABSENT_ATTEMPTS = 3
     /** عدد المواضع الفعلي — اتعادّ من الـblob مرة واحدة عند التحميل. */
     @Volatile private var postingsCount = 0
     /** تقدير الرام من الموديل المحمّل (بايت) — بيتحسب وقت التحميل، مش رقم مكتوب في الكود. */
@@ -103,17 +126,30 @@ object TopicIndex {
     @Synchronized
     fun load(assetText: (String) -> String? = { BookPack.assetLoader?.invoke(it) }): Boolean {
         model?.let { return true }
+        if (failed) return false
         val text = assetText(ASSET)
-        if (text == null) { loadFault = "الملف مش موجود في الأصول: $ASSET"; return false }
+        if (text == null) {
+            // عابر: الأصل لسه مش متاح. محاولات معدودة، وبعدها قفل — الحلقة تموت والحالة بتتقال.
+            absentAttempts++
+            loadFault = "الملف مش موجود في الأصول: $ASSET (محاولة $absentAttempts من $MAX_ABSENT_ATTEMPTS)"
+            if (absentAttempts >= MAX_ABSENT_ATTEMPTS) failed = true
+            return false
+        }
+        absentAttempts = 0
         val bytes = text.toByteArray(Charsets.UTF_8)
-        if (bytes.size != BYTES) { loadFault = "حجم غير مطابق: ${bytes.size} بدل $BYTES"; return false }
+        if (bytes.size != BYTES) { failed = true; loadFault = "حجم غير مطابق: ${bytes.size} بدل $BYTES"; return false }
         val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-        if (!sha.equals(SHA256, ignoreCase = true)) { loadFault = "بصمة غير مطابقة: $sha"; return false }
+        if (!sha.equals(SHA256, ignoreCase = true)) { failed = true; loadFault = "بصمة غير مطابقة: $sha"; return false }
         return try {
             model = parse(text); true
         } catch (e: Exception) {
-            loadFault = "فك الترميز فشل: ${e.message}"; false
+            failed = true; loadFault = "فك الترميز فشل: ${e.message}"; false
         }
+    }
+
+    /** للاختبار فقط: تصفير الحالة عشان الحالات التلاتة تتقاس في نفس الـJVM. */
+    internal fun resetForTest() {
+        model = null; loadFault = null; failed = false; absentAttempts = 0
     }
 
     private fun parse(text: String): Model {
@@ -205,7 +241,7 @@ object TopicIndex {
     }
 
     /** بحث بموضوع: تطبيع بنفس محرك البحث المشحون، مطابقة على الصيغ، وإرجاع ٣ مجموعات. */
-    fun search(query: String): Results {
+    fun search(query: String, readable: ((String) -> Boolean)? = null): Results {
         val m = model ?: return Results(emptyList(), emptyList(), emptyList(), 0, 0, 0)
         val q = SearchNorm.norm(query)
         if (q.isEmpty()) return Results(emptyList(), emptyList(), emptyList(), 0, 0, 0)
@@ -226,9 +262,16 @@ object TopicIndex {
         val ayat = ArrayList<Hit>(); val ahadith = ArrayList<Hit>(); val abwab = ArrayList<Hit>()
         // عدّادات الطبقات من كل المواضع، مش من المعروض (المعروض مقصوص على MAX_SHOWN).
         val tierTally = IntArray(12)
+        var droppedAbwab = 0
         for ((id, sc) in best) {
             val type = id ushr 30
             val idx = id and 0x3FFFFFFF
+            // إضافة ٢٠٢٦-١٢-١٢: الباب اللي كتابه مش مقروء بيتشال **قبل** القص على MAX_SHOWN،
+            // وقبل عدّاد الطبقات، وبيتعدّ. لو القص حصل الأول، الإصلاح هيخبّي أبوابًا مقروءة ترتيبها ٢٠١+.
+            if (readable != null && type == 0) {
+                val bk = m.books.getOrElse(idx / 1_000_000) { "" }
+                if (bk.isEmpty() || !readable(bk)) { droppedAbwab++; continue }
+            }
             val tier = tierOf(sc)
             if (type in 0..2) tierTally[type * 4 + tier]++
             when (type) {
@@ -242,7 +285,7 @@ object TopicIndex {
         }
         ayat.sortByDescending { it.score }; ahadith.sortByDescending { it.score }; abwab.sortByDescending { it.score }
         return Results(ayat.take(MAX_SHOWN), ahadith.take(MAX_SHOWN), abwab.take(MAX_SHOWN),
-                       ayat.size, ahadith.size, abwab.size, tierTally)
+                       ayat.size, ahadith.size, abwab.size, tierTally, droppedAbwab)
     }
 
     /** أسماء الكتب/الأحاديث/السور — الواجهة بتعرضها مع الموضع. */
@@ -256,6 +299,15 @@ object TopicIndex {
     internal fun ayahNumber(raw: Int): Int = raw % 1000 + 1
 
     fun bookName(i: Int): String = model?.books?.getOrNull(i) ?: "?"
+
+    /**
+     * اسم الكتاب **للعرض** من مفتاحه — ٢٠٢٦-١٢-١٢.
+     *
+     * ⚠️ `bookName(i: Int)` فوق **بترجّع المفتاح**، مش الاسم: `m.books` فيها مفاتيح (`z144 · z145 · z146`)،
+     * والشاشة كانت بتطبعها للمستخدم زي ما هي. الاسم الحقيقي في كتالوج المكتبة (`oi_books.json`).
+     * مفتاح مش في الكتالوج ⇒ «—»، **مش المفتاح الخام**: مفتاح في شاشة = عطل.
+     */
+    fun bookName(bookKey: String, lib: OiLib?): String = lib?.book(bookKey)?.name ?: "—"
     fun surahName(i: Int): String = model?.surahs?.getOrNull(i) ?: "?"
     /**
      * مطابقة الاستعلام على صيغ الموضوع بعد التطبيع: مساواة، أو بداية كلمة، أو **احتواء**
@@ -390,6 +442,40 @@ object TopicIndex {
         val s = secs?.firstOrNull() ?: return null
         return OiView.Reader(book.cat, listOf(book), book, v, s)
     }
+
+    /**
+     * ── إضافة ٢٠٢٦-١٢-١٢ (طلب المالك): **نتيجة بتفتح فاضي متظهرش.** ──
+     *
+     * [search] بيرجّع مواضع من الفهرس المشحون، والفهرس بيشاور على كتب المكتبة (٢٦٥ مفتاحًا)،
+     * ومتن مئات الآلاف من أقسامها **مش مشحون**. فموضع زي ده لما المستخدم يدوس عليه بيلاقي شاشة فاضية،
+     * ومش هيقول «ده الفهرس القديم» — هيقول «التطبيق مكسور».
+     *
+     * و[firstPassage] هي الحكم: بترجّع `null` لو الكتاب مش مقروء.
+     *
+     * **الفلتر على مجموعة الأبواب بس** (مواضع كتب المكتبة). مواضع الآيات بتفتح في المصحف، ومواضع
+     * الأحاديث بتفتح في كتب حديث التطبيق (`bukhari · abudawud …`) — مش من المكتبة، فلو فلترناها
+     * بـ[firstPassage] كنا هنمسحها كلها.
+     *
+     * ⚠️ **الفلتر نايم لحد ما الشاشة تبعت `lib`.** `search(query)` لوحده زي ما هو بالحرف.
+     */
+    private val readableCache = HashMap<String, Boolean>()
+
+    fun clearReadableCache() {
+        readableCache.clear()
+    }
+
+    /** هل الكتاب ده بيفتح فعلًا؟ الحكم من [firstPassage] نفسها، مش من قايمة مكتوبة بالإيد. */
+    fun isReadable(bookKey: String, lib: OiLib?, oiIndexJs: String): Boolean {
+        readableCache[bookKey]?.let { return it }
+        val ok = firstPassage(bookKey, lib, oiIndexJs) != null
+        // فهرس المكتبة لسه بيتقرا في الخلفية ⇒ «مش مقروء» دلوقتي مش حكم، وما يتخزّنش.
+        if (ok || oiIndexJs.isNotEmpty()) readableCache[bookKey] = ok
+        return ok
+    }
+
+    /** [search] + فلتر المقروئية. العدّاد [Results.droppedAbwab] بيقول كام باب اتشال. */
+    fun searchReadable(query: String, lib: OiLib?, oiIndexJs: String): Results =
+        search(query) { isReadable(it, lib, oiIndexJs) }
 
     private fun varint(b: ByteArray, from: Int): Pair<Int, Int> {
         var n = 0; var sh = 0; var i = from

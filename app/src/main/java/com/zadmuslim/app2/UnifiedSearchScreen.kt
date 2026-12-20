@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -65,13 +67,8 @@ fun UnifiedSearchScreen() {
 
     // فهرس الكتب: بيبدأ مرة واحدة، وبيستنى نص فهرس المكتبة (١٩ ميجا) لو لسه بيتقرأ.
     LaunchedEffect(Unit) {
-        var js = Assets.oiIndexOrStart()
-        var spins = 0
-        while (js.isEmpty() && spins < 150) {
-            delay(100)
-            js = Assets.oiIndexOrStart()
-            spins++
-        }
+        // 2026-12-13: الفهرس خرج من الـAPK — مفيش نص بنستناه، فالحلقة اللي كانت بتدوّر ١٥ ثانية اتشالت.
+        val js = Assets.oiIndexOrStart()
         withContext(Dispatchers.IO) { CorpusSearchIndex.ensure(Oi.load(Assets.oi), js) }
     }
 
@@ -102,16 +99,21 @@ fun UnifiedSearchScreen() {
             corpusResult = null; corpusBusy = false; return@LaunchedEffect
         }
         corpusBusy = true
+        var threw: Throwable? = null
         corpusResult = withContext(Dispatchers.IO) {
             try {
                 CorpusSearchIndex.search(q)
             } catch (e: Throwable) {
                 // بحث بيرمي استثناء كان بيظهر «صفر نتيجة» — والفرق بين «مفيش نتايج» و«البحث وقع» هو كل حاجة.
                 ErrLog.log("SEARCH", "corpus search threw: " + e.javaClass.simpleName)
+                threw = e
+                ReadFail.fail("search.corpus", q.take(40), e.javaClass.simpleName)
                 null
             }
         }
-        corpusFault = CorpusSearchIndex.lastQueryFault
+        // 2026-12-14: `lastQueryFault` بيفضل null لو الاستثناء طلع **قبل** ما المحرك يسجّله،
+        // فالشاشة كانت بتقول «مفيش نتيجة». الاستثناء نفسه بقى سببًا مسمّى.
+        corpusFault = CorpusSearchIndex.lastQueryFault ?: threw?.let { it.javaClass.simpleName + (it.message?.let { m -> ": " + m.take(80) } ?: "") }
         corpusBusy = false
     }
     LaunchedEffect(q, tab, lexReady) {
@@ -139,10 +141,16 @@ fun UnifiedSearchScreen() {
     // 2026-12-11 (مسحة): نفس عيب تبويب الكتب اللي اتصلّح فوق — فشل البحث كان بيظهر «مفيش نتيجة».
     var appFault by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
+        var ensureFault: String? = null
         withContext(Dispatchers.IO) {
             runCatching { ZadIndex.ensure() }
-                .onFailure { ErrLog.log("search.index", "ensure failed: " + (it.message ?: it.javaClass.simpleName)) }
+                .onFailure {
+                    // 2026-12-14: فشل تجهيز فهرس التطبيق كان بيخلّي كل بحث يرجّع «مفيش نتيجة».
+                    ensureFault = ReadFail.fail("search.app", "ZadIndex.ensure", it.message ?: it.javaClass.simpleName)
+                    ErrLog.log("search.index", "ensure failed: " + (it.message ?: it.javaClass.simpleName))
+                }
         }
+        if (ensureFault != null) appFault = ensureFault
         ready = true
     }
     LaunchedEffect(q, ready, tab) {
@@ -221,7 +229,72 @@ fun UnifiedSearchScreen() {
                 }
             }
             item(key = "cstatus") { CorpusStatus(q, corpusBusy, corpusResult, corpusFault, indexState, p) }
+            // سؤال عددي: الكتب بتحكي مش بتعدّ — تتقال بدل نتيجة رقمية مضلّلة.
+            if (q.trim().length >= 2 && CorpusSearchIndex.isCountQuestion(q)) {
+                item(key = "ccount") {
+                    Text(
+                        "الكتب مش بتعدّ — السؤال ده محتاج رقم، والمتون بتحكي. دوّر على الباب أو الغزوة بالاسم.",
+                        color = p.inkMuted,
+                        fontSize = spx(ScreenTokens.SEARCH_LABEL_SP),
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(2)))
+                            .testTag("unified_count_notice"),
+                    )
+                }
+            }
+            // مفيش باب بالعنوان ده: الحقيقة + أقرب ٣ أبواب باسمها، بدل أقرب حاجة متاحة تتقرا كإجابة.
+            // 2026-12-12: `corpusResult` خاصية مفوَّضة (`by`)، فالكوتلن مش بيعمل smart cast عليها جوه الـif.
+            // اللقطة المحلية دي بتخلّي النوع معروف بلا `!!` وبلا cast قسري.
+            val crWeak = corpusResult
+            if (q.trim().length >= 2 && crWeak != null && CorpusSearchIndex.weakTitle()) {
+                item(key = "cweak") {
+                    Text(
+                        "مفيش باب بالعنوان ده في الكتب المتاحة. أقرب الأبواب: " +
+                            crWeak.hits.take(3).joinToString(" · ") {
+                                CorpusSearchIndex.hitBookName(it) + " — " + CorpusSearchIndex.hitTitle(it)
+                            },
+                        color = p.inkMuted,
+                        fontSize = spx(ScreenTokens.SEARCH_LABEL_SP),
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(2)))
+                            .testTag("unified_weak_title"),
+                    )
+                }
+            }
+            // كلمة في السؤال مش في الكتب: تتقال بالاسم، بدل ما البحث يكمّل بالباقي ويرجّع قسم معناه غلط.
+            val unknown = if (q.trim().length >= 2 && corpusResult != null) CorpusSearchIndex.unknownTerms(q) else emptyList()
+            if (unknown.isNotEmpty()) {
+                item(key = "cunknown") {
+                    Text(
+                        "الكلمات دي مش في الكتب: " + unknown.joinToString(" · ") + " — جرّب بكلمة تانية",
+                        color = p.inkMuted,
+                        fontSize = spx(ScreenTokens.SEARCH_LABEL_SP),
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(2)))
+                            .testTag("unified_unknown"),
+                    )
+                }
+            }
             val r = corpusResult
+            // 2026-12-13 (٥٤٪ من الأسئلة بس بتلاقي إجابة قوية): لو مفيش ولا نتيجة طابقت كل الكلمات،
+            // الشاشة تقول كده، وتقترح ٣ كلمات من نص النتايج نفسها (فهرس، مش تخمين).
+            val honesty = if (r != null && q.trim().length >= 2) SearchHonesty.judge(
+                q, r.hits.map { it.matched }, r.terms.size, r.hits.map { it.snippet },
+            ) else null
+            val honestMsg = honesty?.message
+            if (honestMsg != null) {
+                val sug = honesty.suggestions
+                item(key = "cstrong") {
+                    Text(
+                        honestMsg + if (sug.isEmpty()) "" else " — جرّب: " + sug.joinToString(" · "),
+                        color = p.inkMuted,
+                        fontSize = spx(ScreenTokens.SEARCH_LABEL_SP),
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(horizontal = dpx(ZadIdentity.space(6)), vertical = dpx(ZadIdentity.space(2)))
+                            .testTag("unified_no_strong"),
+                    )
+                }
+            }
             if (r != null) {
                 items(r.hits.size) { i ->
                     val h = r.hits[i]
@@ -237,8 +310,11 @@ fun UnifiedSearchScreen() {
                         appBusy -> "بدوّر…"
                         q.trim().length < 2 -> "اكتب حرفين على الأقل"
                         appFault != null -> "البحث مش شغال — تعذّر تنفيذ الاستعلام. جرّب تاني، ولو فضل كده افتح التطبيق من جديد."
-                        searched && total == 0 -> "مفيش نتيجة في ${ar("${ZadIndex.labels().size}")} مصدر"
-                        searched -> "${ar("$total")} نتيجة في ${ar("${results.size}")} مصدر"
+                        // 2026-12-13: «مفيش نتايج» لوحدها بتقفل الباب. الحقيقة + الخطوة اللي بعدها.
+                        searched && total == 0 -> SearchHonesty.NO_STRONG +
+                            " (دوّرت في ${ar("${ZadIndex.labels().size}")} مصدر)"
+                        searched -> "${ar("$total")} نتيجة في ${ar("${results.size}")} مصدر" +
+                            (if (Footnotes.dropped > 0) " · اتشال " + ar("${Footnotes.dropped}") + " نتيجة جوّه حواشي المحقق" else "")
                         else -> ""
                     },
                     color = p.inkMuted,
@@ -262,7 +338,7 @@ fun UnifiedSearchScreen() {
                             color = p.primary,
                             fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)),
                             modifier = Modifier
-                                .zadClickable { Nav.go(r.route, 1) }
+                                .testTag("unifiedSearch_route").zadClickable { Nav.go(r.route, 1) }
                                 .padding(horizontal = dpx(ZadIdentity.space(2)), vertical = dpx(ZadIdentity.space(1)))
                                 .testTag("unified_open_$g"),
                         )
@@ -277,7 +353,7 @@ fun UnifiedSearchScreen() {
                             .padding(horizontal = dpx(ZadIdentity.space(5)), vertical = dpx(ScreenTokens.PAD_5_DP))
                             .background(p.raised, zadShape(d, 18))
                             .border(dpx(DesignTokens.HAIRLINE_DP), p.border, zadShape(d, 18))
-                            .zadClickable { Nav.go(h.route, h.routeArg) }
+                            .testTag("unifiedSearch_hit").zadClickable { Nav.go(h.route, h.routeArg) }
                             .padding(horizontal = dpx(ScreenTokens.PAD_14_DP), vertical = dpx(ZadIdentity.space(4)))
                             .testTag("unified_hit_${g}_$i"),
                     ) {
@@ -325,7 +401,7 @@ private fun CorpusStatus(q: String, busy: Boolean, r: SearchResult?, fault: Stri
             CorpusSearchIndex.statusLine()
         busy -> "بدوّر…"
         q.trim().length < 2 -> "اكتب حرفين على الأقل · " + CorpusSearchIndex.statusLine()
-        qs == CorpusSearchIndex.QueryState.BROKEN -> "البحث مش شغال — تعذّر تنفيذ الاستعلام. جرّب تاني، ولو فضل كده افتح التطبيق من جديد."
+        qs == CorpusSearchIndex.QueryState.BROKEN -> "النتايج ناقصة — البحث ماتنفّذش. دوس تاني، ولو فضل كده افتح التطبيق من جديد."
         r == null -> CorpusSearchIndex.statusLine()
         r.total == 0 -> "مفيش فقرة فيها " + r.terms.joinToString(" ")
         r.partial -> "مفيش فقرة فيها كل الكلمات. أقرب ${ar("${r.hits.size}")} نتيجة" +
@@ -372,6 +448,8 @@ private fun CorpusHitCard(
             .testTag("unified_corpus_hit_$i"),
     ) {
         Text(
+            // 2026-12-13: نتيجة طابقت بعض الكلمات مش إجابة — بتتسمّى «قريب» في الواجهة.
+            (if (h.matched < r.terms.size) "قريب · " else "") +
             "$book · الجزء ${ar("${h.volume}")} · الفقرة ${ar("${h.line + 1}")}" +
                 if (r.partial) " · ${ar("${h.matched}")} من ${ar("${r.terms.size}")} كلمة" else "",
             color = p.primary, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)),

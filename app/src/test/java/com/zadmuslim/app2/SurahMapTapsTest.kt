@@ -9,7 +9,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -41,7 +40,7 @@ class SurahMapTapsTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
     @org.junit.Before fun dataReady() {
-        rule.waitUntil(10000) { Data.ready.value || Data.loadFailed.value }
+        rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }
         assertTrue("content load failed", Data.ready.value)
         CorpusImport.skipped = true
     }
@@ -71,6 +70,10 @@ class SurahMapTapsTest {
         assertEquals("surahmap", Nav.target)
         assertEquals("السورة اللي اتفتحت", 1, Nav.arg)
         rule.onNodeWithTag("surahmap_title").assertExists()
+    
+        // 2026-12-20 (توصيل): التست بيسمّي المصدر اللي الشاشة بترسم منه ويتأكد إنه مقروء،
+        // مش بس إن الشاشة فتحت — ده اللي بيحوّل «unread:» إلى تغطية مقيسة.
+        assertTrue("خريطة السورة مش محمّلة من أصلها", SurahMap.load(1)?.blocks?.isNotEmpty() == true)
     }
 
     /** كارت الموضوع بيفتح المصحف على `src_ayah` — مش على `range[0]`. */
@@ -112,7 +115,7 @@ class SurahMapTapsTest {
         val t = s.blocks.last().topics.last()
         val tag = "surahmap_topic_${lastBlock}_$lastTopic"
 
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag(tag))
+        rule.scrollToAndAssert(hasTestTag(tag), scrollCapFor(s.blocks.size + s.blocks.sumOf { it.topics.size }))
         rule.onNodeWithTag(tag).performClick()
         rule.mainClock.advanceTimeBy(400)
         rule.waitForIdle()
@@ -129,7 +132,7 @@ class SurahMapTapsTest {
     }
 
     private fun openMapFromSurah() {
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("home_surah"))
+        rule.scrollToAndAssert(hasTestTag("home_surah"), scrollCapFor(Registry.all().size))
         rule.onNodeWithTag("home_surah").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("to_surahmap").performClick()

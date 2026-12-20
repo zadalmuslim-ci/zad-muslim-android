@@ -47,9 +47,6 @@ object ZadChrome {
     /** عدد مواضع الزجاج في كل شاشة مفتوحة: الشريط العلوي + الدوك. */
     const val ZAD_CHROME_GLASS_PLACES = 2
 
-    /** مواضع الزجاج لشاشة بعينها — دالة عشان أي تست/بوابة تعدّها بدل ما تفترضها. */
-    fun glassPlaces(@Suppress("UNUSED_PARAMETER") id: String): Int = ZAD_CHROME_GLASS_PLACES
-
     /** طبقات التمويه لشاشة بعينها: واحدة لغير القارئة، صفر للقارئة (G33). */
     fun blurLayers(id: String): Int = if (glassFor(id)) 0 else 1
 

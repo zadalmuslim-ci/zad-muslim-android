@@ -27,7 +27,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 
 /**
@@ -38,7 +41,13 @@ import androidx.compose.ui.text.style.TextOverflow
  *
  * **زرار الاختبار** بيقول نتيجة حقيقية مش «تم»: بيدوّر على ملف الصوت المختار بـ
  * `PrayerAlarms.soundUri`، ولو مش موجود بيقول فشل وليه (مفيش أصل صوت)، ولو موجود بيشغّل نفس مسار
- * الأذان (`AdhanService.start`) وبيكتب الصوت ومستوى الصوت من [AdhanPrefs.describe].
+ * الأذان (`AdhanService.start`) **بنفس الصوت اللي المنبّه بياخده** ([PrayerSettings.voiceOf])، والسطر بيقول
+ * الصوت ومستوى الصوت من نفس القيمتين.
+ *
+ * 2026-12-12 (عيب مقيس): الأصوات السبعة كانت بتتكتب في `AdhanPrefs.voice`، والمنبّه بيقرا من
+ * `PrayerSettings.voiceOf` — يعني المستخدم يختار صوت وميسمعهوش. الكتابة بقت على `AdhanSettingsState`
+ * (نفس المسار اللي شاشة الأذان بتستخدمه: بيحفظ ويعيد تسليح المنبّهات)، والصامت والتنبيه المسبق فضلوا
+ * في [AdhanPrefs] لأن الخدمة والجدولة بيقروا منهم فعلًا.
  */
 @Composable
 fun ZadAdhanSection(
@@ -51,6 +60,8 @@ fun ZadAdhanSection(
     val ctx = LocalContext.current
     var tick by remember { mutableIntStateOf(0) }
     var result by remember { mutableStateOf("") }
+    // مصدر الصوت الوحيد اللي المنبّه بيقرا منه (PrayerSettings عبر AdhanSettingsState): بيحفظ ويسلّح.
+    val st = remember { AdhanSettingsState(ctx) }
 
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -68,7 +79,8 @@ fun ZadAdhanSection(
         PrayerTracker.Prayer.values().forEachIndexed { i, pr ->
             val lead = remember(pr, tick) { AdhanPrefs.lead(pr) }
             val silent = remember(pr, tick) { AdhanPrefs.silent(pr) }
-            val voice = remember(pr, tick) { AdhanPrefs.voice(pr) }
+            // الصوت من حالة الإعدادات نفسها (state)، فأي ضغطة بتغيّر الصوت بتعيد الرسم فورًا.
+            val voice = st.s.voiceOf(pr.id)
             Column(Modifier.fillMaxWidth().padding(vertical = SkinC.S.g8)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -80,7 +92,6 @@ fun ZadAdhanSection(
                     // الصامت: مفتاح واحد لكل صلاة
                     Box(
                         Modifier
-                            .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                             .clip(RoundedCornerShape(SkinC.R.chip))
                             .background(if (silent) p.gold else p.surface)
                             .border(
@@ -88,11 +99,14 @@ fun ZadAdhanSection(
                                 if (silent) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                                 RoundedCornerShape(SkinC.R.chip),
                             )
+                            .testTag("adhan_silent_" + pr.id)
                             .zadClickable(
                                 indication = LocalIndication.current,
                                 interactionSource = remember { MutableInteractionSource() },
                             ) {
-                                AdhanPrefs.setSilent(pr, !silent)
+                                // 2026-12-13: المفتاح بيتغيّر على الشاشة بس لما يتكتب على القرص.
+                                // الفاشل بيرجع للقيمة المحفوظة وبيقول السبب في سطر النتيجة تحت.
+                                if (!AdhanPrefs.setSilent(pr, !silent)) result = SaveNote.PREFS_FAILED
                                 tick++
                                 onChanged()
                             }
@@ -113,7 +127,6 @@ fun ZadAdhanSection(
                         val on = m == lead
                         Box(
                             Modifier
-                                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                                 .clip(RoundedCornerShape(SkinC.R.chip))
                                 .background(if (on) p.gold.copy(alpha = DesignTokens.ICON_SLOT_TINT_ALPHA) else p.surface)
                                 .border(
@@ -121,11 +134,14 @@ fun ZadAdhanSection(
                                     if (on) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                                     RoundedCornerShape(SkinC.R.chip),
                                 )
+                                .testTag("adhan_lead_" + pr.id + "_" + m)
+                                .semantics { selected = on }
                                 .zadClickable(
                                     indication = LocalIndication.current,
                                     interactionSource = remember { MutableInteractionSource() },
                                 ) {
-                                    AdhanPrefs.setLead(pr, m)
+                                    // 2026-12-13: نفس قاعدة الصامت — اللي ما اتحفظش ما بيتعرضش كأنه محفوظ.
+                                    if (!AdhanPrefs.setLead(pr, m)) result = SaveNote.PREFS_FAILED
                                     tick++
                                     onChanged()
                                 }
@@ -150,14 +166,15 @@ fun ZadAdhanSection(
                         val on = v == voice
                         Box(
                             Modifier
-                                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                                 .clip(RoundedCornerShape(SkinC.R.chip))
                                 .background(if (on) p.gold else p.surface)
+                                .testTag("adhan_voice_" + pr.id + "_" + v)
+                                .semantics { selected = on }
                                 .zadClickable(
                                     indication = LocalIndication.current,
                                     interactionSource = remember { MutableInteractionSource() },
                                 ) {
-                                    AdhanPrefs.setVoice(pr, v)
+                                    st.setVoice(pr.id, v)
                                     tick++
                                     onChanged()
                                 }
@@ -180,27 +197,36 @@ fun ZadAdhanSection(
 
         Spacer(Modifier.height(SkinC.S.g12))
         // «اختبر الإشعار دلوقتي» — نتيجة حقيقية: نجح ولا فشل وليه.
+        // الجسم مرفوع في `onTestNow` عن قصد: سلسلة الموديفاير تفضل قصيرة، و**توكن اللمس ييجي
+        // بعد الـ`zadClickable` على طول** (قبله مساحة اللمس بتفضل أصغر من ٤٤).
+        val onTestNow: () -> Unit = {
+            val pr = PrayerTracker.Prayer.FAJR
+            // نفس اللي FridayScheduler/PrayerAlarms بيبعتوه للمنبّه — مش اختيار تاني جانب الاختيار الحقيقي.
+            val v = st.s.voiceOf(pr.id)
+            val uri = PrayerAlarms.soundUri(ctx, v)
+            val silentNow = AdhanPrefs.silent(pr)
+            val leadNow = AdhanPrefs.lead(pr)
+            val line = "صوت: " + (Muezzins.nameOf(v)) + " · " +
+                (if (silentNow) "صامت (مستوى ٠)" else "مسموع") + " · " +
+                (if (leadNow > 0) "تنبيه قبل " + leadNow + " دقيقة" else "بلا تنبيه مسبق")
+            result = if (uri == null) {
+                "فشل: مفيش ملف صوت لـ" + v + " — التنبيه بيوصل، الصوت لأ"
+            } else {
+                AdhanService.start(ctx, pr.id, v)
+                "نجح · " + line
+            }
+        }
         Box(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                 .clip(RoundedCornerShape(SkinC.R.button))
                 .background(p.gold)
                 .zadClickable(
                     indication = LocalIndication.current,
                     interactionSource = remember { MutableInteractionSource() },
-                ) {
-                    val pr = PrayerTracker.Prayer.FAJR
-                    val v = AdhanPrefs.voice(pr)
-                    val uri = PrayerAlarms.soundUri(ctx, v)
-                    result = if (uri == null) {
-                        "فشل: مفيش ملف صوت لـ" + v + " — التنبيه بيوصل، الصوت لأ"
-                    } else {
-                        AdhanService.start(ctx, pr.id, v)
-                        "نجح · " + AdhanPrefs.describe(pr)
-                    }
-                }
-                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
+                ) { onTestNow() }
+                .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
+                .testTag("adhan_test_now"),
             contentAlignment = Alignment.Center,
         ) {
             Text(

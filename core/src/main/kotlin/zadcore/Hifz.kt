@@ -179,6 +179,10 @@ object Hifz {
 
     fun remove(items: List<Item>, id: String): List<Item> = items.filter { it.id != id }
 
+    /** استبدال عنصر بنسخته الجديدة — نفس المعرّف، والترتيب ما بيتغيّرش. */
+    fun replace(items: List<Item>, item: Item): List<Item> =
+        items.map { if (it.id == item.id) item else it }
+
     fun byId(items: List<Item>, id: String): Item? = items.firstOrNull { it.id == id }
 }
 

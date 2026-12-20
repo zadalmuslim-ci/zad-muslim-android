@@ -10,23 +10,25 @@ name: Release size
 
 on:
   workflow_dispatch:
-  workflow_run:
-    # 2026-12-12 (قرار main): الكومبايل بوابة واحدة، والباقي بيتزنّد بعد نجاحه. الـworkflow ده
-    # محتاج نسخة مترجمة، فمش معقول يزنّد مع كل دفع ويزاحم الـrunners. الاسم هنا لازم يطابق
-    # `name:` في ci.yml بالحرف، و`tools/ci_guard_triggers.py` بيفشل بصوت عالي لو ما طابقش:
-    # بوابة بتقف بصمت أسوأ من طابور.
-    workflows: ["CI"]
-    types: [completed]
-    branches: [main]
-
+  # 2026-12-13 (قرار محمد عبر main): الرَنَر واحد، وكل جوب على push بيأخّر الشغل اللي بيتسلّم.
+  # الملف ده بقى بالطلب بس — مفيش تريجر أوتوماتيك من أي فرع.
 concurrency:
   # 2026-12-12 (قرار main): على الـref + cancel-in-progress. الـsha في المجموعة كان بيبني طابور
   # (١٥ دفع × ١٢ workflow = ١٨٠ رن). التمن: الكوميتات الوسيطة بيتلغى رنها.
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # 2026-12-13 (قرار main، مقيس): الإلغاء التلقائي هو اللي خلّى المشروع كله يبان فيه «صفر قياس» —
+  # كل دفع بيقتل رن اللي قبله قبل ما يخلّص، والنتيجة بتتكتب على الـsha بتاعها فمفيش سبب يقتلها.
+  # الإلغاء يفضل للبناء بس. القياس مايتلغيش عشان فيه كوميت أحدث.
+  cancel-in-progress: false
+env:
+  # 2026-12-14 (G620): كل workflow فيه Gradle بيحدّد الـheap صراحةً — الـfallback من
+  # gradle.properties كان بيقتل جوبات في التغليف بـOutOfMemoryError قبل أي تست.
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
 
 jobs:
   release-size:
+    env:
+      RELEASE_CERT_PIN: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     name: assembleRelease (size + breakdown)
     runs-on: ubuntu-latest
@@ -55,25 +57,28 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Make a throwaway release signing key (generated in this job, never stored)
+      # 2026-12-13 (DEC-2026-12-13-ONE-KEY): مفتاح واحد من مكان واحد، جاي من أسرار الريبو. مفيش توليد مفتاح هنا.
+      - name: The one release key (repo secrets) — no signing key is generated here
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+        run: bash tools/ci_release_key.sh
+      # 2026-12-14 (أمر main): بناء ship بيتحقق من ١٢٩٣ pin في `Integrity.kt`، وواحد منهم
+      # لـ`oi_search.idx.gz` (50,781,386 بايت) — مولَّد مش ملتزم. بدونه البناء بيقع قبل R8 بـ
+      # `1 of 1293 Integrity pins do not match`. الخطوة دي بتولّده قبل أي بناء شحن.
+      - name: Search index (generated, never committed) — ship cannot build without it
         run: |
           set -euo pipefail
-          mkdir -p .ci/rel-key
-          KS="$GITHUB_WORKSPACE/.ci/rel-key/zad-release.jks"
-          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
-          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad -keyalg RSA -keysize 3072 \
-            -validity 2 -storepass "$PW" -keypass "$PW" \
-            -dname "CN=Zad Release Size, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
-          printf '%s' "$PW" > .ci/rel-key/store.pw
-          chmod 600 "$KS" .ci/rel-key/store.pw
-          echo "ZAD_STORE_FILE=$KS" >> "$GITHUB_ENV"
-          echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
-          echo "ZAD_KEY_ALIAS=zad" >> "$GITHUB_ENV"
-          echo "::notice title=release key::throwaway key generated in this job — size measurement only"
+          python3 tools/zsi_keys_pins.py --generate
+          python3 tools/search_index_build.py --tree . \\
+            --keys app/src/main/assets/zsi_keys.tsv --work build/search_index
+          cp build/search_index/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz
+          # 2026-12-14 (أمر main): نسخ الفهرس في assets بيغيّر أصلًا مشحونًا، فلازم المولّد
+          # يشتغل في نفس الخطوة — وإلا oi_search.stamp وoi_search.idx.md5 وبصمة المانيفست
+          # وبصمة المانيفست في Integrity.kt تفضل على القديم، والتطبيق يقول «ملف تالف».
+          python3 tools/seal_and_record.py . --index-work build/search_index
+          ls -l app/src/main/assets/oi_search.idx.gz
 
-      # نسخة التسليم هي `ship` (isMinifyEnabled = true + توقيع مفتاح الإصدار) — مش release ومش ciTest.
-      # -Pzad.allowOversize=YES فلاج معرّف في المشروع نفسه لنسخ الإثبات: بيسجّل التجاوز بدل ما يفشل البناء،
-      # عشان القياس يشتغل. continue-on-error لأن بوابة التوقيع بترفض المفتاح المؤقت (بصمة الشهادة مثبّتة).
       - name: Build the signed ship APK
         continue-on-error: true
         # بوابات التوقيع بتقارن الشهادة ببصمة مثبّتة، والمفتاح المؤقت مش هيعدهاش — وده بالظبط سبب
@@ -127,6 +132,8 @@ jobs:
   # الهدف رقم بالبايت، مش بناء يعدّي: لو بوابة الحجم حمرّت، الـjob بيكمّل ويطلع الرقم برضه
   # (الـAPK بيتحزم قبل البوابة، فبيكون موجود على الديسك). الـAPK نفسه بيترفع كـartifact.
   release-plain:
+    env:
+      RELEASE_CERT_PIN: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     name: assembleRelease (plain, no oversize, no corpus)
     runs-on: ubuntu-latest
@@ -155,21 +162,12 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Make a throwaway release signing key (generated in this job, never stored)
-        run: |
-          set -euo pipefail
-          mkdir -p .ci/rel-key
-          KS="$GITHUB_WORKSPACE/.ci/rel-key/zad-release.jks"
-          PW="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
-          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias zad -keyalg RSA -keysize 3072 \
-            -validity 2 -storepass "$PW" -keypass "$PW" \
-            -dname "CN=Zad Release Plain, OU=CI, O=Zad al-Muslim, C=EG" > /dev/null 2>&1
-          printf '%s' "$PW" > .ci/rel-key/store.pw
-          chmod 600 "$KS" .ci/rel-key/store.pw
-          echo "ZAD_STORE_FILE=$KS" >> "$GITHUB_ENV"
-          echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
-          echo "ZAD_KEY_ALIAS=zad" >> "$GITHUB_ENV"
-
+      # 2026-12-13 (DEC-2026-12-13-ONE-KEY): مفتاح واحد من مكان واحد، جاي من أسرار الريبو. مفيش توليد مفتاح هنا.
+      - name: The one release key (repo secrets) — no signing key is generated here
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+        run: bash tools/ci_release_key.sh
       - name: Build the plain release APK (gate may fail on size — the number is still the deliverable)
         continue-on-error: true
         run: |
@@ -182,7 +180,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p RESULTS
-          cp /tmp/plain_release.log RESULTS/plain_release.log || true
+          cp /tmp/plain_release.log RESULTS/plain_release.log || echo "::warning::لوج الـrelease مش اتنسخ — التحليل الناقص"
           python3 - "$GITHUB_SHA" <<'PY'
           import glob, json, os, struct, sys, zipfile
           sha = sys.argv[1]

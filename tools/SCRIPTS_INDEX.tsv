@@ -180,3 +180,4 @@ tools/zpk_unpack.py	ZPK1 v2 unpacker: verify header/index/chunk/file CRCs and ex
 tools/zpk_unseal.py	-	wf:ci-apk.yml,wf:emulator-matrix.yml,wf:emulator.yml,wf:motion.yml,wf:verify.yml	2026-12-12
 tools/zpk_v2.py	Independent ZPK v2 reader (mirrors zpk/ZpkReader.kt layout) used to build the bid section reference.	pack_verify.py	2026-12-12
 tools/zpk_write.py	ZPK1 pack writer — حتمي (نفس المدخلات ⇒ نفس البايتات) ومطابق للصيغة اللي `zpk/ZpkReader.kt` بيقراها.	build_pack.py,pack_update.py	2026-12-12
+tools/build_oi_part.py	يبني جزء oi_lz من ملف مصدر OpenITI (###=قسم · #/~~=متن · PageV/ms=ترميز)	يدوي · CI	c51ad79f

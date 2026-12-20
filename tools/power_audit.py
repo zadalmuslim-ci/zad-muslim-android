@@ -37,7 +37,10 @@ ALLOWED_SERVICES = ("AdhanService",)
 # 2026-12-11: FileProvider مسموح بسبب مكتوب — مكوّن تصريحي، مفيش كود بيتنفّذ،
 # مفيش استيقاظ، مفيش خدمة خلفية. بيربط مسار ملف محلي بـURI لمشاركة يبدأها
 # المستخدم بنفسه (AyahShareScreen). مش مكوّن طاقة.
-ALLOWED_PROVIDERS = {"androidx.core.content.FileProvider"}
+# 2026-12-13: مزوّد تاني مسموح بالاسم — `.ApkProvider` (app/src/main/java/com/zadmuslim/app2/ApkShare.kt:385)
+# بيشارك ملف الـAPK نفسه عبر FileProvider-نمط: exported=false · grantUriPermissions=true، والوصول محكوم
+# بتوقيع الحزمة (SignatureGuard) مش بصلاحية. مش مزوّد مكتبة اتضاف لوحده — ده كود التطبيق.
+ALLOWED_PROVIDERS = {"androidx.core.content.FileProvider", ".ApkProvider"}
 
 
 # 2026-12-11: صلاحيات خدمة الأذان الأمامية مسموحة بسبب مكتوب، مش ممنوعة:

@@ -13,7 +13,8 @@
 سطر `REMOVED` بلا سبب مكتوب = خطأ (الأداة بتفشل)، عشان الإزالة ما تبقاش صامتة.
 وسطر في سجل الإزالة لشاشة مش في الجدول بيتضاف للجدول كـ`REMOVED` (مش بيتشال من السجل).
 
-    python3 tools/gen_screens_baseline.py <tree> [--dry]
+    python3 tools/gen_screens_baseline.py <tree>          # قراءة فقط (افتراضي)
+    python3 tools/gen_screens_baseline.py <tree> --write  # كتابة البيسلاين
 """
 import glob
 import os
@@ -69,7 +70,9 @@ def live_ids(root):
 
 def main(argv):
     root = os.path.abspath(argv[1] if len(argv) > 1 and not argv[1].startswith("-") else ".")
-    dry = "--dry" in argv
+    # 2026-12-12: كان `--dry` هو اللي بيمنع الكتابة ⇒ التشغيل العادي بيكتب. الفعل الخطير محتاج كلمة صريحة.
+    write = "--write" in argv
+    dry = not write
     head, rows = read_base(root)
     removed = read_removed(root)
     live = live_ids(root)
@@ -102,6 +105,7 @@ def main(argv):
         print("FAIL: سطور REMOVED بلا سبب: " + " ".join(unmarked[:10]))
         return 1
     if dry:
+        print("# DRY — مفيش كتابة. للكتابة: --write")
         return 0
     with open(os.path.join(root, BASE), "w", encoding="utf-8") as f:
         f.write("\n".join(out) + "\n")

@@ -1,0 +1,102 @@
+# © زاد المسلم · 2026
+# book-open — the delivery criterion is "a book can be read", measured on a real emulator.
+#
+# Three checks, each with its own screenshot in the run artifact, all three required:
+#   1. the app launches and is still alive after 60s (a crash in the buffer fails the run),
+#   2. the library opens and lists book rows,
+#   3. a book opens with at least 200 Arabic body characters below the top 15% of the screen,
+#      and one page turn still clears the bar and changes the text.
+#
+# The bar is not lowered to make a run go green. A row that opens an empty page is named.
+name: book-open
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'release tag that carries zad-ship.apk (downloaded with the repo token, no public link)'
+        required: true
+      apk_sha256:
+        description: 'expected sha256 of that APK (empty = not checked)'
+        required: false
+        default: ''
+      min_chars:
+        description: 'body Arabic characters a book page must carry'
+        required: false
+        default: '200'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: book-open-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  book-open:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+
+      - name: Fetch the APK and check its hash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          # Downloaded with the repo token: no public link is created or needed.
+          gh release download "${{ inputs.release_tag }}" -R "$GITHUB_REPOSITORY" -p 'zad-ship.apk' -D out
+          ls -l out/zad-ship.apk
+          echo "APK_BYTES=$(stat -c %s out/zad-ship.apk)"
+          echo "APK_SHA256=$(sha256sum out/zad-ship.apk | cut -d' ' -f1)"
+          if [ -n "${{ inputs.apk_sha256 }}" ]; then
+            echo "${{ inputs.apk_sha256 }}  out/zad-ship.apk" | sha256sum -c -
+          fi
+
+      # Without this the AVD falls back to software rendering and every timing measurement is noise.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Prove the emulator can start before blaming the app
+        id: kvm
+        run: |
+          set -euo pipefail
+          if [ -e /dev/kvm ] && [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+            echo "KVM_OK /dev/kvm is readable and writable"
+            echo "ok=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "KVM_MISSING: the runner exposes no usable /dev/kvm — the emulator cannot start here"
+            ls -l /dev/kvm || true
+            echo "ok=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Fail loudly when the emulator cannot start
+        if: steps.kvm.outputs.ok != '1'
+        run: |
+          echo "STOP: no usable /dev/kvm on this runner, so no screenshot and no pass can be produced."
+          exit 1
+
+      - name: Launch, open the library, open a book, turn a page
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            bash tools/emu_book_open.sh out/zad-ship.apk book-open --min-chars "${{ inputs.min_chars }}"
+
+      - name: Keep the screenshots and the table even when a check failed
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: book-open-${{ github.run_id }}
+          path: book-open/
+          if-no-files-found: error

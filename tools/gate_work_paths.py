@@ -70,6 +70,13 @@ def gate_work_paths(root):
                if not b.get("alias") and not (b.get("hidden") is True or str(b.get("hidden")) == "true")]
     shipped = _shipped(root)
     assets = os.path.join(root, A)
+    # 2026-12-13 (أمر main): صفر مدخلات = FAIL مش PASS.
+    # العيب المقيس: كتالوج بلا صفوف + مجلد بلا ملفات كان بيعدّي بجملة «كتب=0 · مجلدات مشحونة=0»،
+    # وكاناري «رأس فقط» بيفوت. البوابة لازم تفشل لما مفيش حاجة تتقاس.
+    if not visible:
+        return False, "صفر صف ظاهر في oi_books.json — البوابة مش بتقيس حاجة"
+    if not shipped:
+        return False, "صفر ملف مجلد مشحون في vol/data/oi_lz — البوابة مش بتقيس حاجة"
     claimed, missing, direct = set(), [], []
     for b in visible:
         k = str(b.get("key", ""))
@@ -94,8 +101,10 @@ def gate_work_paths(root):
                        % (len(unexplained), ORPH, " · ".join(unexplained[:5])))
     if len(claimed | set(orphans)) != len(shipped):
         return False, "المعلن %d + orphan %d مش مساوي المشحون %d" % (len(claimed), len(orphans), len(shipped))
+    # 2026-12-12: ORPHANS.tsv بقى فيه صفوف مش lzma (تدقيق أصول بلا قارئ) — العدّ هنا للمجلدات المشحونة بس.
+    lz_reg = [k for k in reg if k in set(orphans)]
     return True, ("كتب=%d · مجلدات مشحونة=%d · معلنة=%d · صف مباشر=%d · orphan مسجّل=%d"
-                  % (len(visible), len(shipped), len(claimed), len(direct), len(reg)))
+                  % (len(visible), len(shipped), len(claimed), len(direct), len(lz_reg)))
 
 
 def main(root="."):

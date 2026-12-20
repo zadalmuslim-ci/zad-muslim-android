@@ -30,8 +30,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.json.JSONArray
-import org.json.JSONObject
 
 /**
  * خريطة السورة — شاشة **من بيانات** (Compose)، مش صورة (قرار 2026-12-12).
@@ -61,6 +59,17 @@ object SurahMap {
     private const val DIR = "surah_maps"
     private val SHIPPED: Set<Int> = (1..114).toSet()
 
+    /** مستويات `verify` اللي مقتطفها متحقق. `loose` مش منهم — بيتعرض إحالة بس. */
+    private val TAFSIR_VERIFIED: Set<String> = setOf("full", "strict")
+
+    /**
+     * القيم المعرّفة لـ`verify` (قرار ٠٧:٤٩): full/strict = المقتطف متحقق · loose = إحالة بلا مقتطف.
+     * 2026-12-14: أي قيمة برّا التلاتة، أو حقل غايب، كانت بتعدّي بصمت كـ«مش متحقق» — فغلطة كتابة
+     * بتتحوّل تصنيف محتوى من غير ما حد يشوفها. المقيس على الـ١١٤ ملف المشحونة: strict 1,828 · full 409 ·
+     * loose 170 · بلا حقل 114. اللي برّا التلاتة بيتسجّل باسمه.
+     */
+    private val VERIFY_LEVELS: Set<String> = setOf("full", "strict", "loose")
+
     // `Locale.ROOT` مقصود: بـlocale عربي `%03d` بيطلع أرقامًا عربية-هندية (٠٠١) والملف مش هيتلاقى.
     private fun fileName(surah: Int): String =
         java.lang.String.format(java.util.Locale.ROOT, "%s/surah_map_%03d.json", DIR, surah)
@@ -80,6 +89,8 @@ object SurahMap {
         val tafsirBookAr: String,
         val tafsirSpan: String,
         val tafsirText: String,
+        /** `verify` = full/strict ⇒ المقتطف متحقق. `loose` ⇒ إحالة بلا مقتطف (قرار ٠٧:٤٩). */
+        val tafsirVerified: Boolean,
         /** `null` لما `ref` فاضي أو `sunnah` مش موجود — السطر بيتخفي، مش بيتعرض فاضي. */
         val sunnahRef: String?,
         /** أسباب النزول لنطاق الموضوع. فاضية = مفيش سطر خالص. */
@@ -108,43 +119,50 @@ object SurahMap {
 
     /** قارئ نقي: نص JSON ← كائن. بلا أندرويد وبلا ملفات، عشان يتقاس بتست عادي. */
     fun parse(json: String): Surah {
-        val o = JSONObject(json)
+        // 2026-12-14: كان `org.json.JSONObject` — و`org.json` في أندرويد **ستَب** على JVM، فـ`load` كان بيلقط
+        // الاستثناء في `Guard.safe` ويرجّع `null`، وبروب «محور» كان بيرمي ⇒ NO_DATA على ١١٤ ملفًا مشحونًا.
+        // نفس إصلاح `EmergencyV3.parse`: `zadcore.Json` (Kotlin خالص، بلا أندرويد). الدلالة مطابقة:
+        // `optString` الغايب ⇒ ""، `optInt` الغايب ⇒ ٠، و`isNull` ⇒ مفتاح غايب أو `null`.
+        val root = zadcore.Jx.map(zadcore.Json(json).parse()) ?: throw zadcore.JsonError("surah map: not an object")
+        val surahNo = zadcore.Jx.int(root["surah"]) ?: 0
         val out = ArrayList<Block>()
-        val bs = o.optJSONArray("blocks") ?: JSONArray()
-        for (i in 0 until bs.length()) {
-            val b = bs.optJSONObject(i) ?: continue
-            val br = b.optJSONArray("range")
+        for (bAny in zadcore.Jx.list(root["blocks"]) ?: emptyList<Any?>()) {
+            val b = zadcore.Jx.map(bAny) ?: continue
+            val br = zadcore.Jx.list(b["range"])
             val topics = ArrayList<Topic>()
-            val ts = b.optJSONArray("topics") ?: JSONArray()
-            for (j in 0 until ts.length()) {
-                val t = ts.optJSONObject(j) ?: continue
-                val tr = t.optJSONArray("range")
-                val tf = t.optJSONObject("tafsir")
-                val sn = t.optJSONObject("sunnah")
-                val ab = t.optJSONArray("asbab")
+            for (tAny in zadcore.Jx.list(b["topics"]) ?: emptyList<Any?>()) {
+                val t = zadcore.Jx.map(tAny) ?: continue
+                val tr = zadcore.Jx.list(t["range"])
+                val tf = zadcore.Jx.map(t["tafsir"])
+                val sn = zadcore.Jx.map(t["sunnah"])
                 val asbab = ArrayList<Asbab>()
-                if (ab != null) {
-                    for (k in 0 until ab.length()) {
-                        val a = ab.optJSONObject(k) ?: continue
-                        val quote = a.optString("quote").trim()
-                        val txt = a.optString("text").trim()
-                        // القاعدة ٥: نص الآية وكلام الواحدي الاتنين شرط — مفيش مدخل نصّه ناقص.
-                        if (quote.isEmpty() || txt.isEmpty()) continue
-                        asbab.add(Asbab(a.optString("span").trim(), quote, txt))
-                    }
+                for (aAny in zadcore.Jx.list(t["asbab"]) ?: emptyList<Any?>()) {
+                    val a = zadcore.Jx.map(aAny) ?: continue
+                    val quote = (zadcore.Jx.str(a["quote"]) ?: "").trim()
+                    val txt = (zadcore.Jx.str(a["text"]) ?: "").trim()
+                    // القاعدة ٥: نص الآية وكلام الواحدي الاتنين شرط — مفيش مدخل نصّه ناقص.
+                    if (quote.isEmpty() || txt.isEmpty()) continue
+                    asbab.add(Asbab((zadcore.Jx.str(a["span"]) ?: "").trim(), quote, txt))
                 }
-                val ref = if (sn == null || sn.isNull("ref")) "" else sn.optString("ref")
+                val rawVerify = zadcore.Jx.str(t["verify"]) ?: ""
+                if (rawVerify !in VERIFY_LEVELS) ErrLog.log(
+                    "SURAHMAP",
+                    "verify='" + rawVerify + "' مش من " + VERIFY_LEVELS.joinToString("/") +
+                        " — بيتحسب غير متحقق (سورة " + surahNo + " · موضوع " + (zadcore.Jx.str(t["id"]) ?: "") + ")",
+                )
+                val ref = if (sn == null) "" else (zadcore.Jx.str(sn["ref"]) ?: "")
                 topics.add(
                     Topic(
-                        id = t.optString("id"),
-                        title = t.optString("title"),
+                        id = zadcore.Jx.str(t["id"]) ?: "",
+                        title = zadcore.Jx.str(t["title"]) ?: "",
                         // القاعدة ٤: `src_ayah` هو مفتاح الدوسة.
-                        srcAyah = t.optInt("src_ayah", tr?.optInt(0) ?: 1),
-                        from = tr?.optInt(0) ?: 0,
-                        to = tr?.optInt(1) ?: 0,
-                        tafsirBookAr = if (tf == null) "" else tf.optString("book_ar"),
-                        tafsirSpan = if (tf == null) "" else tf.optString("span"),
-                        tafsirText = if (tf == null) "" else tf.optString("text"),
+                        srcAyah = zadcore.Jx.int(t["src_ayah"]) ?: (tr?.let { zadcore.Jx.int(it.getOrNull(0)) } ?: 1),
+                        from = (tr?.let { zadcore.Jx.int(it.getOrNull(0)) }) ?: 0,
+                        to = (tr?.let { zadcore.Jx.int(it.getOrNull(1)) }) ?: 0,
+                        tafsirBookAr = if (tf == null) "" else (zadcore.Jx.str(tf["book_ar"]) ?: ""),
+                        tafsirSpan = if (tf == null) "" else (zadcore.Jx.str(tf["span"]) ?: ""),
+                        tafsirText = if (tf == null) "" else (zadcore.Jx.str(tf["text"]) ?: ""),
+                        tafsirVerified = (zadcore.Jx.str(t["verify"]) ?: "") in TAFSIR_VERIFIED,
                         // القاعدة ٢: فاضي = مش موجود.
                         sunnahRef = ref.ifBlank { null },
                         asbab = asbab,
@@ -152,14 +170,21 @@ object SurahMap {
                 )
             }
             // القاعدة ١: `null` فاصل بلا عنوان — وممنوع نستعير عنوان أول موضوع.
-            val title = if (b.isNull("title")) null else b.optString("title").ifBlank { null }
-            out.add(Block(b.optString("id"), title, br?.optInt(0) ?: 0, br?.optInt(1) ?: 0, topics))
+            val title = if (b["title"] == null) null else (zadcore.Jx.str(b["title"]) ?: "").ifBlank { null }
+            out.add(
+                Block(
+                    zadcore.Jx.str(b["id"]) ?: "", title,
+                    (br?.let { zadcore.Jx.int(it.getOrNull(0)) }) ?: 0,
+                    (br?.let { zadcore.Jx.int(it.getOrNull(1)) }) ?: 0,
+                    topics,
+                )
+            )
         }
         return Surah(
-            number = o.optInt("surah"),
-            name = o.optString("name"),
-            ayahCount = o.optInt("ayah_count"),
-            revelation = o.optString("revelation"),
+            number = surahNo,
+            name = zadcore.Jx.str(root["name"]) ?: "",
+            ayahCount = zadcore.Jx.int(root["ayah_count"]) ?: 0,
+            revelation = zadcore.Jx.str(root["revelation"]) ?: "",
             blocks = out,
         )
     }
@@ -228,8 +253,10 @@ fun SurahMapScreen(surah: Int) {
                             // خط المسار: بيترسم من فوق لتحت مرة واحدة مع أول دخول، ومايتكررش مع التمرير
                             // (الـitem بيتركّب مرة واحدة، والـAnimatable محفوظ بـremember).
                             val rail = remember { Animatable(0f) }
+                            // 2026-12-13: رسم خط المسار حركة دخول — بيبقى فوري لما الحركة مقفولة.
+                            val reduce = MotionSpec.LocalReduceMotion.current
                             LaunchedEffect(Unit) {
-                                rail.animateTo(1f, tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING))
+                                rail.animateTo(1f, MotionSpec.motionSpec(reduce, tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING)))
                             }
                             Box(
                                 Modifier
@@ -254,7 +281,8 @@ fun SurahMapScreen(surah: Int) {
                                             // الحركة: التتابع والمسافة والمدة من التوكنز، ومفيش حركة بره الدفعة.
                                             .zadEnter(gi)
                                             .testTag("surahmap_topic_${bi}_$ti")
-                                            // القاعدة ٤: الدوسة على `src_ayah`، والحركة تسبق التنقّل بمدة التوكن.
+                                            // 2026-12-14: كان هنا `testTag("surahmap_open")` تاني على نفس العقدة،
+                                            // والتاني بيكسب ⇒ كل المواضيع بتتسمّى باسم واحد والعداد بيمسكهم «ميت».
                                             .zadClickable {
                                                 scope.launch {
                                                     delay(ZadMotion.DUR_FAST_MS.toLong())
@@ -316,16 +344,26 @@ fun SurahMapScreen(surah: Int) {
                                                     .testTag("surahmap_asbab_text_${bi}_${ti}_$ai"),
                                             )
                                         }
-                                        if (t.tafsirText.isNotEmpty()) {
+                                        if (!t.tafsirVerified && t.tafsirBookAr.isNotEmpty()) {
+                                            Text(
+                                                "مقتطف مش متحقق — راجعه في ${t.tafsirBookAr} عند ${t.tafsirSpan}",
+                                                color = p.inkMuted,
+                                                fontSize = spx(ScreenTokens.SEARCH_HINT_SP),
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.fillMaxWidth()
+                                                    .testTag("surahmap_tafsir_ref_${bi}_$ti")
+                                                    .testTag("surahmap_library").zadClickable { Nav.go("library", 1) },
+                                            )
+                                        } else if (t.tafsirVerified && t.tafsirText.isNotEmpty()) {
                                             // القاعدة ٣: المعاينة معلَّمة إنها مقتطفة — مش التفسير الكامل.
                                             Text(
-                                                "مقتطف من ${t.tafsirBookAr} (${t.tafsirSpan}) — التفسير الكامل في المكتبة",
+                                                "مقتطف متحقق من ${t.tafsirBookAr} (${t.tafsirSpan}) — التفسير الكامل في المكتبة",
                                                 color = p.inkMuted,
                                                 fontSize = spx(ScreenTokens.SEARCH_HINT_SP),
                                                 fontWeight = FontWeight.Bold,
                                                 modifier = Modifier.fillMaxWidth()
                                                     .testTag("surahmap_tafsir_label_${bi}_$ti")
-                                                    .zadClickable { Nav.go("library", 1) },
+                                                    .testTag("surahmap_library2").zadClickable { Nav.go("library", 1) },
                                             )
                                             Text(
                                                 t.tafsirText,

@@ -3,7 +3,6 @@ package com.zadmuslim.app2
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,7 +22,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 
 /**
@@ -45,8 +47,13 @@ fun ZadReadingSection(
     onChanged: () -> Unit = {},
 ) {
     val p = SkinC.pal(dark)
-    var kind by remember { mutableStateOf(ReadingPrefs.TextKind.MUSHAF) }
-    var index by remember { mutableIntStateOf(ReadingPrefs.index(ReadingPrefs.TextKind.MUSHAF)) }
+    // النوع المحفوظ، مش المصحف ثابت: الاختيار بيفضل بعد ما الشاشة تتقفل وتتفتح.
+    val startKind = remember { ReadingPrefs.kind() }
+    var kind by remember { mutableStateOf(startKind) }
+    var index by remember { mutableIntStateOf(ReadingPrefs.index(startKind)) }
+    // 2026-12-13: كل اختيار هنا بيتكتب على القرص. اللي ما اتحفظش بيرجع للقيمة المحفوظة، والسطر ده
+    // بيقول للمستخدم — قبل كده الاختيار كان بيتعرض على إنه اتحفظ وهو ما اتكتبش.
+    var fail by remember { mutableStateOf<String?>(null) }
 
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -69,9 +76,16 @@ fun ZadReadingSection(
                 Box(
                     Modifier.weight(1f).heightIn(SkinC.S.touch).clip(RoundedCornerShape(SkinC.R.chip))
                         .background(if (on) p.gold else p.surface)
+                        // تاج لكل نوع: العنصر بيتداس، فلازم اسم يتداس عليه من التست.
+                        .testTag("read_kind_" + k.key)
+                        // 2026-12-14: الاختيار هنا بيبان باللون بس، وبصمة القياس نصوص+تاجات ⇒ الشريحة
+                        // كانت بتطلع «بلا أثر» وهي شغالة. `selected` بيخلي الحالة مقيسة بلا صور.
+                        .semantics { selected = on }
                         .zadClickable {
                             kind = k
+                            fail = SaveNote.prefs(ReadingPrefs.setKind(k))
                             index = ReadingPrefs.index(k)
+                            onChanged()
                         },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -98,9 +112,11 @@ fun ZadReadingSection(
                             if (on) p.gold else p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                             RoundedCornerShape(SkinC.R.chip),
                         )
+                        .testTag("read_size_" + i)
+                        .semantics { selected = on }
                         .zadClickable {
-                            index = i
-                            ReadingPrefs.setIndex(kind, i)
+                            fail = SaveNote.prefs(ReadingPrefs.setIndex(kind, i))
+                            index = ReadingPrefs.index(kind)
                             onChanged()
                         },
                     contentAlignment = Alignment.Center,
@@ -126,8 +142,11 @@ fun ZadReadingSection(
         Spacer(Modifier.height(SkinC.S.g12))
         // (٣) الأوضاع الخمسة بأسمائها العربية
         Row(Modifier.fillMaxWidth()) {
+            // وضع العرض المحفوظ: الصف ده ما كانش بيعرض أي اختيار أصلًا (لا لون ولا semantics).
+            var mode by remember { mutableStateOf(DisplayModes.read()) }
             modes.forEachIndexed { i, m ->
                 if (i > 0) Spacer(Modifier.width(SkinC.S.g6))
+                val onMode = m == mode
                 Box(
                     Modifier.weight(1f).heightIn(SkinC.S.touch).clip(RoundedCornerShape(SkinC.R.chip))
                         .background(p.surface)
@@ -136,13 +155,16 @@ fun ZadReadingSection(
                             p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA),
                             RoundedCornerShape(SkinC.R.chip),
                         )
-                        .zadClickable { DisplayModes.write(m); onChanged() },
+                        .testTag("read_mode_" + m.id)
+                        .semantics { selected = onMode }
+                        .zadClickable { fail = SaveNote.prefs(DisplayModes.write(m)); mode = m; onChanged() },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(m.label, style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 1)
                 }
             }
         }
+        SaveNoteLine(fail, "read_save_note")
     }
 }
 

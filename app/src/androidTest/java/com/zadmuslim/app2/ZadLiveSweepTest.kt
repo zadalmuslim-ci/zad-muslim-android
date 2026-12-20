@@ -12,7 +12,6 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.toSize
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -102,7 +101,32 @@ class ZadLiveSweepTest {
     }
 
     @Test fun everyRegisteredScreenIsMeasuredOnThisDevice() {
-        rule.waitUntil(timeoutMillis = 120_000) {
+        // 2026-12-13 (عيب مقيس في رن 49052677282 · API 34 · x86_64): الجوب ده طلع
+        // `ComposeTimeoutException: Condition still not satisfied after 120000 ms` على السطر ده،
+        // فـrow.tsv ما اتكتبش و**صفر صورة** من ١٢٥ شاشة. السبب مش الرئيسية: `am instrument`
+        // بيفتح عملية جديدة، و`CorpusImport.skipped` (CorpusImport.kt:72) حالة في الذاكرة مش على
+        // القرص، فبترجع false — و`CorpusImport.warmUp` بيحوّل `needed` لـtrue (سطر ٦٢)،
+        // و`MainActivity.kt:395` بيعرض `CorpusImportScreen()` بدل الرئيسية. يعني التست كان
+        // مستني `home_scroller` على شاشة استيراد. الـworkflow بيدوس «بعدين» بالتاتش قبل السويب،
+        // بس ده في عملية تانية وبيتمسح مع أول `am instrument`.
+        // الإصلاح: نفس اللي بيعمله المستخدم — لو شاشة الاستيراد ظاهرة، دوس «بعدين»، وبعدين استنى الرئيسية.
+        val ready = runCatching {
+            rule.waitUntil(UiWait.CAP_MS) {
+                rule.onAllNodesWithTag("home_scroller").fetchSemanticsNodes().isNotEmpty() ||
+                    rule.onAllNodesWithTag("import_skip").fetchSemanticsNodes().isNotEmpty() ||
+                    rule.onAllNodesWithTag("load_failed").fetchSemanticsNodes().isNotEmpty()
+            }
+        }.isSuccess
+        if (!ready) println("SWEEP_NOT_READY — لا رئيسية ولا شاشة استيراد ولا load_failed في ٣٠ ثانية")
+        if (runCatching {
+                rule.onAllNodesWithTag("import_skip").fetchSemanticsNodes().isNotEmpty()
+            }.getOrDefault(false)
+        ) {
+            println("SWEEP_SKIPPED_IMPORT")
+            rule.onNodeWithTag("import_skip").performClick()
+            rule.waitForIdle()
+        }
+        rule.waitUntil(UiWait.CAP_MS) {
             rule.onAllNodesWithTag("home_scroller").fetchSemanticsNodes().isNotEmpty() ||
                 rule.onAllNodesWithTag("load_failed").fetchSemanticsNodes().isNotEmpty()
         }
@@ -114,7 +138,11 @@ class ZadLiveSweepTest {
         fontScale = rootNode.layoutInfo.density.fontScale
         rootW = rootNode.boundsInRoot.width; rootH = rootNode.boundsInRoot.height; rootCx = rootW / 2f
 
-        assertEquals("اتجاه التخطيط لازم Rtl لكل التطبيق", LayoutDirection.Rtl, rootNode.layoutInfo.layoutDirection)
+        // 2026-12-13 (مقاس على run 49068855985): الجذر بياخد اتجاهه من Configuration بتاع الـActivity
+        // (لغة الجهاز)، مش من CompositionLocalProvider. فالتأكيد على الجذر بيفشل على أي محاكي إنجليزي
+        // حتى والتطبيق Rtl صح. القياس بقى على عقدة المحتوى اللي جوّه الـprovider.
+        val contentNode = rule.onNodeWithTag("home_scroller").fetchSemanticsNode()
+        assertEquals("اتجاه التخطيط لازم Rtl لكل التطبيق", LayoutDirection.Rtl, contentNode.layoutInfo.layoutDirection)
 
         // الفلتر كان بيقرا System.getProperty بس، والـinstrumentation args مش بتوصل كده —
         // فكل تشغيل كان بيلف على كل الشاشات. الاتنين بيتقروا دلوقتي.
@@ -126,7 +154,7 @@ class ZadLiveSweepTest {
         rows.add("screen,font_scale,density,clipped_text,outside_root,small_touch,clickables,back_on_right,body_threw")
 
         for (d in defs) {
-            rule.onNodeWithTag("home_scroller").performScrollToNode(hasTestTag("home_" + d.id))
+            rule.scrollToAndAssert(rule.onNodeWithTag("home_scroller"), hasTestTag("home_" + d.id), scrollCapFor(defs.size))
             rule.onNodeWithTag("home_" + d.id).performClick()
             rule.waitForIdle()
             measure(d.id)

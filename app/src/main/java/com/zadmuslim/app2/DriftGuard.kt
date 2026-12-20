@@ -38,10 +38,18 @@ object DriftGuard {
         return State(e, med, false, "stable_drift")
     }
 
-    /** The instant to hand to AlarmScheduler so the alert lands on the computed prayer time. Prayer time itself is untouched.
-     *  [now] guards the past: a compensation larger than the time left would put the trigger behind the clock, and an
-     *  alarm scheduled in the past never fires. When that would happen the unadjusted time is used instead. */
+    /**
+     * اللحظة اللي بتتسلّم لـ`AlarmScheduler`. وقت الصلاة نفسه ما بيتغيّرش أبدًا.
+     *
+     * **القاعدة الحاكمة (قرار main 2026-12-13): المنبّه ما بيضربش قبل وقت الصلاة المحسوب، بأي مقدار.**
+     * النسخة القديمة كانت بتقدّم المنبّه بمقدار `compMillis` لما الجهاز يتأخر — يعني منبّه فجر **قبل**
+     * الفجر، والصلاة قبل دخول الوقت غير صحيحة. التعويض بقى في اتجاه واحد بس:
+     *  · `compMillis >= 0` (جهاز بيتأخر) ⇒ **صفر تقديم**، المنبّه على الوقت المحسوب بالظبط.
+     *  · `compMillis < 0` (جهاز بيضرب بدري) ⇒ بيتأخّر بمقدار |comp| — متأخر مسموح، بدري ممنوع.
+     *  · و[now] حارس إضافي: أي لحظة بقت في الماضي بترجع للوقت المحسوب.
+     */
     fun adjustTrigger(prayerTimeMillis: Long, compMillis: Long, now: Long = Long.MIN_VALUE): Long {
+        if (compMillis >= 0L) return prayerTimeMillis
         val t = prayerTimeMillis - compMillis
         if (now != Long.MIN_VALUE && t <= now) return prayerTimeMillis
         return t
@@ -64,7 +72,7 @@ object DriftGuard {
             }
             return Pair(es.takeLast(MAX_ENTRIES), as_)
         }
-        private fun save(es: List<Entry>, as_: List<Adjustment>) {
+        private fun save(es: List<Entry>, as_: List<Adjustment>): Boolean {
             try {
                 val sb = StringBuilder()
                 for (e in es.takeLast(MAX_ENTRIES)) sb.append("D|").append(e.scheduled).append('|').append(e.actual).append('\n')
@@ -72,7 +80,8 @@ object DriftGuard {
                 // (one line per fire would be ~1825 lines a year).
                 for (a in as_.takeLast(MAX_ADJUSTMENTS)) sb.append("A|").append(a.at).append('|').append(a.compMillis).append('|').append(a.reason).append('\n')
                 AtomicIo.writeText(file, sb.toString())
-            } catch (e: Throwable) { ErrLog.log("ERR", "save " + e.javaClass.simpleName); throw e }
+                return true
+            } catch (e: Throwable) { ErrLog.log("ERR", "save " + e.javaClass.simpleName); WriteFaults.fail("drift"); return false }
 
         }
         /** Record one fired alert and re-analyze. The adjustment, if any, is logged with its reason. */

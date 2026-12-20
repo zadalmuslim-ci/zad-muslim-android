@@ -62,6 +62,11 @@ fun ZadButtonSurface(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     kind: HapticKind = HapticKind.TAP,
+    /**
+     * تعبئة بديلة بدل لون السمة الأساسي — لزرار واحد له معنى ثابت (أحمر «اختبار كامل» في الإعدادات).
+     * `null` = زي ما كان بالحرف: `c.primary` (أو سطح الشاشة لو السمة outlined).
+     */
+    container: Color? = null,
     content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
 ) {
     val view = LocalView.current
@@ -74,15 +79,17 @@ fun ZadButtonSurface(
     // outlined = أرضية السطح + إطار باللون الأساسي · flat/raised = تعبئة كاملة زي ما كان.
     val buttonStyle = Themes22.shapeFor(theme).buttonStyle
     val fill = when {
-        !enabled -> c.primary.copy(alpha = 0.38f)
+        !enabled -> (container ?: c.primary).copy(alpha = 0.38f)
+        container != null -> container
         buttonStyle == "outlined" -> c.surface
         else -> c.primary
     }
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
+    // 2026-12-13: غطسة الزرار حركة — بتحترم «تقليل الحركة» من نفس المصدر.
     val sink by animateFloatAsState(
         if (pressed && enabled) ZadButtonSpec.sink(true) else 0f,
-        tween(ZadButtonSpec.PRESS_MS), label = "zad-button-sink"
+        MotionSpec.motionSpec(MotionSpec.LocalReduceMotion.current, tween(ZadButtonSpec.PRESS_MS)), label = "zad-button-sink"
     )
     Box(
         modifier
@@ -94,7 +101,7 @@ fun ZadButtonSurface(
                 LocalGlassLevel.current ?: DesignTokens.GLASS.getOrNull(1) ?: DesignTokens.GLASS[0],
                 radius,
                 fill,
-                c.primary,
+                container ?: c.primary,
             )
             .then(if (enabled) Modifier.zadTouchRipple(src) else Modifier)
             .then(

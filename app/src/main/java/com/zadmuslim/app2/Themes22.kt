@@ -29,30 +29,6 @@ object Themes22 {
         val layout: String = "",
     )
 
-    val ALL: List<Theme22> = listOf(
-        Theme22("الزمرد", "#22774D", "#F5FAF7", "#E8F3ED"),
-        Theme22("الزيتون", "#597326", "#F8FAF5", "#EFF3E8"),
-        Theme22("النيل", "#225B77", "#F5F8FA", "#E8EFF3"),
-        Theme22("السماء", "#225477", "#F5F8FA", "#E8EEF3"),
-        Theme22("اللازورد", "#1F3A7A", "#F5F6FA", "#E8EBF3"),
-        Theme22("البنفسج", "#4C2277", "#F7F5FA", "#EDE8F3"),
-        Theme22("الأرجوان", "#772277", "#FAF5FA", "#F3E8F3"),
-        Theme22("التوت", "#77224D", "#FAF5F7", "#F3E8ED"),
-        Theme22("العناب", "#772230", "#FAF5F6", "#F3E8EA"),
-        Theme22("القرمزي", "#772922", "#FAF5F5", "#F3E9E8"),
-        Theme22("الطوب", "#773722", "#FAF6F5", "#F3EAE8"),
-        Theme22("النحاس", "#774522", "#FAF7F5", "#F3ECE8"),
-        Theme22("العسلي", "#7A5C1F", "#FAF8F5", "#F3EFE8"),
-        Theme22("الذهب", "#7A6B1F", "#FAF9F5", "#F3F1E8"),
-        Theme22("الخردل", "#777722", "#FAFAF5", "#F3F3E8"),
-        Theme22("الزيتوني الفاتح", "#4D6F2A", "#F7FAF5", "#EDF3E8"),
-        Theme22("الفيروز", "#227770", "#F5FAFA", "#E8F3F2"),
-        Theme22("النعناع", "#2A6F58", "#F5FAF8", "#E8F3EF"),
-        Theme22("الحبق", "#2A6F36", "#F5FAF6", "#E8F3EA"),
-        Theme22("الرمادي الأزرق", "#3D4C5C", "#F6F7F9", "#EAEDF1"),
-        Theme22("الصنوبر", "#2E6B42", "#F5FAF6", "#E8F3EB"),
-        Theme22("الفحم", "#504949", "#F8F7F7", "#EEECEC"),
-    )
 
     /**
      * القيم الكاملة للسمات الاثنتين والعشرين كما هى في مواصفة التصميم (THEMES_SPEC): تدرّج الخلفية، اللكنة،
@@ -83,14 +59,15 @@ object Themes22 {
         Theme22("جلّنار", "#EC6577", "#36161B", "#17080D", mode = "dark", bgTop = "#36161B", bgBottom = "#17080D", accent = "#EC6577", text = "#F5F0F0", blob = "#972062", hueDeg = 352, font = "Noto Naskh Arabic Medium/SemiBold", buttonShape = "مستطيل دائري بحد", cardShape = "مربع بحد مزدوج (١٢)", cardRadiusDp = 12, layout = "قائمة صفوف بأيقونة يسار · شريط سفلي عائم (حبة)"),
     )
 
-    fun byName(name: String): Theme22? = ALL.firstOrNull { it.name == name } ?: SPEC.firstOrNull { it.name == name }
+    // 2026-12-12: `ALL` اتشال مع توحيد الكتالوج. النداء بقى على الكتالوج الواحد `Themes41.all()`.
+    fun byName(name: String): Theme22? = Themes41.all().firstOrNull { it.name == name } ?: SPEC.firstOrNull { it.name == name }
 
     fun specByName(name: String): Theme22? = SPEC.firstOrNull { it.name == name }
 
     /** كل تركيبة (تخطيط + زرار + بطاقة) لازم تكون فريدة، وإلا سمتان بيتبانوا زى بعض. */
     /** التوليفات المختلفة (تخطيط|زر|كارت) على كل السمات المعروضة، مش على الـ٢٢ بس. */
-    fun distinctCombos(): Int = Themes37.all().map { it.layout + "|" + it.buttonShape + "|" + it.cardShape }.toSet().size
-    fun darkCount(): Int = Themes37.all().count { it.mode == "dark" }
+    fun distinctCombos(): Int = Themes41.all().map { it.layout + "|" + it.buttonShape + "|" + it.cardShape }.toSet().size
+    fun darkCount(): Int = Themes41.all().count { it.mode == "dark" }
 
     /** WCAG relative luminance of an RRGGBB hex string. */
     fun luminance(hex: String): Double {
@@ -116,6 +93,30 @@ object Themes22 {
      * primary at 2.70:1 on its own surface and ربيع at 2.98:1 — both below the 3.0 a large glyph needs and far below
      * the 4.5 body text needs.
      */
+    /**
+     * 2026-12-13: الحدود والحسابات اللي الشاشات بترسم بيها — **مكان واحد**، والتستات بتقيس نفس الدوال
+     * اللي الشاشات بتستخدمها (مش نسخة تانية من المعادلة).
+     *
+     * ليه الذهبي بحد ٤٫٥ مش ٣٫٠: الذهبي بيتعبّى وراه الشيبس، والنص اللي فوقه `p.bg`. قبل التغيير ده،
+     * خمس سمات من الـ٢٢ كانت بتكتب نص على الذهبي تحت ٤٫٥ (ليمون ٣٫٠١ · ربيع ٣٫٣٩ · يشم ٣٫٥١ ·
+     * محيط ٤٫٠٠ · ليل ٤٫٤٦)، والذهبي نفسه كنص/أيقونة على `surface` كان ٢٫٧٠ في ليمون.
+     */
+    const val INK_MIN = 4.5
+    const val SOFT_MIN = 3.0
+    const val GOLD_MIN = 4.5
+
+    /** نص الشاشة الأساسي على الخلفية. */
+    fun inkFor(t: Theme22): String = inkOn(t.text, t.background, INK_MIN)
+
+    /** النص الخفيف/الوصفي على الخلفية. */
+    fun inkSoftFor(t: Theme22): String = inkOn(t.text, t.background, SOFT_MIN)
+
+    /** الذهبي: تعبئة الشيبس (النص فوقها `bg`) وأيقونات/نص على `surface` — فالحد هو حد النص العادي. */
+    fun goldFor(t: Theme22): String = inkOn(t.primary, t.background, GOLD_MIN)
+
+    /** الورق = تدرّج أعلى الخلفية. */
+    fun paperFor(t: Theme22): String = t.bgTop
+
     fun inkOn(ink: String, ground: String, min: Double): String {
         if (contrast(ink, ground) >= min) return ink
         val towardBlack = luminance(ground) > 0.5
@@ -205,7 +206,7 @@ object Themes22 {
             set(v) { state.value = v }
 
         /**
-         * A name this build can paint. The catalogue is [Themes37.all] — ٢٢ من SPEC + ١٥ من Themes37 — مش SPEC لوحده.
+         * A name this build can paint. The catalogue is [Themes41.all] — ٢٢ من SPEC + ١٥ من Themes41 — مش SPEC لوحده.
          *
          * كان هنا `SPEC.firstOrNull`، وSPEC فيه ٢٢ سمة بس. النتيجة: الـ١٥ سمة اللي شاشة السمات بتعرضهم كان
          * الضغط عليهم بيرجع من غير ما يعمل حاجة (`select` بتعمل `?: return`)، والاسم لو اتخزن بالعافية كان
@@ -213,7 +214,7 @@ object Themes22 {
          */
         internal fun legal(n: String?): String? {
             if (n.isNullOrBlank()) return null
-            return Themes37.all().firstOrNull { it.name == n }?.name
+            return Themes41.all().firstOrNull { it.name == n }?.name
         }
 
         /** هل الاسم ده سمة الشاشة بتعرضها والتطبيق يقدر يرسمها؟ تست الانحدار بيسأل السؤال ده على ٣٧ اسم. */
@@ -235,6 +236,12 @@ object Themes22 {
             }
         }
 
-        fun select(n: String) { val ok = legal(n) ?: return; Chosen.name = ok; CryptoStore.writeAsync("theme", ok.toByteArray()) }
+        fun select(n: String): Boolean {
+        // 2026-12-13: الثيم المختار — الاسم في الذاكرة كان بيتغير قبل ما القرص يقول أيوة.
+        val ok = legal(n) ?: return false
+        if (!CryptoStore.write("theme", ok.toByteArray())) { WriteFaults.fail("theme"); return false }
+        Chosen.name = ok
+        return true
+    }
     }
 }

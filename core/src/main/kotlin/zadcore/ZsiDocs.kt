@@ -12,7 +12,7 @@ package zadcore
  * طابقت `docs.tsv` في **١٠٣٬٩٩٦ من ١٠٣٬٩٩٦** قسمًا — العنوان والنص، صفر فرق.
  *
  * كتب التراجم (`mizan` · `ojc` · `olr` · `z153`) — **لو المفتاح نفسه** من غير رقم — بتتقطّع على علامة
- * الترجمة `$ nnnn`، وباقي الكتب كل زوج `[عنوان، نص]` قسم واحد.
+ * الترجمة `$ nnnn` لو موجودة، وباقي الأزواج تفضل صفوف أصلية. وينطبق ده على أجزاء `ojc` كل جزء بمفتاحه.
  */
 object ZsiDocs {
 
@@ -44,7 +44,7 @@ object ZsiDocs {
     fun clean(t: String): String {
         var s = LEAD.replace(t, "")
         s = PAREN.replace(s, "")
-        return LEAD2.replace(s, "").trim().let { if (it.length > 70) it.substring(0, 70) else it }
+        return LEAD2.replace(s, "").trim().let { it.substring(0, it.offsetByCodePoints(0, minOf(70, it.codePointCount(0, it.length)))) }
     }
 
     /** عنوان القسم زي ما الفهرس خزّنه. */
@@ -61,44 +61,50 @@ object ZsiDocs {
     /** نص القسم اللي الفهرس فهرسه. */
     fun body(key: String, t: String, x: String): String = cl(t + " " + x)
 
-    /**
-     * نص القسم رقم [ordinal] من أزواج الحزمة (بنفس ترتيبها في الملف).
-     * `null` لو الرقم بره الحزمة — الشاشة بتقول «القسم مش متاح»، ما بتعرضش نص مقطوع.
-     */
-    fun pick(key: String, ordinal: Int, pairs: List<Pair<String, String>>): List<String>? {
-        if (ordinal < 0) return null
-        if (key !in TARAJIM) {
-            val p = pairs.getOrNull(ordinal) ?: return null
-            return listOf(body(key, p.first, p.second))
-        }
-        var seen = 0
-        for (p in pairs) {
-            val b = cl(p.first + " " + p.second)
-            val pos = MARK.findAll(b).map { it.range.first }.toList()
-            if (pos.isEmpty()) continue
-            for (i in pos.indices) {
-                val e = if (i + 1 < pos.size) pos[i + 1] else b.length
-                val seg = b.substring(pos[i], e).trim()
-                if (seg.length < 40) continue
-                if (seen == ordinal) return listOf(seg)
-                seen++
+    private val OJC_VOLUME = Regex("ojc[1-9][0-9]*")
+    private fun isTarajim(key: String): Boolean = key in TARAJIM || OJC_VOLUME.matches(key)
+
+    data class Row(val title: String, val body: String, val raw: Boolean)
+
+    // BIO contract: marked pairs emit only spans >=40; unmarked pairs emit one explicit RAW row.
+    fun rows(key: String, pairs: Sequence<Pair<String, String>>): Sequence<Row> = sequence {
+        val bio = isTarajim(key)
+        for ((t, x) in pairs) {
+            val b = body(key, t, x)
+            val marks = if (bio) MARK.findAll(b).map { it.range.first }.toList() else emptyList()
+            if (marks.isEmpty()) {
+                val h = heading(t).ifEmpty { heading(x) }
+                yield(Row(cl(h.ifEmpty { t }), b, raw = bio))
+                continue
+            }
+            for (i in marks.indices) {
+                val end = marks.getOrElse(i + 1) { b.length }
+                val seg = b.substring(marks[i], end).trim()
+                if (seg.codePointCount(0, seg.length) < 40) continue
+                val plain = MARK.replace(seg, "")
+                val prefix = plain.substring(0, plain.offsetByCodePoints(0, minOf(120, plain.codePointCount(0, plain.length))))
+                yield(Row(cl(clean(prefix)), seg, raw = false))
             }
         }
-        return null
     }
 
-    /** أرقام الأقسام اللي [pick] بيرجّعها للمفتاح ده — للتحقق وقت البناء والتست. */
-    fun count(key: String, pairs: List<Pair<String, String>>): Int {
-        if (key !in TARAJIM) return pairs.size
-        var seen = 0
-        for (p in pairs) {
-            val b = cl(p.first + " " + p.second)
-            val pos = MARK.findAll(b).map { it.range.first }.toList()
-            for (i in pos.indices) {
-                val e = if (i + 1 < pos.size) pos[i + 1] else b.length
-                if (b.substring(pos[i], e).trim().length >= 40) seen++
-            }
-        }
-        return seen
+    /**
+     * 2026-12-14: العنوان الخام عند رقم معيّن — نفس اختيار [pick] بالحرف، بلا تحويل عرض.
+     * الفهرس بيخزّن عنوان كل قسم (مقطوع عند سقف الباني)، فمقارنة العنوان اللي بيتبني من الحزمة
+     * بالعنوان اللي الفهرس شايله هي اللي بتمسك انحراف الرقم: رقم صحيح على حزمة اتغيرت = قسم تاني.
+     */
+    fun titleOf(key: String, ordinal: Int, pairs: List<Pair<String, String>>): String? {
+        if (ordinal < 0) return null
+        if (!isTarajim(key)) return pairs.getOrNull(ordinal)?.let { title(key, it.first, it.second) }
+        return rows(key, pairs.asSequence()).elementAtOrNull(ordinal)?.title
     }
+
+    fun pick(key: String, ordinal: Int, pairs: List<Pair<String, String>>): List<String>? {
+        if (ordinal < 0) return null
+        if (!isTarajim(key)) return pairs.getOrNull(ordinal)?.let { listOf(body(key, it.first, it.second)) }
+        return rows(key, pairs.asSequence()).elementAtOrNull(ordinal)?.let { listOf(it.body) }
+    }
+
+    fun count(key: String, pairs: List<Pair<String, String>>): Int =
+        if (isTarajim(key)) rows(key, pairs.asSequence()).count() else pairs.size
 }

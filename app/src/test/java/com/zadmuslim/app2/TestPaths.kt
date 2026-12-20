@@ -49,6 +49,73 @@ object TestPaths {
 
     fun refOrNull(rel: String): File? = runCatching { ref(rel) }.getOrNull()
 
+    /**
+     * حزمة مرجعية بالاسم — المسار الوحيد [CorpusPath.named] (ZAD_CORPUS → final_pack → testdata).
+     * مش موجودة ⇒ null + سطر UNMEASURED بالاسم؛ مش استثناء ومش skip صامت. المستدعي بيكمّل بـ
+     * `?: throw AssertionError("no corpus pack: ...")` لما الحزمة شرط للقياس، أو بيرجع لما ممكن تكون غايبة.
+     */
+    fun packOrNull(name: String): File? {
+        val f = CorpusPath.named(name)
+        if (f != null) { Unmeasured.gate("pack:$name", f, "موجود في الشجرة"); return f }
+        Unmeasured.gate("pack:$name", out("absent-packs/$name"), "مش في الشجرة ولا final_pack — اتطلب من TestPaths.packOrNull")
+        return null
+    }
+
+    /**
+     * ملف من الشجرة لو موجود؛ لو مش موجود: null + سطر UNMEASURED بالاسم والسبب.
+     *
+     * 2026-12-13: تسعة عشر تست كانوا بيفشلوا على `gap252.pack`، وحزمة اسمها كده مش بتتشحن في الـAPK
+     * (assets فيها: fatawa_plain.pack · mushaf_pages.pack · oi_new6.pack). الفشل كان بيقول «الملف ناقص»
+     * مش «إحنا بنقيس حاجة مش في المنتج».
+     *
+     * **مش ملف جديد:** التسجيل بيروح على [Unmeasured] (`build/test-out/unmeasured.txt`) — نفس الملف
+     * اللي `tools/ci_summary.py` بيقراه ويعدّ منه UNMEASURED. أي ملف تاني بيفضل مكتوب ومش مقروء،
+     * يعني «حاجة بتبان مقيسة وهي مش مقيسة».
+     */
+    fun optionalAsset(name: String): File? {
+        val f = runCatching { asset(name) }.getOrNull()
+        val tag = "asset:" + name
+        if (f != null) {
+            // موجود: لو كان متسجّل UNMEASURED، Unmeasured.gate بيرمي بالاسم — التسجيل القديم لازم يتشال.
+            Unmeasured.gate(tag, f, "موجود في الشجرة")
+            return f
+        }
+        Unmeasured.gate(tag, File(out("absent-assets"), name), "مش في الشجرة ولا في الـAPK — اتطلب من TestPaths.asset")
+        return null
+    }
+
+    /**
+     * 2026-12-13 (طلب main): المسار اللي البوابة بتقراه كان مكتوب في مكانين مختلفين —
+     * `screens/render/coverage.tsv` في سطر ٨٩ و`screens/coverage.tsv` في سطر ١٩٦ من
+     * `VisualCoverageTest`، والبوابة بتدوّر في `app/build/test-out/screens/render/`.
+     * فملف واحد كان بيتكتب في مكان البوابة مش شايفاه. المسار بقى معرّف هنا مرة واحدة،
+     * ونفس القيمة في `tools/gates.py` (`RENDER_DIR`).
+     */
+    const val RENDER = "screens/render"
+
+    /** صورة/ملف جوّه مجلد الرسم اللي البوابة بتقراه. */
+    fun render(name: String): File = out(RENDER + "/" + name)
+
+    /** ملف التغطية — مكان واحد، يستخدمه الكاتب والبوابة. */
+    fun coverage(): File = render("coverage.tsv")
+
+    /**
+     * ملف دليل بيتكتب في **الشجرة المتعقَّبة** مش في `build/`.
+     * 2026-12-13 (قرار main): `build/` في .gitignore، فبوابة بتقرا `build/buttons_jvm.csv` عمرها ما
+     * هتلاقيه (G463 فضلت MISSING). الدليل اللي بوابة بتقيسه لازم يعيش في الشجرة.
+     */
+    fun tracked(rel: String): File {
+        var d: File? = File("").absoluteFile
+        while (d != null) {
+            if (File(d, "settings.gradle.kts").isFile) {
+                val f = File(d, rel); f.parentFile?.mkdirs(); return f
+            }
+            d = d.parentFile
+        }
+        // مش لاقي جذر الشجرة (تشغيل من مكان غريب): منكتبش في مسار عشوائي — نفس المسار القديم.
+        return out(rel)
+    }
+
     /** Where a test writes evidence. Never the source tree, never a fixed machine path. */
     fun out(rel: String): File {
         val root = System.getProperty("zad.out")?.let { File(it) } ?: File("build/test-out")

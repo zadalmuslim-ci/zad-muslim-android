@@ -26,12 +26,13 @@ class NormParityTest {
     }
 
     /**
-     * الألف الخنجرية (U+0670) في الرسم العثماني: `SearchNorm` بيحوّلها ألف (إِبۡرَٰهِيمَ ⇒ ابراهيم)،
-     * و`ArabicNorm` بيشيلها (⇒ ابرهيم) فتضيع الألف وما تتطابقش مع الإملاء الحديث.
-     * التست ده بيثبت الفرق — والقرار: يتحوّل `ArabicNorm` لألف، مش العكس.
+     * الألف الخنجرية (U+0670) في الرسم العثماني: كانت `ArabicNorm` بتشيلها (إِبۡرَٰهِيمَ ⇒ ابرهيم)
+     * و`SearchNorm` بيحوّلها ألف (⇒ ابراهيم)، فالكلمة الواحدة ليها شكلين حسب التبويب اللي بتدور فيه.
+     * 2026-12-14 (G620): اتوحّدوا على **الألف** — المقاس على ١٠٥٬٧١١ كلمة من الكوربس المشحون
+     * (`tools/norm_parity_measure.py`): ١٠٢٬٧٣٠ مطابقة و٢٬٩٨١ مختلفة، وكل الـ٢٬٩٨١ ألف خنجرية.
      */
-    @Test fun theDaggerAlifIsAnAlifNotNothing() {
+    @Test fun theDaggerAlifIsAnAlifInBoth() {
         assertEquals("ابراهيم", SearchNorm.norm("إِبۡرَٰهِيمَ"))
-        assertEquals("ابرهيم", ArabicNorm.normalize("إِبۡرَٰهِيمَ"))
+        assertEquals("ابراهيم", ArabicNorm.normalize("إِبۡرَٰهِيمَ"))
     }
 }

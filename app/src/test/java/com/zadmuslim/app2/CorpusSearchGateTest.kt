@@ -21,7 +21,8 @@ class CorpusSearchGateTest {
     }
     @Test
     fun firstHitAndFullScanAreMeasured() {
-        val f = File(TestPaths.ref("zad_corpus_2m_v2.pack").path)
+        val f = TestPaths.packOrNull("zad_corpus_2m_v2.pack") ?: CorpusPath.named("zad_corpus.pack")
+            ?: throw AssertionError("no corpus pack: ZAD_CORPUS / final_pack / testdata (UNMEASURED pack:zad_corpus_2m_v2.pack)")
         org.junit.Assert.assertTrue("corpus pack not present", f.isFile)
         val r = zpk.ZpkReader.open(f, 32L shl 20)
         val paths = r.paths.sorted()

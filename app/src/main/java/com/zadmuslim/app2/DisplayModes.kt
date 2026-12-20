@@ -37,7 +37,6 @@ object DisplayModes {
         Scroll("scroll", "تمرير"),
         Columns("columns", "عمودان"),
         TextOnly("text", "نص فقط"),
-        Night("night", "ليلي"),
         Large("large", "مكبّر")
     }
 
@@ -46,11 +45,27 @@ object DisplayModes {
     /** Words per page in page mode; the text is the same, only the cut differs. */
     const val WORDS_PER_PAGE = 180
 
-    fun byId(id: String): Mode = ALL.firstOrNull { it.id == id } ?: Mode.Scroll
+    /**
+     * 2026-12-12: «ليلي» اتشال من أوضاع العرض وبقى في [PaperTone] — وضع واحد لكل معنى.
+     * أي جهاز محفوظ عنده `viewmode=night` بيترحّل في [read] لـ`Page` + `papertone=night`.
+     */
+    fun byId(id: String): Mode {
+        if (id == LEGACY_NIGHT) return Mode.Page
+        return ALL.firstOrNull { it.id == id } ?: Mode.Scroll
+    }
+
+    private const val LEGACY_NIGHT = "night"
 
     /** Reading the stored choice never throws: before the store is ready the reader simply starts at scrolling. */
     fun read(): Mode = Guard.safe("viewmode-read", Mode.Scroll) {
-        byId(CryptoStore.read("viewmode")?.let { String(it) } ?: "")
+        val raw = CryptoStore.read("viewmode")?.let { String(it) } ?: ""
+        if (raw == LEGACY_NIGHT) {
+            // الترحيل: الوضع القديم بيبقى صفحة + ورق ليلي، والاتنين بيتكتبوا مرة واحدة.
+            PaperTone.set(PaperTone.Tone.NIGHT)
+            persist(Mode.Page)
+            return@safe Mode.Page
+        }
+        byId(raw)
     }
     /** الاختيار بيتكتب **متزامن** (V46): `writeAsync` كان معناه إن اختيار المستخدم يضيع لو العملية اتقتلت قبل
      *  الفلاش. الكتابة نفسها بتتم عبر `CryptoStore.writeNow` (Security.kt، مالك الإدخال/الإخراج المشفّر)،
@@ -71,12 +86,12 @@ object DisplayModes {
      * لو الكتابة كبرت يومًا عن حجم بايتات، الحل هو قياس الزمن أولًا ثم نقلها — مش نقلها بالافتراض.
      */
     // WRITE-NOW-CAP: 32
-    fun write(m: Mode) {
-        persist(m)
+    fun write(m: Mode): Boolean {
+        return persist(m)
     }
 
-    private fun persist(m: Mode) {
-        Guard.safe("viewmode-persist", false) { CryptoStore.writeNow("viewmode", m.id.toByteArray()) }
+    private fun persist(m: Mode): Boolean {
+        return Guard.safe("viewmode-persist", false) { CryptoStore.writeNow("viewmode", m.id.toByteArray()) }
     }
 
     /** The words of one paragraph set, unchanged by the mode. Used by the parity check. */
@@ -126,8 +141,10 @@ object DisplayModes {
     /** الحجم بقى من سلّم المستخدم (ReadingPrefs: ٥ درجات لكل نوع نص)، و«مكبّر» بيزحزح درجة فوقه. */
     fun fontSp(m: Mode): Int = ReadingPrefs.spFor(ReadingPrefs.TextKind.MUSHAF, m == Mode.Large)
     fun lineHeight(m: Mode): Int = ReadingPrefs.lineHeightFor(ReadingPrefs.TextKind.MUSHAF, m == Mode.Large)
-    fun background(m: Mode, page: Color): Color = if (m == Mode.Night) Color(DesignTokens.NIGHT_BG) else page
-    fun ink(m: Mode, onPage: Color): Color = if (m == Mode.Night) Color(DesignTokens.NIGHT_INK) else onPage
+    // 2026-12-12: التلوين الليلي بالثابتين (NIGHT_BG/NIGHT_INK) اتشال — ده كان نظام ألوان تاني.
+    // اللون بقى من [PaperTone] اللي بياخده من الثيم نفسه.
+    fun background(tone: PaperTone.Tone, page: Color): Color = PaperTone.paper(tone, page)
+    fun ink(tone: PaperTone.Tone, onPage: Color): Color = PaperTone.ink(tone, onPage)
 }
 
 /** The mode bar plus the reader body. Six modes, one text. */
@@ -135,8 +152,15 @@ object DisplayModes {
 fun ModeReader(paras: List<String>, tag: String = "reader",
                givenState: androidx.compose.foundation.lazy.LazyListState? = null,
                hlPara: Int = -1, hlRange: IntRange? = null,
-               paper: Boolean = false, inkMode: Boolean = false, showBar: Boolean = true) {
+               paper: Boolean = false, inkMode: Boolean = false, showBar: Boolean = true,
+               fontScale: Float = 1f, onWord: ((String) -> Unit)? = null,
+               onLongPress: ((Int, Int) -> Unit)? = null) {
     var mode by androidx.compose.runtime.remember { mutableStateOf(DisplayModes.read()) }
+    // 2026-12-13: الحركة في القارئ (حجم الخط · ارتفاع السطر · لون الوضع) بتعدّي على سياسة الحركة.
+    val reduce = MotionSpec.LocalReduceMotion.current
+    // المخزن بيتجهّز بعد أول تركيب، فالترحيل من `viewmode=night` (وباقي القيم المحفوظة) بيتقرا هنا
+    // مرة واحدة — من غيرها الشاشة بتفتح على الافتراضي وتضيّع اختيار المستخدم.
+    androidx.compose.runtime.LaunchedEffect(Unit) { PaperTone.refresh() }
     val listState = givenState ?: androidx.compose.foundation.lazy.rememberLazyListState()
     var pos by androidx.compose.runtime.remember { mutableStateOf(0) }
     var pending by androidx.compose.runtime.remember { mutableStateOf(-1) }
@@ -146,12 +170,12 @@ fun ModeReader(paras: List<String>, tag: String = "reader",
     val bg = when {
         inkMode -> Color(ReaderModes.INK.bg)
         paper -> Color(ReaderModes.PAPER.bg)
-        else -> DisplayModes.background(mode, zadPalette().page)
+        else -> DisplayModes.background(PaperTone.current, zadPalette().page)
     }
     val ink = when {
         inkMode -> Color(ReaderModes.INK.ink)
         paper -> Color(ReaderModes.PAPER.ink)
-        else -> DisplayModes.ink(mode, zadPalette().ink)
+        else -> DisplayModes.ink(PaperTone.current, zadPalette().ink)
     }
     // نقل موضع القراءة بين الأوضاع: pending بيتحسب عند الضغط، وهنا بيتنفّذ فعلًا (كان بيتحسب ويفضل مكانه).
     androidx.compose.runtime.LaunchedEffect(pending) {
@@ -168,21 +192,27 @@ fun ModeReader(paras: List<String>, tag: String = "reader",
                     val here = listState.firstVisibleItemIndex
                     pending = DisplayModes.carryPosition(mode, m, here, paras)
                     pos = here
-                    mode = m; DisplayModes.write(m)
+                    // 2026-12-13: الوضع بيتغيّر على الشاشة بس لما يتكتب على القرص. اللي ما اتحفظش
+                    // بيرجع للوضع المحفوظ — مفيش وضع «مختار» على شاشة وهو مش محفوظ.
+                    if (DisplayModes.write(m)) mode = m else mode = DisplayModes.read()
                 }, modifier = Modifier.testTag("${tag}_mode_${m.id}")) {
                     // لون الوضع المختار بيتحرك بنفس مدة المواصفة بدل ما ينقلب فجأة
                     val on = m == mode
                     val col by animateColorAsState(
                         if (on) zadPalette().primary else zadPalette().ink.copy(alpha = 0.70f),
-                        tween(ZadMotion.DUR_FAST_MS, easing = ZadMotion.EASING), label = "mode-" + m.id
+                        MotionSpec.motionSpec(reduce, tween(ZadMotion.DUR_FAST_MS, easing = ZadMotion.EASING)), label = "mode-" + m.id
                     )
                     Text(m.label, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)), color = col)
                 }
             }
         }
         // تبديل الوضع بيحرّك حجم الخط وارتفاع السطر بمواصفة ZadMotion بدل ما يقفز فجأة.
-        val fs by animateFloatAsState(DisplayModes.fontSp(mode).toFloat(), tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING), label = "reader-fs")
-        val lh by animateFloatAsState(DisplayModes.lineHeight(mode).toFloat(), tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING), label = "reader-lh")
+        // [fontScale] هو تكبير المستخدم (A+/A−) فوق حجم الوضع نفسه: الوضع بيحدد الأساس،
+        // والمستخدم بيزوّد أو يقلّل منه، والحدود من Reader.MIN_FONT/MAX_FONT.
+        val fs by animateFloatAsState(
+            DisplayModes.fontSp(mode).toFloat() * fontScale.coerceIn(Reader.MIN_FONT, Reader.MAX_FONT),
+            MotionSpec.motionSpec(reduce, tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING)), label = "reader-fs")
+        val lh by animateFloatAsState(DisplayModes.lineHeight(mode).toFloat(), MotionSpec.motionSpec(reduce, tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING)), label = "reader-lh")
         val size = spx(fs)
         // قرار المالك 2026-12-10: الفقرة الفاضية جزء من تنسيق النص المنقول، فما بتتشالش من القائمة —
         // بتترسم مسافة. كده فضاء الفهارس واحد في الستة كلهم، و«الموضع يتبعك» بيشتغل بين أى وضعين.
@@ -209,14 +239,16 @@ fun ModeReader(paras: List<String>, tag: String = "reader",
                     LazyColumn(Modifier.weight(1f).fillMaxSize(), state = if (ci == 0) colA else colB) {
                         items(part.size, key = { it }) { i ->
                             val abs = if (ci == 0) i else half + i
-                            Paragraph(part[i], ink, size, lh, dpx(ZadIdentity.space(2)), "${tag}_col_p_$i", if (abs == hlPara) hlRange else null)
+                            Paragraph(part[i], ink, size, lh, dpx(ZadIdentity.space(2)), "${tag}_col_p_$i", if (abs == hlPara) hlRange else null, onWord,
+                                onLongPress?.let { f -> { off: Int -> f(abs, off) } })
                         }
                     }
                 }
             }
         } else LazyColumn(Modifier.fillMaxSize().testTag("${tag}_body_${mode.id}")) {
             items(body.size, key = { it }) { i ->
-                Paragraph(body[i], ink, size, lh, dpx(ZadIdentity.space(4)), "${tag}_p_$i", if (i == hlPara) hlRange else null)
+                Paragraph(body[i], ink, size, lh, dpx(ZadIdentity.space(4)), "${tag}_p_$i", if (i == hlPara) hlRange else null, onWord,
+                            onLongPress?.let { f -> { off: Int -> f(i, off) } })
             }
         }
     }
@@ -228,7 +260,8 @@ fun ModeReader(paras: List<String>, tag: String = "reader",
  */
 @Composable
 private fun Paragraph(text: String, ink: Color, size: androidx.compose.ui.unit.TextUnit, lh: Float,
-                      hPad: androidx.compose.ui.unit.Dp, tag: String, hl: IntRange? = null) {
+                      hPad: androidx.compose.ui.unit.Dp, tag: String, hl: IntRange? = null,
+                      onWord: ((String) -> Unit)? = null, onLongPress: ((Int) -> Unit)? = null) {
     if (text.isBlank()) {
         androidx.compose.foundation.layout.Spacer(
             Modifier.fillMaxWidth().padding(horizontal = hPad, vertical = dpx(ZadIdentity.space(1)))
@@ -236,12 +269,19 @@ private fun Paragraph(text: String, ink: Color, size: androidx.compose.ui.unit.T
     } else {
         val mod = Modifier.fillMaxWidth().padding(horizontal = hPad, vertical = dpx(ZadIdentity.space(1))).testTag(tag)
         if (hl == null || hl.isEmpty()) {
-            Text(text, color = ink, fontSize = size, lineHeight = spx(lh), modifier = mod)
+            // نفس الـText بالحرف، بس بيحوّل نقطة اللمس لكلمة ([WordTapText]) عشان المعجم يفتح.
+            if (onWord != null) {
+                WordTapText(text, ink, size, spx(lh), null, androidx.compose.ui.text.style.TextAlign.Unspecified,
+                    modifier = mod, onWord = onWord, onLongPressOffset = onLongPress)
+            } else Text(text, color = ink, fontSize = size, lineHeight = spx(lh), modifier = mod)
         } else {
             // نفس خط التطبيق المشحون اللي بيستخدمه Text، وعليه خلفية الكلمة من غير لمس حرف منها.
-            androidx.compose.material3.Text(
-                highlighted(text, hl, zadPalette().primary.copy(alpha = MARK_ALPHA)),
-                color = ink, fontSize = size, lineHeight = spx(lh), modifier = mod)
+            val marked = highlighted(text, hl, zadPalette().primary.copy(alpha = MARK_ALPHA))
+            if (onWord != null) {
+                WordTapText(text, ink, size, spx(lh), null, androidx.compose.ui.text.style.TextAlign.Unspecified,
+                    modifier = mod, annotated = marked, onWord = onWord, onLongPressOffset = onLongPress)
+            } else androidx.compose.material3.Text(
+                marked, color = ink, fontSize = size, lineHeight = spx(lh), modifier = mod)
         }
     }
 }

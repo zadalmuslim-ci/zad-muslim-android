@@ -52,8 +52,21 @@ object ZadAskReader : Reader {
 
     override fun text(path: String): String? = when {
         path == "quran.js" || path == "quran_pages.json" || path == "had_arbaeen.js" || path == "riyad.js" -> DataStore.txtG(path)
+        // 2026-12-12: أجزاء OpenITI بتوصل مضغوطة (`data/oi_lz/*.lzma`)، و`BookPack.volumeJs` بيرجّع
+        // البايتات المضغوطة كنص فبتبقى تالفة. الفك هنا بنفس مسار المكتبة: volumeBytes + LazyData.
+        path.endsWith(".lzma") -> lz(path)
         else -> BookPack.volumeJs(path)
     }
+
+    /** فك ضغط جزء واحد — نفس اللي `OiLib` بيعمله، عشان بنك الأسئلة يقرا اللي المكتبة بتقراه بالحرف. */
+    private fun lz(path: String): String? {
+        val b = BookPack.volumeBytes(path) ?: return null
+        val r = LazyData.decode(b)
+        return if (r is LazyData.Result.Ok) String(r.bytes, Charsets.UTF_8) else null
+    }
+
+    /** الوجود من خريطة البصمات — من غير فك ضغط ١٢ ميجا عند كل بناء فهرس. */
+    override fun readable(path: String): Boolean = BookPack.readableNow(path)
 
     override fun catalog(): List<AskBook> = AskCatalog.all()
 }
@@ -76,7 +89,11 @@ object ZadAsk {
 /** فتح موضع: آية → المصحف عند السورة/الآية، حديث → شاشة المجموعة. */
 private fun openPos(p: zadcore.AskPos) {
     if (p.surah > 0) {
-        Store.setResume(p.surah, if (p.ayah > 0) p.ayah else 1)
+        // 2026-12-14: النتيجة مش بتتبلع — `setResume` بتسجّل سبب الرفض في `Store.lastRefusal`،
+        // وشاشة السورة اللي بنفتحها دلوقتي بتاخده بـ`takeRefusal()` وتعرضه سطرًا للمستخدم.
+        // (الدالة دي مش composable، فمفيش حالة واجهة تشيل الرسالة هنا.)
+        val refusal = Store.setResume(p.surah, if (p.ayah > 0) p.ayah else 1)
+        if (refusal != null) ErrLog.log("ASK", "resume not saved: " + refusal)
         Nav.go("surah", p.surah)
         return
     }

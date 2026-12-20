@@ -53,6 +53,8 @@ class SigBlockedTest {
         assertTrue("مفيش فرع حجب في MainActivity", sig >= 0)
         assertTrue("فرع الحجب لازم ييجي قبل حالة فشل التحميل", sig < loadFailed)
         assertTrue("فرع الحجب لازم ييجي قبل «جارٍ التحميل»", sig < ready)
-        assertTrue("الشريط لازم يبقى موجود", src.contains("SafeModeBar()"))
+        // 2026-12-12: كان بيسأل عن "SafeModeBar()" — أي شكل السطر، والنداء الحقيقي SafeModeBar( بوسيط
+        // في السطر اللي بعده. فالتست كان مستحيل النجاح على كود سليم. النص بقى أضيق: اسم النداء بس.
+        assertTrue("الشريط لازم يبقى موجود", src.contains("SafeModeBar("))
     }
 }

@@ -21,6 +21,14 @@ class Masjid(val name: String, val lat: Double, val lon: Double, val offsets: Ma
     /** وقت إقامة الصلاة دي في يوم معيّن من لحظة أذانها المحسوبة. null = مش معروفة. */
     fun iqamaAt(p: String, adhanMillis: Long): Long? = IqamaRules.at(adhanMillis, p, offset(p))
 
+    /**
+     * مسجد بلا فروق مسجّلة بياخد تفضيلات المستخدم المعتادة كنقطة بداية (٢٠٢٦-١٢-١٢).
+     * مسجد عنده فروق بالفعل ما بيتغيّرش — تعديل المستخدم لمسجده ما بيتمسحش.
+     */
+    fun seedFrom(prefs: Map<String, Int>): Masjid =
+        if (offsets.isNotEmpty() || prefs.isEmpty()) this
+        else Masjid(name, lat, lon, HashMap(prefs.filter { IqamaRules.of(it.key, it.value) != IqamaRules.NONE }))
+
     /** نسخة بفرق صلاة واحدة (للتعديل من الشاشة). */
     fun withOffset(p: String, minutes: Int): Masjid {
         val m = HashMap(offsets)
@@ -89,17 +97,26 @@ object MasjidStore {
         return m
     }
 
-    fun save(context: Context, m: Masjid) {
+    fun save(context: Context, m: Masjid): Boolean {
+        // 2026-12-13: `writeNow` بترجّع Boolean وكانت بتترمي، والحالة بتتحدث قبل القرص.
+        if (!CryptoStore.writeNow(KEY, Masjid.encode(m).toByteArray(Charsets.UTF_8))) {
+            WriteFaults.fail("masjid")
+            return false
+        }
         current = m; loaded = true; damaged = false
-        CryptoStore.writeNow(KEY, Masjid.encode(m).toByteArray(Charsets.UTF_8))
         ErrLog.log("MASJID", "saved masjid, offsets=" + m.offsets.size)
+        return true
     }
 
-    fun clear(context: Context) {
-        current = null; loaded = true; damaged = false
+    fun clear(context: Context): Boolean {
         // مفيش delete في CryptoStore: الكتابة الفاضية بتقرأ فاضية، و`decode` بيرجّع null — نفس النتيجة بلا API جديد.
-        Guard.safe("masjid-clear", Unit) { CryptoStore.writeNow(KEY, ByteArray(0)) }
+        if (!Guard.safe("masjid-clear", false) { CryptoStore.writeNow(KEY, ByteArray(0)) }) {
+            WriteFaults.fail("masjid-clear")
+            return false
+        }
+        current = null; loaded = true; damaged = false
         ErrLog.log("MASJID", "cleared")
+        return true
     }
 
     /** للاختبارات. */

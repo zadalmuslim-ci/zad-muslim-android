@@ -1,0 +1,600 @@
+{
+ "version": "1.0",
+ "created": "2026-12-13",
+ "policy": {
+  "timeout_s": 90,
+  "max_attempts": 6,
+  "max_wait_s": 150,
+  "kill_provider_on": [
+   401
+  ],
+  "kill_model_on": [
+   402,
+   403
+  ],
+  "cooldown_on": [
+   429,
+   500,
+   502,
+   503,
+   504
+  ],
+  "retry_on": [
+   0,
+   408,
+   425,
+   429,
+   500,
+   502,
+   503,
+   504
+  ],
+  "note_403": "403 is model-level (licence/agreement or model rate limit), so it kills that model only"
+ },
+ "providers": {
+  "blockrun": {
+   "label": "BlockRun",
+   "type": "openai",
+   "base_url": "https://blockrun.ai/api/v1",
+   "auth": {
+    "type": "none"
+   },
+   "free_header": "x-free-model",
+   "paid_header": "x402version",
+   "cooldown_429_s": 30,
+   "min_interval_s": 0,
+   "region": "US",
+   "note": "keyless. 402 + x402Version:2 means that one model is paid-only -> the model is killed, the provider stays alive."
+  },
+  "cloudflare": {
+   "label": "Cloudflare Workers AI",
+   "type": "cloudflare",
+   "account_id": "8811fb9f91ea1e56fbe2c92a5dfa2099",
+   "base_url": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model}",
+   "auth": {
+    "type": "bearer",
+    "env": "CF_API_TOKEN",
+    "file": "~/.config/free_ai_router/cf_token"
+   },
+   "cooldown_429_s": 21600,
+   "min_interval_s": 0,
+   "region": "global",
+   "note": "token from vault. Daily free allocation is 10,000 neurons; when it runs out 429 means a daily quota, so the provider is parked for 6h (temporary, not failed) and one probe call is allowed at the start of each day.",
+   "daily_probe": true
+  },
+  "ovh": {
+   "label": "OVHcloud AI Endpoints",
+   "type": "openai",
+   "base_url": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+   "auth": {
+    "type": "none"
+   },
+   "cooldown_429_s": 120,
+   "min_interval_s": 120,
+   "region": "EU",
+   "note": "keyless. measured window is about 1 request/minute: 429 -> 120s cooldown, the call goes to the next provider in the gap."
+  },
+  "kilo": {
+   "label": "Kilo Code gateway",
+   "type": "openai",
+   "base_url": "https://api.kilo.ai/api/gateway",
+   "auth": {
+    "type": "none"
+   },
+   "force_stream": true,
+   "cooldown_429_s": 60,
+   "min_interval_s": 0,
+   "region": "US",
+   "note": "keyless, but stream:true is mandatory (stream:false hangs ~60s). The router always streams internally and aggregates."
+  },
+  "pollinations": {
+   "label": "pollinations",
+   "type": "openai",
+   "base_url": "https://text.pollinations.ai/openai",
+   "auth": {
+    "type": "none"
+   },
+   "cooldown_429_s": 30,
+   "min_interval_s": 0,
+   "region": "EU",
+   "note": "last-resort fallback."
+  },
+  "cohere": {
+   "label": "Cohere",
+   "type": "cohere",
+   "base_url": "https://api.cohere.com/v2",
+   "auth": {
+    "type": "bearer",
+    "env": "COHERE_API_TOKEN",
+    "file": "~/.config/free_ai_router/cohere_token"
+   },
+   "enabled": false,
+   "cooldown_429_s": 60,
+   "min_interval_s": 0,
+   "region": "US",
+   "note": "REJECTED_PAID (user decision 2026-12-13): vault keys return 401 and no new key is to be requested.",
+   "status": "REJECTED_PAID"
+  },
+  "openrouter": {
+   "label": "OpenRouter",
+   "type": "openai",
+   "base_url": "https://openrouter.ai/api/v1",
+   "auth": {
+    "type": "bearer",
+    "env": "OPENROUTER_API_KEY",
+    "file": "~/.config/free_ai_router/openrouter_token"
+   },
+   "enabled": false,
+   "cooldown_429_s": 60,
+   "min_interval_s": 0,
+   "region": "global",
+   "note": "REJECTED_PAID permanently (user decision 2026-12-13): 10 credits = paid. No payment link, no key request.",
+   "status": "REJECTED_PAID"
+  }
+ },
+ "models": {
+  "blockrun/nvidia/nemotron-3-ultra-550b": {
+   "caps": [
+    "chat",
+    "ar"
+   ],
+   "measured": {
+    "dialect": "10/10",
+    "ayat": "4/5",
+    "corruption": "1.7%",
+    "tok_s": 53.6
+   }
+  },
+  "blockrun/nvidia/nemotron-3-super-120b": {
+   "caps": [
+    "chat",
+    "ar",
+    "vision"
+   ],
+   "measured": {},
+   "note": "vision verified 2026-12-13 (read a mushaf page keyless)"
+  },
+  "blockrun/nvidia/nemotron-3.5-lightning": {
+   "caps": [
+    "chat"
+   ],
+   "measured": {
+    "latency_s": 0.47
+   }
+  },
+  "blockrun/poolside/laguna-xs-2.1": {
+   "caps": [
+    "chat"
+   ],
+   "measured": {}
+  },
+  "blockrun/stepfun/step-5-preview": {
+   "caps": [
+    "chat"
+   ],
+   "measured": {}
+  },
+  "blockrun/nvidia/minimax-m3.1-flash": {
+   "caps": [
+    "chat"
+   ],
+   "measured": {}
+  },
+  "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast": {
+   "caps": [
+    "chat",
+    "ar",
+    "tashkeel"
+   ],
+   "measured": {
+    "dialect": "10/10",
+    "ayat": "5/5",
+    "corruption": "0%",
+    "tok_s": 86.9
+   }
+  },
+  "cloudflare/@cf/daily-co/phonellm-mini-alpha-2": {
+   "caps": [
+    "tashkeel",
+    "ar"
+   ],
+   "measured": {
+    "ayat": "5/5",
+    "corruption": "0%",
+    "tok_s": 185.9,
+    "latency_ms": 358
+   }
+  },
+  "cloudflare/@cf/openai/gpt-oss-120b": {
+   "caps": [
+    "chat"
+   ],
+   "measured": {}
+  },
+  "cloudflare/@cf/baai/bge-m3": {
+   "caps": [
+    "embedding"
+   ],
+   "measured": {}
+  },
+  "cloudflare/@cf/qwen/qwen3-embedding-0.6b": {
+   "caps": [
+    "embedding"
+   ],
+   "measured": {}
+  },
+  "cloudflare/@cf/black-forest-labs/flux-1-schnell": {
+   "caps": [
+    "image"
+   ],
+   "measured": {}
+  },
+  "ovh/Qwen3.5-397B-A17B": {
+   "caps": [
+    "chat",
+    "ar",
+    "tashkeel"
+   ],
+   "measured": {
+    "latency_s": 1.4
+   }
+  },
+  "ovh/gpt-oss-120b": {
+   "caps": [
+    "chat"
+   ],
+   "measured": {}
+  },
+  "ovh/Meta-Llama-3_3-70B-Instruct": {
+   "caps": [
+    "chat",
+    "ar"
+   ],
+   "measured": {}
+  },
+  "ovh/DeepSeek-V4.1-Flash-1017": {
+   "caps": [
+    "chat"
+   ],
+   "measured": {}
+  },
+  "ovh/Mistral-Small-3.2-24B-Instruct-2506": {
+   "caps": [
+    "chat"
+   ],
+   "measured": {}
+  },
+  "ovh/Qwen3.6-27B": {
+   "caps": [
+    "chat"
+   ],
+   "measured": {}
+  },
+  "ovh/gemma-4-26b-a4b": {
+   "caps": [
+    "chat"
+   ],
+   "measured": {}
+  },
+  "ovh/nemotron3-nano-30b": {
+   "caps": [
+    "chat"
+   ],
+   "measured": {}
+  },
+  "ovh/qwen3-vl-30b-a3b": {
+   "caps": [
+    "vision"
+   ],
+   "measured": {}
+  },
+  "ovh/Qwen2.5-VL-72B-Instruct": {
+   "caps": [
+    "vision"
+   ],
+   "measured": {}
+  },
+  "ovh/bge-m3": {
+   "caps": [
+    "embedding"
+   ],
+   "measured": {
+    "latency_ms": 1028
+   }
+  },
+  "ovh/Qwen3-Embedding-8B": {
+   "caps": [
+    "embedding"
+   ],
+   "measured": {}
+  },
+  "ovh/stable-diffusion-xl-base-v10": {
+   "caps": [
+    "image"
+   ],
+   "measured": {}
+  },
+  "kilo/nvidia/nemotron-3-ultra-550b-a55b:free": {
+   "caps": [
+    "chat",
+    "ar"
+   ],
+   "measured": {},
+   "stream_required": true
+  },
+  "kilo/nvidia/nemotron-3.5-super-vl:free": {
+   "caps": [
+    "vision"
+   ],
+   "measured": {},
+   "stream_required": true,
+   "note": "removed from the vision route 2026-12-13: hangs ~78s and returns empty"
+  },
+  "kilo/kilo-auto/free": {
+   "caps": [
+    "chat"
+   ],
+   "measured": {},
+   "stream_required": true
+  },
+  "pollinations/openai-fast": {
+   "caps": [
+    "chat",
+    "ar"
+   ],
+   "measured": {
+    "latency_ms": 422
+   }
+  },
+  "pollinations/image": {
+   "caps": [
+    "image"
+   ],
+   "measured": {}
+  },
+  "cloudflare/@cf/meta/llama-4-scout-17b-16e-instruct": {
+   "caps": [
+    "vision"
+   ],
+   "measured": {
+    "probe_ms": 2500
+   },
+   "note": "vision fallback, verified 2026-12-13"
+  },
+  "cloudflare/@cf/mistralai/mistral-small-3.1-24b-instruct": {
+   "caps": [
+    "vision"
+   ],
+   "measured": {
+    "probe_ms": 1300
+   }
+  }
+ },
+ "routes": {
+  "chat_ar": [
+   "blockrun/nvidia/nemotron-3-ultra-550b",
+   "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+   "ovh/Qwen3.5-397B-A17B",
+   "blockrun/nvidia/nemotron-3-super-120b",
+   "kilo/nvidia/nemotron-3-ultra-550b-a55b:free",
+   "pollinations/openai-fast"
+  ],
+  "chat": [
+   "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+   "blockrun/nvidia/nemotron-3-ultra-550b",
+   "ovh/Qwen3.5-397B-A17B",
+   "kilo/nvidia/nemotron-3-ultra-550b-a55b:free",
+   "pollinations/openai-fast"
+  ],
+  "tashkeel": [
+   "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+   "cloudflare/@cf/daily-co/phonellm-mini-alpha-2",
+   "ovh/Qwen3.5-397B-A17B",
+   "blockrun/nvidia/nemotron-3-ultra-550b"
+  ],
+  "vision": [
+   "ovh/qwen3-vl-30b-a3b",
+   "ovh/Qwen2.5-VL-72B-Instruct",
+   "blockrun/nvidia/nemotron-3-super-120b",
+   "cloudflare/@cf/meta/llama-4-scout-17b-16e-instruct",
+   "cloudflare/@cf/mistralai/mistral-small-3.1-24b-instruct"
+  ],
+  "embedding": [
+   "ovh/bge-m3",
+   "cloudflare/@cf/baai/bge-m3",
+   "ovh/Qwen3-Embedding-8B",
+   "cloudflare/@cf/qwen/qwen3-embedding-0.6b"
+  ],
+  "image": [
+   "ovh/stable-diffusion-xl-base-v10",
+   "cloudflare/@cf/black-forest-labs/flux-1-schnell",
+   "pollinations/image"
+  ],
+  "rag": [
+   "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+   "blockrun/nvidia/nemotron-3-ultra-550b",
+   "ovh/Qwen3.5-397B-A17B"
+  ],
+  "escalate": [
+   "ovh/Qwen3.5-397B-A17B",
+   "blockrun/nvidia/nemotron-3-ultra-550b",
+   "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+  ],
+  "self_consistency": [
+   "blockrun/nvidia/nemotron-3-ultra-550b",
+   "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+   "ovh/Qwen3.5-397B-A17B"
+  ],
+  "verified": [
+   "blockrun/nvidia/nemotron-3-ultra-550b",
+   "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+   "ovh/Qwen3.5-397B-A17B",
+   "pollinations/openai-fast"
+  ],
+  "chat_no_cloudflare": [
+   "blockrun/nvidia/nemotron-3-ultra-550b",
+   "ovh/Qwen3.5-397B-A17B",
+   "kilo/nvidia/nemotron-3-ultra-550b-a55b:free",
+   "pollinations/openai-fast"
+  ],
+  "tashkeel_no_cloudflare": [
+   "ovh/Qwen3.5-397B-A17B",
+   "blockrun/nvidia/nemotron-3-ultra-550b",
+   "pollinations/openai-fast"
+  ],
+  "vision_no_cloudflare": [
+   "ovh/qwen3-vl-30b-a3b",
+   "ovh/Qwen2.5-VL-72B-Instruct",
+   "blockrun/nvidia/nemotron-3-super-120b"
+  ]
+ },
+ "aliases": {
+  "auto": "auto",
+  "auto-ar": "chat_ar",
+  "chat-ar": "chat_ar",
+  "tashkeel": "tashkeel",
+  "quran": "tashkeel",
+  "vision": "vision",
+  "embed": "embedding",
+  "embedding": "embedding",
+  "image": "image",
+  "image-gen": "image",
+  "rag": "rag",
+  "self-consistency": "self_consistency",
+  "self_consistency": "self_consistency",
+  "self": "self_consistency",
+  "verified": "verified",
+  "escalate": "escalate",
+  "chat": "chat",
+  "chat-nocf": "chat_no_cloudflare",
+  "tashkeel-nocf": "tashkeel_no_cloudflare",
+  "vision-nocf": "vision_no_cloudflare"
+ },
+ "classify": {
+  "verse_markers": [
+   "آية",
+   "اية",
+   "سورة",
+   "سوره",
+   "قرآن",
+   "قران",
+   "تشكيل",
+   "التشكيل",
+   "حديث",
+   "تفسير",
+   "الرحمن",
+   "بسم الله",
+   "جزء",
+   "مصحف",
+   "تجويد"
+  ],
+  "arabic_re": "[؀-ۿ]"
+ },
+ "counters": {
+  "admitted": 3,
+  "needs_high_cap": 0,
+  "failed": 3,
+  "rejected_paid_before_any_call": 572,
+  "skipped_no_capacity_today": 46,
+  "catalog_total": 649,
+  "known_before": 32,
+  "new": 627,
+  "updated": "2026-12-13"
+ },
+ "coverage": {
+  "chat_ar": {
+   "models": 6,
+   "providers": {
+    "blockrun": 2,
+    "cloudflare": 1,
+    "ovh": 1,
+    "kilo": 1,
+    "pollinations": 1
+   },
+   "ok_3x3": true
+  },
+  "chat": {
+   "models": 5,
+   "providers": {
+    "cloudflare": 1,
+    "blockrun": 1,
+    "ovh": 1,
+    "kilo": 1,
+    "pollinations": 1
+   },
+   "ok_3x3": true
+  },
+  "tashkeel": {
+   "models": 4,
+   "providers": {
+    "cloudflare": 2,
+    "ovh": 1,
+    "blockrun": 1
+   },
+   "ok_3x3": true
+  },
+  "vision": {
+   "models": 5,
+   "providers": {
+    "ovh": 2,
+    "blockrun": 1,
+    "cloudflare": 2
+   },
+   "ok_3x3": true
+  },
+  "embedding": {
+   "models": 4,
+   "providers": {
+    "ovh": 2,
+    "cloudflare": 2
+   },
+   "ok_3x3": false
+  },
+  "image": {
+   "models": 3,
+   "providers": {
+    "ovh": 1,
+    "cloudflare": 1,
+    "pollinations": 1
+   },
+   "ok_3x3": true
+  },
+  "rag": {
+   "models": 3,
+   "providers": {
+    "cloudflare": 1,
+    "blockrun": 1,
+    "ovh": 1
+   },
+   "ok_3x3": true
+  },
+  "escalate": {
+   "models": 3,
+   "providers": {
+    "ovh": 1,
+    "blockrun": 1,
+    "cloudflare": 1
+   },
+   "ok_3x3": true
+  },
+  "self_consistency": {
+   "models": 3,
+   "providers": {
+    "blockrun": 1,
+    "cloudflare": 1,
+    "ovh": 1
+   },
+   "ok_3x3": true
+  },
+  "verified": {
+   "models": 4,
+   "providers": {
+    "blockrun": 1,
+    "cloudflare": 1,
+    "ovh": 1,
+    "pollinations": 1
+   },
+   "ok_3x3": true
+  }
+ }
+}

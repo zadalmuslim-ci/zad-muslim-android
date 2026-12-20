@@ -70,7 +70,9 @@ object Tafsir {
         }
     }
 
-    fun text(id: String, surah: Int, ayah: Int): String? = book(id)?.map?.get("$surah:$ayah")
+    /** نص التفسير **كما بيتعرض**: قاعدة أقواس القرآن مطبّقة ([QuranQuoteDisplay]). الأصل المشحون ما بيتغيّرش. */
+    fun text(id: String, surah: Int, ayah: Int): String? =
+        book(id)?.map?.get("$surah:$ayah")?.let { QuranQuoteDisplay.apply(it) }
 
     /** رسالة واحدة للآية اللي ملهاش مدخل، عشان الشاشة والتست يقروا نفس النص. */
     const val NO_TAFSIR = "التفسير غير متاح لهذه الآية في هذا الإصدار"
@@ -86,7 +88,7 @@ object Tafsir {
     fun ayahs(id: String, surah: Int, count: Int): List<Pair<Int, String?>> {
         val b = book(id) ?: return emptyList()
         val out = ArrayList<Pair<Int, String?>>(count)
-        for (a in 1..count) out.add(a to b.map["$surah:$a"])
+        for (a in 1..count) out.add(a to b.map["$surah:$a"]?.let { QuranQuoteDisplay.apply(it) })
         return out
     }
 }
@@ -113,8 +115,8 @@ fun TafsirScreen(id: String) {
 
     val surahs = Data.quran
     // ١١٤ صف سور مرة واحدة، مش كل بناء.
-    val rows = remember(surahs) { surahs.mapIndexed { i, s -> Row("${i + 1}. ${s.name}") } }
-    CategoryTemplate(rows, d = d, p = p) { r ->
+    val rows = remember(surahs) { surahs.mapIndexed { i, s -> Row(ar(i + 1) + ". " + s.name) } }
+    CategoryTemplate(rows, tag = "tafsirList_cats", d = d, p = p) { r ->
         // فهرس محسوب من نص بلا فحص حدود: قائمة فاضية أو رقم أكبر من عدد السور = IndexOutOfBounds.
         // العنوان بلا رقم سورة = مفيش تفسير نعرضه. الأول كان بيرجع سورة ١ بصمت، فالتفسير يطلع غلط.
         val idx = r.title.substringBefore('.').trim().toIntOrNull()

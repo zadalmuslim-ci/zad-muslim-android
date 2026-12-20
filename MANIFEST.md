@@ -13,7 +13,7 @@
 | `app/src/test/java/.../HapticWiringTest.kt` | **جديد**: ٧ فحوص |
 
 ## مش متلمس
-`build.gradle.kts` · المانيفست (صفر صلاحية جديدة) · `gates.py` · `Themes37.kt` · `ReaderKit.kt` · `ReaderTools.kt` · `DisplayModes.kt` · الأذان.
+`build.gradle.kts` · المانيفست (صفر صلاحية جديدة) · `gates.py` · `Themes41.kt` · `ReaderKit.kt` · `ReaderTools.kt` · `DisplayModes.kt` · الأذان.
 
 ## غير مقيس
 الإحساس نفسه على جهاز حقيقى. القياس المصدرى بس (كل زرار بيعدّى على الـhelper) — محتاج جهاز.

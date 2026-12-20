@@ -59,7 +59,7 @@ qstory	موسى والخضر	ACTIVE	-	-
 dalil	دليل حياة المسلم	ACTIVE	-	-
 dalilStage	الطفولة والتنشئة	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:18
 guideDetail	كيفية الوضوء	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:310
-bidaya	هذه الصفحة تُفتح من داخل التطبيق.	ACTIVE	-	-
+bidaya	شاشة ميتة اتشالت 2026-12-12: ملفها bid_index.js مش موجود ولا data/bid/ · ابن كثير موجود بصفّه bidayan	REMOVED	-	-
 mirath	حاسبة الميراث	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:19
 traveler	حكم المسافر	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:20
 spiritDash	لوحتي الروحية	ACTIVE	-	-

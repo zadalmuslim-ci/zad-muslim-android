@@ -83,7 +83,9 @@ class ZadScreensTagsTest {
         )
         val t = src("QuranScreens.kt")
         assertTrue("تاج الآية ay_<n> اختفى", t.contains("\"ay_\${i + 1}\"") || t.contains("\"ay_\""))
-        assertTrue("تاج آية المصحف mv_<s>_<a> اختفى", t.contains("\"mv_\${v[0]}_\${v[1]}\""))
+        // 2026-12-13: كان بيأكّد على نص **مش موجود في الملف** (mv_ + v[0] + v[1]) فكان بيأكّد على حاجة
+        // اتشالت. ورقة المصحف عقدة واحدة (mpage) ومفيش عقدة لكل آية، فالتأكيد بقى على اللي بيتحقق فعلًا.
+        assertTrue("تاج ورقة المصحف mpage اختفى", t.contains("\"mpage\""))
         // نص الآية نفسه ما اتغيّرش: بيتعدّى زي ما هو لـZadPageAyah، والعلامة المصحفية بتتضاف في ayahLine.
         assertTrue("نص الآية اتغيّر", t.contains("ZadPageAyah(s.verses[i], i + 1"))
         assertTrue("علامة آخر الآية مش من ayahMark", src("ZadMushaf.kt").contains("fun ayahLine(verse: String, n: Int)"))

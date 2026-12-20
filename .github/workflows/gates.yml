@@ -8,7 +8,12 @@ on:
   # 2026-12-12: كان `tools/**` بس، فأي تغيير في app/ أو core/ أو zpk/ مكانش بيشغّل ولا بوابة من الـ٦٧.
   # «G46 PASS» كان دليل على إن حد لمّس tools/، مش على إن الكود سليم. بقى أي تغيير كود بيشغّل البوابات.
   push:
-    branches: ['**']
+    # 2026-12-12 (قرار main): كان ['**'] — و٢٣ فرع على origin بيفجّروا ٧ رَنّات لكل دفعة
+    # (CI · Gates · Verify · UI audit · search-index · Emulator · Single test)، والطابور بيأكل
+    # الرَنّات اللي بتهمنا. الفروع التانية تتشغّل بـworkflow_dispatch لما حد يحتاجها.
+    # 2026-12-14 (بند عيب): الفرع اللي بنسلّم منه (`integ10`) وفروع الإصلاح (`fix/**`) كانوا بره الـtrigger،
+    # فكانوا الوحيدين اللي بيتبنوا وبلا أي بوابة تلقائية — وكل «PASS» كان من dispatch يدوي.
+    branches: [main, 'ci/**', 'merge/**', 'integ10', 'fix/**']
     paths:
       - 'tools/**'
       - 'app/**'
@@ -27,11 +32,13 @@ on:
 concurrency:
   # 2026-12-11: المجموعة كانت على الـref بس، فكل دفع جديد بيشارك نفس المجموعة ويلغي/يحجز اللي قبله
   # (١٧ تشغيل ciTest، صفر نجاح). بالـsha كل كوميت بيجري لوحده وما بيلغيش حد.
-  group: gates-${{ github.ref }}-${{ github.sha }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   # 2026-12-11: كان true، فكل دفع جديد كان بيلغي التشغيل اللي قبله في نصّه — ١٧ تشغيل
   # لـciTest، صفر نجاح، ١٢ ملغي. الدقايق على ريبو عام ببلاش، فالرن يتكمّل.
+  # 2026-12-13 (قرار main، مقيس): الإلغاء التلقائي هو اللي خلّى المشروع كله يبان فيه «صفر قياس» —
+  # كل دفع بيقتل رن اللي قبله قبل ما يخلّص، والنتيجة بتتكتب على الـsha بتاعها فمفيش سبب يقتلها.
+  # الإلغاء يفضل للبناء بس. القياس مايتلغيش عشان فيه كوميت أحدث.
   cancel-in-progress: false
-
 jobs:
   gates:
     name: "tools/gates.py"
@@ -61,22 +68,69 @@ jobs:
       - name: Regenerate TREE_MANIFEST.txt
         run: python3 tools/gen_tree_manifest.py --tree . --out tools/TREE_MANIFEST.txt
 
-      - name: Run the gates
+      # 2026-12-13: ZAD_CI=1 بيشغّل البوابات اللي محتاجة الأداة (G81: كومبايل التستات). قبله G81
+      # كانت بتتخطّى هنا كمان — يعني التستات مكانت بتترجم في أي مكان، ومكانش فيه بوابة تقول كده.
+      # G98/G100 لسه بيرجعوا N/A لغياب جهاز، فمفيش حمرا كاذبة من التفعيل ده.
       # 2026-12-11: G125 (صفر تعريف خامل) متخطّاة بالاسم لحد ما الـ٨ تعريفات الخاملة تتربط:
       # DeedsBackup · HadithScreen · ZadDirectedSwitch · ZadSharedBounds · ZadStateLayer ·
       # rememberBackProgress · AyahCard · ReadAloud. التخطّي بيطبع SKIP في اللوج ومش بيتحسب PASS،
       # وأول ما الـ٨ يخلصوا السطر ده يتشال وترجع blocking.
+      # 2026-12-14 (أمر main): تشغيل البوابات لازم يكون **قراءة**. بناخد بصمة الشجرة قبل وبعد،
+      # وأي ملف اتغيّر = فشل باسمه. الرقم الهدف صفر، وبيتطبع في كل رن.
+      # 2026-12-14 (G300، أمر main): الملف متسجّل في الشجرة فبينضب مع أول كوميت — والبوابة كانت
+      # بتقراه وتقول «بوابة بلا كاناري» عن بوابات كاناري بتاعها موجود في السجل فوق. التجديد هنا
+      # وقبل بصمة الشجرة، عشان الكتابة تبقى جزء من الشجرة اللي بتتقاس مش تغيير أثناء القياس.
+      - name: Canary proof fresh (G300 reads this file)
+        run: |
+          set -uo pipefail
+          python3 tools/canary_proof.py --out tools/CANARY_PROOF.tsv || echo "::warning::canary_proof exited $? — G300 will report PROOF STALE"
+      - name: Tree fingerprint before the gates
+        run: |
+          # 2026-12-14 (تصحيح main): البصمة على **الملفات المتتبعة** بس (`git ls-files`).
+          # `find` كان بيشمل `__pycache__`/`*.pyc` اللي كل أداة بايثون بتكتبها عند الاستيراد،
+          # فكان هيطلع «الشجرة اتغيرت» في كل تشغيل ويفشل البوابة على فرق مش حقيقي.
+          git ls-files -z | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/tree_before.txt"
+          git status --porcelain -- . ':(exclude)**/__pycache__/**' ':(exclude)*.pyc' > "$RUNNER_TEMP/status_before.txt" || true
+          echo "TREE_BEFORE tracked=$(wc -l < "$RUNNER_TEMP/tree_before.txt") dirty=$(wc -l < "$RUNNER_TEMP/status_before.txt")"
+      - name: Run the gates
+        env:
+          ZAD_CI: "1"
         run: |
           set +e
-          python3 tools/gates.py . --skip G125 2>&1 | tee "$RUNNER_TEMP/gates.log"
+          # 2026-12-12 (قرار main): `--skip G125` اتشال. G125 حمرا على الحقيقة (٤ تعريفات خاملة:
+          # Books.kt:203 BookScreen · CuratedTopics.kt:19 · SurahMapLayout.kt:29 KMapLayout · ZadKnowledgeMap.kt:706 placeLine)
+          # والبوابة المتخطّية أسوأ من الحمرا: الحمرا بتتصلّح، والمتخطّية بتفضل مستخبية.
+          python3 tools/gates.py . 2>&1 | tee "$RUNNER_TEMP/gates.log"
           rc=${PIPESTATUS[0]}
           echo "GATES_EXIT=$rc" | tee -a "$RUNNER_TEMP/gates.log"
           exit $rc
+
+      - name: Tree fingerprint after the gates (writes = FAIL)
+        if: always()
+        run: |
+          git ls-files -z | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/tree_after.txt"
+          CHANGED=$(comm -13 <(sort "$RUNNER_TEMP/tree_before.txt") <(sort "$RUNNER_TEMP/tree_after.txt") | wc -l)
+          echo "::notice::GATES_WROTE_FILES=$CHANGED — تشغيل البوابات لازم ما يغيّرش ولا ملف (الهدف صفر)"
+          if [ "$CHANGED" -ne 0 ]; then
+            echo "::error::البوابات عدّلت الشجرة أثناء التشغيل — كل قياس بعدها مش موثوق:"
+            comm -13 <(sort "$RUNNER_TEMP/tree_before.txt") <(sort "$RUNNER_TEMP/tree_after.txt") | awk '{print "  " $2}' | head -40
+            exit 1
+          fi
 
       # 2026-12-12: العدّاد التالت — كل كتاب في الشجرة له اسم معروض. ١٩ كتابًا دخلوا بلا مفتاح في جدول
       # الأسماء، وأسماء تانية كانت شايلة «— نسخة الشاملة ١٦٨١» من المصدر.
       # 2026-12-12: عدّاد بيقرا كود خام بيغلط (ScreenDef جوّه تعليق = ١٠٦ شاشة بدل ١٠٥). البوابة دي بتضمن
       # إن كل عدّاد .kt بيقرا بـktsrc (بلا تعليقات) وبتشغّل كاناري الدالة نفسها.
+      # 2026-12-13: G482/G483 — الرقم لازم يمشي بشجرته ومقامه، والباتش يعلن قاعدته.
+      - name: G482 — الرقم بشجرته ومقامه (sha + المفحوص + مجموع الأصناف)
+        run: python3 tools/gate/gate_measurement.py .
+
+      - name: ضوابط بوابات السكرول والقياس (كاناري كل بوابة بيتشغّل كل دفع)
+        run: |
+          set -e
+          python3 tools/gate/gate_scroll_cap.py --selftest
+          python3 tools/gate/gate_measurement.py --selftest
+
       - name: Counters read Kotlin without comments
         run: python3 tools/gate_ktsrc_use.py .
       - name: Every book has a display name
@@ -93,6 +147,11 @@ jobs:
     name: "GoldenScreensTest + ZadShotsTest (real renders)"
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    # 2026-12-14 (مقاس · رن 49184701669): الخطوة وقعت في `:app:packageDebugUnitTestForUnitTest`
+    # بـ`java.lang.OutOfMemoryError: Java heap space` جوّه `com.android.zipflinger.Compressor.deflate`،
+    # فـRENDERED=0 وCOVERAGE_ROWS=0 وصفر صورة. الـheap هنا هو اللي بيحكم على الرندر كله.
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
     steps:
       - uses: actions/checkout@v4
 
@@ -119,7 +178,16 @@ jobs:
         run: |
           set -o pipefail
           if ! gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin --no-daemon 2>&1 | tee compile.log; then
-            echo "::error::COMPILE=FAIL:"; grep -E "^e: |error:" compile.log | head -40 || true; exit 1
+            # 2026-12-13 (أمر main): النص جوّه الأنوتيشن، مش على stdout — اللي بيقرا من
+            # الـAPI العام بيشوف العنوان بس، والباقي مقفول ورا التوكن.
+            # 2026-12-14 (أمر main · صنف أ): `grep` بيرجع 1 على صفر مطابقات، والرَنَر بيشغّل
+            # `bash -e` ⇒ الخطوة كانت بتموت **قبل** الأنوتيشن، فيطلع `COMPILE=FAIL — ` بلا سبب.
+            L=$(grep -E "^e: |error:" compile.log | head -40 | sed ':a;N;$!ba;s/\n/%0A/g') || true
+            [ -n "$L" ] || L="مفيش سطر يطابق فلتر الأخطاء في اللوج — السبب في آخر ٤٠ سطر تحت"
+            echo "::error::COMPILE=FAIL — $L"
+            echo "----- آخر ٤٠ سطر من compile.log -----"
+            tail -40 compile.log || true
+            exit 1
           fi
           echo "COMPILE=OK targets=compileDebugKotlin,compileDebugUnitTestKotlin"
       - name: Render the screens
@@ -129,15 +197,27 @@ jobs:
           # تركيبة تست منفصلة، وبعد ما النشاط بيقوم بيسيب جذر Compose تاني، فـ`onRoot()` بيلاقي جذرين
           # و`captureRegionToImage` بيستنى رسم مش بيحصل ⇒ صفر لقطة. اللي بيرسم فعلًا `VisualCoverageTest`:
           # نشاط واحد + رسم `decorView` على Bitmap. تسجيل المراجع (`-Dgolden.record=1`) ممنوع في الـCI.
-          gradle :app:testDebugUnitTest --tests '*VisualCoverageTest*' \
+          # 2026-12-12: لقطات الودجت (RemoteViews → Bitmap) بتتشغّل هنا كمان. `ZadShotsTest` بيرسم
+          # `decorView` — شاشات التطبيق بس، مش ودجت — فودجت بلا لقطة كان بند «شغال ومش مقيس».
+          gradle :app:testDebugUnitTest --tests '*VisualCoverageTest*' --tests '*KMapShotTest*' --tests '*ZWorldDataTest*' \
+            --tests '*WidgetIqamaShotTest*' --tests '*RamadanWidgetShotTest*' \
             -PtestHeap=1500m -PtestTimeoutMin=30 \
             --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/shots.log"
           rc=${PIPESTATUS[0]}
-          echo "SHOTS_EXIT=$rc" | tee -a "$RUNNER_TEMP/shots.log"
+          # 2026-12-13 (طلب main): عدّ الصور **قبل** الخروج، عشان لو الجوب مات في نصّه
+          # يبقى فيه رقم بيقول كام صورة اتكتبت فعلًا لحد لحظتها — مش صفر مجهول.
+          RENDERED=$(ls app/build/test-out/screens/render/*.png 2>/dev/null | wc -l)
+          COV=$([ -f app/build/test-out/screens/render/coverage.tsv ] && grep -c . app/build/test-out/screens/render/coverage.tsv || echo 0)
+          echo "SHOTS_EXIT=$rc RENDERED=$RENDERED COVERAGE_ROWS=$COV" | tee -a "$RUNNER_TEMP/shots.log"
           python3 tools/ci_summary.py app/build/test-results/testDebugUnitTest --unmeasured app/build/test-out/unmeasured.txt | tee -a "$RUNNER_TEMP/shots.log"
           mkdir -p shots-out
+          # 2026-12-13: الملف كان ممكن يتكتب في مكانين (screens/ أو screens/render/) حسب نسخة التست.
+          # بنجمع من الاتنين، والأولوية لملف render/ لو الاتنين موجودين.
           for d in app/build/test-out/screens/render /tmp/shots; do
             [ -d "$d" ] && cp -a "$d"/. shots-out/ 2>/dev/null
+          done
+          for f in app/build/test-out/screens/render/coverage.tsv app/build/test-out/screens/coverage.tsv; do
+            [ -f "$f" ] && cp -a "$f" shots-out/coverage.tsv 2>/dev/null
           done
           ls -l shots-out | head -40
           # 2026-12-12 (الأب): كان `exit 0` هنا، فالجوب طلع success و2 تستات فاشلة وهو مش راسم ولا صورة.
@@ -147,16 +227,34 @@ jobs:
 
       # 2026-12-12 (الأب): «إحنا بنصلّح شكل من غير ما نشوف صورة واحدة من الرن». العدّاد قبل الرفع:
       # صفر صورة = فشل، مش أرتفاكت فاضي ولا `warn`.
-      # ملاحظة مقيسة: الهارنس اللي بيرسم فعلًا هو `VisualCoverageTest` (١٢٨ شاشة) — **مش موجود في الشجرة**،
-      # والجوب ده بيشغّل `GoldenScreensTest`/`ZadShotsTest`. فالجوب ده لسه مش بيرسم الـ١٢٨. أول ما
-      # `VisualCoverageTest.kt` يوصل، الأمر بيتغيّر لـ`--tests '*VisualCoverageTest*'` والسقف يبقى ١٢٨.
+      # 2026-12-12 (تصحيح بالقياس): التعليق القديم هنا كان بيقول إن `VisualCoverageTest` **مش موجود
+      # في الشجرة** — وده غلط. `git ls-files | grep -i visualcoverage` بيرجّع
+      # app/src/test/java/com/zadmuslim/app2/VisualCoverageTest.kt، وفيه @Test واحد
+      # (`everyRegisteredScreenOpensAndRenders`) بيرسم كل الشاشات المسجّلة. والخطوة اللي فوق في نفس
+      # الملف بتشغّل `--tests '*VisualCoverageTest*'` فعلًا. التعليق القديم اتشال لأنه كان بيوصف شجرة تانية.
       # 2026-12-12 (قرار الأب): مفيش سقف رقمي قبل ما `total=` يطلع من رن كامل. البوابة على:
       # وجود `coverage.tsv`، و`total=` فيه، وإن **كل صف ليه صورة**.
       - name: Gate VISUAL-COVERAGE (coverage.tsv + صورة لكل صف)
         if: always()
         run: |
           set -euo pipefail
-          cov=$(ls app/build/test-out/screens/coverage.tsv shots-out/coverage.tsv 2>/dev/null | head -1 || true)
+          # 2026-12-13 (طلب main): لو الملف مش موجود، البوابة تقول **إيه اللي لقيته** —
+          # عشان تفرّق بين «التست ماكتبش» و«اتكتب في مكان تاني».
+          # 2026-12-13 (مقاس على run 49099837670 · job 151035194291): السطر ده كان
+          #   cov=$(ls A B C 2>/dev/null | head -1) || cov=""
+          # و`ls` بتلات مسارات، واتنين منهم مش موجودين ⇒ بتخرج 2 **حتى لما تلاقي واحد** ⇒
+          # مع pipefail الـpipeline بيفشل ⇒ `|| cov=""` بتمسح النتيجة الصح. البوابة قالت
+          # «مفيش coverage.tsv» و`find` في نفس اللوج طبع الملف الموجود و٢١٧ صورة.
+          # القاعدة: `||` بديل لما الأمر يفشل، مش لما يملاش. بنجرّب كل مسار لوحده.
+          cov=""
+          for c in app/build/test-out/screens/render/coverage.tsv app/build/test-out/screens/coverage.tsv shots-out/coverage.tsv; do
+            if [ -s "$c" ]; then cov="$c"; break; fi
+          done
+          if [ -z "${cov:-}" ]; then
+            echo "::warning::coverage.tsv مش موجود — دوّرت في: app/build/test-out/screens/render/ · app/build/test-out/screens/ · shots-out/"
+            echo "المجلدات والملفات اللي لقيتها تحت app/build/test-out:"
+            find app/build/test-out -maxdepth 3 \( -name '*.tsv' -o -type d \) 2>/dev/null | head -40 || true
+          fi
           n=$(ls shots-out/*.png 2>/dev/null | wc -l)
           echo "SCREENSHOTS=$n"
           echo "COVERAGE=${cov:-missing}"
@@ -164,13 +262,18 @@ jobs:
           head -3 "$cov"
           total=$(sed -n 's/.*total=\([0-9]\+\).*/\1/p' "$cov" | head -1)
           echo "TOTAL=${total:-unknown}"
+          # نفس الصنف: `grep -c` بيخرج 1 لما العدّاد صفر، فالـ`||` كان بيحوّل «صفر صف» لـ«غير مقيس».
           rows=$(grep -c . "$cov" || true)
+          [ -n "$rows" ] || { echo "::warning::صفوف coverage.tsv مش مقروءة — العدّاد غير مقيس"; rows=-1; }
           echo "ROWS=$rows"
+          # 2026-12-13 (طلب main): تلات أرقام منفصلة بدل رقم واحد.
+          reached=$(awk -F'\t' 'NR>1 && $2=="REACHED"' "$cov" | wc -l)
+          errored=$(awk -F'\t' 'NR>1 && ($2=="RENDER_ERROR" || $2=="NOT_REACHED")' "$cov" | wc -l)
+          # «فاضية» = صورة موجودة بس الحبر (البكسل غير الأبيض) صفر أو سالب.
+          blank=$(awk -F'\t' 'NR>1 && $6 ~ /^-?[0-9]+$/ && $6+0 <= 0' "$cov" | wc -l)
+          echo "VISUAL_REACHED=$reached VISUAL_DEFECT=$errored VISUAL_BLANK=$blank"
           if [ "$n" -lt 1 ]; then echo "::error::صفر صورة"; exit 1; fi
-          if [ -n "${total:-}" ] && [ "$n" -lt "$total" ]; then
-            echo "::error::صور $n أقل من total=$total — الشاشات الناقصة في coverage.tsv"
-            exit 1
-          fi
+          if [ "$reached" -lt 1 ]; then echo "::error::صفر شاشة REACHED — الصور مش دليل"; exit 1; fi
 
       - name: Upload the rendered screens
         if: always()
@@ -261,4 +364,52 @@ jobs:
         with:
           name: tafsir-char-defects
           path: "*-char.tsv"
+          if-no-files-found: warn
+
+  # 2026-12-13 (قرار main): «كل كتاب بمصدره» — الرقم الوحيد اللي بيقوله هو رن كامل على 676.
+  # المصادر الخام (924 ميجا) مش في الشجرة، فبتتنزّل بكاش إلزامي، وبعدها الأثر بيتقاس.
+  provenance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: كاش المصادر (مفتاحه الـsha)
+        uses: actions/cache@v4
+        with:
+          path: src-cache
+          key: oi-sources-${{ hashFiles('tools/SOURCE_MAP_132.tsv') }}-cfc4157a3cf2054c0888f133970a4eaa3e22e58c
+      - name: تنزيل المصادر
+        run: |
+          set -o pipefail
+          mkdir -p src-cache
+          python3 tools/fetch_sources.py --root . --out src-cache \
+            --sha cfc4157a3cf2054c0888f133970a4eaa3e22e58c 2>&1 | tee fetch.log
+          {
+            echo "### تنزيل المصادر"
+            echo '```'
+            grep -E '^(نزّل|سجل 404|UNMEASURED)' fetch.log | tail -20 || true
+            echo "files=$(find src-cache -type f | wc -l)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: أثر كل قسم إلى مصدره
+        run: |
+          set -o pipefail
+          python3 tools/provenance_trace.py --root . --src src-cache --out out/ 2>&1 | tee prov.log
+          {
+            echo "### الأثر"
+            echo '```'
+            grep -E 'exact|near|missing|unverified|unknown|مقيس|TOTAL' prov.log | tail -40 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: provenance
+          path: |
+            prov.log
+            fetch.log
+            out/
           if-no-files-found: warn

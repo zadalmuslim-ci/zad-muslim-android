@@ -12,15 +12,18 @@ import java.io.File
  */
 class LibFastRouteTest {
 
+    // 2026-12-12: الـfixture كان بيبني الجسم = العنوان بالحرف (e.value[0])، و`isHeadingOnly` بيرمي
+    // أي قسم جسمه ≤٨٠ حرف وبيبدأ بعنوانه بلا زيادة — فهو صح بيرميهم، والتستات كانت بتحمر على الفيوتشر.
+    // الجسم بقى سطرين زي [LibFastRowsTest]، والعنوان فضل أول سطر.
     private val paras = mapOf(
-        "olr5#32" to listOf("ع: عبد الله بن يزيد، مولى الأسود المدني"),
-        "tqrb1#4216" to listOf("عبد الله بن يزيد أو بن أبي يزيد"),
-        "ry12014#2069" to listOf("باب فضل الصلاة على النبي")
+        "olr5#32" to listOf("197 - ع: عبد الله بن يزيد، مولى الأسود المدني.", "قال أبو حاتم: ثقة."),
+        "tqrb1#4216" to listOf("3716 عبد الله بن يزيد أو بن أبي يزيد المعافري.", "ذكره ابن حبان في الثقات."),
+        "ry12014#2069" to listOf("باب فضل الصلاة على النبي، عن أبي هريرة.", "رواه مسلم في الصلاة.")
     )
 
     private fun index(dir: File): SearchIndex {
         val docs = paras.entries.mapIndexed { i, e ->
-            DocText(e.key.substringBefore('#'), "كتاب", e.key.substringAfter('#').toInt(), e.value[0], e.value[0])
+            DocText(e.key.substringBefore('#'), "كتاب", e.key.substringAfter('#').toInt(), e.value[0], e.value.joinToString(" "))
         }
         return SearchIndex.build(docs.iterator(), File(dir, "t.idx"), File(dir, "tmp"), 8, 8, 1, storeTitle = true)
             .let { SearchIndex.open(File(dir, "t.idx")) }
@@ -74,6 +77,43 @@ class LibFastRouteTest {
         assertEquals("index", r.source)
         assertEquals("البديل ما يتنداش والفهرس كفاية", 0, called)
         assertTrue(r.fallback == null)
+    }
+
+    /**
+     * كاناري للفلتر نفسه (2026-12-12): قسم عنوانه = جسمه بالحرف لازم **يتم رميه**.
+     * لو الفلتر اتشال، الكتاب بيبان فيه أقسام بتفتح على سطر واحد مكرر — والصف ده بيحمي [LibFastRows.isHeadingOnly].
+     */
+    @Test fun aSectionWhoseBodyIsItsOwnTitleIsDropped() {
+        val dir = createTempDir()
+        // العنوان «أبواب صلاة الجماعة» والجسم «أبواب صلاة الجماعة #» — نفس مثال olo3#42 المقيس.
+        val one = mapOf("olr5#32" to listOf("أبواب صلاة الجماعة", "#"))
+        val docs = one.entries.map { e ->
+            DocText(e.key.substringBefore('#'), "كتاب", e.key.substringAfter('#').toInt(), e.value[0], e.value.joinToString(" "))
+        }
+        SearchIndex.build(docs.iterator(), File(dir, "t.idx"), File(dir, "tmp"), 8, 8, 1, storeTitle = true)
+        val idx = SearchIndex.open(File(dir, "t.idx"))
+        assertTrue("الفلتر لازم يقول عنوان بلا متن",
+            LibFastRows.isHeadingOnly("أبواب صلاة الجماعة", "أبواب صلاة الجماعة #"))
+        val r = LibFastRoute.search(idx, "أبواب صلاة الجماعة", 5,
+            { bk, ord -> one["$bk#$ord"]?.let { LibSearch.Doc(bk, "قسم", it) } }) { "FALLBACK" }
+        assertTrue("قسم عنوانه جسمه لازم يتم رميه", r.rows.isEmpty())
+        assertEquals("scan", r.source)
+        assertEquals("index-empty", r.why)
+    }
+
+    /**
+     * 2026-12-12: فشل قراءة الفهرس كان بيتبلع في `LibFastRows.rows` ويرجع قايمة فاضية،
+     * فالسبب اللي بيطلع للشاشة «index-empty» — يعني «مفيش نتايج» بدل «الفهرس فشل».
+     * الفشل لازم يطلع باسمه، والبديل يشتغل معاه.
+     */
+    @Test fun anIndexReadFailureIsNamedInsteadOfLookingEmpty() {
+        val dir = createTempDir()
+        val r = LibFastRoute.search(index(dir), "عبد الله بن يزيد مولى", 5,
+            { _, _ -> throw IllegalStateException("boom") }) { "FALLBACK" }
+        assertEquals("scan", r.source)
+        assertTrue("السبب لازم يسمّي الفشل: " + r.why, r.why.startsWith("index-failed:"))
+        assertTrue("السبب لازم يحمل اسم الاستثناء: " + r.why, r.why.contains("IllegalStateException"))
+        assertEquals("FALLBACK", r.fallback)
     }
 
     @Test fun aQueryWithNoHitsFallsBackInsteadOfAnEmptyScreen() {

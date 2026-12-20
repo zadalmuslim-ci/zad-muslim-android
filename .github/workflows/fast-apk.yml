@@ -1,0 +1,267 @@
+name: fast-apk
+
+# 2026-12-13 (قرار main): مسار سريع مستقل تمامًا — من الدفع لصورة الشاشة الرئيسية.
+# مفيش needs، مفيش شِردات، مفيش بوابات. لو المسار الكامل اتزنق، ده بيعدّي.
+# المخرج الوحيد: home.png + PID_AFTER_15S.
+on:
+  push:
+    branches: ['ci/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # 2026-12-13: إثبات المنشأ (Artifact Attestations) — مجاني على الريبو العام.
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: fast-apk-${{ github.ref }}
+  # 2026-12-13 (قرار main): كان true، وكل دفع بيلغي الرن المعلّق اللي قبله.
+  # ٢٠ دفع في ساعة = صفر قياس (run 49128597354: cancelled بعد ٣٦ ثانية وjobs=0).
+  # رقم الحجم والجرد أهم من سرعة الدفع ⇒ الرن يتستّى بدل ما يتلغي.
+  cancel-in-progress: false
+
+jobs:
+  shot:
+    name: "APK → محاكي → home.png"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+      APP_ID: com.zadmuslim.app2
+      RELEASE_CERT_PIN: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" "emulator" "system-images;android-34;default;x86_64" > /dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+          # 2026-12-13: كان داخل بلوك run فبقى أمر شل (line 21: cache-read-only:: command not found
+          # ⇒ exit 127) بعد ما G215=OK. مكانه هنا: مفتاح على خطوة setup-gradle.
+          # وكان `false` بيكتب مدخل كاش ~0.75-1.1 جيجا كل رن؛ الكاتب يفضل app-tests.
+          cache-read-only: true
+
+      # G215 (2026-12-13 · main): سكربتات البناء لازم تتكوّن قبل أي بناء. `gradle help` بيشغّل مرحلة
+      # الإعداد بس (ثوانٍ، بلا كومبايل كود) وبيمسك أي غلط في build.gradle.kts. مقيس: `java.io.X` مش
+      # بيتحل في الـKotlin DSL، و`forkEvery` بيتوقع Long — الغلطتين دول خلو الشجرة مكانتش بتترجم،
+      # وكل رن بعدها قال «فشل» لسبب مش السبب الحقيقي. ٣٠ ثانية بتمنع ٢٠ دقيقة رن فاشل.
+      # 2026-12-13 (main): الإشارتين مع بعض — كود الخروج **و**الـgrep. الاعتماد على واحدة بيفوّت نص الحالات.
+      # و`configure.log` بيتكتب كامل (المصدر)، والطباعة آخر ٢٠ سطر منه — مش tee اللي بيقصّ النص.
+      - name: G215 — build scripts must configure (catches build.gradle.kts errors before any build)
+        run: |
+          set +e
+          gradle help --no-daemon > configure.log 2>&1
+          rc=$?
+          tail -20 configure.log
+          G215=OK
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::G215 FAIL — gradle help رجع rc=$rc (سكربت البناء مش بيتكوّن)"
+            G215=FAIL
+          fi
+          if grep -qE 'Unresolved reference|Type mismatch|ScriptCompilationException' configure.log; then
+            echo "::error::G215 FAIL — غلطة سكربت ظاهرة في configure.log رغم rc=$rc"
+            G215=FAIL
+          fi
+          echo "G215=$G215 rc=$rc"
+          [ "$G215" = "OK" ] || exit 1
+          # 2026-12-13 (قياس): كان `false`، وده كان بيكتب مدخل كاش جديد ~0.75–1.1 جيجا
+          # **كل رن** (١٣ مدخل `gradle-home|shot[...]` = الجزء الأكبر من ٥.٣٧ جيجا).
+          # حد كاش الريبو المجاني ١٠ جيجا، وإحنا على ١١.٨٦ ⇒ GitHub بيطرد الأقدم، فالبناء
+          # بيرجع بارد. الرن ده بيرمز صورة شاشة؛ ما يحقّش يملك نص ميزانية الكاش.
+          # الكاتب الوحيد يفضل app-tests (اللي بيحتاج الكاش فعلًا لتستات الـ287 ملف).
+      - name: KVM
+        run: |
+          set -euo pipefail
+          [ -e /dev/kvm ] || { echo "::error::NO_KVM"; exit 1; }
+          sudo chmod 666 /dev/kvm || true
+          ls -l /dev/kvm
+      - name: الباك
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p final_pack
+          gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY" \
+            || { echo "::error::CORPUS_RELEASE_MISSING"; exit 1; }
+          echo "ZAD_CORPUS=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
+      - name: المفتاح الثابت (secrets الريبو) — بس لما نبني ship
+        if: ${{ hashFiles('.ship/release') != '' }}
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+          KS_PIN: ${{ secrets.ZAD_SIGNER_SHA256 }}
+        run: |
+          set -euo pipefail
+          [ -n "${KS_B64:-}" ] && [ -n "${KS_PW:-}" ] || { echo "::error::ZAD_KEYSTORE_B64/ZAD_STORE_PASSWORD مش مضبوطين"; exit 1; }
+          mkdir -p .ci/rel-key
+          KS="$GITHUB_WORKSPACE/.ci/rel-key/zad.jks"
+          printf '%s' "$KS_B64" | base64 -d > "$KS"
+          printf '%s' "$KS_PW" > .ci/rel-key/store.pw
+          chmod 600 "$KS" .ci/rel-key/store.pw
+          keytool -list -keystore "$KS" -storepass "$KS_PW" -alias zad > /dev/null 2>&1 \
+            || { echo "::error::alias zad مش موجود في المخزن الثابت"; exit 1; }
+          SIGNER="$(keytool -exportcert -keystore "$KS" -alias zad -storepass "$KS_PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          echo "SIGNER_STABLE_SHA256=$SIGNER"
+          if [ -n "${KS_PIN:-}" ] && [ "$KS_PIN" != "$SIGNER" ]; then
+            echo "::error::بصمة المفتاح الثابت اتغيرت: المتوقع $KS_PIN والطلع $SIGNER"; exit 1
+          fi
+          # 2026-12-13 (مقاس على run 49071077740): أسماء المتغيّرات اللي الـbuild بيقراها فعلاً —
+          # الأسماء القديمة (ZAD_REL_*) ماحدش بيقراها، فالبناء وقع بـ«release build needs a keystore».
+          # 2026-12-13 (مقاس على run 49071429724): :app:verifySigning بيطلب **مسارين مختلفين** لنفس
+          # المفتاح (الأصل + نسخة احتياطية) وبيقارن الشهادتين. من غير نسخة تانية البوابة بتفشل:
+          # "signing gate did not pass (exit 1)". فبنعمل نسخة مطابقة في مسار تاني هنا.
+          mkdir -p "$GITHUB_WORKSPACE/.ci/rel-key-backup"
+          cp "$KS" "$GITHUB_WORKSPACE/.ci/rel-key-backup/zad-release.jks"
+          chmod 600 "$GITHUB_WORKSPACE/.ci/rel-key-backup/zad-release.jks"
+          echo "ZAD_KS1=$KS" >> "$GITHUB_ENV"
+          echo "ZAD_KS2=$GITHUB_WORKSPACE/.ci/rel-key-backup/zad-release.jks" >> "$GITHUB_ENV"
+          echo "ZAD_STORE_FILE=$GITHUB_WORKSPACE/.ci/rel-key/zad.jks" >> "$GITHUB_ENV"
+          echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
+          echo "ZAD_KEY_ALIAS=zad" >> "$GITHUB_ENV"
+
+      # 2026-12-13 (قرار main · DEC-2026-12-13-ONE-KEY): مفتاح واحد للمشروع من مكان واحد.
+      # الـworkflow **مبيولّدش** مفتاح توقيع بنفسه أبدًا — المفتاح الثابت جاي من أسرار الريبو، وبصمته
+      # لازم تطابق RELEASE_CERT_PIN بالحرف وإلا البوابة بتحمر قبل أي بناء. و`keys.bin` المشحون مختوم
+      # بنفس البصمة، فمفيش إعادة لف هنا: المفتاح اللي ختم المفاتيح هو نفسه اللي بيوقّع.
+      - name: The one release key (repo secrets) — no signing key is generated here
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [ -n "${KS_B64:-}" ] && [ -n "${KS_PW:-}" ] || { echo "::error::ZAD_KEYSTORE_B64/ZAD_STORE_PASSWORD مش مضبوطين"; exit 1; }
+          mkdir -p .ci/rel-key
+          KS="$GITHUB_WORKSPACE/.ci/rel-key/zad.jks"
+          printf '%s' "$KS_B64" | base64 -d > "$KS"
+          printf '%s' "$KS_PW" > .ci/rel-key/store.pw
+          chmod 600 "$KS" .ci/rel-key/store.pw
+          keytool -list -keystore "$KS" -storepass "$KS_PW" -alias zad > /dev/null 2>&1 \
+            || { echo "::error::alias zad مش موجود في المخزن الثابت"; exit 1; }
+          PIN="$(keytool -exportcert -keystore "$KS" -alias zad -storepass "$KS_PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          echo "KEY: cert_sha256=$PIN"
+          if [ "$PIN" != "$RELEASE_CERT_PIN" ]; then
+            echo "::error::بصمة المفتاح ($PIN) مش مطابقة للثابت ($RELEASE_CERT_PIN) — قف: هويتين مختلفتين"
+            exit 1
+          fi
+          echo "CI_CERT_SHA=$PIN" >> "$GITHUB_ENV"
+          echo "ZAD_CI_STORE_FILE=$KS" >> "$GITHUB_ENV"
+          echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
+          echo "ZAD_CI_KEY_ALIAS=zad" >> "$GITHUB_ENV"
+      - name: assembleCiTest
+        run: |
+          set -o pipefail
+          mkdir -p out
+          # 2026-12-13: وجود الملف `.ship/embed` في الشجرة = ابني النسخة اللي جوّاها الكوربس،
+          # عشان الصورة تبقى للرئيسية الحقيقية مش لبوابة الاستيراد.
+          EMBED=""; [ -f .ship/embed ] && EMBED="-Pzad.embedCorpus=YES"; echo "EMBED=$EMBED"
+          # 2026-12-14 (أمر main): `MODE=ship` اتشال من هنا خالص.
+          # السبب المقيس (رن 49237505584): بناء ship بيقع بـ
+          #   `1 of 1293 Integrity pins do not match` — و`oi_search.idx.gz` (50,781,386 بايت)
+          # مولَّد مش ملتزم، والجوب ده مش بيولّده. جوب اسمه «fast» ومش قادر يشحن مايقولش إنه بيشحن.
+          # الشيب بيتقاس في `apk-only.yml` (بيولّد الفهرس) وفي `deliver.yml` (بقى يولّده).
+          if false; then
+            echo "MODE=ship — محجوز: محتاج توليد oi_search.idx.gz الأول"
+          else
+            # 2026-12-13 (مقاس على رن 49085133725): `assembleCiTest` بيبني نسخة فيها الكوربس كامل،
+            # وحارس الحجم بيقارنها بأساس نسخة `ship` ⇒ `verifyApkSize` بيرمي «كبرت أكتر من 5% فوق
+            # الأساس 345735003». دي **نسخة إثبات** مش نسخة تسليم، فبتاخد نفس الاستثناء اللي في
+            # `ci-apk.yml` و`emulator-matrix`. الأساس ما بيتغيّرش في الصمت.
+            TASK=":app:assembleCiTest"; EXTRA="-Pzad.ciCertSha=$CI_CERT_SHA -Pzad.allowOversize=YES"
+            echo "MODE=ciTest"
+          fi
+          # 2026-12-13 (مقاس على run 49072483851): Maven Central بيرد 429 Too Many Requests،
+          # والبناء بيفشل قبل R8 خالص. إعادة محاولة مع تراجع أسّي بدل ما نحسبها عيب كود.
+          rc=0
+          for attempt in 1 2 3 4; do
+            rc=0
+            gradle "$TASK" -Pzad.testBuildType=ciTest $EMBED $EXTRA --no-daemon --stacktrace > build.log 2>&1 || rc=$?
+            [ "$rc" -eq 0 ] && break
+            if grep -qE 'status code 429|Too Many Requests' build.log; then
+              echo "MAVEN_429 attempt=$attempt/4 — إعادة بعد $((attempt*45)) ثانية"
+              sleep $((attempt*45)); continue
+            fi
+            break
+          done
+          if [ "$rc" -ne 0 ]; then
+            # 2026-12-14 (أمر main · صنف أ): السطور اللي تحت بتطبع السبب أصلًا، بس السطر ده كان بيقتل الخطوة قبلهم.
+            grep -nE "^(FAILURE|\* What went wrong|Caused by:|e: file|e: )" build.log | head -40 || true
+            # 2026-12-13: البوابة بتطبع سببها في سطور مش مطابقة للفلتر فوق، فالسبب كان بيضيع ويوصل
+            # للمستخدم «failed (exit 1)» بس. بنطبع كل اللي بين «What went wrong» و«Caused by» بالحرف.
+            sed -n '/\* What went wrong/,/Caused by:/p' build.log | head -60
+            tail -60 build.log
+            echo "::error::FAST_BUILD_FAILED rc=$rc"; exit 1
+          fi
+          cp app/build/outputs/apk/ciTest/app-ciTest.apk out/ 2>/dev/null || true
+          cp app/build/outputs/apk/ship/app-ship.apk out/ 2>/dev/null || true
+          find app/build/outputs/apk -name '*.apk' -exec cp {} out/ \; 2>/dev/null || true
+          ls -l out
+          [ -s out/app-ship.apk ] || [ -s out/app-ciTest.apk ] || { echo "::error::APK_MISSING"; find app/build/outputs/apk -name '*.apk'; exit 1; }
+                    # 2026-12-13: MODE=ship بيبني app-ship.apk بس، والسطر ده كان بيقرا app-ciTest.apk
+          # فبقى «No such file or directory» وset -e قتلت الخطوة، والرسالة طلعت APK_MISSING
+          # والـAPK موجود (359,842,118 بايت على 03bf923c). بقى يطبع كل APK موجود.
+          for f in out/*.apk; do [ -s "$f" ] && echo "APK_BYTES=$(wc -c < "$f") FILE=$(basename "$f")"; done
+      - name: Gate ONE-KEY (APK cert == keys.bin seal pin == code constant)
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null || true
+          APK=$(ls -1 out/*.apk app/build/outputs/apk/*/*.apk 2>/dev/null | head -1)
+          [ -n "$APK" ] || { echo "::error::مفيش APK للبوابة"; exit 1; }
+          echo "GATE_APK=$APK"
+          python3 tools/gate_one_key.py --apk "$APK" --tree .
+      - name: Attest build provenance for this run's APK
+        # إثبات إن الـAPK اللي الرن ده بناه طالع من الكوميت ده ومن الـworkflow ده،
+        # موقّع بـSigstore. التحقق لاحقًا: gh attestation verify <apk> --repo <owner>/<repo>
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: 'out/*.apk'
+
+      - name: محاكي + صورة
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 6144 -cores 4 -no-snapshot
+          script: bash tools/emulator_smoke.sh
+      - name: الأرتيفاكت
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fast-apk-shot
+          path: |
+            home.png
+            home_late.png
+            start.txt
+            crash.txt
+            logcat.txt
+            sdk.txt
+            procs.txt
+            build.log
+
+      # 2026-12-13: الـAPK نفسه لازم يتسجل كأرتفاكت. كان بيتبنى وبيضيع — فأي وكيل عايز يقيس عليه
+      # (جدول الأصول · verify_apk) ماكانش يلاقيه، وكل مرة نبني ٥٨٢ ميجا من الأول.
+      # 2026-12-14 (عيب مني، مقيس): الخطوة دي كانت متحشورة **جوّه** `path:` بتاع الأرتيفاكت اللي
+      # قبلها، فـ`retention-days` بقى `3 start.txt crash.txt ...` وجيتهاب رفض الوركفلو كله
+      # (رن بلا jobs، واسمه مسار الملف). اتصلحت والأدلة رجعت لمكانها.
+      - name: الأرتيفاكت — الـAPK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fast-apk-binary
+          path: out/*.apk
+          if-no-files-found: warn
+          retention-days: 3

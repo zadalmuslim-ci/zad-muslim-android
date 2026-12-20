@@ -1,0 +1,7 @@
+# استثناءات «صفر تجاهل صامت» — كل سطر: file:line · النوع · السبب المكتوب.
+# أي @Ignore / @Disabled / assumeTrue مش مسجّل هنا = FAIL في G199.
+app/src/test/java/com/zadmuslim/app2/RepairHonestyTest.kt:113	assumeTrue	التست بيحتاج ملفًا غير قابل للقراءة، وده مش بيتعمل تحت root — الافتراض مقيس في التست نفسه
+app/src/test/java/com/zadmuslim/app2/RepairHonestyTest.kt:140	assumeTrue	نفس السبب: صلاحية القراءة مش قابلة للضبط تحت root
+app/src/androidTest/java/com/zadmuslim/app2/SelfCheckDeviceTimingTest.kt:49	assumeTrue	قياس زمن على جهاز حقيقي — الافتراض بيتخطّى لو الجهاز مش متاح، والتست بيقولها
+app/src/test/java/com/zadmuslim/app2/RepairHonestyTest.kt:7	import	سطر استيراد للـassumeTrue (مش تجاهل)
+app/src/test/java/com/zadmuslim/app2/MushafRealPageContrastTest.kt:37	comment	شرح ليه assumeTrue ممنوع — مش تجاهل

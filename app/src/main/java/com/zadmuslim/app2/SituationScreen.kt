@@ -122,8 +122,8 @@ fun SituationScreen() {
                         .padding(horizontal = dpx(V2.Space.S3.toFloat()), vertical = dpx(V2.Space.S4.toFloat()))
                         .testTag("situation_card")
                 ) {
-                    // نص قرآني: ٢٣/٤٤ ما اتغيّرش.
-                    Text(a.text, color = p.ink, fontSize = 23.sp, lineHeight = 44.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    // نص قرآني: توكنات مسمّاة (٢٤/٤٢). كان ٢٣/٤٤ مكتوب بالإيد واتقرّب بقرار المالك 2026-12-12.
+                    Text(a.text, color = p.ink, fontSize = spx(DesignTokens.SIT_TEXT_SP), lineHeight = spx(DesignTokens.SIT_LINE_SP), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.height(dpx(V2.Space.S2.toFloat())))
                     V2Type(
                         ar("سورة ${a.surahName} · آية ${a.ayah}"),

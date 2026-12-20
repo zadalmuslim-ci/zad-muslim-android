@@ -170,7 +170,12 @@ object Direct {
     }
 
     /** Sections of one volume. */
-    fun sections(b: OiBook, vol: BookVolume): List<BookSection>? {
+    /** النص بيتعرض بعد تمرير ماركرات القالب عليه — الملف على القرص ما بيتغيّرش (Markers). */
+    fun sections(b: OiBook, vol: BookVolume): List<BookSection>? =
+        // القصّ قبل resolve (نفس سبب OiLib.sections).
+        sectionsRaw(b, vol)?.mapIndexed { i, s -> Markers.resolve(Footnotes.cut(b.key, vol.id, i, s)) }
+
+    private fun sectionsRaw(b: OiBook, vol: BookVolume): List<BookSection>? {
         val files = b.files
         if (files.isEmpty()) return null
         return when (b.shape) {
@@ -286,7 +291,7 @@ object Direct {
                     val ps = Jx.list(p) ?: return@mapNotNull null
                     if (ps.size < 2) return@mapNotNull null
                     val n = Jx.int(ps[0]) ?: 0
-                    BookSection("آية " + n, Jx.str(ps[1]) ?: "")
+                    BookSection("آية " + ar(n), Jx.str(ps[1]) ?: "")
                 }
             }
             "riyad" -> {

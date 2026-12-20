@@ -27,31 +27,61 @@ object MushafMap {
     const val PAGES = 604
     const val AYAT = 6236
 
-    private var raw: HashMap<String, IntArray>? = null
+    // 2026-12-14: بتتكتب من مسار التحميل وبتتقرا من الرسم، فالتزامن مقصود — `@Volatile` تثبّت الرؤية.
+    @Volatile private var raw: HashMap<String, IntArray>? = null
     private var byPage: Array<ArrayList<PageAyahRef>>? = null
 
     fun isLoaded(): Boolean = raw != null
 
     /** قراءة الخريطة من نص JSON. */
+    /** الصفوف اللي اتسقّطت في آخر [load] — بأسمائها، مش عدّاد. العدد = .size. */
+    @Volatile var loadRejected: List<String> = emptyList()
+
     fun load(json: String) {
         val o = JSONObject(json)
         val m = HashMap<String, IntArray>(AYAT * 2)
+        val rejected = ArrayList<String>()
         val it = o.keys()
         while (it.hasNext()) {
             val k = it.next()
-            val a = o.optJSONArray(k) ?: continue
-            if (a.length() < 5) continue
-            m[k] = intArrayOf(a.getInt(0), a.getInt(1), a.getInt(2), a.getInt(3), a.getInt(4))
+            val a = o.optJSONArray(k)
+            if (a == null || a.length() < 5) { rejected.add(k + ": " + (a?.length() ?: -1) + " أعمدة"); continue }
+            // 2026-12-14: a.getInt بترمي JSONException على قيمة نص أو null، والرمية كانت بتتبلع في
+            // ensure (catch Throwable) وترجّع false => خريطة فاضية بصمت. دلوقتي الصف بيتسقّط باسمه،
+            // والصفوف الناقصة معلومة، والخريطة الفاضية خطأ ظاهر في السجل مش صمت.
+            val row = try {
+                intArrayOf(a.getInt(0), a.getInt(1), a.getInt(2), a.getInt(3), a.getInt(4))
+            } catch (e: Exception) { rejected.add(k + ": قيمة مش رقم"); null }
+            // arity:5 src:intArrayOf(a.getInt(0), a.getInt(1), a.getInt(2), a.getInt(3), a.getInt(4))
+            if (row != null) {
+                // 2026-12-14: صفحة بره ١..٦٠٤ كانت بتتسقّط **بصمت** في page() (`if (pg in 1..PAGES)`)،
+                // فالصفحة ترسم ناقصة آية والخريطة تقول إنها صالحة — نفس عيب الصفحة الناقصة من باب تاني.
+                // القياس على الأصول المشحونة: ٦٢٣٦ صفًا كلها ١..٦٠٤ ⇒ الرفض مايطلعش غلط.
+                if (row[0] !in 1..PAGES) rejected.add(k + ": صفحة " + row[0] + " بره 1.." + PAGES)
+                else m[k] = row
+            }
         }
-        raw = m
+        loadRejected = rejected
+        // 2026-12-14 (أمر المالك · المراجعة المستقلة): صف واحد مرفوض ⇒ **الخريطة كلها غير صالحة**.
+        // قبل كده كانت بتتحمّل ناقصة و`ensure()` ترجّع true، فالصفحة بترسم بخرم: آية ناقصة بلا أي رسالة،
+        // وfallback النص الكامل مايشتغلش. صفحة قرآن ناقصة أخطر من أي رسالة خطأ — المستخدم يقرا قرآن
+        // غلط وهو مش عارف. صفر صفحة جزئية مهما كان عدد الصفوف المرفوضة.
+        // مُتحقَّق على الأصول المشحونة: ٦٢٣٦ مفتاحًا كلها s:a، كل صف ٥ أعمدة أرقام ⇒ أي رفض = عطل حقيقي.
+        raw = m.takeIf { rejected.isEmpty() && it.isNotEmpty() }
         byPage = null
+        if (raw == null) {
+            ErrLog.log("MUSHAFMAP", "خريطة غير صالحة: " + rejected.size + " صف مرفوض من " + o.length() +
+                " مفتاح — الخريطة كلها مرفوضة، النص الكامل هو المسار" + (if (rejected.isEmpty()) " (صفر صف مقروء)" else " (" + rejected.first() + ")"))
+        }
     }
 
     /** تحميل من الأصول مرة واحدة. أي فشل بيسيب الخريطة فاضية، واللي بيستخدمها بيتعامل. */
     fun ensure(ctx: Context): Boolean {
-        if (raw != null) return true
+        // 2026-12-14: `raw` خاصية mutable، فالكوتلن مش بيسمح بالـsmart cast عليها. قراءة واحدة في متغيّر.
+        val loaded = raw
+        if (loaded != null) return loaded.isNotEmpty()
         return try {
-            val txt = ctx.assets.open(ASSET).use { String(readCapped(it, MAX_ASSET_BYTES), Charsets.UTF_8) }
+            val txt = AssetIo.open(ctx, ASSET).use { String(readCapped(it, MAX_ASSET_BYTES), Charsets.UTF_8) }
             load(txt)
             raw != null
         } catch (t: Throwable) {
@@ -82,6 +112,7 @@ object MushafMap {
 
     fun of(surah: Int, ayah: Int): AyahMeta? {
         val v = raw?.get("$surah:$ayah") ?: return null
+        // assertion مش إصلاح: المنتج (load) بيضمن ٥ أعمدة، فالسطر ده بيثبت العقد فقط.
         return AyahMeta(v[1], v[2], v[3], v[4] == 1)
     }
 

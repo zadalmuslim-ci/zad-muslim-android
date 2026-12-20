@@ -109,7 +109,9 @@ def main():
     # 3. ملف غير مقيس
     open(os.path.join(src, 'data/weird.bin'), 'wb').write(b'\x00\x01')
     k4 = os.path.join(tmp, 'k4.txt')
-    open(k4, 'w', encoding='utf-8').write('data/weird.bin\n')
+    # المفاتيح لازم تغطي الشجرة (z001)، وإلا حارس تغطية الشجرة (exit 9) بيسبق حارس
+    # «غير مقيس» (exit 4) والحالة بتقيس القاعدة الغلط.
+    open(k4, 'w', encoding='utf-8').write('z001\ndata/weird.bin\n')
     out4 = os.path.join(tmp, 'd.pack')
     rc4, log4 = run(['--keys', k4, '--src', src, '--out', out4])
     if rc4 != 4 or os.path.exists(out4):

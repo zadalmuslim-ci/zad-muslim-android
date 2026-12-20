@@ -50,9 +50,13 @@ object AppClock {
     }
 
     /** كتابة مشفّرة على خيط المخزن (مش على خيط الواجهة) — زي باقي الإعدادات الصغيرة. */
-    fun save(context: Context, v: Int) {
-        current = clamp(v); loaded = true
-        CryptoStore.writeAsync("clock", current.toString().toByteArray())
+    fun save(context: Context, v: Int): Boolean {
+        // 2026-12-13: النتيجة بترجع للمستدعي. `writeAsync` كانت بتقول «اتحفظ» وهي لسه ما عرفتش،
+        // والقيمة في الذاكرة كانت بتتحدث قبل الكتابة — يعني الشاشة بتعرض نجاح مش مضمون.
+        val next = clamp(v)
+        if (!CryptoStore.write("clock", next.toString().toByteArray())) { WriteFaults.fail("app-clock"); return false }
+        current = next; loaded = true
+        return true
     }
 
     /** للاختبارات: يرجع الحالة إلى «لم تُقرأ بعد». */

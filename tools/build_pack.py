@@ -110,8 +110,53 @@ def index_source(src):
     return by_base
 
 
-def resolve(key, src, by_base):
-    """(مسارات نسبية, نوع) — نوع: exact | book | missing."""
+def catalog_files(src):
+    """key -> مسارات حقل `files` من الكتالوج (١٧ مفتاحًا معلنًا).
+
+    2026-12-14: `resolve` كانت بتشتق الملفات من اسم المفتاح بس، والكتالوج بيعلن `files`
+    لمفاتيح نصها في ملف مش باسمها: mkht → data/tafsir_mokhtasar.js، mysr → data/tafsir_muyassar.js،
+    hisn → data/hisn106.js. النتيجة كانت ١٤ مفتاحًا «مالهاش ملف» و`data/hisn106.js` مش بيتشحن.
+    """
+    cat = os.path.join(src, 'oi_books.json')
+    if not os.path.isfile(cat):
+        return {}
+    try:
+        books = json.load(open(cat, encoding='utf-8')).get('books') or []
+    except Exception:
+        return {}
+    return {b['key']: [f for f in (b.get('files') or []) if isinstance(f, str) and f]
+            for b in books if b.get('key') and b.get('files')}
+
+
+def _strip_vol(p):
+    """`vol/data/x.js` و`data/x.js` نفس الملف — البادئة تتطبّع في مكان واحد."""
+    return p[4:] if p.startswith('vol/') else p
+
+
+def resolve(key, src, by_base, files_map=None):
+    """(مسارات نسبية, نوع) — نوع: exact | book | missing.
+
+    2026-12-14: الكتالوج **أولًا**، وبعدين منطق الاسم زي ما هو. فرع الكتالوج مايرجّعش
+    `missing` — بينزل على الاسم، لأن مفتاح مش معلن في `files` مش معناه إنه غايب.
+    """
+    if files_map and key in files_map:
+        got = []
+        for p in files_map[key]:
+            q = _strip_vol(p)
+            for cand in (q, 'vol/' + q):
+                if os.path.isfile(os.path.join(src, cand)):
+                    got.append(cand)
+                    break
+            else:
+                base = q.rsplit('/', 1)[-1]
+                for name in sorted(by_base):
+                    if name == base or name.startswith(base[:-3] + '__p' if base.endswith('.js') else base):
+                        got.extend(by_base[name])
+        got = sorted(set(got))
+        if got:
+            return got, 'exact'
+        # fall through — مفيش رجوع بـmissing من هنا
+
     # مسار صريح
     if '/' in key or key in by_base or os.path.isfile(os.path.join(src, key)):
         if os.path.isfile(os.path.join(src, key)):
@@ -121,7 +166,8 @@ def resolve(key, src, by_base):
         return [], 'missing'
 
     hits = []
-    for name, rels in by_base.items():
+    for name in sorted(by_base):
+        rels = by_base[name]
         if name == key + '.js' or (name.startswith(key + '__p') and name.endswith('.js')):
             hits.extend(rels)
         else:
@@ -132,8 +178,8 @@ def resolve(key, src, by_base):
                 hits.extend(rels)
     if not hits:
         pref = key + '/'
-        for name, rels in by_base.items():
-            for r in rels:
+        for name in sorted(by_base):
+            for r in by_base[name]:
                 if r.startswith(pref):
                     hits.append(r)
     vols = sorted([h for h in hits if isinstance(h, tuple)])
@@ -282,6 +328,8 @@ def main():
     ap.add_argument('--out', default='', help='ملف الباك الناتج')
     ap.add_argument('--manifest-out', default='', help='مانيفست ZPKMANIFEST2 الناتج')
     ap.add_argument('--pin-out', default='', help='جدول البصمات (اسم<TAB>بايت<TAB>sha256) — السطر بيتحدّث مش يتكرر')
+    ap.add_argument('--catalog', default='',
+                    help='oi_books.json used to group keys (default: next to --src)')
     ap.add_argument('--keys-from-tree', metavar='OUT',
                     help='يولّد ملف مفاتيح من الشجرة (كل <key><NN>.lzma) ويكتبه في OUT')
     ap.add_argument('--cover-all', action='store_true', default=True,
@@ -298,6 +346,8 @@ def main():
     ap.add_argument('--repro', action='store_true', help='ابني مرتين وقارن البايتات')
     ap.add_argument('--forbid-prefix', action='append', default=[],
                     help='افشل لو أي مفتاح بيبدأ بالبادئة دي (مثال: had_ عشان الحديث مش في حزمة المحتوى)')
+    ap.add_argument('--allow-orphans', action='store_true',
+                    help='الملفات اللي في الشجرة ومش في الحزمة تتسجل بالاسم والبناء يكمّل')
     ap.add_argument('--allow-unmeasured', action='store_true',
                     help='اقبل ملفات غير مقيسة (الافتراضي: فشل)')
     ap.add_argument('--json', action='store_true', help='ملخص للـCI بصيغة JSON')
@@ -329,14 +379,34 @@ def main():
                     continue
                 tree_keys.setdefault(m.group('key'), 0)
                 tree_keys[m.group('key')] += 1
-        with open(a.keys_from_tree, 'w', encoding='utf-8') as f:
-            f.write('# مفاتيح متولّدة من الشجرة %s — %d مفتاحًا. متكتبهاش بالإيد.\n'
-                    % (a.src, len(tree_keys)))
-            for k in sorted(tree_keys):
-                f.write('%s\n' % k)
-        print('== مفاتيح من الشجرة: %d مفتاحًا ⇒ %s' % (len(tree_keys), a.keys_from_tree))
+        # 2026-12-13: the file must carry `[group]` lines too. Without them --group/--exclude-group
+        # cannot select anything and MANIFEST_ALL stops on the missing-keys report. The group is the
+        # catalog category (`cat`); keys that are not in the catalog go to a visible `uncatalogued`
+        # group instead of being dropped.
+        cat_path = a.catalog or os.path.normpath(os.path.join(a.src, '..', 'oi_books.json'))
+        key_cat, cat_order = {}, []
+        if os.path.isfile(cat_path):
+            cat = json.load(open(cat_path, encoding='utf-8'))
+            cat_order = list((cat.get('cats') or {}).keys())
+            for row in cat.get('books') or []:
+                if row.get('key') and row.get('cat'):
+                    key_cat[row['key']] = row['cat']
+        grouped = {}
         for k in sorted(tree_keys):
-            print('  %-12s %d ملف' % (k, tree_keys[k]))
+            grouped.setdefault(key_cat.get(k, 'uncatalogued'), []).append(k)
+        order = [c for c in cat_order if c in grouped] + sorted(c for c in grouped if c not in cat_order)
+        with open(a.keys_from_tree, 'w', encoding='utf-8') as f:
+            f.write('# keys generated from the tree %s - %d keys in %d groups. Never hand-written.\n'
+                    % (a.src, len(tree_keys), len(order)))
+            for g in order:
+                f.write('[%s]\n' % g)
+                for k in grouped[g]:
+                    f.write('%s\n' % k)
+        print('== keys from tree: %d keys in %d groups => %s'
+              % (len(tree_keys), len(order), a.keys_from_tree))
+        for g in order:
+            head = ' '.join(grouped[g][:6]) + (' ...' if len(grouped[g]) > 6 else '')
+            print('  [%s] %d keys: %s' % (g, len(grouped[g]), head))
         return 0
 
     if not os.path.isdir(a.src):
@@ -373,6 +443,7 @@ def main():
     if not keys:
         sys.exit('build_pack.py: بعد الاستبعاد مفيش ولا مفتاح — مفيش حزمة فاضية')
 
+    files_map = catalog_files(a.src)
     by_base = index_source(a.src)
     if a.under:
         pref = tuple(a.under)
@@ -381,7 +452,7 @@ def main():
 
     entries, missing, claimed, key_kind = [], [], {}, {}
     for key, line, _g in keys:
-        rels, kind = resolve(key, a.src, by_base)
+        rels, kind = resolve(key, a.src, by_base, files_map)
         if kind == 'missing' or not rels:
             missing.append((key, line))
             continue
@@ -441,20 +512,40 @@ def main():
             # دخلوا الشجرة (a632767) والقايمة فضلت ٦٢ مفتاحًا، فالبناء الموثّق بقى مستحيل. الرسالة
             # دلوقتي بتقول **المفاتيح الناقصة** والطريق اللي بيولّدها من الشجرة، مش سطور ملفات بس.
             def _key_of(rel):
-                base = rel.rsplit('/', 1)[-1][:-len('.lzma')]
-                if base.endswith('_idx'):
-                    base = base[:-len('_idx')]
-                return re.sub(r'\d+$', '', base) or base
-            missing = sorted({_key_of(r) for r in orphan})
+                # 2026-12-14 (عطل مقيس): القاعدة القديمة كانت بتشيل الأرقام من آخر الاسم،
+                # فـ`arb4001.lzma` بقت مفتاحًا اسمه `arb` (والمفتاح الحقيقي `arb40` ومجلده `01`)،
+                # و`maqam_words.tsv` بقت «مفتاحًا» وهي ملف مش مجلد. الدالة كانت بتخترع مفتاحًا
+                # مش موجود وتقول عليه «ناقص». القاعدة دلوقتي: **أطول تطابق مع مفاتيح الكتالوج**،
+                # والباقي رقم مجلد. وملف مش بيبدأ بأي مفتاح = ملف غير معروف، مش مفتاح مزيف.
+                name = rel.rsplit('/', 1)[-1]
+                if not name.endswith('.lzma'):
+                    return None
+                if name.endswith('_idx.lzma'):
+                    base = name[:-len('_idx.lzma')]
+                    return base if base in known_keys else None
+                base = name[:-len('.lzma')]
+                for k in known_keys_sorted:
+                    if base.startswith(k) and base[len(k):].isdigit():
+                        return k
+                return None
+            known_keys = {k for k, _l, _g in keys}
+            known_keys_sorted = sorted(known_keys, key=lambda k: (-len(k), k))
+            missing = sorted({k for k in (_key_of(r) for r in orphan) if k})
+            unknown = sorted(r for r in orphan if _key_of(r) is None)
             sys.stderr.write('build_pack.py: %d ملف .lzma في الشجرة مالوش مدخل في الحزمة:\n'
                              % len(orphan))
             for r in orphan[:30]:
                 sys.stderr.write('  %s\n' % r)
             sys.stderr.write('  المفاتيح الناقصة: %s\n' % ' '.join(missing))
+            if unknown:
+                sys.stderr.write('  ملفات غير معروفة (مش مجلدات كتب): %s\n' % ' '.join(unknown[:10]))
             sys.stderr.write('  ولّد القايمة من الشجرة: build_pack.py --keys-from-tree OUT --src %s\n'
                              % a.src)
             sys.stderr.write('  سبب الفشل المعتاد: القايمة مكتوبة بالإيد واتأخرت عن الشجرة.\n')
-            sys.exit(9)
+            if not a.allow_orphans:
+                sys.exit(9)
+            else:
+                sys.stderr.write('  --allow-orphans: البناء هيكمّل، والملفات دي هتبقى غايبة بالاسم.\n')
         print('  تغطية الشجرة: %d/%d ملف .lzma' % (len(allf), len(allf)))
 
     # القياس من البايتات

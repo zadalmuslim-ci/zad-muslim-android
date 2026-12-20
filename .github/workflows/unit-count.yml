@@ -1,0 +1,166 @@
+name: unit-count
+
+# 2026-12-13 (تجربة main): هل بوابة المحتوى هي السبب المشترك في ٣٣٥ فشل؟
+# نفس الطقم، مرة بلا كوربس (الحالة الحالية) ومرة بالكوربس مضمَّن في variant الـdebug.
+# المخرج: عدّ STARTED/PASSED/FAILED من XML، مش من اللوج.
+on:
+  workflow_dispatch:
+    inputs:
+      embed:
+        description: 'YES = الكوربس جوّه أصول debug'
+        required: true
+        default: 'YES'
+  push:
+    paths:
+      - '.unit/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  # 2026-12-13: على الكوميت مش على الفرع — دفع جديد ما بيلغيش قياس قديم.
+  group: ${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7', cache-read-only: false }
+      - name: الباك
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: |
+          set -euo pipefail
+          mkdir -p final_pack
+          gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"
+          echo "ZAD_CORPUS=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
+          ls -l final_pack/zad_corpus.pack
+      # 2026-12-13: `app-tests` بيولّد المانيفست ده بعد تنزيل الباك؛ `unit-count` مكانش بيعمله،
+      # فدمج الأصول بيفشل والبناء يقع قبل أي تست (UNIT STARTED=0 · BUILD FAILED in 56s).
+      - name: اشتقّ مانيفست الحزمة من الباك (نفس خطوة app-tests)
+        run: |
+          set -euo pipefail
+          test -f final_pack/zad_corpus.pack || { echo "::error::الباك مش موجود"; exit 1; }
+          python3 tools/zpk_manifest.py final_pack/zad_corpus.pack final_pack/zad_corpus.manifest
+          ls -l final_pack/
+
+      # 2026-12-13 (طلب main): التلاتة في نداء واحد بـ`--continue` — وحدة بتفشل كومبايل ما تمنعش
+      # قياس التانية. قبل كده الخطوة كانت `:app` بس، فالسؤال «core وzpk أخضرين؟» مكانش ليه رقم.
+      - name: unit tests — core + zpk + app
+        run: |
+          set -uo pipefail
+          EMBED=""; [ "${{ github.event.inputs.embed || 'YES' }}" = "YES" ] && EMBED="-Pzad.embedCorpus=YES"
+          echo "EMBED=$EMBED"
+          # 2026-12-13: ملف `.unit/filter.txt` = فلتر --tests بدل الطقم كله (تست واحد في دقيقة بدل ٤٠).
+          FILTER=""
+          if [ -f .unit/filter.txt ]; then FILTER="--tests $(tr -d '\n' < .unit/filter.txt)"; fi
+          echo "FILTER=$FILTER"
+          # 2026-12-13 (DEFECTS: ZPK-TEST-NEEDS-PACK): `ShippedPackOpenTest` محتاج باك
+          # (`-Dzad.pack` أو `ZAD_PACK`) وإلا بيرمي «no *.zpkg» وبيتفشل قبل ما يقيس بايت واحد.
+          export ZAD_PACK="$PWD/final_pack/zad_corpus.pack"
+          test -f "$ZAD_PACK" && echo "ZAD_PACK=$ZAD_PACK bytes=$(wc -c < "$ZAD_PACK")" || echo "::warning::ZAD_PACK مش موجود — تست تغطية البايتات هيفشل"
+          # 2026-12-13 (قرار main): `--continue` **مقصود** — بيخلي الموديولات التانية تكتب XML
+          # حتى لو واحد فشل، والفحص الصريح (بوابة التنفيذ) هو اللي بيمنع الأخضر الكاذب.
+          echo "CONTINUE_KEPT_FOR_COVERAGE=1 — --continue مقصود؛ الفشل بيتحاسب في بوابة التنفيذ وفي exit 1"
+          rc=0
+          for attempt in 1 2 3; do
+            rc=0
+            gradle :core:test :zpk:test :content:test :app:testDebugUnitTest $EMBED $FILTER --no-daemon --continue --stacktrace > unit.log 2>&1 || rc=$?
+            grep -qE 'status code 429|Too Many Requests' unit.log && { echo "MAVEN_429 attempt=$attempt/3"; sleep $((attempt*45)); continue; }
+            break
+          done
+          echo "GRADLE_RC=$rc"
+          # 2026-12-13 (قرار main): الخطوة دي كانت **بتاخد rc ومش بتستخدمه** — فالـtimeout على
+          # `:app:testDebugUnitTest` (٤٥ دقيقة) قتل ٤٢٤ كلاس وساب الـjob أخضر. أي فشل دلوقتي = أحمر.
+          if [ "$rc" -ne 0 ]; then
+            echo "=== أول ٦٠ سطر فيها خطأ من unit.log ==="
+            grep -nE "^e: |error:|Unresolved|FAILED|What went wrong|Execution failed" unit.log | head -60 || head -40 unit.log
+            echo "=== آخر ٢٥ سطر ==="
+            tail -25 unit.log
+            echo "::error::UNIT_BUILD_FAILED rc=$rc — الفشل بيمنع الأخضر من دلوقتي"
+            exit 1
+          fi
+          echo "BUILD OK"
+      # بوابة التنفيذ (قرار main 2026-12-13): كل ملف تست لازم يكون له نتيجة XML.
+      # مقيس على رن 49082256840: app ٤٢٢ ملف بصفر XML بعد الـtimeout ⇒ ٤٢٤ غايب من ٤٦٩.
+      - name: بوابة التنفيذ — كل ملف تست له نتيجة XML
+        if: always()
+        run: |
+          set -uo pipefail
+          python3 tools/test_execution_parity.py --tree . --results . \
+            --allow tools/TEST_EXECUTION_ALLOW.tsv --list-missing
+      # 2026-12-13 (طلب main): SelfCheck30 عمره ما اشتغل على رانر. التست موجود في الشجرة
+      # (`SelfCheck30CyclesJvmTest`) وبيطبع السطر اللي محتاجينه — بيتشغّل هنا في **نفس الرن** مش رن زيادة.
+      - name: SelfCheck30 (نفس الرن — رقم من رانر مش من ذاكرة)
+        if: always()
+        run: |
+          set -uo pipefail
+          gradle :app:testDebugUnitTest -Pzad.embedCorpus=YES --tests '*SelfCheck*' \
+            --no-daemon --continue > selfcheck.log 2>&1 || true
+          echo "=== SELFCHECK_30 ==="
+          grep -h "SELFCHECK_30" selfcheck.log || echo "SELFCHECK_30: التست ما طبعش سطر — مش مقيس (مش صفر)"
+          grep -h "SELFCHECK_30_VERDICT\|SELFCHECK_30_FAILED\|SELFCHECK_30_REPAIRED" selfcheck.log || true
+          echo "=== أي فشل كومبايل/تست ==="
+          grep -nE "^e: |FAILED|Unresolved" selfcheck.log | head -20 || true
+
+      - name: العدّ من XML — وحدة وحدة + أسماء الفاشلين
+        if: always()
+        run: |
+          set -uo pipefail
+          python3 - <<'PY'
+          import glob
+          import xml.etree.ElementTree as ET
+          MODS = [('core', ':core:test'), ('zpk', ':zpk:test'), ('content', ':content:test'), ('app', ':app:testDebugUnitTest')]
+          grand = 0
+          failed_names = []
+          for mod, task in MODS:
+              t=f=e=s=0
+              for p in glob.glob('%s/build/test-results/**/*.xml' % mod, recursive=True):
+                  try: r=ET.parse(p).getroot()
+                  except Exception: continue
+                  suites = [r] if r.tag=='testsuite' else list(r.iter('testsuite'))
+                  for ts in suites:
+                      t+=int(ts.get('tests',0)); f+=int(ts.get('failures',0))
+                      e+=int(ts.get('errors',0)); s+=int(ts.get('skipped',0))
+                  for tc in r.iter('testcase'):
+                      for bad in list(tc.iter('failure')) + list(tc.iter('error')):
+                          msg = (bad.get('message') or bad.text or '').strip().splitlines()
+                          failed_names.append('%s.%s :: %s' % (tc.get('classname','?'), tc.get('name','?'),
+                                                              (msg[0] if msg else 'بلا رسالة')[:180]))
+              grand += t
+              print('MODULE %s (%s): STARTED=%d PASSED=%d FAILED=%d ERRORS=%d SKIPPED=%d'
+                    % (mod, task, t, t-f-e, f, e, s))
+          if failed_names:
+              print('FAILED_TESTS=%d' % len(failed_names))
+              for line in failed_names:
+                  print('  ' + line)
+          if grand == 0:
+              raise SystemExit('::error::UNIT STARTED=0 في التلاتة — مفيش تست اتشغّل؛ صفر مش نجاح')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-count
+          path: |
+            selfcheck.log
+            app/build/test-results/**
+            core/build/test-results/**
+            zpk/build/test-results/**
+            unit.log
+          if-no-files-found: warn

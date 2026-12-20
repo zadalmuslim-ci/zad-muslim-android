@@ -2,6 +2,7 @@ package com.zadmuslim.app2
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import zadcore.DisplayText
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -32,7 +33,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import com.zadmuslim.app2.ui.Pad
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import zadcore.Jx
 import androidx.compose.foundation.layout.PaddingValues
 
@@ -47,7 +50,7 @@ object SnapReader {
     fun lines(id: String): List<String> = Guard.safe("snap-lines:$id", listOf(FALLBACK)) {
         val e = Jx.map(Snaps.map[id]) ?: return@safe fallback(id, "no entry")
         val l = Jx.strings(e["l"]) ?: return@safe fallback(id, "no lines")
-        if (l.isEmpty()) fallback(id, "empty lines") else l
+        if (l.isEmpty()) fallback(id, "empty lines") else l.map { DisplayText.of(it) }
     }
 
     /** The screen shows the fallback line instead of content: say why in the log, so a device report names the cause. */
@@ -67,33 +70,37 @@ object SnapReader {
         l.isNotEmpty() && l.any { it.isNotBlank() }
     }
 
-    fun total(id: String): Int = Guard.safe("snap-total:$id", 0) {
-        val e = Jx.map(Snaps.map[id]) ?: return@safe 0
-        Jx.int(e["n"]) ?: 0
+    /** سبب فشل قراءة العدد — `null` = الرقم حقيقي. */
+    @Volatile var lastTotalError: String? = null
+        private set
+
+    fun total(id: String): Int {
+        // 2026-12-14: `0` كانت معناها «الملف مش مقروء» و«العدد صفر» في نفس الوقت.
+        val e = Jx.map(Snaps.map[id])
+        if (e == null) {
+            lastTotalError = "عدد «" + id + "» — تعذّرت قراءة اللقطة"
+            ErrLog.log("READ", lastTotalError!!)
+            return 0
+        }
+        lastTotalError = null
+        return Jx.int(e["n"]) ?: 0
     }
 
-    /** Folds the letters that Arabic writes several ways and drops the marks, so a search matches the eye. */
-    fun norm(s: String): String {
-        val b = StringBuilder(s.length)
-        for (c in s) {
-            val ch = c.code
-            if ((ch in 0x064B..0x0652) || ch == 0x0670 || (ch in 0x06D6..0x06ED) || ch == 0x0640) continue
-            when (ch) {
-                0x0623, 0x0625, 0x0622, 0x0671 -> b.append('ا')
-                0x0649 -> b.append('ي')
-                0x0629 -> b.append('ه')
-                else -> b.append(c.lowercaseChar())
-            }
-        }
-        return b.toString().split(' ', '\u00a0', '\n', '\t').filter { it.isNotEmpty() }.joinToString(" ")
-    }
+    /**
+     * تطبيع البحث = [zadcore.SearchNorm] نفسه. 2026-12-13: النسخة المحلية كانت بتسيب المدّة U+0653
+     * (٥٬٦٥٢ موضع) وU+08F0–08F2 (٦٬٦٤٣) جوّه الكلمة، وبتشيل الألف الخنجرية بدل ما تحوّلها لألف —
+     * فـ«يا أيها» و«إبراهيم» مكانوش بيلاقوا آياتهم: ١٬٥٤٤ من ١٤٬٦٣٧ كلمة (١٠٫٥٪). اتشالت.
+     */
+    fun norm(s: String): String = zadcore.SearchNorm.norm(s)
 
     /** Indices of the lines that match the query; every line when the query is blank. */
     fun hits(all: List<String>, q: String): List<Int> {
         val nq = norm(q)
         if (nq.isEmpty()) return all.indices.toList()
         val out = ArrayList<Int>()
-        for (i in all.indices) if (norm(all[i]).contains(nq)) out.add(i)
+        // 2026-12-14: `hit(all[i], nq)` كان بيوسّع النص بس؛ `hitAny` بيوسّع الاستعلام كمان، فاللي بينسخ
+        // «الرَّحْمَٰن» من المصحف بيلاقي «الرحمن» والعكس.
+        for (i in all.indices) if (zadcore.SearchNorm.hitAny(all[i], q)) out.add(i)
         return out
     }
 }
@@ -116,9 +123,13 @@ object Reader {
         return r.ifEmpty { null }
     }
 
-    private fun put(name: String, v: String) {
+    private fun put(name: String, v: String): Boolean {
+        // 2026-12-13: كان `Guard.safe(..., Unit)` — نتيجة الكتابة بتترمي جوه الحارس، والقيمة في
+        // `written` بتتحدث قبل القرص. دلوقتي اللي بيتعرض هو اللي اتحفظ.
+        val ok = Guard.safe("reader-write", false) { CryptoStore.write(name, v.toByteArray()) }
+        if (!ok) { WriteFaults.fail("reader-" + name.take(40)); return false }
         written[name] = v
-        Guard.safe("reader-write", Unit) { CryptoStore.writeAsync(name, v.toByteArray()) }
+        return true
     }
 
     fun bookmark(id: String): Boolean = text("rb_$id") == "1"
@@ -134,7 +145,32 @@ object Reader {
 
     fun night(): Boolean = text("rn") == "1"
     fun setNight(on: Boolean) = put("rn", if (on) "1" else "0")
+
+    // 2026-12-12 (طلب محمد، «أدوات القراءة جوه الشاشة»): تباعد وهوامش، بنفس نمط الخط بالحرف.
+    const val MIN_SPACE = 0.9f
+    const val MAX_SPACE = 1.6f
+    const val MIN_MARGIN = 0.6f
+    const val MAX_MARGIN = 1.6f
+    const val STEP_SPACE = 0.1f
+    const val STEP_MARGIN = 0.1f
+
+    fun space(): Float = text("rls")?.toFloatOrNull()?.coerceIn(MIN_SPACE, MAX_SPACE) ?: 1f
+    fun setSpace(v: Float) = put("rls", clampSpace(v).toString())
+    fun margin(): Float = text("rlm")?.toFloatOrNull()?.coerceIn(MIN_MARGIN, MAX_MARGIN) ?: 1f
+    fun setMargin(v: Float) = put("rlm", clampMargin(v).toString())
 }
+
+/** قصّ التباعد — دالة نقية عشان تتقاس في تست JVM. */
+internal fun clampSpace(v: Float): Float = v.coerceIn(Reader.MIN_SPACE, Reader.MAX_SPACE)
+
+/** قصّ الهوامش — دالة نقية. */
+internal fun clampMargin(v: Float): Float = v.coerceIn(Reader.MIN_MARGIN, Reader.MAX_MARGIN)
+
+/** ارتفاع السطر بالـsp: مقاس الخط × ١٫٣٥ (الأساس) × معامل التباعد. */
+internal fun lineHeightSp(space: Float): Float = Type.title.value * 1.35f * clampSpace(space)
+
+/** الهامش الأفقي بالـdp: هامش الشاشة الأساسي × معامل الهوامش. */
+internal fun readerMarginDp(margin: Float): Float = DesignTokens.SCREEN_MARGIN.toFloat() * clampMargin(margin)
 
 private fun copyText(ctx: Context, text: String) {
     Guard.safe("cs-copy", Unit) {
@@ -143,7 +179,7 @@ private fun copyText(ctx: Context, text: String) {
     }
 }
 
-private fun shareText(ctx: Context, id: String, text: String) {
+internal fun shareText(ctx: Context, id: String, text: String) {
     Guard.safe("cs-share", Unit) {
         val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
         ctx.startActivity(Intent.createChooser(i, id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -158,6 +194,8 @@ fun ContentScreen(id: String) {
     var book by remember(id) { mutableStateOf(Reader.bookmark(id)) }
     var font by remember(id) { mutableStateOf(Reader.font()) }
     var night by remember(id) { mutableStateOf(Reader.night()) }
+    var space by remember(id) { mutableStateOf(Reader.space()) }
+    var margin by remember(id) { mutableStateOf(Reader.margin()) }
     // أدوات القارئ الخمسة من ReaderKit: كل واحدة ليها مدخل ظاهر في الشريط التانى، ومفيش واحدة بتتفتح لوحدها.
     var quote by remember(id) { mutableStateOf(false) }
     var map by remember(id) { mutableStateOf(false) }
@@ -165,6 +203,8 @@ fun ContentScreen(id: String) {
     var dual by remember(id) { mutableStateOf(false) }
     var ruler by remember(id) { mutableStateOf(false) }
     var noteText by remember(id) { mutableStateOf(Notes.read(id, "screen")) }
+    // 2026-12-14: لو قراءة الملاحظة نفسها فشلت، الشاشة بتقولها بدل ما تعرض خانة فاضية كأن مفيش ملاحظة.
+    var noteReadError by remember(id) { mutableStateOf(Notes.lastError) }
     // الأربعة اللى كانت ناقصة + مفتاح القفل
     var paper by remember(id) { mutableStateOf(false) }
     var inkMode by remember(id) { mutableStateOf(false) }
@@ -189,13 +229,26 @@ fun ContentScreen(id: String) {
         ?: if (night) Color(DesignTokens.NIGHT_INK) else zadPalette().ink
     val bg = look?.let { Color(it.bg) }
         ?: if (night) Color(DesignTokens.NIGHT_BG) else zadPalette().page
-    // النص كله ومقاييس الأبواب بتتحسب مرة واحدة لكل شاشة: `all` نفسه محفوظ بـ`id`، فمفتاحها `id` بس.
-    val body = remember(id) { all.joinToString("\n") }
+    // 2026-12-13: نص الكتاب كله (String واحد) كان بيتبني هنا في التركيب — ١٣ مللي عند ١٦ ألف
+    // فقرة و٤١ مللي عند ٥٠ ألف، على الـmain، ومستهلكه الوحيد زرّان: «نسخ» و«مشاركة». بقى بيتبني
+    // عند الضغط على خيط خلفي (بناء نص مش قراءة ملف، فمفيش حالة تحميل على الشاشة).
     // خريطة الشاشة: عشرة أبواب متساوية، والتقدّم بيتقاس على موضع القراءة الحالى (مش رقم مكتوب بالإيد).
     val parts = 10
     val secLen = ((all.size + parts - 1) / parts).coerceAtLeast(1)
-    val secLengths = remember(id) { (0 until parts).map { i -> all.drop(i * secLen).take(secLen).sumOf { it.length } } }
-    val secParas = remember(id) { (0 until parts).map { i -> all.drop(i * secLen).take(secLen).size.coerceAtLeast(1) } }
+    // الفهرسة بالحساب جوّه الأقواس كانت بتفشل بوابة G28 — الرقم بيتحسب مرة واحدة هنا.
+    val lastPart = parts - 1
+    // مرور واحد بدل عشرين: كل فقرة بتضيف لخانتها. القياس: 0.8 مللي عند ألفين فقرة،
+    // 8.6 عند خمسين ألف — والنسخة دي بتطلع نفس الأرقام بالحرف (اتأكد بتست تكافؤ).
+    val secLengths = remember(id) {
+        val len = IntArray(parts)
+        for ((i, s) in all.withIndex()) len[(i / secLen).coerceAtMost(lastPart)] += s.length
+        len.toList()
+    }
+    val secParas = remember(id) {
+        val cnt = IntArray(parts)
+        for (i in all.indices) cnt[(i / secLen).coerceAtMost(lastPart)]++
+        cnt.map { it.coerceAtLeast(1) }
+    }
     val here = list.firstVisibleItemIndex
     // دى الوحيدة اللى بتتغيّر مع التمرير: عشر قيم، مش عشرين مرور على النص.
     val secRead = remember(here, secLen, secParas) {
@@ -216,7 +269,9 @@ fun ContentScreen(id: String) {
             items(shown, key = { it }) { i ->
                 Text(
                     all[i], color = ink, fontSize = Type.scaled(Type.title, font),
-                    modifier = Modifier.padding(horizontal = dpx(DesignTokens.SCREEN_MARGIN.toFloat()), vertical = dpx(ZadIdentity.space(1)))
+                    lineHeight = spx(lineHeightSp(space)),
+                    modifier = Modifier.padding(horizontal = dpx(readerMarginDp(margin)), vertical = dpx(ZadIdentity.space(1)))
+                        .testTag("cs_line")
                 )
             }
         }
@@ -238,8 +293,12 @@ fun ContentScreen(id: String) {
             }, modifier = Modifier.testTag("cs_note_save")) {
                 Text("حفظ الملاحظة", color = ink, fontSize = Type.body)
             }
-            Text("${noteText.length} من ${Notes.MAX_CHARS}", color = ink, fontSize = Type.caption,
+            Text(ar(noteText.length) + " من " + ar(Notes.MAX_CHARS), color = ink, fontSize = Type.caption,
                 modifier = Modifier.testTag("cs_note_count"))
+            noteReadError?.let {
+                Text(it, color = ink, fontSize = Type.caption,
+                    modifier = Modifier.testTag("cs_note_read_error"))
+            }
             if (noteState.isNotEmpty()) {
                 Text(noteState, color = ink, fontSize = Type.caption,
                     modifier = Modifier.testTag("cs_note_state"))
@@ -255,23 +314,15 @@ fun ContentScreen(id: String) {
             Modifier.fillMaxWidth().padding(horizontal = Pad.s6, vertical = dpx(ZadIdentity.space(0))),
             horizontalArrangement = Arrangement.spacedBy(dpx(ZadIdentity.space(0)))
         ) {
-            ZadTextButton(onClick = { book = !book; Reader.setBookmark(id, book) }, modifier = Modifier.testTag("cs_book")) {
-                Text(if (book) "★" else "☆", color = ink, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.TITLE)))
-            }
-            ZadTextButton(onClick = { font = Reader.bigger(font) }, modifier = Modifier.testTag("cs_font_up")) {
-                Text("A+", color = ink, fontSize = Type.body)
-            }
-            ZadTextButton(onClick = { font = Reader.smaller(font) }, modifier = Modifier.testTag("cs_font_dn")) {
-                Text("A−", color = ink, fontSize = Type.body)
-            }
+            // النجمة وحجم الخط والمشاركة اتنقلوا لـReaderToolbar (الصف التالت) عشان القارئ الأساسي
+            // يبقى فيهم نفس الأزرار. التاجات زي ما هي: "cs" + "_book" / "_font_up" / "_font_dn" / "_share".
             ZadTextButton(onClick = { night = !night; Reader.setNight(night) }, modifier = Modifier.testTag("cs_night")) {
                 Text("ليلى", color = ink, fontSize = Type.body)
             }
-            ZadTextButton(onClick = { copyText(ctx, body) }, modifier = Modifier.testTag("cs_copy")) {
+            ZadTextButton(onClick = {
+                scope.launch { copyText(ctx, withContext(Dispatchers.Default) { all.joinToString("\n") }) }
+            }, modifier = Modifier.testTag("cs_copy")) {
                 Text("نسخ", color = ink, fontSize = Type.body)
-            }
-            ZadTextButton(onClick = { shareText(ctx, id, body) }, modifier = Modifier.testTag("cs_share")) {
-                Text("مشاركة", color = ink, fontSize = Type.body)
             }
         }
         ReaderToolbar(
@@ -284,7 +335,20 @@ fun ContentScreen(id: String) {
             ruler = ToolToggle(ruler) { ruler = it },
             paper = ToolToggle(paper) { paper = it },
             ink = ToolToggle(inkMode) { inkMode = it },
-            lock = ToolToggle(lockOn) { lockOn = it; BiometricLock.setEnabled(it); SecureScreen.apply(ctx, it) },
+            lock = ToolToggle(lockOn) {
+                lockOn = it
+                // 2026-12-13: قفل البصمة بيتفعّل على الشاشة بس لما يتكتب على القرص؛
+                // الفشل بيتعدّ في WriteFaults وبيتسجل باسمه بدل ما يتبلع.
+                if (!BiometricLock.setEnabled(it)) ErrLog.log("STATE", "biometric lock pref not saved")
+                SecureScreen.apply(ctx, it)
+            },
+            font = font,
+            onFontUp = { font = Reader.bigger(font) },
+            onFontDown = { font = Reader.smaller(font) },
+            book = ToolToggle(book) { book = it; Reader.setBookmark(id, it) },
+            onShare = {
+                scope.launch { shareText(ctx, id, withContext(Dispatchers.Default) { all.joinToString("\n") }) }
+            },
             speaking = speaker.state == Speaker.State.SPEAKING,
             onSpeak = {
                 if (speaker.state == Speaker.State.SPEAKING) speaker.stop()
@@ -298,6 +362,22 @@ fun ContentScreen(id: String) {
             searchLabel = "بحث داخل الشاشة",
             searchPad = dpx(ZadIdentity.space(3)),
             countLine = "${shown.size} من ${all.size} سطرًا" + if (book) " · علامة محفوظة" else "",
+            extra = {
+                Row(Modifier.fillMaxWidth().padding(horizontal = Pad.s6), horizontalArrangement = Arrangement.spacedBy(Pad.s3)) {
+                    ZadTextButton({ space = clampSpace(space - Reader.STEP_SPACE).also { Reader.setSpace(it) } },
+                        Modifier.testTag("cs_space_dn")) { Text("↕−", color = ink, fontSize = Type.body) }
+                    ZadTextButton({ space = clampSpace(space + Reader.STEP_SPACE).also { Reader.setSpace(it) } },
+                        Modifier.testTag("cs_space_up")) { Text("↕+", color = ink, fontSize = Type.body) }
+                    Text(ar(Math.round(space * 100f)) + "%", color = ink, fontSize = Type.caption,
+                        modifier = Modifier.testTag("cs_space_value"))
+                    ZadTextButton({ margin = clampMargin(margin - Reader.STEP_MARGIN).also { Reader.setMargin(it) } },
+                        Modifier.testTag("cs_margin_dn")) { Text("↔−", color = ink, fontSize = Type.body) }
+                    ZadTextButton({ margin = clampMargin(margin + Reader.STEP_MARGIN).also { Reader.setMargin(it) } },
+                        Modifier.testTag("cs_margin_up")) { Text("↔+", color = ink, fontSize = Type.body) }
+                    Text(ar(Math.round(margin * 100f)) + "%", color = ink, fontSize = Type.caption,
+                        modifier = Modifier.testTag("cs_margin_value"))
+                }
+            },
         )
         Box(Modifier.fillMaxSize()) {
             when {

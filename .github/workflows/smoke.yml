@@ -1,0 +1,304 @@
+name: Smoke (emulator)
+
+# 2026-12-13 (قرار main): المحاكي هو الرقم الوحيد اللي مستنيينه، ومينفعش يبقى واقف في طابور
+# ورا حاجة تانية. الـworkflow ده مستقل تمامًا: concurrency خاص بيه، مفتاحه smoke-<ref>،
+# وإلغاء مقفول — فمش بيصفّر حد ومحدش بيصفّره.
+#
+# مش على كل push عن قصد: كل ٦ ساعات + يدوي. الشِردات بتاخد الـrunners على الدفعات.
+#
+# المخرج: emulator_smoke.tsv — لكل شاشة في السويب الحقيقي (ZadLiveSweepTest على Registry.all())
+# سطر: الشاشة · فتحت · مسار الصورة · استثناء. والصفوف اللي في feature_registry.tsv ومالهاش
+# شاشة مقيسة تتكتب unmeasured — السجل مش دليل، الرندر هو الدليل.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */6 * * *'
+  # 2026-12-13: `workflow_dispatch` بيشتغل من الفرع الافتراضي بس (الـAPI بيرجّع 404 من فرع شغل)،
+  # ونفس المشكلة موجودة في app-tests. المسار ده هو التريجر الصريح: ملف فاضي واحد تحت `.smoke/`
+  # يشغّل السموك من أي فرع — **مش على كل push**، وملف التريجر هو الاستثناء الوحيد.
+  push:
+    paths:
+      - '.smoke/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: "APK → محاكي → كل شاشة → صور"
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+      APP_ID: com.zadmuslim.app2
+      # نفس اللي emulator-matrix.yml بيستخدمه — keys.bin مختوم بشهادة الإصدار، ولازم يتعاد ختمه
+      # تحت شهادة ciTest المؤقتة وإلا التطبيق ما بيفتحش على المحاكي.
+      RELEASE_CERT_PIN: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: KVM متاح؟
+        run: |
+          set -euo pipefail
+          if [ ! -e /dev/kvm ]; then echo "::error::NO_KVM — الرَنَر ماعندهوش /dev/kvm، والمحاكي مش هيقوم"; exit 1; fi
+          echo "KVM_OK $(ls -l /dev/kvm)"
+          # 2026-12-13 (مقاس على run 49063732226): /dev/kvm موجود لكن ملكه root:kvm بصلاحية 660 والمستخدم
+          # مش في مجموعة kvm، فالـaction وقع على `-accel off` (ظاهر في اللوج) ⇒ إقلاع بمحاكاة كاملة
+          # ⇒ `Timeout waiting for emulator to boot` بعد ١٠ دقايق. الوجود لوحده مش كفاية — الصلاحية هي الحكم.
+          sudo chmod 666 /dev/kvm || true
+          ls -l /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -accel-check || true
+
+      - name: المحتوى (الباك) — ShippedPackOpenTest محتاجه
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p final_pack
+          if ! gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v1 مش موجود — السموك محتاج الباك"
+            exit 1
+          fi
+          echo "ZAD_CORPUS=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
+          ls -l final_pack/zad_corpus.pack
+
+      # 2026-12-13 (DEC-2026-12-13-ONE-KEY): مفتاح واحد من مكان واحد، جاي من أسرار الريبو. مفيش توليد مفتاح هنا.
+      - name: The one release key (repo secrets) — no signing key is generated here
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+        run: bash tools/ci_release_key.sh
+      # 2026-12-14 (أمر main): وضع ship في السموك بيبني `assembleShip`، والبناء بيتحقق من ١٢٩٣ pin
+      # في `Integrity.kt` — واحد منهم لـ`oi_search.idx.gz` (50,781,386 بايت) مولَّد مش ملتزم.
+      # بدونه البناء بيقع قبل R8 بـ`1 of 1293 Integrity pins do not match`.
+      - name: Search index (generated, never committed) — ship cannot build without it
+        run: |
+          set -euo pipefail
+          python3 tools/zsi_keys_pins.py --generate
+          python3 tools/search_index_build.py --tree . \
+            --keys app/src/main/assets/zsi_keys.tsv --work build/search_index
+          cp build/search_index/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz
+          # 2026-12-14 (أمر main): نسخ الفهرس في assets بيغيّر أصلًا مشحونًا، فلازم المولّد
+          # يشتغل في نفس الخطوة — وإلا oi_search.stamp وoi_search.idx.md5 وبصمة المانيفست
+          # وبصمة المانيفست في Integrity.kt تفضل على القديم، والتطبيق يقول «ملف تالف».
+          python3 tools/seal_and_record.py . --index-work build/search_index
+          ls -l app/src/main/assets/oi_search.idx.gz
+
+      - name: بناء APK ciTest + APK التستات
+        run: |
+          set -o pipefail
+          mkdir -p out
+          rc=0
+          for attempt in 1 2 3; do
+            rc=0
+            # 2026-12-13 (قرار main): السموك لازم يجرّب **نسخة التسليم** لما الشجرة في وضع ship،
+            # مش نسخة القياس. المفتاح واحد (ci_release_key.sh) فالفرق في الـbuild type بس.
+            if [ -f .ship/release ]; then
+              TARGETS=":app:assembleShip :app:assembleCiTestAndroidTest"
+              KEYARGS="-Pzad.ciCertSha= -Pzad.keystore=$ZAD_KS1 -Pzad.keystore2=$ZAD_KS2"
+              echo "SMOKE_MODE=ship"
+            else
+              TARGETS=":app:assembleCiTest :app:assembleCiTestAndroidTest"
+              KEYARGS="-Pzad.ciCertSha=$CI_CERT_SHA"
+              echo "SMOKE_MODE=ciTest"
+            fi
+            gradle $TARGETS $KEYARGS -Pzad.testBuildType=ciTest \
+              --no-daemon --stacktrace > build.log 2>&1 || rc=$?
+            [ "$rc" -eq 0 ] && break
+            if grep -q 'status code 429' build.log; then
+              echo "MAVEN_429 attempt=$attempt/3 — إعادة بعد ٦٠ ثانية"
+              [ "$attempt" -lt 3 ] && sleep 60
+              continue
+            fi
+            break
+          done
+          if [ "$rc" -ne 0 ]; then
+            grep -nE "^(FAILURE|\* What went wrong|Caused by:|e: file|e: |Execution failed)" build.log | head -40 || true
+            tail -100 build.log
+            echo "::error::SMOKE_BUILD_FAILED rc=$rc — التفاصيل فوق وفي build.log"
+            exit 1
+          fi
+          find app/build/outputs/apk -name '*.apk' -exec cp {} out/ \; 2>/dev/null || true
+          ls -l out
+
+      - name: Gate ONE-KEY (APK cert == keys.bin seal pin == code constant)
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null || true
+          APK=$(ls -1 out/*.apk app/build/outputs/apk/*/*.apk 2>/dev/null | head -1)
+          [ -n "$APK" ] || { echo "::error::مفيش APK للبوابة"; exit 1; }
+          echo "GATE_APK=$APK"
+          python3 tools/gate_one_key.py --apk "$APK" --tree .
+      - name: تشغيل المحاكي والبناء عليه
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          disable-animations: true
+          # 2026-12-14: نفس سبب fast-lane — ٢٠ دقيقة و`-accel on` بدل الوقوع الصامت على محاكاة كاملة.
+          emulator-boot-timeout: 1200
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -accel on
+          script: bash tools/ci/emu_smoke.sh
+      - name: emulator_smoke.tsv — من الرندر مش من السجل
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import csv, glob, os, re
+          # ١) اللي اتقاس فعلًا: وجود shots/<id>.png = الشاشة اتفتحت واترسمت.
+          shots = {os.path.basename(p)[:-4]: p for p in glob.glob("shots/*.png")}
+          # ٢) حالات السويب من اللوج (REACHED / RENDER_ERROR / NOT_REACHED) لو موجودة.
+          status = {}
+          if os.path.isfile("sweep.txt"):
+              for line in open("sweep.txt", errors="replace"):
+                  m = re.search(r"ZAD_LIVE screens=(\d+).*clipped=(\d+).*threw=(\d+)", line)
+                  if m:
+                      status["__summary__"] = m.groups()
+          # ٣) صفوف السجل — للحوالة بس، مش دليل.
+          reg = []
+          if os.path.isfile("tools/feature_registry.tsv"):
+              # 2026-12-13 (مقاس): أول سطر في الملف تعليق بيبدأ بـ`#`، وcsv.DictReader بياخده هيدر —
+              # فاسم العمود بقى `# feature` و`r.get("feature")` رجّع فاضي في ٣٢٥ صف من ٣٢٥.
+              # النتيجة كانت ملف قياس بلا أسماء شاشات، والبوابة عدّت عليه. بنشيل التعليقات قبل القراءة
+              # وبنفشل بصوت عالي لو العمود مش موجود بدل ما نكتب صفوف فاضية.
+              with open("tools/feature_registry.tsv", encoding="utf-8") as f:
+                  lines = [ln for ln in f if not ln.lstrip().startswith("#")]
+              rdr = csv.DictReader(lines, delimiter="\t")
+              need = {"feature", "reach"}
+              if not need.issubset(set(rdr.fieldnames or [])):
+                  raise SystemExit("feature_registry.tsv بلا عمود %s (الموجود: %s)"
+                                   % (sorted(need - set(rdr.fieldnames or [])), rdr.fieldnames))
+              for row in rdr:
+                  reg.append(row)
+          ids = set(shots)
+          out = []
+          for r in reg:
+              reach = (r.get("reach") or "").strip()
+              sid = reach.split()[0] if reach and reach not in ("-", "—") else ""
+              if sid and sid in shots:
+                  out.append([r.get("feature", ""), "yes", shots[sid], ""])
+              elif sid:
+                  out.append([r.get("feature", ""), "not_reached", "", ""])
+              else:
+                  out.append([r.get("feature", ""), "unmeasured", "", "no screen id in reach"])
+          for sid, p in sorted(shots.items()):
+              if not any(o[2] == p for o in out):
+                  out.append([sid, "yes", p, ""])
+          with open("emulator_smoke.tsv", "w", encoding="utf-8") as f:
+              f.write("feature\treached\tshot\texception\n")
+              for row in out:
+                  f.write("\t".join(row) + "\n")
+          yes = sum(1 for o in out if o[1] == "yes")
+          no = sum(1 for o in out if o[1] == "not_reached")
+          un = sum(1 for o in out if o[1] == "unmeasured")
+          print("SMOKE rows=%d reached=%d not_reached=%d unmeasured=%d shots=%d" % (len(out), yes, no, un, len(shots)))
+          PY
+          cat emulator_smoke.tsv | head -20
+
+      - name: Gate SMOKE-ROWS (صف بلا حكم أو بلا اسم شاشة = FAIL)
+        if: always()
+        run: |
+          set -euo pipefail
+          test -s emulator_smoke.tsv || { echo "::error::emulator_smoke.tsv مش موجود"; exit 1; }
+          python3 tools/gate_smoke_rows.py --tsv emulator_smoke.tsv
+
+      - name: apk-size.tsv — الـAPK مركّب من إيه
+        if: always()
+        run: |
+          set -uo pipefail
+          [ -s out/app-ciTest.apk ] || { echo "::warning::مفيش APK — مفيش جدول حجم"; exit 0; }
+          unzip -l out/app-ciTest.apk > apk-unzip.txt 2>/dev/null || true
+          python3 - <<'PY2'
+          import re, os, collections
+          tot = 0; per = collections.Counter(); big = []
+          for ln in open('apk-unzip.txt', errors='replace'):
+              m = re.match(r'\s*(\d+)\s+\S+\s+\S+\s+(.+)$', ln)
+              if not m: continue
+              n = int(m.group(1)); name = m.group(2).strip()
+              if name.endswith('/') or name == 'Name': continue
+              tot += n
+              if name.startswith('classes') and name.endswith('.dex'): k = 'classes*.dex'
+              elif name.startswith('lib/'): k = 'lib/' + (name.split('/')[1] if name.count('/') > 1 else '?')
+              elif name.startswith('assets/'):
+                  rest = name[len('assets/'):]
+                  k = 'assets/' + (rest.split('/')[0] + '/' if '/' in rest else rest)
+              elif name.startswith('res/'): k = 'res/'
+              elif name.startswith('META-INF/'): k = 'META-INF/'
+              elif name.startswith('fonts/') or '/fonts/' in name or name.endswith('.ttf') or name.endswith('.otf'): k = 'fonts'
+              else: k = name.split('/')[0] + '/' if '/' in name else name
+              per[k] += n
+              if n >= 1_000_000: big.append((n, name))
+          with open('apk-size.tsv', 'w', encoding='utf-8') as f:
+              f.write('section\tbytes\tpct\n')
+              for k, v in per.most_common():
+                  f.write('%s\t%d\t%.2f\n' % (k, v, 100.0 * v / tot if tot else 0))
+              f.write('TOTAL\t%d\t100.00\n' % tot)
+              f.write('# files >= 1MB\n')
+              for n, name in sorted(big, reverse=True):
+                  f.write('%s\t%d\t%.2f\n' % (name, n, 100.0 * n / tot if tot else 0))
+          print('APK_TOTAL_BYTES=%d sections=%d big_files=%d' % (tot, len(per), len(big)))
+          for k, v in per.most_common(12): print('  %-28s %12d  %5.1f%%' % (k, v, 100.0*v/tot))
+          PY2
+
+      - name: الأرتفاكتات (صور + الجدول + logcat)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-smoke
+          path: |
+            emulator_smoke.tsv
+            shots/
+            apk-size.tsv
+            apk-unzip.txt
+            crash.txt
+            sweep.txt
+            start.txt
+            # 2026-12-14 (أمر main، رن 49144503203): الرن ده فشل في «بناء APK» ورفع صفر أرتفاكت
+            # (`total_count=0`) لأن `build.log` — اللي فيه سطر السبب — مش في القايمة. اللوج بيتقص
+            # للعرض بس؛ الملف الكامل لازم يترفع مع أي فشل.
+            build.log
+          if-no-files-found: warn
+
+      - name: الحكم — فشل بالاسم
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ ! -f emulator_smoke.tsv ]; then echo "::error::SMOKE_NO_TSV — مفيش جدول، مفيش قياس"; exit 1; fi
+          REACHED=$(awk -F'\t' 'NR>1 && $2=="yes"' emulator_smoke.tsv | wc -l)
+          echo "SMOKE_REACHED=$REACHED"
+          if [ "$REACHED" -lt 1 ]; then echo "::error::SMOKE_ZERO — صفر شاشة اتفتحت على المحاكي"; exit 1; fi
+          if [ -s crash.txt ]; then echo "::warning::فيه crash buffer — شوف crash.txt في الأرتفاكت"; fi
+          # 2026-12-13: الرن ده «نجح» والسويب واقع على أول تأكيد — يعني ٢٤٣ شاشة مااتفتحتش
+          # والحكم قال تمام. الحكم لازم يقول الحقيقة: سقوط السويب = فشل.
+          if grep -qE 'FAILURES!!!|AssertionError|Error in everyRegisteredScreen' sweep.txt 2>/dev/null; then
+            echo "::error::SWEEP_FAILED — السويب وقع، والشاشات اللي بعده مااتقاستش:"
+            # 2026-12-14 (أمر main · صنف ج): لو الفلتر ما طابقش، الخطوة كانت بتموت قبل `exit 1` وتضيع الرسالة.
+            grep -E 'AssertionError|Error in |Tests run' sweep.txt | head -5 || echo "(مفيش سطر مطابق للفلتر — السويب وقع بشكل مختلف؛ شوف sweep.txt)"
+            exit 1
+          fi

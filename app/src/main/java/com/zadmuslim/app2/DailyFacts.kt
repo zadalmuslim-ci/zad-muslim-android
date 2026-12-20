@@ -3,7 +3,6 @@ package com.zadmuslim.app2
 
 import com.zadmuslim.app2.ui.Pad
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -63,7 +62,7 @@ object DailyFacts {
         synchronized(this) {
             if (loaded) return list
             val text = try {
-                context.applicationContext.assets.open(FILE).use { String(readCapped(it, MAX_ASSET_BYTES), Charsets.UTF_8) }
+                AssetIo.open(context.applicationContext, FILE).use { String(readCapped(it, MAX_ASSET_BYTES), Charsets.UTF_8) }
             } catch (e: Exception) {
                 lastError = "assets: " + e.javaClass.simpleName
                 ErrLog.log("FACTS", "open failed: " + e.message)
@@ -81,7 +80,10 @@ object DailyFacts {
     /** حقيقة [step] بعد تاريخ [date]. حتمي، وبيعيد الدورة على القايمة كلها. */
     fun pick(date: LocalDate, step: Int = 0): Fact? {
         if (list.isEmpty()) return null
-        val i = Math.floorMod(date.toEpochDay() + step.toLong(), list.size.toLong()).toInt()
+// 2026-12-13 (قرار main): ده **مقصود** على مرساة ١٩٧٠-٠١-٠١ الضمنية (`epochDay mod الحجم`).
+        // «حديث اليوم» هو الوحيد اللي على `DailyHadith.CYCLE_ANCHOR_DAY`. ما توحّدهمش: تغيير المرساة هنا
+        // بيغيّر اللي بيظهر لمستخدمين حاليين بلا سبب، ومفيش عيب في الدورة نفسها (دورة كاملة = حجم المجموعة).
+                        val i = Math.floorMod(date.toEpochDay() + step.toLong(), list.size.toLong()).toInt()
         return list[i]
     }
 
@@ -97,7 +99,13 @@ fun FactsScreen() {
     val f = remember(facts, today, step) { DailyFacts.pick(today, step) }
     // 2026-12-12 (قرار المالك): المصدر بيفتح الكتاب — نفس قاعدة «حدث في اليوم»: مفيش مطابقة ⇒ مفيش زر.
     val bookId = remember(f) { f?.let { SourceBook.route(it.source, ZadIndex.titleRoutes()) } }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Pad.s16).testTag("facts")) {
+    // **الفراغ الميت:** نفس شكل «حدث في اليوم» — كارت فوق ومساحة فاضية. الارتفاع الأدنى = الشاشة والتوسيط.
+    BoxWithConstraints(Modifier.fillMaxSize().testTag("facts_root")) {
+    val minH = maxHeight
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = minH).padding(Pad.s16).testTag("facts"),
+        verticalArrangement = Arrangement.Center,
+    ) {
         Text("حقائق إسلامية وتاريخية", style = MaterialTheme.typography.titleLarge)
         Text(AppClock.fullLabel(today), style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(top = Pad.s4).testTag("facts_date"))
@@ -116,8 +124,9 @@ fun FactsScreen() {
                     modifier = Modifier.padding(top = Pad.s8).testTag("facts_text"))
                 HorizontalDivider(Modifier.padding(vertical = Pad.s8))
                 Text("المصدر: ${f.source}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("facts_source"))
+                // **نفس باگ «حدث في اليوم»:** الرابط الخام كان بيتطبع زي ما هو. `prettyRef` بتحوّله اسم مفهوم.
                 if (f.sourceRef.isNotEmpty())
-                    Text(f.sourceRef, style = MaterialTheme.typography.bodySmall,
+                    Text(prettyRef(f.sourceRef), style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = Pad.s4).testTag("facts_ref"))
                 if (bookId != null)
                     Text("افتح الكتاب: ${f.source}", style = MaterialTheme.typography.labelLarge,
@@ -130,5 +139,6 @@ fun FactsScreen() {
         }
         Text("${ar(DailyFacts.count())} حقيقة مسجّلة، كلها بمصادرها.",
             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Pad.s8).testTag("facts_count"))
+    }
     }
 }

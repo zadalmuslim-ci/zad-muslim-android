@@ -25,7 +25,9 @@ import androidx.compose.ui.text.style.TextOverflow
  *     the user presses call. No CALL_PHONE, no INTERNET, no network anywhere in this screen.
  */
 object EmergencyCorner {
-    class Row(val entity: String, val number: String, val kind: String, val scope: String, val source: String, val flagged: Boolean, val email: String = "", val verifiedHow: String = "", val dialSafe: Boolean = false)
+    class Row(val entity: String, val number: String, val kind: String, val scope: String, val source: String, val flagged: Boolean, val email: String = "", val verifiedHow: String = "", val dialSafe: Boolean = false,
+              /** 2026-12-21 (قرار المالك): رقم مصدره صورة/دليل مطبوع أو حالته «يحتاج تأكيد» — **مش رقم رسمي**. */
+              val unverified: Boolean = false)
     class EmailRow(val entity: String, val email: String, val section: String, val source: String)
     class Section(val id: String, val title: String, val level: String, val rows: List<Row>)
     class Entry(val name: String, val address: String, val phone: String, val email: String, val website: String, val source: String)
@@ -65,7 +67,7 @@ object EmergencyCorner {
         synchronized(this) {
             cached?.let { return it }
             val text = try {
-                context.applicationContext.assets.open("emergency_v3.json").use { String(readCapped(it, MAX_ASSET_BYTES), Charsets.UTF_8) }
+                AssetIo.open(context.applicationContext, "emergency_v3.json").use { String(readCapped(it, MAX_ASSET_BYTES), Charsets.UTF_8) }
             } catch (e: Exception) { lastError = "assets: " + e.javaClass.simpleName; ErrLog.log("EMERG", "open failed: " + e.message); return null }
             val m = try { zadcore.Jx.map(zadcore.Json(text).parse()) } catch (e: Exception) { lastError = "json: " + e.javaClass.simpleName; ErrLog.log("EMERG", "parse failed: " + e.message); return null }
             if (m == null) { lastError = "json: not an object"; return null }
@@ -77,10 +79,14 @@ object EmergencyCorner {
                     val rm = zadcore.Jx.map(r) ?: continue
                     val num = zadcore.Jx.str(rm["number"]) ?: ""
                     val ds = rm["dial_safe"] == true
-                    val flag = !ds || !dialable(num)
+                    // «مصدر رسمي» = رابط نصّي + حالة رسمية. غير كده رقم من دليل مطبوع ⇒ غير مؤكد.
+                    val st = zadcore.Jx.str(rm["status"]) ?: ""
+                    val imgOnly = rm["source_is_image_only"] == true
+                    val unverified = imgOnly || st == "يحتاج تأكيد" || st == "من دليل المستخدم"
+                    val flag = !ds || !dialable(num) || unverified
                     rows.add(Row(zadcore.Jx.str(rm["entity"]) ?: "", num, zadcore.Jx.str(rm["kind"]) ?: "",
                         zadcore.Jx.str(rm["scope"]) ?: "", zadcore.Jx.str(rm["source_url"]) ?: (zadcore.Jx.str(rm["source"]) ?: ""), flag,
-                        zadcore.Jx.str(rm["email"]) ?: "", zadcore.Jx.str(rm["verified_how"]) ?: "", ds))
+                        zadcore.Jx.str(rm["email"]) ?: "", zadcore.Jx.str(rm["verified_how"]) ?: "", ds, unverified))
                 }
                 sections.add(Section(zadcore.Jx.str(sm["id"]) ?: "", zadcore.Jx.str(sm["title"]) ?: "",
                     zadcore.Jx.str(sm["level"]) ?: "", rows))
@@ -99,7 +105,7 @@ object EmergencyCorner {
             for (r in (m["needs_confirmation"] as? List<*>) ?: emptyList<Any?>()) {
                 val rm = zadcore.Jx.map(r) ?: continue
                 val num = zadcore.Jx.str(rm["number"]) ?: ""
-                unc.add(Row(zadcore.Jx.str(rm["entity"]) ?: "", num, "غير مؤكد", zadcore.Jx.str(rm["scope"]) ?: "",
+                unc.add(Row(zadcore.Jx.str(rm["entity"]) ?: "جهة غير مسمّاة", num, "غير مؤكد", zadcore.Jx.str(rm["scope"]) ?: "",
                     zadcore.Jx.str(rm["reason"]) ?: "", !dialable(num)))
             }
             val conf = ArrayList<Pair<String, String>>()
@@ -111,7 +117,7 @@ object EmergencyCorner {
             val mails = ArrayList<EmailRow>()
             for (e in (m["emails"] as? List<*>) ?: emptyList<Any?>()) {
                 val em = zadcore.Jx.map(e) ?: continue
-                mails.add(EmailRow(zadcore.Jx.str(em["entity"]) ?: "", zadcore.Jx.str(em["email"]) ?: "",
+                mails.add(EmailRow(zadcore.Jx.str(em["entity"]) ?: "جهة غير مسمّاة", zadcore.Jx.str(em["email"]) ?: "بلا بريد مسجّل",
                     zadcore.Jx.str(em["section"]) ?: "", zadcore.Jx.str(em["source_url"]) ?: ""))
             }
             val cov = LinkedHashMap<String, String?>()
@@ -159,12 +165,17 @@ fun EmergencyCornerScreen() {
                     style = MaterialTheme.typography.bodySmall)
             }
         }
-        for (s in model.sections) {
+        // 2026-12-21 (قرار المالك): رقم بلا مصدر رسمي ما يظهرش كرقم رسمي. الصفوف اللي مصدرها
+        // صورة/دليل مطبوع أو حالتها «يحتاج تأكيد» بتخرج من الأقسام وتتحط في بلوك لوحده موسوم، وبلا اتصال.
+        val official = model.sections.map { s -> s to s.rows.filter { !it.unverified } }
+        val printed = model.sections.flatMap { s -> s.rows.filter { it.unverified }.map { s.title to it } }
+        for ((s, srows) in official) {
+            if (srows.isEmpty()) continue
             item {
                 Text(s.title.ifBlank { "قسم ${s.id}" }, style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = Pad.s12, bottom = Pad.s4).testTag("sec_" + s.id))
             }
-            for (r in s.rows) {
+            for (r in srows) {
                 item {
                     CardGlass(Modifier.fillMaxWidth().padding(bottom = Pad.s4)) {
                         Column(Modifier.padding(Pad.s12)) {
@@ -185,6 +196,29 @@ fun EmergencyCornerScreen() {
                             if (r.verifiedHow.isNotEmpty()) Text(when (r.verifiedHow) { "آلي" -> "متحقق"; "صورة المصدر" -> "من الدليل"; else -> r.verifiedHow }, style = MaterialTheme.typography.bodySmall)
                             if (r.source.isNotEmpty()) Text(r.source, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
+                    }
+                }
+            }
+        }
+        if (printed.isNotEmpty()) {
+            item {
+                Text(
+                    "من دليل مطبوع — غير مؤكد رسميًا (" + printed.size + " رقم): مش رقم رسمي، واتأكد من الدليل قبل الاتصال.",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(top = Pad.s16, bottom = Pad.s4).testTag("emergency_printed_guide"),
+                )
+            }
+            for ((sec, r) in printed) item {
+                CardGlass(Modifier.fillMaxWidth().padding(bottom = Pad.s4)) {
+                    Column(Modifier.padding(Pad.s12)) {
+                        Text(r.entity, style = MaterialTheme.typography.bodyMedium)
+                        Text(r.number + " · " + sec, style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.testTag("em_printed_number"))
+                        Text(
+                            if (!r.dialSafe) "مش للاتصال المباشر · من الدليل المطبوع" else "من الدليل المطبوع — غير مؤكد رسميًا",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        if (r.source.isNotEmpty()) Text(r.source, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

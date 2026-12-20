@@ -11,7 +11,10 @@ on:
   # من غير PR، فـ287 ملف تست في app/src/test عمرهم ما اشتغلوا على الكود ده، وكل «أخضر» اتقال عن فرع
   # مش بيتقاس. الفرع اللي مش بيتقاس فرع أعمى: بقى كل الفروع.
   push:
-    branches: ['**']
+    # 2026-12-12 (قرار main): كان ['**'] — و٢٣ فرع على origin بيفجّروا ٧ رَنّات لكل دفعة
+    # (CI · Gates · Verify · UI audit · search-index · Emulator · Single test)، والطابور بيأكل
+    # الرَنّات اللي بتهمنا. الفروع التانية تتشغّل بـworkflow_dispatch لما حد يحتاجها.
+    branches: [main, 'ci/**', 'merge/**']
   pull_request:
   workflow_dispatch:
 
@@ -24,10 +27,54 @@ concurrency:
   # 2026-12-12 ٠٦:٢٦ — التمن ده طلع أغلى من المكسب، بالقياس: `78b8f8e` · `2067eda` · `716f73a` · `1a3b31f`
   # رناتهم الأربعة `cancelled` كلهم، فبقى عندنا أربع كوميتات بصفر كومبايل مقيس. وقاعدة الأب «مفيش رقم بلا
   # رن كامل على نفس الكوميت» بتتغلب على الرن الأسرع. المجموعة على الـsha، والطابور مقبول.
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # 2026-12-12 (قياس): cancel-in-progress قتل job التستات وهو في نصّه — خطوة 16 بدأت 12:40:19Z واتلغت 12:44:04Z،
+  # ورقم 2469 تست ما وصلش. الـCI بياخد ٢٥+ دقيقة وبيطلع الأرقام، فالإلغاء فيه خسارة مش مكسب.
+  # الإلغاء فضل على gates.yml و ui-audit.yml (بيخلصوا في دقايق). نفس منطق verify.yml.
   cancel-in-progress: false
 
+env:
+  # 2026-12-14 (G620): كل workflow فيه Gradle بيحدّد الـheap صراحةً — الـfallback من
+  # gradle.properties كان بيقتل جوبات في التغليف بـOutOfMemoryError قبل أي تست.
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+
 jobs:
+  # 2026-12-13 (طلب main، جذري): مفيش سوييت كاملة على كل دفعة. الـjob ده بيقول أي مجلد اتغيّر
+  # في الدفعة دي، والجوبات التقيلة بتشتغل بس لو مجلدها اتغيّر. السوييت الكاملة بقت على
+  # app-tests.yml (١٢ شِردة) مش هنا.
+  changes:
+    name: "اللي اتغيّر في الدفعة"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.d.outputs.app }}
+      core: ${{ steps.d.outputs.core }}
+      zpk: ${{ steps.d.outputs.zpk }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: d
+        name: Diff against the previous commit on the branch
+        run: |
+          set -euo pipefail
+          BASE="$(git rev-parse HEAD^ 2>/dev/null || echo '')"
+          if [ -z "$BASE" ]; then
+            echo "BASE=none — أول كوميت على الفرع، كل حاجة اتغيّرت"
+            echo "app=true" >> "$GITHUB_OUTPUT"; echo "core=true" >> "$GITHUB_OUTPUT"; echo "zpk=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          CH="$(git diff --name-only "$BASE" HEAD)"
+          echo "CHANGED_FILES=$(printf '%s\n' "$CH" | wc -l)"
+          printf '%s\n' "$CH" | head -40
+          for m in app core zpk; do
+            if printf '%s\n' "$CH" | grep -qE "^$m/|^gradle/|^build.gradle|^settings.gradle|^gradle.properties"; then
+              echo "$m=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "$m=false" >> "$GITHUB_OUTPUT"
+            fi
+          done
+
   triggers:
     # 2026-12-12 (قرار main): الـworkflows بقت متسلسلة بـ`workflow_run`. لو اسم في `workflows:`
     # مش مطابق، اللي بعده ما بيشتغلش **وما بيقولش إنه ما اشتغلش**. الـjob ده بيسأل السؤال ده
@@ -51,9 +98,12 @@ jobs:
           echo "TRIGGERS=OK"
 
   core-tests:
+    needs: changes
+    if: needs.changes.outputs.core == 'true'
     name: ":core:test"
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 2026-12-13 (طلب main): سقف ٢٠ دقيقة لكل جوب قياس. اللي يعدّيها يفشل بصوت عالي.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -66,10 +116,38 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      # 2026-12-13: `zpk.ShippedPackOpenTest` بيدوّر على الباك المشحون (fail-closed من 2026-12-13)،
+      # والـjob ده ما كانش بينزّله ⇒ كان بيسقط بـ`no *.zpkg in …` على كل رأس. نفس مصدر job الـapp:
+      # release asset `zad_corpus.pack` على تاج `corpus-v1`.
+      - name: Restore the corpus pack (cache keyed by the release tag)
+        id: corpus-cache
+        uses: actions/cache@v4
+        with:
+          path: final_pack/zad_corpus.pack
+          key: corpus-pack-corpus-v1
+
+      # ملاحظة (2026-12-13): عنوان الـrelease `corpus-v1` بيقول «zad_corpus.pack (391 entries)»
+      # لكن الملف اللي جوّاه ٦٣٧ entry (١١٨٬٠٤٣٬٩٣٩ بايت · sha256 9c7719d2…).
+      # العنوان قديم — الملف هو الصح. متغيّرش الفلتر بناءً على العنوان.
+      - name: Download the corpus pack from release corpus-v1 (first run only)
+        if: steps.corpus-cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p final_pack
+          if ! gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v1 أو الأصل zad_corpus.pack مش موجود — ShippedPackOpenTest محتاجه. ارفع الأصل على التاج."
+            exit 1
+          fi
+          ls -l final_pack/zad_corpus.pack
+
       # 2026-12-11: zpk منفصل عن core، و EntryCapTest (سقف حجز المدخل الواحد) عايش فيه.
       # من غير السطر ده التست كان مش بيتشغّل في أي مكان ويفضل أخضر من غير ما يقيس حاجة.
       - name: Unit tests (core + zpk)
-        run: gradle :core:test :zpk:test --no-daemon --stacktrace
+        env:
+          ZAD_PACK: ${{ github.workspace }}/final_pack/zad_corpus.pack
+        run: gradle :core:test :zpk:test :content:test --no-daemon --stacktrace
 
       - name: Summarize the run (counts + first 10 failures)
         if: always()
@@ -81,6 +159,22 @@ jobs:
       - name: Regression gates (no fix may come back)
         run: python3 tools/regression_gates.py .
 
+      # 2026-12-12: الأرقام اللي بتتقال لازم تكون متولّدة من نفس الشجرة. الفحص بيعيد الحساب ويقارن
+      # حرف بحرف — أي رقم اتعدّل بالإيد أو اتقاس على شجرة قديمة بيوقّف الـjob.
+      - name: Numbers are generated from this tree (docs/NUMBERS.md)
+        run: python3 tools/numbers_registry.py --root . --sha "${{ github.sha }}" --check
+
+      # 2026-12-12: خط أنابيب المحتوى (إملاء · فصل عناوين · عناوين من المتن) لازم يكون اتشغّل.
+      # الختم tools/CONTENT_PIPELINE.stamp بيثبت إن المحتوى مولّد من السكربتات، مش معدّل بالإيد،
+      # وإن السكربتات نفسها ما اتغيّرتش بعد التوليد.
+      - name: Content pipeline ran (tools/CONTENT_PIPELINE.stamp)
+        run: python3 tools/gate_content_pipeline.py .
+
+      # 2026-12-12: الكتب الظاهرة في المكتبة (مفاتيح oi_books.json اللي لها ملف .lzma) لازم
+      # يكون لكل واحد عنوان ومتن. كتاب ظاهر فاضي = المستخدم بيفتح صفحة بيضا.
+      - name: Visible books have a title and text
+        run: python3 tools/gate_visible_books.py .
+
       # 2026-12-12: قواعد نهج آبل الثمانية (لمس ٤٤ · سلّم خط · قاموس · فعل بطل · مفيش طريق مسدود
       # · إذن لحظة الحاجة · رد فعل وحركة · وصول). البوابة بتقيس الشجرة، والـ--selftest بيزرع
       # عطل في كل قاعدة ويشترط إنها تمسكه — البوابة اللي مش بتمسك عطل مش بوابة.
@@ -88,6 +182,12 @@ jobs:
         run: python3 tools/apple8.py . --selftest
       - name: Apple rules — ratchet (may only fall)
         run: python3 tools/apple8.py . --ratchet
+      # 2026-12-12: كاناري واحد لكل بوابة بيغطي **قاعدة فرعية واحدة** بس. المصفوفة دي بتزرع
+      # عطل لكل قاعدة فرعية (٢٢ دلوقتي): مسار ضغط · توكن · تعريف Typography متشال · شاشة باسمين ·
+      # كلمة ممنوعة · فعل معلن مش موجود · حالة خطأ بلا retry · action = null في EMPTY ·
+      # هدف تنقّل مش مسجّل · إذن بلا سبب · سقف تكبير ناقص. أي شرط بيتشال من شرط بوابة بيقع هنا.
+      - name: Apple rules — canary matrix (one fault per sub-rule)
+        run: python3 tools/apple8_canary_all.py .
 
       # 2026-12-12: بوابة على سكربت مصفوفة المحاكي نفسه. السبب: السكربت كان بياخد `IRC=$?`
       # من `am instrument` ومش بيستخدمه، فالفشل بيطبع FAILED والـjob بيبقى أخضر. البوابة
@@ -144,54 +244,28 @@ jobs:
           ZAD_CORPUS: ${{ github.workspace }}/final_pack/zad_corpus.pack
         run: gradle :app:verifyCorpusSha --no-daemon --stacktrace
 
-  app-unit-tests:
-    name: ":app:testDebugUnitTest (Robolectric)"
+  # 2026-12-13 (قرار task، بتفويض main): جوب :app:testDebugUnitTest اتشال من هنا.
+  # السبب المقيس: الطقم ١٧٧١ تست × ٣.٩ ث = ١١٥ دقيقة في جوب واحد. رن bb70ba99 اتقتل عند ٤٥ دقيقة
+  # وصفر JUnit XML، فالرقم اللي طلع (٧٠١/١٢١) كان ٤٠٪ من الطقم.
+  # البديل مش حذف: نفس الطقم بقى في app-tests.yml مقسّم على ١٢ شِردة (~١٠ دقايق للشِرد)،
+  # وبيتزنّد على دفع أي تغيير في app/ أو core/ أو zpk/، وكمان ليلي. التفاصيل في QUEUE.tsv
+  # تحت APP-SUITE-MOVED-TO-SHARDS.
+
+  gates-files:
+    name: "gates-files (G142 · G143 · G146 · G144 · G58 · PINS · التوليد المركزي) — متوازي"
     runs-on: ubuntu-latest
-    timeout-minutes: 150
-    # gh release download محتاج قراءة المحتويات. قراءة بس.
-    permissions:
-      contents: read
-    # 2026-12-12 (قياس): الكومبايل عدّى و`:app:packageDebugUnitTestForUnitTest` وقع بـ
-    # `java.lang.OutOfMemoryError: Java heap space` عند ضغط أصول المحتوى (~٢٠٠ ميجا) في APK التستات.
-    # الافتراضي في gradle.properties هو -Xmx1100m. الهيب هنا بس — مش في gradle.properties،
-    # عشان أي بناء محلي على صندوق صغير ما يتأثرش.
-    env:
-      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
-    # 2026-12-11 (قرار المالك): 6 test runs overlapped on 6 commits and fought over the same
-    # 2026-12-11 (red team, R19 بعد التعديل): الإلغاء التلقائي مسموح على job تستات وممنوع على أي
-    # job بينتج ملف بيتسلّم. الـtest job مش بينتج ملف تسليم، فالإلغاء هنا صح: ٦ رنات اتزامنوا على
-    # نفس الـrunners وبقوا بيتنافسوا. مهمة البناء مش في المجموعة دي، فمفيش حاجة بتتقتل في نصّها.
-    # 2026-12-12 (قياس): المجموعة كانت على الـref بس، فكل دفع جديد بيلغي التست الجاري. النتيجة:
-    # آخر ٦ تشغيلات للـjob ده كلها `cancelled` (e433b9f قعد ٢٠ دقيقة واتلغى · af20a10 · 16b5b91 · …)،
-    # ولا واحد خلص — يعني التستات ما اتقاستش ولا مرة، والرقم اللي كنا بنستناه مكانش جاي.
-    # نفس الدرس اللي اتطبق في gates.yml: الـsha جوّه المجموعة، والإلغاء مقفول.
-    concurrency:
-      group: ci-tests-${{ github.ref }}-${{ github.sha }}
-      cancel-in-progress: false
+    # 2026-12-13 (قرار main): ٣٠ دقيقة. البوابة اللي ماوصلتش للآخر = غير مقيسة، مش ناجحة —
+    # فالمهلة لازم تسمح لكل البوابات تخلص؛ لو خلصت المهلة، الخطوة بتبقى فاشلة مش خضرا.
+    timeout-minutes: 30
     steps:
+      # 2026-12-13 (قرار main): G187 بيقارن الكوميت بأبوه، فمحتاج تاريخ — fetch-depth: 2.
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: '17'
+          fetch-depth: 2
 
-      - name: Android SDK (compileSdk 36)
-        # android-actions/setup-android@v3 fails on this runner image: it asks sdkmanager for a package named
-        # 'tools' that no longer exists and exits 1. The SDK is preinstalled; it only needs licenses accepted
-        # and the platform compileSdk 36 asks for.
-        run: |
-          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
-          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SM" --licenses > /dev/null || true
-          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
-          echo "platforms:"; ls "$SDK/platforms"
-
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-python@v5
         with:
-          gradle-version: '8.7'
+          python-version: '3.12'
 
       # 2026-12-12 (قرار المالك): حزمة الكوربس مرجع برّه الشجرة، ومكانها الرسمي GitHub Release على تاج `corpus-v2`.
       # بتنزّل مرة واحدة وبتتكاش. **مفيش بصمة ولا حجم مكتوبين هنا بقصد**: مصدرهما الوحيد `CorpusImport.kt`،
@@ -311,20 +385,115 @@ jobs:
         if: always() && steps.assets.outputs.present == 'true'
         run: |
           set -euo pipefail
-          n=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
-          echo "XML_FILES=$n"
-          if [ "$n" -eq 0 ]; then
-            echo "::error::صفر JUnit XML في app/build/test-results/testDebugUnitTest — التستات ممكن تكون اشتغلت، بس مفيش دليل يتقرا. أي رقم فشل من غير XML مرفوض."
+          python3 -m pip install --disable-pip-version-check --quiet 'cryptography==43.0.3' 'pillow==11.0.0'
+          python3 -c "import cryptography; print('cryptography', cryptography.__version__)"
+          python3 -c "import PIL; print('pillow', PIL.__version__)"
+
+      # 2026-12-12: `git apply -3` ساب تعارض في `Guard.kt` و`RepairPass.kt` واتدفع. الشجرة اللي فيها
+      # علامة تعارض مش شجرة، وأي رقم عليها رقم على حاجة مش موجودة.
+      # 2026-12-13 (قرار main): «ممنوع الحذف» قاعدة مفروضة، مش وعد. أي ملف محتوى بيتشال من غير
+      # سطر في tools/REMOVED.tsv (أو REMOVED_PATHS.tsv) = FAIL بالاسم.
+      - name: Gate G189 — no content deletion without a removal-log row
+        run: python3 tools/gate_no_deletion.py .
+
+      # 2026-12-13 (قرار main): نداء API تجريبي في Compose من غير @OptIn بيكسر :app:compileCiTestKotlin
+      # بعد ٤ دقايق من الرن. البوابة دي بتلقطه في ثانية، من غير Gradle ولا Android SDK.
+      - name: Gate G187 — no experimental Compose API call without @OptIn
+        run: python3 tools/gate_optin_experimental.py .
+
+      - name: Gate G142 — no conflict markers (a file with a marker is not a build)
+        run: |
+          set -euo pipefail
+          python3 tools/gate_no_conflict_markers.py --selftest
+          python3 tools/gate_no_conflict_markers.py --root .
+
+      # 2026-12-12: `qurt20.lzma` اتفضّى لصفر بايت. ملف فاضي بيتشحن ككتاب فاضي.
+      - name: Gate G143 — no empty or corrupt asset (0 bytes / sha mismatch)
+        run: |
+          set -euo pipefail
+          python3 tools/gate_no_empty_or_corrupt.py --selftest
+          python3 tools/gate_no_empty_or_corrupt.py --root .
+
+      # 2026-12-12 (قرار main): التاج اتكتب `testTag(tag + "_share")` والبوابة بتدوّر على `cs_share`
+      # ⇒ «دليل ميت» على ميزة حيّة. أي مقارنة نص حرفي في كوتلن ممكن تتغش بالتجميع.
+      # 2026-12-12: البوابة دي بقت G147 — الپاتش g146-screen-origin خد الرقم G146 لبوابة أصل الشاشة.
+      - name: Gate G147 — no literal string split across a tag/route
+        run: |
+          set -euo pipefail
+          python3 tools/gate_no_composed_tags.py --selftest
+          python3 tools/gate_no_composed_tags.py --root .
+
+      # 2026-12-12: G146 — أصل الشاشة. العدد مسقوف في tools/SCREENDEF_BASELINE.txt، والزيادة
+      # والنزول الاتنين FAIL، وكل GenEntry لازم probe غير فاضي.
+      - name: Gate G146 — every manual screen is a ScreenDef, and the count is capped
+        run: |
+          set -euo pipefail
+          python3 tools/gate_screen_origin.py .
+
+      # 2026-12-12 (قرار main): Gradle بيرجّع نجاح لو `--tests` ما طابقش أي كلاس ⇒ «شغّل التستات»
+      # تطلع خضرا وهي شغّلت صفر. البوابة بتتحقق إن كل فلتر في أي workflow بيطابق ملف متتبَّع.
+      - name: Gate G148 — every --tests filter matches a tracked file
+        run: |
+          set -euo pipefail
+          python3 tools/gate_tests_filters.py --selftest
+          python3 tools/gate_tests_filters.py --root .
+
+      # 2026-12-12 (قرار main): جرد الميزات **مولَّد من الكود**. كل ميزة بتعلن نفسها في سطر تعليق
+      # واحد (`// @feature …`). `feature_registry.tsv` هو الملف المولَّد الوحيد؛
+      # `feature_probes.tsv` و`requested_features.tsv` **مصادر مكتوبة بالإيد** — مش بتتولّد.
+      - name: Feature registry is generated from this tree
+        run: |
+          set -euo pipefail
+          # 2026-12-13 (مقاس): البوابة كانت بتحمر على شجرة مطابقة محليًا (المولّد حتمي: نفس sha256
+          # في ٣ تشغيلات ونفس النتيجة بـLC_ALL=C). يعني الفشل بيقول «مش مطابق» ومبيقولش **إيه** اللي
+          # اختلف — وده اللي بيعلّم الناس يتجاهلوا الأحمر. البصمة والفرق بيطبعوا قبل الفشل.
+          python3 tools/gen_feature_registry.py
+          echo "REGISTRY_SHA256=$(sha256sum tools/feature_registry.tsv | cut -d' ' -f1)"
+          echo "HEAD_SHA256=$(git show HEAD:tools/feature_registry.tsv | sha256sum | cut -d' ' -f1)"
+          python3 tools/gen_feature_registry.py --check
+          if ! git diff --exit-code --stat tools/feature_registry.tsv; then
+            echo "--- REGISTRY_DIFF (أول ٤٠ سطر) ---"
+            git diff -U0 tools/feature_registry.tsv | head -40
+            echo "--- END DIFF ---"
+            echo "::error::feature_registry.tsv مش مطابق للكود — الفرق فوق بالحرف (sha قبل/بعد كمان)."
             exit 1
           fi
 
-      - name: Upload test reports
-        if: always() && steps.assets.outputs.present == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-unit-test-results
-          path: |
-            app/build/test-results/testDebugUnitTest/*.xml
-            app/build/reports/tests/testDebugUnitTest/
-            app/build/test-out/
-          if-no-files-found: error
+      # 2026-12-12 (قرار main): G58 — مانيفست الشجرة. ٧٣٣ انحرافًا و١٣٤ ملفًا مش في المانيفست كانت
+      # بتعدّي، لأن كل وكيل بيولّد على نسخته فيمسح انحرافات التاني.
+      - name: Gate G58 — TREE_MANIFEST matches the tree
+        run: |
+          set -euo pipefail
+          python3 tools/gen_tree_manifest.py --check
+
+      # 2026-12-12 (بند الركن ٥): كل مدخل في `Integrity.FILES` لازم يطابق بصمته وحجمه على القرص.
+      - name: Gate PINS-MATCH-THE-TREE (Integrity.FILES ضد القرص)
+        run: |
+          set -euo pipefail
+          python3 tools/gate_pins_match.py .
+
+      # 2026-12-12 (قرار main): tools/ui_pins.json ملف ختم بيتحسب من الشجرة. على 1a16918 كان
+      # ١٢٠ ملف بصمتهم قديمة و١٦ ملف بلا تثبيت ⇒ الملف متأخر أصلًا، مش أثر شغل حد. ونفس فئة
+      # TREE_MANIFEST و assets_sha256: محدش بيولّده مركزيًا، فكل وكيل بيختم نسخته ويكسر بوابة التاني.
+      - name: ui_pins was generated on THIS tree (central generation)
+        run: |
+          set -euo pipefail
+          python3 tools/ui_audit.py gate . || {
+            echo "::error::ui_pins مش متولّد على الشجرة دي — التوليد مركزي، مش خطوة وكيل. شغّل: python3 tools/ui_audit.py pin . --write وادفع الناتج."
+            exit 1
+          }
+
+      # 2026-12-12 (قرار main): التوليد **مركزي**: المانيبست والبصمات بتتولّد مرة واحدة على الشجرة
+      # النهائية وتتدفع معاها. أي وكيل يولّد لنفسه بيمسح انحرافات التاني، والفرع بيبقى غلط.
+      - name: Pins, TREE_MANIFEST and NUMBERS were generated on THIS tree (central generation)
+        run: |
+          set -euo pipefail
+          rc=0
+          python3 tools/sync_pins.py --check || rc=1
+          python3 tools/gen_tree_manifest.py --check || rc=1
+          python3 tools/numbers_registry.py --root . --sha "${{ github.sha }}" --check || rc=1
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::المانيست/البصمات مش متولّدة على الشجرة دي — شغّل التوليد المركزي (tools/sync_pins.py --write · tools/gen_tree_manifest.py · tools/numbers_registry.py --write) وادفع الناتج مع الشجرة. مفيش وكيل يولّد لنفسه."
+            exit 1
+          fi
+          echo "PINS=IN STEP · TREE_MANIFEST=IN STEP · NUMBERS=IN STEP"

@@ -34,25 +34,30 @@ object EmergencyV3 {
     )
 
     fun parse(json: String): List<Row> {
-        val root = JSONObject(json)
-        val sections = root.optJSONArray("sections") ?: return emptyList()
+        // 2026-12-14: كان `org.json.JSONObject` — والـ`org.json` في أندرويد **ستَب** على JVM، فـ`parse` كان
+        // بيرمي «not mocked»، و`Guard.safe` في `SpecRegistry` كان بيرجّع ليستة فاضية، فبروب «الطوارئ» كان
+        // بيرجّع `""` ⇒ NO_DATA على بيانات موجودة (١٤٣ صفًا في `emergency_v3.json`، ١١٨ معروضًا).
+        // القارئ بقى على `zadcore.Json` (Kotlin خالص، نفس اللي `EmergencyCorner.load` بيستخدمه) — مطابق في
+        // الدلالة: `optString` الغايب ⇒ `""`، و`optBoolean` الغايب ⇒ `false`.
+        val root = zadcore.Jx.map(zadcore.Json(json).parse()) ?: return emptyList()
+        val sections = zadcore.Jx.list(root["sections"]) ?: return emptyList()
         val out = ArrayList<Row>()
-        for (i in 0 until sections.length()) {
-            val sec = sections.optJSONObject(i) ?: continue
-            val title = sec.optString("title")
-            val rows = sec.optJSONArray("rows") ?: continue
-            for (j in 0 until rows.length()) {
-                val r = rows.optJSONObject(j) ?: continue
-                val num = r.optString("number")
+        for (s in sections) {
+            val sec = zadcore.Jx.map(s) ?: continue
+            val title = zadcore.Jx.str(sec["title"]) ?: ""
+            val rows = zadcore.Jx.list(sec["rows"]) ?: continue
+            for (x in rows) {
+                val r = zadcore.Jx.map(x) ?: continue
+                val num = zadcore.Jx.str(r["number"]) ?: ""
                 if (num.isEmpty()) continue
                 out.add(
                     Row(
                         number = num,
-                        entity = r.optString("entity"),
+                        entity = zadcore.Jx.str(r["entity"]) ?: "",
                         section = title,
-                        dialSafe = r.optBoolean("dial_safe", false),
-                        sourceUrl = r.optString("source_url"),
-                        imageOnly = r.optBoolean("source_is_image_only", false),
+                        dialSafe = r["dial_safe"] == true,
+                        sourceUrl = zadcore.Jx.str(r["source_url"]) ?: "",
+                        imageOnly = r["source_is_image_only"] == true,
                     )
                 )
             }
@@ -68,3 +73,16 @@ object EmergencyV3 {
 
     fun emails(json: String): Int = JSONObject(json).optJSONArray("emails")?.length() ?: 0
 }
+
+/**
+ * نص `emergency_v3.json` المشحون — **تحميل عند أول احتياج** (نفس نمط `Assets.worldZ03` في ZadWorldMap.kt):
+ * صفر قراءة في الإقلاع، وقراءة واحدة بدل قراءة+بارس في كل استدعاء، ومخرج واحد للاختبار يقدر يحقن النص
+ * من غير `Context` (وهو اللي كان بيخلي شاشة «الطوارئ» ترجع فاضية على JVM).
+ */
+private object EmergencyText { @Volatile var t: String? = null }
+
+var Assets.emergencyV3: String
+    get() = EmergencyText.t ?: synchronized(EmergencyText) {
+        EmergencyText.t ?: (DataStore.txtG("emergency_v3.json") ?: "").also { EmergencyText.t = it }
+    }
+    set(v) { EmergencyText.t = v }

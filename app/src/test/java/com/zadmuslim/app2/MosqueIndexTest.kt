@@ -28,11 +28,11 @@ class MosqueIndexTest {
         assertEquals("عدد المساجد في الملف", 2427, MosqueIndex.count(ctx()))
     }
 
-    /** فاقوس: أقرب مسجد لازم يكون جوّه المدينة (أقل من ٣ كم)، والمسافات مرتبة. */
+    /** مدينة نموذجية: أقرب مسجد لازم يكون جوّه المدينة (أقل من ٣ كم)، والمسافات مرتبة. */
     @Test fun nearestToFaqusIsInsideTheTownAndSorted() {
         val near = MosqueIndex.nearest(ctx(), 30.729, 31.793, 10)
         assertEquals(10, near.size)
-        assertTrue("أقرب مسجد لفاقوس على " + near[0].second + " كم", near[0].second < 3.0)
+        assertTrue("أقرب مسجد على " + near[0].second + " كم", near[0].second < 3.0)
         for (i in 1 until near.size) assertTrue("الترتيب بالمسافة", near[i].second >= near[i - 1].second)
     }
 
@@ -55,7 +55,7 @@ class MosqueIndexTest {
 
     /** بصمة الملف جزء من العقد: تغيير بايت واحد لازم يرفض الفهرس كله (fail closed). */
     @Test fun thePinnedHashAndSizeAreTheOnesInTheApk() {
-        val bytes = ctx().assets.open(MosqueIndex.ASSET).use { it.readBytes() }
+        val bytes = AssetIo.open(ctx(), MosqueIndex.ASSET).use { it.readBytes() }
         assertEquals("الحجم المشحون", MosqueIndex.BYTES, bytes.size)
         val h = java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
         assertEquals("البصمة المشحونة", MosqueIndex.SHA256, h)

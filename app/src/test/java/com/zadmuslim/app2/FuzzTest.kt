@@ -19,7 +19,7 @@ import java.util.Random
 @Config(sdk = [33, 34])
 class FuzzTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
-    @org.junit.Before fun dataReady() { rule.waitUntil(10000) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value) }
+    @org.junit.Before fun dataReady() { rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value) }
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
     private val ctx get() = rule.activity.applicationContext
     private val names = Integrity.FILES.keys.toList()

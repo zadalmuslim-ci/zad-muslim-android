@@ -54,6 +54,18 @@ class WidgetTest {
         println("WIDGET_IDS=5 HARDCODED_TEXT=0")
     }
 
+    /** ٢٠٢٦-١٢-١٢: سطر الإقامة موجود في الـlayout، ومخفي لما مفيش تفضيل — مفيش رقم مخترع. */
+    @Test fun theIqamaLineExistsAndIsHiddenWhenNoPreferenceIsKnown() {
+        assertTrue("layout missing @+id/widget_iqama", layout.contains("@+id/widget_iqama"))
+        val ctx = org.robolectric.RuntimeEnvironment.getApplication()
+        MasjidStore.clear(ctx)
+        IqamaPrefs.save(ctx, emptyMap())
+        assertEquals("مفيش تفضيل ⇒ مفيش سطر", "", ZadWidget.iqamaLine(ctx))
+        val v: View = ZadWidget.views(ctx).apply(ctx, FrameLayout(ctx))
+        assertEquals("السطر مخفي", View.GONE, v.findViewById<TextView>(R.id.widget_iqama).visibility)
+        println("WIDGET_IQAMA=hidden-without-preference")
+    }
+
     @Test fun widgetShowsTheSamePrayerTheHomeScreenComputes() {
         val ctx = org.robolectric.RuntimeEnvironment.getApplication()
         val v: View = ZadWidget.views(ctx).apply(ctx, FrameLayout(ctx))

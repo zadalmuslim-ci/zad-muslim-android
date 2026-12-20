@@ -8,16 +8,16 @@ import org.junit.Test
 /**
  * كتالوج السمات: اللي شاشة السمات بتعرضه هو بالظبط اللي التطبيق يقدر يرسمه.
  *
- * السبب: `Chosen.legal` كان بيدوّر في `SPEC` (٢٢ سمة) بس، والشاشة بتعرض `Themes37.all()` (٣٧). يعني ١٥ سمة
+ * السبب: `Chosen.legal` كان بيدوّر في `SPEC` (٢٢ سمة) بس، والشاشة بتعرض `Themes41.all()` (٣٧). يعني ١٥ سمة
  * معروضة والضغط عليها بيرجع من غير ما يعمل حاجة، والاسم لو اتخزن كان بيترمي أول إقلاع. التست ده بيقفل الباب:
  * أي اسم معروض لازم يكون قابل للرسم، وأي سمة جديدة تدخل الكتالوج لازم تعدّي التباين.
  */
 class ThemeCatalogueTest {
 
-    private val shown = Themes37.all()
+    private val shown = Themes41.all()
 
-    @Test fun theScreenShows37ThemesAndEveryNameIsUnique() {
-        assertEquals("عدد السمات المعروضة", 37, shown.size)
+    @Test fun theScreenShowsEveryThemeAndEveryNameIsUnique() {
+        assertEquals("عدد السمات المعروضة", 41, shown.size)
         assertEquals("أسماء مكررة", shown.size, shown.map { it.name }.toSet().size)
     }
 
@@ -29,7 +29,7 @@ class ThemeCatalogueTest {
 
     /** والاسم الشغال بعد الاختيار لازم يرجع نفس السمة، مش السمة الأولى. */
     @Test fun everyShownThemeResolvesBackToItself() {
-        val wrong = shown.filter { Themes37.all().firstOrNull { t -> t.name == it.name }?.name != it.name }.map { it.name }
+        val wrong = shown.filter { Themes41.all().firstOrNull { t -> t.name == it.name }?.name != it.name }.map { it.name }
         assertTrue("أسماء مش بترجع لنفسها: $wrong", wrong.isEmpty())
         assertTrue("اسم غريب اتقبل", !Themes22.Chosen.isPaintable("سمة مش موجودة"))
         assertTrue("اسم فاضي اتقبل", !Themes22.Chosen.isPaintable(""))

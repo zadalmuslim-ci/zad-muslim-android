@@ -1,12 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  مانيفست الـandroidTest: بيعرّف نشاط المضيف اللي HarmonyProbe بيقيس عليه.
-  النشاط ده في APK الاختبار بس، مش في التطبيق اللي بيتشحن.
+  مانيفست الـandroidTest: بيعرّف نشاط المضيف اللي HarmonyProbe بيقيس عليه،
+  والـprovider اللي بيخدم `zad_corpus.pack` للاختبار على المحاكي.
+
+  الـprovider **exported** عن قصد: التطبيق اللي بيتقاس (نسخة `ship`) بيقيس على مفتاح توقيع مختلف
+  ومعاهوش صلاحية على بيانات الـtest APK، فمفيش طريقة تانية يقرا بيها الملف بـ`contentResolver`.
+  وده APK اختبار بيتثبت على محاكي بس، مش بيتشحن. الملف نفسه هو اللي بيتحقق من sha256 بعد النسخ.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <activity
             android:name="com.zadmuslim.app2.HarmonyProbeActivity"
             android:exported="false" />
+        <provider
+            android:name="com.zadmuslim.app2.TestPackProvider"
+            android:authorities="com.zadmuslim.app2.testpack"
+            android:exported="true"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

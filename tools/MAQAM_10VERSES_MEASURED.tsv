@@ -1,0 +1,17 @@
+# MAQAM (CAMeL-Lab, NYU Abu Dhabi) — قياس على ١٠ آيات — 2026-12-13.
+# المصدر: github.com/CAMeL-Lab/MAQAM-Quranic-Corpus · data/MAQAM Dataset.csv (12,527,023 بايت) · LICENSE في المستودع = MIT (متأكد من الملف).
+# الأعمدة: 30 عمودًا (pos · cas · root · stemgloss · prc0..3 · per/asp/vox/mod · form_gen/gen/form_num/num/stt · enc0/1 · stem · rat).
+metric	value	verdict
+rows_words	77429	كل كلمات المصحف
+verses	6236	تغطية المصحف كامل
+words_per_verse	12.4	متوسط
+pos_coverage	100.00%	كل كلمة لها نوع
+root_coverage	100.00%	كل كلمة لها جذر
+gloss_coverage	100.00%	كل كلمة لها معنى إنجليزي
+case_coverage	48.67%	الحالة الإعرابية — للأسماء بس (الأفعال مالهاش إعراب)
+verb_feature_coverage	25.09-26.81%	per/asp/vox/mod — للأفعال بس
+ten_verses_missing	0	١٠ آيات (الفاتحة كاملة + أول ٣ من البقرة): صفر كلمة بلا pos أو cas
+arabic_irab_text	0	**مفيش عمود نص إعراب عربي** — Corpus بيرجّع تحليل صرفي، مش جملة إعراب
+gloss_language	en	المعنى إنجليزي ⇒ مش قابل للعرض في تطبيق عربي فقط بلا ترجمة
+# الحكم: صالح كبيانات (MIT، تغطية كاملة، صفر نقص في العيّنة) لعرض **وسوم** لكل كلمة: نوع + جذر + حالة + معنى.
+#   **مش** بديل جاهز لـ«الإعراب» بجملة عربية، ومش قابل للعرض بالعربية بلا ترجمة المعنى.

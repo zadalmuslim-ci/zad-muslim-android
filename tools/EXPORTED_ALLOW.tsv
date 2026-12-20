@@ -1,0 +1,15 @@
+# كل مكوّن android:exported="true" لازم يكون هنا بسبب مكتوب (بوابة G624 · ثغرة V-03).
+# pattern	owner_reason
+.MainActivity	هدف الإقلاع: exported إجباري لأي نشاط بيتبعت له MAIN من النظام — مفيش <data> ولا extras مقروءة
+.LauncherDefault	activity-alias للأيقونة الافتراضية: لازم يكون لانشر-فيزبل (MAIN/LAUNCHER)
+.LauncherIcon1	activity-alias لأيقونة بديلة (MAIN/LAUNCHER) — يتفعّل من الإعدادات
+.LauncherIcon2	activity-alias لأيقونة بديلة (MAIN/LAUNCHER) — يتفعّل من الإعدادات
+.LauncherIcon3	activity-alias لأيقونة بديلة (MAIN/LAUNCHER) — يتفعّل من الإعدادات
+.LauncherIcon4	activity-alias لأيقونة بديلة (MAIN/LAUNCHER) — يتفعّل من الإعدادات
+.LauncherIcon5	activity-alias لأيقونة بديلة (MAIN/LAUNCHER) — يتفعّل من الإعدادات
+.LauncherIcon6	activity-alias لأيقونة بديلة (MAIN/LAUNCHER) — يتفعّل من الإعدادات
+.LauncherIcon7	activity-alias لأيقونة بديلة (MAIN/LAUNCHER) — يتفعّل من الإعدادات
+.LauncherIcon8	activity-alias لأيقونة بديلة (MAIN/LAUNCHER) — يتفعّل من الإعدادات
+.LauncherIcon9	activity-alias لأيقونة بديلة (MAIN/LAUNCHER) — يتفعّل من الإعدادات
+.LauncherIcon10	activity-alias لأيقونة بديلة (MAIN/LAUNCHER) — يتفعّل من الإعدادات
+.ZadWidget	مستقبل APPWIDGET_UPDATE: محمي بـandroid:permission=BIND_APPWIDGET (النظام بس بيبعته)، وصفر قراءة من الـintent (مقيس: grep getStringExtra/getParcelableExtra = 0)

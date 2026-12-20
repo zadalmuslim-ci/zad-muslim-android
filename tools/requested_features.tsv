@@ -1,0 +1,16 @@
+# feature	code	state	owner	due	note
+# مكتوب بالإيد — الحاجات اللي محمد طلبها والكود لسه مش عاملها. ٨ ناقصة + ١٠ مأمور ومتأخر.
+# owed: لازم owner وdue · missing: لازم note · الاتنين لازم code يكون غايب فعلًا.
+صفحة الموضوع المصوّرة	-	missing			صفر: الپاتش topic_pages في الطابور ومش على الشجرة
+قبلة بالكاميرا	-	missing			صفر: مفيش Camera/CameraX/Camera2 في أي ملف Kotlin
+OCR عربي	-	queued			مؤجل بقرار main 2026-12-21 بسبب الحجم: tess-two AAR = 11,115,048 بايت + ara.traineddata fast = 1,432,056 (المجموع ≈ 12.5 ميجا لمعمارية واحدة؛ best = 12,603,724 ⇒ ≈ 23.7 ميجا). مفيش كود OCR في الشجرة.
+تصحيح التلاوة	-	missing			صفر: مفيش TilawaCorrect/Tarteel ولا نص «تصحيح التلاوة»
+الألعاب	-	missing			صفر: مفيش لعبة/ألعاب/MiniGame في التطبيق
+تسجيل صوتي	-	owed	وكيل الميزات	قبل التسليم — بنود ما بعد التسليم (١١ بندًا)	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · صفر أثر في الشجرة
+كتالوج: asmaOrder	asmaOrder	owed	وكيل الميزات	قبل التسليم — بنود ما بعد التسليم (١١ بندًا)	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE
+كتالوج: hifzHide	hifzHide	owed	وكيل الميزات	قبل التسليم — بنود ما بعد التسليم (١١ بندًا)	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE
+كتالوج: honorBoard	honorBoard	owed	وكيل الميزات	قبل التسليم — بنود ما بعد التسليم (١١ بندًا)	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE
+كتالوج: monthChallenge	monthChallenge	owed	وكيل الميزات	قبل التسليم — بنود ما بعد التسليم (١١ بندًا)	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE
+كتالوج: mosques	mosques	owed	وكيل الميزات	قبل التسليم — بنود ما بعد التسليم (١١ بندًا)	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE
+كتالوج: pdfReader	pdfReader	owed	وكيل الميزات	قبل التسليم — بنود ما بعد التسليم (١١ بندًا)	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE
+كتالوج: placeItem	placeItem	owed	وكيل الميزات	قبل التسليم — بنود ما بعد التسليم (١١ بندًا)	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE

@@ -107,7 +107,7 @@ def main() -> int:
     if compile_state:
         lines.append("COMPILE=%s%s" % (compile_state.upper(),
                                       (" targets=" + compile_targets) if compile_targets else
-                                      " targets=UNKNOWN"))
+                                      " targets=MISSING (--compile-targets not passed)"))
     lines.append("STARTED=%d PASSED=%d FAILED=%d NEVER_STARTED=%s"
                  % (total, passed, failed, "?" if never_started is None else never_started))
     detail = "TESTS total=%d pass=%d fail=%d skip=%d unmeasured=%d xml_files=%d" % (

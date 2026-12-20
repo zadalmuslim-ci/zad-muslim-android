@@ -57,7 +57,12 @@ fun HadithTextView(
                 Text(paras[i], Modifier.testTag("${tag}_p_$i"))
             }
             if (!matnOnly) {
-                if (chain.narrators.isEmpty()) {
+                if (chain.status == IsnadParser.TIMEOUT) {
+                    // التحليل وقف على سقف الوقت: بنقولها صريحة بدل «لا سند في هذا النص» — ده مش نص بلا سند.
+                    item(key = "snadtimeout") {
+                        Text("التحليل تجاوز الوقت — جرّب تاني", Modifier.testTag("${tag}_snad_timeout"))
+                    }
+                } else if (chain.narrators.isEmpty()) {
                     item(key = "nosnad") {
                         Text("لا سند في هذا النص", Modifier.testTag("${tag}_nosnad"))
                     }
@@ -76,25 +81,15 @@ fun HadithTextView(
                             )
                         }
                     }
-                    items(chain.narrators.size, key = { "n$it" }) { i ->
-                        val n = chain.narrators[i]
-                        Column {
-                            ZadListRow(
-                                d, p,
-                                ar("${i + 1}") + ". " + n.name,
-                                n.via,
-                                tag = "${tag}_n_$i",
-                                showDivider = i != chain.narrators.size - 1,
-                                onClick = { openNarrator = if (openNarrator == i) -1 else i },
-                            )
-                            if (openNarrator == i) {
-                                Text(
-                                    Rijal.lineFor(n.name),
-                                    style = ZadStyle(ZadIdentity.Role.CAPTION, d),
-                                    modifier = Modifier.testTag("${tag}_n_${i}_state"),
-                                )
-                            }
-                        }
+                    // 2026-12-13: السلسلة بقت تترسم من [IsnadGraph] (شبكة، مش قائمة): نفس الأسماء
+                    // ونفس صيغ الأداء اللي في النص، والدمج بيتعمل مرة واحدة في [IsnadGraphs.of].
+                    item(key = "graph") {
+                        IsnadGraphView(
+                            zadcore.IsnadGraphs.of(chain), d, p, tag = tag,
+                            open = openNarrator,
+                            onNode = { i -> openNarrator = if (openNarrator == i) -1 else i },
+                            onOpenCard = { who -> NarratorRoute.open(who); Nav.go("narrator", 1) },
+                        )
                     }
                     for (g in chain.gaps) {
                         item(key = "gap${g.at}") {

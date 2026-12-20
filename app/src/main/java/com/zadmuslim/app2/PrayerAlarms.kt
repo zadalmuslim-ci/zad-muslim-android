@@ -85,7 +85,7 @@ object PrayerAlarms {
             // و٢٣:٥٩:٣٠+ كانت بتلف لـ٠٠:٠٠ في نفس اليوم، فتبقى في الماضي ويضيع منبّه الليلة.
             // V43: ساعة حقيقية بعد نص الليل (عشاء في مدينة عالية العرض بترجع ٢٤+) كانت بتترفض وتختفي من الجدول.
             // دلوقتي: أي ساعة في [0,48) بتتجدول باليوم المزاح، والـNaN والسالبة بس هي اللي تترفض.
-            val inst = instantFor(day, h, zone, s.manualMin + AppClock.get(), fajr = p == "fajr")
+            val inst = instantFor(day, h, zone, s.manualMin + AppClock.get())
             if (inst == null) {
                 ErrLog.log("ALARM", "hour refused: " + p + "=" + h)
                 continue
@@ -98,21 +98,37 @@ object PrayerAlarms {
     /**
      * V44: التحويل من ساعة محسوبة إلى لحظة حقيقية، دالة نقية بلا أندرويد ولا PrayerCalc — عشان تتقاس بتست JVM عادي.
      * ترجع null للساعة المرفوضة (NaN أو سالبة أو ≥٤٨)، وأي ساعة في [0,48) بتتجدول مع اليوم المزاح،
-     * وبالطبع لفوق لأقرب دقيقة (LIMITS.md §10).
+     * **وبالطبع لفوق لأقرب ثانية** — صفر تقريب لدقيقة.
      */
-    internal fun instantFor(day: java.time.LocalDate, h: Double, zone: java.time.ZoneId, manualMin: Int, fajr: Boolean = false): Long? {
-        if (!h.isFinite() || h < 0.0 || h >= 48.0) return null
-        // 2026-12-11 (قرار المالك): الإعلان في أول دقيقة **عند** الوقت المحسوب أو بعده، أبدًا قبله.
-        // كان Math.round (لأقرب دقيقة)، فالفجر ٠٥:٠٤:١٣ كان بيتضبط ٠٥:٠٤:٠٠ — ١٣ ثانية قبل دخول الوقت.
-        // 1e-9 بتشيل ضجيج الفاصلة العائمة بس: قيمة صحيحة زي 300.0000000001 ما تطلعش دقيقة زيادة.
-        // 2026-12-12 (قرار محمد: «أي حاجة في التوقيتات متظبطة ١٠٠٪»): الفجر **يتقدّم** مش يتأخر.
-        // ceil كان بيأخّر الفجر لحد ٥٩ ثانية — وده بيسمح بأكل بعد دخول الوقت. الفجر floor، والباقي ceil.
-        val totalMins = if (fajr) Math.floor(h * 60.0 + 1e-9).toInt() else Math.ceil(h * 60.0 - 1e-9).toInt()
-        val dayShift = totalMins / 1440
-        val mins = totalMins - dayShift * 1440
-        val hh = mins / 60; val mm = mins % 60
+    internal fun instantFor(day: java.time.LocalDate, h: Double, zone: java.time.ZoneId, manualMin: Int): Long? {
+        // 2026-12-13 (مراجعة nemotron، قرار main): الحد على `h` بقى [-24, 48) مش [0, 48).
+        // كان `h < 0` بيرجّع null — والوقت السالب مش خيال: عند خطوط العرض العالية الفجر بيطلع قبل
+        // نص الليل بالساعات، والقيمة بتوصل سالب. رفضها كان بيسقّط الصلاة كلها. دلوقتي بتتحوّل لتاريخ
+        // اليوم اللي قبلها، وده الصح.
+        // وبعدين: `dayShift` كان `totalSecs / 86400` — قسمة Kotlin بتقرّب **نحو الصفر**، فـ`-1800`
+        // كانت بتطلع `dayShift=0` و`secs=-1800`، و`atTime(-0, -30, 0)` بيرمي استثناء. `floorDiv`/
+        // `floorMod` بيدوّروا للأسفل، فالباقي دايماً في [0, 86400) والاستثناء مستحيل.
+        if (!h.isFinite() || h <= -24.0 || h >= 48.0) return null
+        // 2026-12-13 (قرار main، مقيس على ١٠٩ تست): التقريب **لدقيقة** هو أصل العيب، في الاتجاهين.
+        //   · الفجر كان `floor` ⇒ القاهرة ٠٥:٠٩:١٣٫٣٧١ اتحادت ٠٥:٠٩:٠٠ = **١٣٫٣٧١ ثانية بدري**،
+        //     ومكة ٤٦٫٨٧٥ بدري. والسبب حتمي: كسر الدقيقة نفسه.
+        //   · و`ceil` للباقي كان بيأخّر لحد ٥٩ ثانية.
+        // الحل: **دقة بالثانية، لفوق، لكل الصلوات** ⇒ صفر بدري بأي جزء من الثانية، وأقصى تأخير ثانية واحدة.
+        // ده بيحقق القرارين: «الإعلان عند الوقت أو بعده أبدًا قبله» (١٩:٠٠)، و«الفجر يتقدّم مش يتأخر»
+        // (التأخير اللي كان ٥٩ ثانية بقى ≤١). والـ1e-9 بتشيل ضجيج الفاصلة العائمة بس، مش تقريب.
+        // 2026-12-13: باراميتر `fajr` اتشال — كان بلا أثر في الحساب (كود ميت)، وباراميتر بلا أثر
+        // بيوهم القارئ إن فيه تقريبين. الحساب واحد لكل الصلوات: لفوق بالثانية.
+        // 2026-12-14 (عيب مقيس: PrayerDstTest.transitionDayMaghribIsNotAnHourLate — متوقع ١٩:٢٨ وجايب ١٩:٢٧):
+        // كان `Math.ceil(h * 3600.0)` = تقريب **بالثانية**، وده بيخالف القاعدة المكتوبة في LIMITS.md §10
+        // («الإعلان في أول دقيقة عند الوقت المحسوب أو بعده، أبدًا قبله») وبيخالف `PrayerInstantTest` نفسه:
+        // `at(12.9999)` لازم يطلع ١٣:٠٠، وبالثانية كان بيطلع ١٢:٥٩:٥٦ — يعني الشاشة بتكتب ١٢:٥٩ لصلاة
+        // وقتها ١٢:٥٩:٥٦، والمستخدم يصلي قبل الوقت يدخل. التقريب دلوقتي **لدقيقة كاملة**، لفوق.
+        val totalSecs = Math.ceil(h * 60.0 - 1e-9).toLong() * 60L
+        val dayShift = Math.floorDiv(totalSecs, 86400L)
+        val secs = Math.floorMod(totalSecs, 86400L).toInt()
+        val hh = secs / 3600; val mm = (secs % 3600) / 60; val ss = secs % 60
         // V41: the manual offset shifts the scheduling/display instant only; the computed prayer time is untouched.
-        return TzOffset.apply(day.plusDays(dayShift.toLong()).atTime(hh, mm).atZone(zone).toInstant().toEpochMilli(), manualMin)
+        return TzOffset.apply(day.plusDays(dayShift).atTime(hh, mm, ss).atZone(zone).toInstant().toEpochMilli(), manualMin)
     }
 
     private fun midnight(now: Long): Long = Calendar.getInstance().apply {
@@ -247,19 +263,26 @@ object PrayerAlarms {
 
     fun exactAllowed(context: Context): Boolean = AlarmScheduler.canExactNow(context)
 
+    /**
+     * النص العربي لحالة التنبيه — **المكان الوحيد اللي بيكتبها**. الرمز [NotifyState] هو العقد،
+     * والنص عرض. التستات بتقيس الرمز، فتغيير الكلام هنا مش بيكسر تست.
+     */
+    fun notifyStateText(state: NotifyState, blocked: String? = null): String = when (state) {
+        NotifyState.OK -> "الإشعارات شغالة"
+        NotifyState.PERMISSION_DENIED -> "الإشعارات ممنوعة — إشعار الأذان مش هيظهر"
+        NotifyState.CHANNEL_BLOCKED ->
+            "قناة أذان " + (LABEL[blocked] ?: blocked.orEmpty()) + " مقفولة من إعدادات النظام — التنبيه مش هيظهر"
+    }
+
     /** سطر حالة واحد يُعرض للمستخدم: العدد، والدقة، والإشعارات. لا يقول «شغّال» وهو مش شغّال. */
     fun status(context: Context, scheduled: Int = -1): String {
         val s = PrayerSettings.load(context)
         val open = PRAYERS.count { s.isOn(it) }
         val exact = if (exactAllowed(context)) "دقيق" else "غير دقيق (إذن المنبّه الدقيق مقفول)"
-        val blocked = if (canNotify(context)) blockedPrayer(context, s) else null
-        val notif = when {
-            !canNotify(context) -> "الإشعارات مقفولة — إشعار الأذان مش هيظهر"
-            blocked != null -> "قناة أذان " + (LABEL[blocked] ?: blocked) + " مقفولة من إعدادات النظام — التنبيه مش هيظهر"
-            else -> "الإشعارات شغالة"
-        }
+        val state = notifyState(context, s)
+        val blocked = if (state == NotifyState.CHANNEL_BLOCKED) blockedPrayer(context, s) else null
         val n = if (scheduled >= 0) scheduled else open
-        return "منبّهات الصلاة: $n من $open · $exact · $notif"
+        return "منبّهات الصلاة: $n من $open · $exact · " + notifyStateText(state, blocked)
     }
 
     private fun channelId(p: String, voice: String) = "adhan_${p}_$voice"
@@ -325,7 +348,8 @@ object PrayerAlarms {
     fun notifyPrayerFallback(context: Context, p: String, voice: String) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         val id = ensureFallbackChannel(context, p, voice)
-        if (!canNotify(context)) { ErrLog.log("ADHAN", "no POST_NOTIFICATIONS, fallback alert for " + p + " skipped"); return }
+        // 2026-12-12: الحارس الموحّد ([NotifyGuard]) بدل الخروج الصامت — بيسجّل المسار عشان الرئيسية تقوله.
+        if (!NotifyGuard.allow(context, NotifyPaths.ADHAN_FALLBACK)) return
         val title = "حان الآن وقت صلاة " + (LABEL[p] ?: p)
         val body = "تنبيه صوتي قصير. الصوت الكامل محتاج تفعيل «المنبّه الدقيق» من إعدادات التطبيق."
         val open = PendingIntent.getActivity(context, reqOf(p) + 20, Intent(context, MainActivity::class.java),
@@ -346,7 +370,8 @@ object PrayerAlarms {
     fun notifyPrayer(context: Context, p: String, voice: String) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         val id = ensureChannel(context, p, voice)
-        if (!canNotify(context)) { ErrLog.log("ADHAN", "no POST_NOTIFICATIONS, alert for " + p + " skipped"); return }
+        // 2026-12-12: الحارس الموحّد ([NotifyGuard]) بدل الخروج الصامت — بيسجّل المسار عشان الرئيسية تقوله.
+        if (!NotifyGuard.allow(context, NotifyPaths.ADHAN)) return
         val open = PendingIntent.getActivity(context, reqOf(p) + 20, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(context, id)
@@ -440,7 +465,13 @@ object PrayerSettings {
      *  تغيير طريقة حساب مرئى للمستخدم — والأسوأ إن المنبّهات بتتسلّح بالحالة الجديدة، فلو العملية اتقتلت
      *  قبل الفلاش يفضل المنبّه شغّال على إعداد قديم. `writeNow` بترجع بعد ما البايتات تتفلش. */
     // WRITE-NOW-CAP: 256
-    fun save(context: Context, s: S) { current = s; loaded = true; CryptoStore.writeNow("prayer", encode(s).toByteArray()) }
+    fun save(context: Context, s: S): Boolean {
+        // 2026-12-13: `writeNow` بترجّع Boolean وكانت بتترمي، والحالة بتتحدث قبل القرص — يعني الشاشة
+        // بتعرض مواقيت محفوظة وهي مش محفوظة.
+        if (!CryptoStore.writeNow("prayer", encode(s).toByteArray())) { WriteFaults.fail("prayer-settings"); return false }
+        current = s; loaded = true
+        return true
+    }
 
     /** للاختبارات: يُعيد الحالة إلى «لم تُقرأ بعد». */
     fun forget() { current = DEFAULT; loaded = false; damaged = false }
@@ -465,8 +496,9 @@ class AdhanSettingsState(val ctx: Context) {
     // ويبلع الاختيار اللي المستخدم لسه عمله — المفتاح يرجع مكانه والمستخدم مش فاهم ليه.
     // القرار بيتحفظ ويتعرض؛ فشل التسليح يتسجل ويظهر في سطر الحالة، مش يقلب الاختيار.
     private fun commit(n: PrayerSettings.S): Int {
+        // 2026-12-13 (G212): النتيجة كانت بتتبلع — فشل حفظ المواقيت كان بيعدّي بلا أثر.
+        if (!PrayerSettings.save(ctx, n)) ErrLog.log("PRAYER", "prayer settings not persisted")
         s = n
-        PrayerSettings.save(ctx, n)
         return runCatching { rearm() }.getOrElse {
             ErrLog.log("PRAYER", "rearm after change failed: " + it.javaClass.simpleName); scheduled
         }

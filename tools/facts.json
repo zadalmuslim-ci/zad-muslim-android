@@ -1,7 +1,7 @@
 {
  "schema": "zad.facts/1",
  "note": "كل رقم هنا له مصدر إعادة إنتاج. الرقم اللي مش مقاس في شجرة الوكيل مكتوب عليه verified_here=false مع السبب — ومش بيتحول لرقم مخترع.",
- "measured_at": "2026-12-12T03:37:00+02:00",
+ "measured_at": "2026-12-12T13:01:00+02:00",
  "measured_by": "وكيل الريبو — build_pack.py + pack_audit.py + sha256sum على /tmp/corpus_new.pack",
  "pack_names": [
   "fatawa_plain.pack",
@@ -11,13 +11,13 @@
  ],
  "corpus": {
   "file": "zad_corpus.pack",
-  "bytes": 68560422,
-  "sha256": "b512bbf7a172f52557fc13ba1f62c0ecc3d632de25fec1f643389c7ace35af7a",
+  "bytes": 118043939,
+  "sha256": "9c7719d25ddf412fe74e85621d58eb13bf5e2e72cc3cce009975476f2d340f52",
   "magic": "ZPK1",
-  "entries": 391,
+  "entries": 637,
   "external": true,
-  "source": "بُني من الشجرة 188874b بأمر tools/build_pack.py --verify ثم قيس بـpack_audit.py (كامل). ٣٩١ مدخل = ٣٢٩ كتاب + ٦٢ فهرس. الرقم القديم (339,132,509 · da2488b1) كان لباك مش موجود على أي قرص — أثر ورقي، اتسجّل مرجع تاريخي.",
-  "verified_here": true
+  "verified_here": true,
+  "source": "مبني من الشجرة بأمر tools/repin.py (build_pack.py --verify + pack_audit.py)."
  },
  "hadith": {
   "bukhari": 7481,

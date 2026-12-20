@@ -63,9 +63,15 @@ fun ListTemplate(
     rows: List<Row>,
     d: ZadIdentity.Direction = ZadIdentity.current,
     p: ZadIdentity.Palette = zadPalette(d),
-) = LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = dockReserve())) {
-    items(rows.size, key = { i -> rows[i].title }) { i -> val r = rows[i]
-        ZadListRow(d, p, r.title, r.sub, showDivider = i != rows.size - 1)
+    emptyTitle: String = "مفيش محتوى",
+    emptyBody: String? = "الشاشة دي ملهاش صفوف في البيانات المشحونة.",
+) = ZadListState(count = rows.size, emptyTitle = emptyTitle, emptyBody = emptyBody) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = dockReserve())) {
+        // 2026-12-13 (قرار main): المفتاح كان `rows[i].title` — أي عنوان مكرر بيوقع الشاشة.
+        // المفتاح بقى رقم الصف: فريد دايمًا ومستقر على نفس القايمة.
+        items(rows.size, key = { i -> i }) { i -> val r = rows[i]
+            ZadListRow(d, p, r.title, r.sub, showDivider = i != rows.size - 1)
+        }
     }
 }
 
@@ -82,28 +88,40 @@ fun CategoryTemplate(
     var item by remember { mutableStateOf<Row?>(null) }
     val c = cat; val it = item
     when {
-        c == null -> LazyColumn(
+        // 2026-12-13 (قرار main): «مفيش شاشة تفتح بيضا». القالب كان بيرسم `items(0)` على بيانات
+        // فاضية = شاشة فاضية بلا كلمة. الحالتين (أقسام/عناصر) بقوا تحت `ZadListState` اللي بيرسم
+        // حالة EMPTY برسالة وفعل، والصفوف نفسها ما بتترسمش.
+        c == null -> ZadListState(
+            count = cats.size,
+            emptyTitle = "مفيش أقسام",
+            emptyBody = "الشاشة دي ملهاش أقسام في البيانات المشحونة.",
+            modifier = if (tag.isEmpty()) Modifier else Modifier.testTag(tag),
+        ) { LazyColumn(
             if (tag.isEmpty()) Modifier.fillMaxSize() else Modifier.fillMaxSize().testTag(tag),
             contentPadding = PaddingValues(bottom = dockReserve()),
-        ) { items(cats.size, key = { i -> cats[i].title }) { i -> val r = cats[i]
+        ) { items(cats.size, key = { i -> i }) { i -> val r = cats[i]
             ZadListRow(
                 d, p, r.title, r.sub,
                 tag = if (tag.isEmpty()) null else tag + "_cat_" + i,
                 onClick = { cat = r },
                 showDivider = i != cats.size - 1,
-            ) } }
+            ) } } }
         it == null -> Column(Modifier.fillMaxSize()) {
-            ZadTextButton(onClick = { cat = null }) { Text("رجوع") }
+            ZadTextButton(onClick = { cat = null }, Modifier.testTag(tag.ifBlank { "cat" } + "_back")) { Text("رجوع") }
             val l = itemsOf(c)
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = dockReserve())) { items(l.size, key = { i -> l[i].title }) { i -> val r = l[i]
+            ZadListState(
+                count = l.size,
+                emptyTitle = "مفيش عناصر",
+                emptyBody = "القسم ده ملهوش عناصر في البيانات المشحونة.",
+            ) { LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = dockReserve())) { items(l.size, key = { i -> i }) { i -> val r = l[i]
                 ZadListRow(
                     d, p, r.title, r.sub,
                     tag = if (tag.isEmpty()) null else tag + "_item_" + i,
                     onClick = if (r.body != null) ({ item = r }) else null,
                     showDivider = i != l.size - 1,
-                ) } } }
+                ) } } } }
         else -> Column(Modifier.fillMaxSize().padding(Pad.s16)) {
-            ZadTextButton(onClick = { item = null }) { Text("رجوع") }
+            ZadTextButton(onClick = { item = null }, Modifier.testTag(tag.ifBlank { "cat" } + "_back_item")) { Text("رجوع") }
             Text(it.title, style = ZadStyle(ZadIdentity.Role.TITLE, d))
             Text(it.body ?: "", style = ZadStyle(ZadIdentity.Role.BODY, d))
             it.sub?.let { s -> Text(s, style = ZadStyle(ZadIdentity.Role.CAPTION, d)) }
@@ -118,6 +136,9 @@ fun CardTemplate(
     start: Int,
     d: ZadIdentity.Direction = ZadIdentity.current,
     p: ZadIdentity.Palette = zadPalette(d),
+    // 2026-12-12: بادئة تاج الصف/الزرار. القالب ده كان بيبني تاجات من `tag` وهو **مش في توقيعه**
+    // (النسخة الأولى من الدفعة كانت هتكسر الكومبايل) — الباراميتر اتضاف بدل ما الاسم يتثبّت.
+    tag: String = "",
     card: @Composable (Int) -> Unit,
 ) {
     var off by remember { mutableIntStateOf(0) }
@@ -125,7 +146,7 @@ fun CardTemplate(
     if (count <= 0) { Text("لا يوجد محتوى في هذه الشاشة", style = ZadStyle(ZadIdentity.Role.BODY, d)); return }
     Column(Modifier.fillMaxSize().padding(Pad.s16)) {
         card(((start + off) % count + count) % count)
-        ZadTextButton(onClick = { off++ }) { Text("التالي") }
+        ZadTextButton(onClick = { off++ }, Modifier.testTag(tag.ifBlank { "cat" } + "_next")) { Text("التالي") }
     }
 }
 

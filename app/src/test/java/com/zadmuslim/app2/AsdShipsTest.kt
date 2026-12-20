@@ -58,7 +58,7 @@ class AsdShipsTest {
         for (i in 1..7) {
             val path = "data/asd/asd%02d.js".format(i)
             assertTrue("$path لسه متثبّت في الأصول", !Integrity.VOL_FILES.containsKey(path))
-            val shipped = try { ctx.assets.open("vol/$path").close(); true } catch (e: java.io.IOException) { false }
+            val shipped = try { AssetIo.open(ctx, "vol/$path").close(); true } catch (e: java.io.IOException) { false }
             assertTrue("$path لسه متشحون في الأصول", !shipped)
         }
     }

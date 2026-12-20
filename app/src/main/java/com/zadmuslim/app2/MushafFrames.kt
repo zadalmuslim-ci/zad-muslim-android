@@ -68,10 +68,11 @@ object AyahFrameStore {
         Chosen.id = if (saved != null && MushafFrames.valid(saved)) saved else 9
     }
 
-    fun select(id: Int) {
-        if (!MushafFrames.valid(id)) return
+    fun select(id: Int): Boolean {
+        if (!MushafFrames.valid(id)) return false
+        if (!CryptoStore.write(KEY, id.toString().toByteArray())) { WriteFaults.fail("mushaf-frame"); return false }
         Chosen.id = id
-        CryptoStore.writeAsync(KEY, id.toString().toByteArray())
+        return true
     }
 }
 

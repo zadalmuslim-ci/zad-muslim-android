@@ -11,13 +11,30 @@
     android:gravity="center_vertical"
     android:background="@drawable/widget_glass"
     android:padding="14dp">
-    <TextView
-        android:id="@+id/widget_prayer"
-        android:layout_width="wrap_content"
+    <!-- ٢٠٢٦-١٢-١٢: الإقامة جنب اسم الصلاة القادمة في نفس السطر — تفضيل المستخدم، مش مواقيت
+         المسجد. السطر الأفقي بيخلي الودجت ما يطولش لتحت (مفيش سطر رابع)، وwidget_iqama بيتخفي
+         من الكود لما مفيش تفضيل معروف. -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="14sp"
-        android:maxLines="1"
-        android:textColor="#FF141A18" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <TextView
+            android:id="@+id/widget_prayer"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:textColor="#FF141A18" />
+        <TextView
+            android:id="@+id/widget_iqama"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="12sp"
+            android:maxLines="1"
+            android:textColor="#FF3A4A45" />
+    </LinearLayout>
     <Chronometer
         android:id="@+id/widget_count"
         android:layout_width="wrap_content"

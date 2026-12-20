@@ -1,6 +1,8 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import zadcore.ReadFail
+
 import android.content.Context
 import java.io.File
 import java.security.MessageDigest
@@ -60,7 +62,12 @@ object ErrLog {
      */
     /** آخر [keep] بايت من UTF-8، مقطوعة على حدّ محرف: البايتات الاستمرارية (10xxxxxx) في الأول بتتخطى. */
     fun utf8Tail(b: ByteArray, keep: Long): ByteArray {
-        if (b.size <= keep) return b
+        // 2026-12-14: الحد بالظبط كان بيفلت من المحاذاة. القارئ بياخد آخر `keep` بايت بالحرف، فـ`b.size == keep`
+        // (الحالة العادية عند كل قَصّ) كانت بتخرج من الباب البدري وترجّع الذيل زي ما هو — يعني أول بايت
+        // استمراري (10xxxxxx) بيدخل، و`String(bytes, UTF_8)` بيطلّع U+FFFD في أول السطر المقصوص.
+        // المحاذاة بقت بتتنفّذ على أي مصفوفة بتبدأ بمحرف مكسور، مهما كان حجمها.
+        if (b.isEmpty()) return b
+        if (b.size < keep && (b[0].toInt() and 0xC0) != 0x80) return b
         var i = (b.size - keep).toInt().coerceAtLeast(0)
         while (i < b.size && (b[i].toInt() and 0xC0) == 0x80) i++
         return b.copyOfRange(i, b.size)
@@ -126,13 +133,43 @@ object CrashGuard {
 object Guard {
     /** Runs f; on any exception logs it and returns the fallback, so the app keeps running. */
     fun <T> safe(tag: String, fallback: T, f: () -> T): T = try { f() } catch (e: Throwable) { ErrLog.log("ERR", "$tag ${e.javaClass.simpleName}: ${(e.message ?: "").take(160)}"); fallback }
+
+    /**
+     * 2026-12-12: نفس [safe]، بس بتقول إذا كان الافتراضي هو اللي رجع.
+     *
+     * القاعدة اللي بتحكم كل تقارير الإصلاح: **الافتراضي مش نجاح.** مسار بيرجّع رقمًا للمستخدم
+     * لازم يميّز «اشتغلت ورجّعت قيمة» من «مسكت استثناء ورجّعت البديل». قبل كده الفرق ده كان بيضيع،
+     * فأربع خطوات إنعاش كانت بتتكتب «نجحت» وهي شغالة على البديل.
+     */
+    class Attempt<T>(val value: T, val ok: Boolean)
+
+    fun <T> attempt(tag: String, fallback: T, f: () -> T): Attempt<T> =
+        try { Attempt(f(), true) } catch (e: Throwable) {
+            ErrLog.log("ERR", "$tag ${e.javaClass.simpleName}: ${(e.message ?: "").take(160)}")
+            Attempt(fallback, false)
+        }
 }
 
 /** Performance guard: times screen opens and searches, logs the slow ones. */
 object Perf {
+    /** عتبة السجل **على القرص**: فوق الرقم ده بيتكتب سطر في سجل الأخطاء. الكتابة من الـmain
+     *  ممنوعة، فالعتبة دي أعلى من ميزانية الإطار بكتير: ٣٠٠ مللي = تجميد محسوس يستحق سطر.
+     *  رقم صريح عن قصد — بوابة G40 بتقراه من الكود (`const val SLOW_MS = <رقم>`). */
     const val SLOW_MS = 300L
+    /** ميزانية الإطار للعدّاد في الذاكرة: من `tools/perf_limits.json` وقت البناء (افتراضي ١٦ مللي).
+     *  اللي بينها وبين SLOW_MS بيتجمع في [slow] ويطلع بتقرير عند الطلب — مش بكتابة ملف لكل حدث. */
+    val SOFT_MS: Long = BuildConfig.SLOW_OP_MS
     val last = LinkedHashMap<String, Long>()
-    fun record(name: String, ms: Long) { last[name] = ms; if (ms > SLOW_MS) ErrLog.log("SLOW", "$name ${ms}ms") }
+    private val slow = HashMap<String, Int>()
+    fun record(name: String, ms: Long) {
+        last[name] = ms
+        if (ms > SOFT_MS) synchronized(slow) { slow[name] = (slow[name] ?: 0) + 1 }
+        if (ms > SLOW_MS) ErrLog.log("SLOW", "$name ${ms}ms")
+    }
+    /** كل عملية عدّت ميزانية الإطار، بعدد مراتها — للجدول اللي بيتكتب عند الطلب. */
+    fun rows(): List<String> = synchronized(slow) {
+        slow.entries.sortedByDescending { it.value }.map { it.key + "\t" + it.value }
+    }
     inline fun <T> timed(name: String, f: () -> T): T { val t = System.nanoTime(); val r = f(); record(name, (System.nanoTime() - t) / 1_000_000); return r }
 }
 
@@ -141,15 +178,23 @@ object Perf {
  *  Files that are not in the list are isolated and removed (name and sha logged). If the copy cannot be written the file is served from the APK original;
  *  if even the original does not match, the file is reported as unrecoverable. */
 object DataStore {
-    class Report(val checked: Int, val restored: List<String>, val servedFromOriginal: List<String>, val unrecoverable: List<String>, val isolated: List<String> = emptyList(), val hashed: Int = 0, val packHash: Map<String, String> = emptyMap(), val deferred: List<String> = emptyList(), /** Read in place from the APK, never copied into filesDir: the packs (2026-12-11). */ val inApk: List<String> = emptyList(), val skippedDirs: List<String> = emptyList())
+    class Report(val checked: Int, val restored: List<String>, val servedFromOriginal: List<String>, val unrecoverable: List<String>, val pinMismatch: List<String>, val sourceMissing: List<String>, val essentialBad: List<String>, val isolated: List<String> = emptyList(), val hashed: Int = 0, val packHash: Map<String, String> = emptyMap(), val deferred: List<String> = emptyList(), /** Read in place from the APK, never copied into filesDir: the packs (2026-12-11). */ val inApk: List<String> = emptyList(), val skippedDirs: List<String> = emptyList())
     lateinit var dir: File
     /** lateinit `isInitialized` can only be read inside the declaring object, so expose it as a function (V89 compile fix). */
     fun isReady(): Boolean = this::dir.isInitialized
     private var assetsRef: android.content.res.AssetManager? = null
-    var report = Report(0, emptyList(), emptyList(), emptyList())
+    /** نصوص محقونة من الشجرة: على JVM مفيش `Context`، فـ`dir` و`assetsRef` مش موجودين وكل قراءة بترجع فاضي —
+     *  وكل شاشة محتواها من الشجرة بتبان فاضية. اللي بيحقن نفس الملفات المشحونة بياخد نفس النص اللي التطبيق بياخده
+     *  بالحرف. على الجهاز تفضل `null`، فمسار القراءة الحقيقي ما بيتغيّرش ولا بيتقرا الملف مرتين. */
+    @Volatile private var injected: Map<String, String>? = null
+    fun injectTexts(m: Map<String, String>) { injected = m }
+    fun injectedTexts(): Int = injected?.size ?: 0
+    fun resetInjected() { injected = null }
+    var report = Report(0, emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
     private val keep = setOf("derived_pages.idx", "data.sums", "quarantine") + PackNames.manifestKeepNames()
-    /** True once a full pass finished. Rotation starts loadAll() again while the first pass may still be running;
-     *  two passes wrote data.sums with different exclusion sets and the result depended on which finished last (V56). */
+    /** True once a full pass finished. Two overlapping passes wrote data.sums with different exclusion sets and the
+     *  result depended on which finished last (V56). Since 2026-12-12 the overlap can only come from a forced retry:
+     *  `startLoad` returns early while a load is running or once the content is ready, so rotation no longer reloads. */
     private var inited = false
     @Synchronized
     fun init(ctx: Context, files: Map<String, Pair<String, Long>> = Integrity.FILES, force: Boolean = false): Report {
@@ -160,6 +205,7 @@ object DataStore {
         verifiedNow.clear()   // كل تمريرة إصلاح تعيد التحقق من أول وجديد
         ErrLog.file = File(ctx.filesDir, "errors.log"); assetsRef = ctx.assets
         val restored = ArrayList<String>(); val served = ArrayList<String>(); val bad = ArrayList<String>(); val isolated = ArrayList<String>(); var hashed = 0
+        val pinMismatch = ArrayList<String>(); val sourceMissing = ArrayList<String>(); val essentialBad = ArrayList<String>()
         val inApk = ArrayList<String>()
         val packHash = LinkedHashMap<String, String>(); val t0 = System.nanoTime()
         for (f in dir.listFiles() ?: emptyArray()) if (f.name.endsWith(".pack") && f.name !in files) { val legacy = f.delete(); ErrLog.log("V89", "legacy pack copy ${f.name} removed=$legacy") }
@@ -209,15 +255,36 @@ object DataStore {
                 1, 2 -> {
                     // 2026-12-06: بصمة على ملف بييجي في حزمة المحتوى مش في الشجرة = «مؤجل»، مش «تالف».
                     // V90 بيستثنيهم من `shipped` أصلًا؛ الفرع ده شبكة أمان لو اسم اتضاف للـDEFERRED قبل V90.
-                    if (name in ContentBundle.DEFERRED) { ErrLog.log("DEFERRED", "$name ships in the content bundle (" + ContentBundle.REASON + "), not in this tree"); continue }
-                    bad.add(name); ErrLog.log("FATAL", "$name: bad copy and the original does not match either")
+                    if (name in ContentBundle.DEFERRED) { ErrLog.log("DEFERRED", "$name ships in the content bundle (" + ContentBundle.DEFERRED.joinToString() + ")") }
+                    else if (name in ESSENTIAL) {
+                        essentialBad.add(name)
+                        SafeMode.enter("ESSENTIAL_PIN_MISMATCH " + name)
+                        ErrLog.log("PIN_MISMATCH", "$name: أصل أساسي مخالف لبصمة النسخة — وضع آمن، مفيش قراءة")
+                    } else if (res == 2) {
+                        served.add(name); pinMismatch.add(name)
+                        ErrLog.log("PIN_MISMATCH", "$name: بصمة الأصل مخالفة — يُقرأ من الأصل، والميزة تبان ناقصة")
+                    } else {
+                        // 2026-12-12 (عدد مقيس مش ثابت): الأصل مش موجود في الـAPK، والنسخة على القرص
+                        // هي سبب المحاولة أصلًا (ما طابقتش البصمة) ⇒ مفيش مصدر تالت. ده «غير قابل للإصلاح»
+                        // الحقيقي، وبيتعدّ بدل ما الحقل يفضل صفر على طول.
+                        sourceMissing.add(name); bad.add(name)
+                        ErrLog.log("SOURCE_MISSING", "$name: الأصل مش موجود في الـAPK والنسخة على القرص تالفة — مفيش مصدر تالت")
+                    }
                 }
                 else -> { served.add(name); ErrLog.log("REPAIR", "could not write $name, serving it from the original") }
             }
         }
-        Guard.safe("sums", Unit) { HmacManifest.save(File(dir, "data.sums"), shipped.keys.filter { it !in bad && it !in served }.associateWith { n -> val f = File(dir, n); HmacManifest.Entry(f.length(), f.lastModified(), (shipped[n]?.first ?: "")) }) }
+        // المحور ١: تكافؤ الشرائح للمحتوى الأساسي — على الخلفية، مرة واحدة لكل ملف،
+        // ومش على مسار الإقلاع (الملفات بتتكتب في thread daemon بعد ما الإقلاع يخلص).
+        val needParity = shipped.keys.filter { it in ESSENTIAL && !Parity.has(dir, it) && File(dir, it).isFile }
+        if (needParity.isNotEmpty()) Guard.safe("parity", Unit) {
+            Thread {
+                for (n in needParity) Guard.safe("parity:$n", Unit) { Parity.write(dir, n, File(dir, n)) }
+            }.apply { isDaemon = true }.start()
+        }
+        Guard.safe("sums", Unit) { HmacManifest.save(File(dir, "data.sums"), shipped.keys.filter { it !in bad && (it !in served || (File(dir, it).isFile && File(dir, it).length() == Integrity.FILES[it]?.second)) }.associateWith { n -> val f = File(dir, n); HmacManifest.Entry(f.length(), f.lastModified(), (shipped[n]?.first ?: "")) }) }
         for ((n, h) in packHash) ErrLog.log("PACKS", "verified $n sha=${h.take(12)} in ${(System.nanoTime() - t0) / 1_000_000}ms")
-        report = Report(shipped.size, restored, served, bad, isolated, hashed, packHash, deferred, inApk, skippedDirs); inited = true; return report
+        report = Report(shipped.size, restored, served, bad, pinMismatch, sourceMissing, essentialBad, isolated, hashed, packHash, deferred, inApk, skippedDirs); inited = true; return report
     }
     /**
      * 2026-12-11 (V115): الفحص العميق له مُنادٍ مسمّى. الفحص الخفيف بيثق في الحجم والوقت من كاش موقّع بـHMAC،
@@ -231,7 +298,19 @@ object DataStore {
      * والملف اللي على القرص بيتقرا تاني ويتقارن بالبصمة قبل ما نقول «اتصلح». بينده الفحص الشامل لما يشوف بصمة
      * غلط، فالمسار اللي بيكتشف العيب هو اللي بيصلّحه بدل ما يسجّل رقم فاشل ويسيبه.
      */
+    /**
+     * الحزم بس: بتتقري من الـAPK في مكانها ومينفعش تتنسخ لـfilesDir.
+     * دالة نقية عشان البوابة تتقاس في تست من غير أصول ولا قرص.
+     */
+    fun refusesToRepair(name: String): Boolean = name.endsWith(".pack")
+
     fun repairOne(name: String, exp: Pair<String, Long>): Boolean {
+        // بوابة صلبة (2026-12-12): أي نداء إصلاح على حزمة بيرجع false قبل ما يلمس أصل أو قرص — صفر بايت مكتوب.
+        // الحزمة بتتحقق في مكانها، ونسخها لمساحة المستخدم (~٥٣.٥ ميجا للحزم التلاتة) عيب مش إصلاح.
+        if (refusesToRepair(name)) {
+            ErrLog.log("REPAIR", "refused to copy a pack into filesDir: " + name)
+            return false
+        }
         // 2026-12-11: بيمشي على نفس مسار الإقلاع (restoreStreaming) — الأصل بيتقرا ويتحقق منه وهو بيتكتب،
         // فمفيش الملف كله في الرام، والبصمة بتتطابق قبل ما الملف يتحلّ مكان اللي على القرص.
         return when (val rc = restoreStreaming(name, exp.first, exp.second)) {
@@ -262,7 +341,10 @@ object DataStore {
     private fun assetOpen(name: String): java.io.InputStream? {
         val am = assetsRef ?: return null
         for (v in assetVariants(name)) {
-            val s = Guard.safe<java.io.InputStream?>("asset:open:$v", null) { am.open(v) }
+            // 2026-12-13: النصوص بتتشحن `.xz` بس (ignoreAssetsPattern في app/build.gradle.kts)،
+            // فـ`am.open(v)` بيرجّع «مش موجود» لكل ملف مثبّت ⇒ الاستعادة بتفشل ⇒ تحميل المحتوى بيفشل.
+            // AssetIo بيفك الـ`.xz` ويرجّع نفس البايتات اللي البصمات اتحسبت عليها.
+            val s = Guard.safe<java.io.InputStream?>("asset:open:$v", null) { AssetIo.open(am, v) }
             if (s != null) return s
         }
         return null
@@ -282,8 +364,66 @@ object DataStore {
      * one 64 KB buffer. The temp file keeps the atomic publish and the fsync, so a killed process cannot leave a
      * half-written data file behind.
      */
+    /**
+     * 2026-12-12 (قرار main ٤ + تقسيم المحتوى): أي ملف أصله جوه الـAPK ممنوع يوصّل شاشة «أعد
+     * تثبيت التطبيق» — إعادة التثبيت بتجيب نفس الأصل الغلط.
+     *
+     * التقسيم: المحتوى **الأساسي** لا يُقرأ غير متحقَّق. المستخدم مش هيقدر يفرّق بين نص صحيح
+     * ونص متغيّر بحرف، وفي تطبيق قرآن حرف واحد غلط أخطر من التطبيق واقف. غير الأساسي يشتغل
+     * من الأصل مع سطر هادي، والميزة المتأثرة تبان ناقصة.
+     *
+     * القاعدة: لو المستخدم مش هيقدر يكتشف الغلط بنفسه ⇒ ما تشغّلوش. لو هيقدر ⇒ اشتغل وقول.
+     */
+    /**
+     * ملف أساسي = أي ملف نصه بيوصل للمستخدم كلامًا شرعيًا (قرآن · تفسير · حديث · أسماء ·
+     * أذكار · أدعية). القاعدة: **لو المستخدم مش هيقدر يكتشف الغلط بنفسه، ما يتشغّلش.**
+     * ملفات التنقّل والفهرسة والأصوات والإعدادات مش أساسية لأن الغلط فيها بيبان.
+     */
+    val ESSENTIAL: Set<String> = setOf(
+        // قرآن ومصحف
+        "quran.js", "pages.js", "quran_pages.json", "mushaf_pages.pack",
+        // حديث
+        "had_arbaeen.js", "riyad.js", "HADITH_CODE_MAP.tsv",
+        // تفسير وكتب (المتن + الكتالوج اللي بيربط الآية بتفسيرها)
+        "oi_new6.pack", "fatawa_plain.pack", "oi_books.json",
+        // أسماء وأذكار وأدعية
+        "asma.js", "azkar.js", "adhkar_hisn61.json", "dua_jami107.js", "basmala.txt",
+        // قصص الأنبياء وحقائق إسلامية بمصادرها
+        "content1.js", "content2.js", "content3.js", "facts.json"
+    )
+
+    /**
+     * 2026-12-12 (سلسلة الإصلاح الرباعية): الأصل جوّه الـAPK نفسه تالف ⇒ التكافؤ الجوّه
+     * الـAPK بيعيد بناء الأصل فى الذاكرة، والناتج بيتكتب على القرص ويتحقق بالبصمة الكاملة.
+     * `healStream` بيرجّع true بس لو sha256 الكاتب كله == البصمة — مش «الشريحة اتصلحت».
+     */
+    private fun healFromApkParity(name: String, want: String, size: Long): Boolean {
+        val p = assetOpen(Parity.apkParityPath(name)) ?: return false
+        val f = File(dir, name)
+        val parent = f.parentFile ?: run { p.close(); return false }
+        parent.mkdirs()
+        val prefix = (if (f.name.length >= 2) f.name else f.name + "_") + "."
+        val tmp = try { File.createTempFile(prefix, ".heal", parent) } catch (e: Throwable) { p.close(); return false }
+        val ok = try {
+            java.io.FileOutputStream(tmp).use { out ->
+                Parity.healStream({ assetOpen(name) ?: throw java.io.IOException("no asset") }, p, want, out)
+            }
+        } catch (e: Throwable) {
+            ErrLog.log("ERR", "apk-parity " + name + " " + e.javaClass.simpleName); false
+        } finally { p.close() }
+        if (!ok) { tmp.delete(); return false }
+        return try {
+            java.nio.file.Files.move(tmp.toPath(), f.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            ErrLog.log("HEAL", "HEALED_FROM=apk_parity " + name)
+            true
+        } catch (e: Throwable) { tmp.delete(); false }
+    }
+
     private fun restoreStreaming(name: String, want: String, size: Long): Int {
-        val s = assetOpen(name) ?: return 1
+        val s = assetOpen(name) ?: run {
+            if (Parity.heal(dir, name, File(dir, name), want, size)) { ErrLog.log("HEAL", "HEALED_FROM=disk_parity " + name); return 0 }
+            return 1
+        }
         val f = File(dir, name)
         val parent = f.parentFile ?: return 3
         parent.mkdirs()
@@ -310,9 +450,21 @@ object DataStore {
                 }
                 out.flush(); out.fd.sync()
             }
-            if (total != size) { tmp.delete(); return 2 }
-            if (hexOf(md.digest()) != want) { tmp.delete(); return 2 }
+            if (total != size) {
+                tmp.delete()
+                // المحور ١ + ٢: الأصل غلط ⇒ تكافؤ الـAPK يعيد بناء الأصل، وبعده تكافؤ القرص.
+                if (healFromApkParity(name, want, size)) return 0
+                if (Parity.heal(dir, name, f, want, size)) { ErrLog.log("HEAL", "HEALED_FROM=disk_parity " + name); return 0 }
+                return 2
+            }
+            if (hexOf(md.digest()) != want) {
+                tmp.delete()
+                if (healFromApkParity(name, want, size)) return 0
+                if (Parity.heal(dir, name, f, want, size)) { ErrLog.log("HEAL", "HEALED_FROM=disk_parity " + name); return 0 }
+                return 2
+            }
             java.nio.file.Files.move(tmp.toPath(), f.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            ErrLog.log("HEAL", "HEALED_FROM=apk_original " + name)
             return 0
         } catch (e: Throwable) { tmp.delete(); ErrLog.log("ERR", "restore " + name + " " + e.javaClass.simpleName); return 3 }
     }
@@ -342,7 +494,9 @@ object DataStore {
 
     private fun verifyServed(name: String) {
         if (name in verifiedNow) return
-        val exp = Integrity.FILES[name] ?: return          // غير مثبّت: مفيش بصمة نقارن بيها
+        // 2026-12-14: كان بيسأل FILES بس، فالـ١٬٠٤٣ ملف المثبتين في HADITH_FILES/VOL_FILES كانوا بيتخدموا
+        // ويتصلحوا من غير أي فحص. المقيس: ١٩٨ ⇒ ١٬٢٤١ ملف بيوصلهم المسار ده.
+        val exp = Integrity.pin(name) ?: return          // غير مثبّت: مفيش بصمة نقارن بيها
         val f = File(dir, name)
         if (f.isFile && Guard.safe("serve:$name", false) { SafeRead.sha256(f) == exp.first }) { verifiedNow.add(name); return }
         val rc = restoreStreaming(name, exp.first, exp.second)
@@ -355,6 +509,8 @@ object DataStore {
     }
 
     fun read(name: String): String {
+        // 2026-12-14: المحقون الأول — نفس الملف المشحون، بلا `dir` وبلا AssetManager (قياس JVM بلا `Context`).
+        injected?.let { m -> m[name]?.let { return it } }
         val t = if (name in report.servedFromOriginal) checkedText((assetOpen(name) ?: error("assets unavailable for $name")).bufferedReader()) else { verifyServed(name); checkedText(File(dir, name)) }
         // No schema is not the same as corrupt: a file outside the schema list is read as it is, once logged by name.
         if (SchemaGuard.policy(name) == SchemaGuard.Policy.PASS_UNVALIDATED) {
@@ -363,7 +519,10 @@ object DataStore {
         }
         if (SchemaGuard.validate(name, t)) return t
         ErrLog.log("SCHEMA", "$name does not match its schema, restoring"); val o = SafeRead.text((assetOpen(name) ?: error("assets unavailable for $name")).bufferedReader())
-        if (!SchemaGuard.validate(name, o)) error("original of $name does not match its schema"); Guard.safe("schema-write", Unit) { AtomicIo.writeText(File(dir, name), o) }; return o
+        if (!SchemaGuard.validate(name, o)) error("original of $name does not match its schema")
+        // 2026-12-13: الكتابة دي هي الإصلاح نفسه — لو فشلت، الملف التالف بيرجع في الفتح الجاي بلا أثر.
+        if (!Guard.safe("schema-write", false) { AtomicIo.writeText(File(dir, name), o); true }) WriteFaults.fail("schema-restore:" + name)
+        return o
     }
     /** read() that returns null instead of throwing, so one damaged file cannot take the whole load down.
      *  The reason is logged here and the caller counts the failure (V80). */
@@ -378,9 +537,11 @@ object DataStore {
 
     fun userLine(): String? = when {
         SafeMode.on -> SafeMode.line()
-        report.unrecoverable.isNotEmpty() -> "تعذّر إصلاح ${report.unrecoverable.size} ملف بيانات، وسيعمل التطبيق بباقي الملفات. أعد تثبيت التطبيق."
-        report.restored.isNotEmpty() -> "أُصلح ${report.restored.size} ملف بيانات تلقائيًا من النسخة الأصلية."
-        report.servedFromOriginal.isNotEmpty() -> "تعذّر الكتابة في مساحة التطبيق، تُقرأ ${report.servedFromOriginal.size} ملفات من النسخة الأصلية."
+        report.essentialBad.isNotEmpty() -> "محتوى أساسي مش مطابق لبصمة النسخة (${ar(report.essentialBad.size)}): التطبيق فتح بوضع آمن، ومفيش قراءة منه"
+        report.pinMismatch.isNotEmpty() || report.sourceMissing.isNotEmpty() -> "${ar(report.pinMismatch.size + report.sourceMissing.size)} ملف مش مطابق لبصمة النسخة — التطبيق شغال، والميزة المتأثرة ناقصة. شوف فحص شامل"
+        report.unrecoverable.isNotEmpty() -> "تعذّر إصلاح ${ar(report.unrecoverable.size)} ملف بيانات، وسيعمل التطبيق بباقي الملفات. أعد تثبيت التطبيق."
+        report.restored.isNotEmpty() -> "أُصلح ${ar(report.restored.size)} ملف بيانات تلقائيًا من النسخة الأصلية."
+        report.servedFromOriginal.isNotEmpty() -> "تعذّر الكتابة في مساحة التطبيق، تُقرأ ${ar(report.servedFromOriginal.size)} ملفات من النسخة الأصلية."
         // V86: الإعدادات المحفوظة للمواقيت موجودة ومقروءتش — المستخدم لازم يعرف إن الشاشة والمنبه على القاهرة،
         // وده كان بيحصل في صمت. السطر بيظهر في الرئيسية وفي الفحص الذاتي (نفس مسار userLine الموجود).
         PrayerSettings.damaged -> "إعدادات المواقيت المحفوظة تالفة، والتطبيق شغّال بمواقيت القاهرة. اضبط مدينتك من إعدادات الأذان."
@@ -392,11 +553,28 @@ object Derived {
     fun build(): String { val sb = StringBuilder(); for (p in 1..604) { val g = zadcore.Mushaf.page(Data.quran, Data.pages, Data.juz, p); sb.append("${g.p},${g.i0},${g.i1},${g.jz},${g.js}\n") }; return sb.toString() }
     fun wrap(body: String) = sha256Hex(body.toByteArray()) + "\n" + body
     fun valid(txt: String): Boolean { val i = txt.indexOf('\n'); if (i < 0) return false; val body = txt.substring(i + 1); return txt.substring(0, i) == sha256Hex(body.toByteArray()) && body.lines().count { it.isNotEmpty() } == 604 }
+    /**
+     * المجلد الشارد مكان الملف: الاسترجاع ساب **مجلدًا** باسم `derived_pages.idx` (SelfRepairTest: `deleteRecursively()`
+     * بعدها `mkdirs()`)، و`AtomicIo.write` بترفض الهدف اللي مجلد — فالملف عمره ما اتبنى تاني والشاشة تفضل ناقصة.
+     *
+     * مش `deleteRecursively`: بيتشال **بس** لو مجلد فاضي أو فيه مؤقتات الكتابة الذرّية (`io.*.tmp`) بس — دول
+     * بقايا كتابة اتقطعت، مش بيانات. أي ملف تاني جوّه = المجلد مش شارد، والباب يتقفل باسمه بدل ما يتمسح.
+     */
+    private fun clearStrayDir(f: File): Boolean {
+        if (!f.isDirectory) return true
+        val left = f.listFiles() ?: return false
+        val strays = left.filter { it.isFile && it.name.startsWith("io.") && it.name.endsWith(".tmp") }
+        if (strays.size != left.size) return false
+        for (s in strays) s.delete()
+        return f.delete()
+    }
+
     /** Returns true when the file had to be rebuilt. */
     fun ensure(dir: File): Boolean {
         val f = File(dir, "derived_pages.idx")
         val ok = f.isFile && Guard.safe("derived", false) { valid(SafeRead.text(f)) }
         if (ok) return false
+        if (!clearStrayDir(f)) throw IllegalStateException("derived_pages.idx مجلد فيه ملفات — مش شارد، مش هلمسه")
         AtomicIo.writeText(f, wrap(build())); StatusReport.derivedRebuilt++; ErrLog.log("REPAIR", "rebuilt derived_pages.idx from the source"); return true
     }
 }
@@ -415,7 +593,10 @@ object SelfCheck {
     var last: Result?
         get() = lastState.value
         set(v) { snapSet { lastState.value = v } }
-    class Result(val cycles: Int, val passedCycles: Int, val checks: Int, val failed: Int, val ms: Long, val firstFailures: List<String>, val byName: Map<String, Int> = emptyMap(), val failedByName: Map<String, Int> = emptyMap(), val contentFailed: Int = failed, val envChecks: Int = 0, val selfChecks: Int = 0, val repaired: Int = 0) {
+    class Result(val cycles: Int, val passedCycles: Int, val checks: Int, val failed: Int, val ms: Long, val firstFailures: List<String>, val byName: Map<String, Int> = emptyMap(), val failedByName: Map<String, Int> = emptyMap(), val contentFailed: Int = failed, val envChecks: Int = 0, val selfChecks: Int = 0, val repaired: Int = 0,
+        /** عدد الحزم اللي بتتحقق في مكانها في الـAPK — من غير نسخ على جهاز المستخدم. */ val packs: Int = 0,
+        val cancelled: Boolean = false,
+        val done: Int = cycles) {
         /** The reader's score: the environment checks and the seeded self-test states are shown on their own line
          *  and never subtracted here. A check that feeds the checker a broken input to prove it refuses it measures
          *  the checker, not the app: counted in the score it was 60 free passes in a 30-cycle run (V117). */
@@ -453,34 +634,75 @@ object SelfCheck {
         else -> null
     }
 
-    fun run(cycles: Int = 30, ctx: android.content.Context? = null): Result {
+    /**
+     * خطّافات للمحرّكات اللى بتشغّل الفحص: تقدّم كل دورة · إصلاح · فشل · إيقاف.
+     * 2026-12-12 (المحور ٢ + زر «الإصلاح المعزّز»): `RepairPass` محتاج يعرف الدورة والملف
+     * اللى اتصلح والإيقاف — من غير ما يكرر أى فحص موجود هنا.
+     */
+    class Hooks(
+        val onCycle: ((Int) -> Unit)? = null,
+        val onRepair: ((String, Int) -> Unit)? = null,
+        val onIssue: ((String, Int) -> Unit)? = null,
+        val stop: (() -> Boolean)? = null,
+        val onCheck: ((String, Boolean) -> Unit)? = null,
+    )
+
+    fun run(cycles: Int = 30, ctx: android.content.Context? = null, hooks: Hooks? = null): Result {
         val t0 = System.nanoTime(); var checks = 0; var failed = 0; var passed = 0; var contentFails = 0; var envChecks = 0; var selfChecks = 0; var repairedNow = 0
         val fails = ArrayList<String>()
         val byName = HashMap<String, Int>(); val failedByName = HashMap<String, Int>()
         fun chk(name: String, ok: Boolean) { checks++; byName[name] = (byName[name] ?: 0) + 1
+            hooks?.onCheck?.invoke(name, ok)
             if (name in ENV_CHECKS) envChecks++
             if (name in SELF_CHECKS) selfChecks++
             if (!ok) { failed++; failedByName[name] = (failedByName[name] ?: 0) + 1; if (name !in ENV_CHECKS) contentFails++; if (fails.size < 5) fails.add(name) } }
         // The self check measures what this tree ships: the sealed names are pinned but absent here, and counting
         // them would report 12 permanent failures on every run.
         val shipped = Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING }
+        // 2026-12-12 (عيب مقيس): الحزم (*.pack) بتتقرا من مكانها في الـAPK ومابينسخهاش على الجهاز
+        // (قرار 2026-12-11 في DataStore.init، توفير 95.9 ميجا). الفحص كان بيبصمها من filesDir وهي مش
+        // موجودة هناك، فتفشل كلها في أول فحص، وبعدها repairOne ينسخ ~56 ميجا في مساحة المستخدم. بقت برّه
+        // حلقة القرص: بتتحقق في مكانها (pack_open + مانيفست الحزمة) وبتتعدّ في سطرها في التقرير.
+        val packNames = shipped.keys.filter { it.endsWith(".pack") }
+        val diskNames = shipped.keys.filter { !it.endsWith(".pack") }
+        // 2026-12-12: اللى اتصلح بيتعاد بصمته كل دورة (الشريحة الدوّارة ممكن ما تشملهوش)،
+        // واللى فشل إصلاحه بيتشال من الدورات الجاية — فشل واحد ما يتكررش ١٥٠ مرة.
+        val repairedNames = LinkedHashSet<String>()
+        val deadNames = HashSet<String>()
+        var stoppedEarly = false
+        var doneCycles = 0
         for (c in 0 until cycles) {
+            if (hooks?.stop?.invoke() == true) { stoppedEarly = true; break }
+            doneCycles = c + 1
             val before = contentFails
             // One full hash on the first cycle, then a rotating slice each cycle: the same coverage over 30 cycles at
             // ~1/15 of the cost. 37 files x 30 cycles = 1,110 full hashes was the biggest battery cost on a real phone.
-            val allNames = shipped.keys.toList()
+            val allNames = diskNames
             val slice = ((allNames.size + cycles - 1) / cycles).coerceAtLeast(1)
-            val names = if (c == 0) allNames else (0 until slice).map { allNames[(c * slice + it) % allNames.size] }
+            val live = allNames.filter { it !in deadNames }
+            val names = ArrayList<String>()
+            if (live.isNotEmpty()) {
+                if (c == 0) names.addAll(live)
+                else for (i in 0 until slice) names.add(live[(c * slice + i) % live.size])
+            }
+            for (r in repairedNames) if (r !in names) names.add(r)
             for (name in names) { val exp = shipped.getValue(name); val f = java.io.File(DataStore.dir, name)
                 val ok = Guard.safe("sc:sha:$name", false) { SafeRead.sha256(f) == exp.first }
                 chk("sha:$name", ok)
                 // 2026-12-11 (V115b): العيب اللي الفحص بيشوفه بيتصلّح هنا. قبل كده كان بيسجّل «فاشل» ويسيبه
                 // على القرص لحد إعادة التثبيت، والرقم على الشاشة يقول للمستخدم إن فيه عطل وما فيش حاجة بتعمله.
-                if (!ok && Guard.safe("sc:fix:$name", false) { DataStore.repairOne(name, exp) }) repairedNow++
+                if (!ok) {
+                    val fixed = Guard.safe("sc:fix:$name", false) { DataStore.repairOne(name, exp) }
+                    if (fixed) { repairedNow++; repairedNames.add(name); hooks?.onRepair?.invoke(name, c) }
+                    else { deadNames.add(name); hooks?.onIssue?.invoke(name, c) }
+                }
             }
             chk("crypto_roundtrip", Guard.safe("sc:crypto_roundtrip", false) { val p = "check$c".toByteArray(); (KeyHolder.keys.decrypt(KeyHolder.keys.encrypt(p)) ?: ByteArray(0)).contentEquals(p) })
             chk("keys_readonly", !KeyHolder.readOnly)
             chk("not_safe_mode", !SafeMode.on)
+            chk("pin_mismatch", DataStore.report.pinMismatch.isEmpty() && DataStore.report.sourceMissing.isEmpty() && DataStore.report.essentialBad.isEmpty())
+            // المحور ١: كل ملف أساسي لازم يكون عنده تكافؤ. الناقص بند أحمر، مش سطر مخفي.
+            chk("parity_ok", Parity.covered(DataStore.dir).size == DataStore.ESSENTIAL.size)
             /* الحزم ملفات ثنائية: قراءتها كنص JSON تفشل دايمًا (schema:zadlib_apk.pack). تُفحص بأنها مفتوحة
                وبصمتها مطابقة (sha:$name فوق)، والـJSON يُفحص للملفات النصية وحده. */
             if (c == 0) for ((name, _) in shipped) {
@@ -544,9 +766,10 @@ object SelfCheck {
                 for (i in SecurityAudit.run(ctx)) chk(i.name, i.ok)
                 for (i in BatteryAudit.run(ctx)) chk(i.name, i.ok)
             }
+            hooks?.onCycle?.invoke(c)
             if (contentFails == before) passed++
         }
-        val out = Result(cycles, passed, checks, failed, (System.nanoTime() - t0) / 1_000_000, fails, byName, failedByName, contentFails, envChecks, selfChecks, repairedNow)
+        val out = Result(cycles, passed, checks, failed, (System.nanoTime() - t0) / 1_000_000, fails, byName, failedByName, contentFails, envChecks, selfChecks, repairedNow, packNames.size, stoppedEarly, doneCycles)
         // V112: run() بيتنادى من خيط IO (زرار «فحص شامل») ومن Thread (فحص الإقلاع)، و`last` حالة Compose.
         // الكتابة العارية من خيط تانى هى نفس عيلة V111 ⇒ القارئ بيلاقى حالة اتعملت بعد لقطته.
         androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot { last = out }
@@ -571,7 +794,7 @@ fun packKeyState(): Triple<Set<String>, Set<String>, Set<String>> {
 /** Level 2: counts the screens that were replaced by the safe fallback. */
 object Startup {
     /** 2026-12-11 (fix 6): the 30-cycle self-check no longer runs on every boot. It is a proof the user can ask for
-     *  (the self-check screen runs it with SelfCheck.run(30, ctx)); running it at every launch spent that cost on every
+     *  (the self-check screen runs it with SelfCheck.run(SELF_CHECK_CYCLES, ctx) = دورة واحدة); running it at every launch spent that cost on every
      *  user to produce a number nothing blocks on, and it competed with the content load for the same thread pool.
      *  A build that wants the old behaviour sets this back to true. */
     var auto = false
@@ -628,7 +851,12 @@ object StatusReport {
                 val bad = r.failedByName.filterKeys { SelfCheck.axisOf(it) == a }.values.sum()
                 sb.append("  ").append(a).append(": ").append(all - bad).append('/').append(all).append(" سليم\n")
             }
+            if (r.packs > 0) sb.append("  حزم بتتحقق في مكانها: ").append(r.packs).append(" (من غير نسخ على الجهاز)\n")
             if (r.repaired > 0) sb.append("  أُصلح تلقائيًا أثناء الفحص: ").append(r.repaired).append(" ملف\n")
+            // 2026-12-13: عدد الكتابات اللي فشلت في الجلسة دي — الرقم اللي بيقول إن الحفظ مش مضمون.
+            sb.append(WriteFaults.line()).append('\n')
+            // 2026-12-14: عدّاد القراءات الفاشلة في التقرير المصدّر جنب عدّاد الكتابات.
+            sb.append(ReadFail.line()).append('\n')
             if (r.firstFailures.isNotEmpty()) sb.append("أول الفشل: ").append(r.firstFailures.joinToString("، ")).append('\n')
         }
         sb.append("  بطارية: ").append(AlarmPlan.rows.size).append(" منبّه • ")
@@ -647,7 +875,11 @@ object StatusReport {
     var derivedRebuilt = 0
     fun text(): String {
         val r = DataStore.report; val s = startup
-        return "الملفات: ${r.checked} مفحوصة • ${r.restored.size} مُصلَحة • ${r.servedFromOriginal.size} من النسخة الأصلية • ${r.inApk.size} تُقرأ من داخل التطبيق • ${r.unrecoverable.size} غير قابلة للإصلاح • ${r.deferred.size} مؤجلة (حزمة المحتوى)\n" +
+        // 2026-12-12: رقم «غير قابلة للإصلاح» بقى بيتزوّد فعلًا في init، وقبل أي فحص السطر بيقول إن
+        // مفيش أرقام — «٠» قبل القياس كانت بتتقري نتيجة.
+        val filesLine = if (!DataStore.isReady()) "الملفات: لسه ما اتفحصتش — مفيش أرقام"
+            else "الملفات: ${r.checked} مفحوصة • ${r.restored.size} مُصلَحة • ${r.servedFromOriginal.size} من النسخة الأصلية • ${r.inApk.size} تُقرأ من داخل التطبيق • ${r.unrecoverable.size} غير قابلة للإصلاح • ${r.deferred.size} مؤجلة (حزمة المحتوى)"
+        return filesLine + "\n" +
             "المشتقات المُعاد بناؤها: $derivedRebuilt\n" +
             (if (r.skippedDirs.isEmpty()) "" else "مجلدات متخطّاة في مسح الملفات الغريبة: ${r.skippedDirs.size} (${r.skippedDirs.joinToString("، ")}) — الملفات جوّاها مش متفحصة\n") +
             "الشاشات: ${ScreenGuard.opens} فُتحت • ${ScreenGuard.protectedCount} حُميت\n" +
@@ -681,7 +913,7 @@ object AssetPins {
         if (!again && name in verified) return State.OK
         var opened: java.io.InputStream? = null
         for (v in AssetPaths.variants(name, preferVol = true)) {
-            opened = Guard.safe<java.io.InputStream?>("pin:open:$v", null) { ctx.assets.open(v) }
+            opened = Guard.safe<java.io.InputStream?>("pin:open:$v", null) { AssetIo.open(ctx, v) }
             if (opened != null) break
         }
         val ins = opened ?: return State.MISSING

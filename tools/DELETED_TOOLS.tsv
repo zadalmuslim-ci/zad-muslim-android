@@ -1,0 +1,13 @@
+# DELETED_TOOLS.tsv — أدوات اتشالت من tools/ ومعاها السبب. الحذف بقرار، مش صامت.
+file	date	reason
+tools/book_export.py	2026-12-14	تصدير كتاب من باكات /downloads — الكتب بقت lzma سايبة في الشجرة (xz -dc)
+tools/direct_export.py	2026-12-14	تصدير كتاب مباشر .txt.gz — نفس عائلة book_export
+tools/export2.py	2026-12-14	تصدير كتب oi باختيار الباك — الباكات مش في الريبو
+tools/contain.py	2026-12-14	فحص احتواء كلمات ضد نظير OI — قرار dedupe-isnad-matn = مرفوض؛ البوابة الحيّة gate_dup_rows.py
+tools/contain3.py	2026-12-14	نفس contain + oi_new6
+tools/sweep.py	2026-12-14	كل كتاب مباشر ضد كل كتاب OI — نفس التحليل المرفوض
+tools/sweep2.py	2026-12-14	نسخة streaming من sweep
+tools/dupcheck.py	2026-12-14	فحص ٢١ مفتاح «مكرر» — تحليل لمرة واحدة
+tools/fingerprints.py	2026-12-14	بصمات كتب (كلمات + نوافذ) — book_fingerprint.py بيغطي الجرد المشحون
+tools/samples.py	2026-12-14	٣٠٠ نافذة لكل كتاب — مفيش مستهلك
+tools/extra_books_docs.py	2026-12-14	مسار تصدير قديم — direct_books_docs مش موجودة ومفيش بديل

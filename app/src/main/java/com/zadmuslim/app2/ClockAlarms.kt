@@ -49,14 +49,19 @@ object ClockAlarms {
     /** للاختبارات: يرجع الحالة إلى «لم تُقرأ بعد» من غير ما يمسح المخزّن. */
     fun forget() { cached = null; loaded = false }
 
-    private fun persist(kind: String, fireAt: Long) {
-        Guard.safe("clock-write", Unit) { CryptoStore.writeNow(KEY, "$kind,$fireAt".toByteArray()) }
-        cached = Saved(kind, fireAt); loaded = true
+    private fun persist(kind: String, fireAt: Long): Boolean {
+        // 2026-12-13: لو الحفظ فشل، الحالة على الشاشة ما تقولش «محفوظ» — الساعة هتضيع بعد إعادة التشغيل.
+        val ok = Guard.safe("clock-write", false) { CryptoStore.writeNow(KEY, "$kind,$fireAt".toByteArray()) }
+        if (!ok) WriteFaults.fail("clock-write")
+        cached = Saved(kind, fireAt); loaded = ok
+        return ok
     }
 
-    private fun clear() {
-        Guard.safe("clock-clear", Unit) { CryptoStore.writeNow(KEY, "".toByteArray()) }
-        cached = null; loaded = true
+    private fun clear(): Boolean {
+        val ok = Guard.safe("clock-clear", false) { CryptoStore.writeNow(KEY, "".toByteArray()) }
+        if (!ok) WriteFaults.fail("clock-clear")
+        cached = null; loaded = ok
+        return ok
     }
 
     private fun pending(context: Context): PendingIntent {
@@ -107,7 +112,8 @@ object ClockAlarms {
             ch.description = "تنبيه المؤقّت العدّ التنازلي والمنبّه العام"
             nm.createNotificationChannel(ch)
         }
-        if (!canNotify(context)) return
+        // 2026-12-12: الحارس الموحّد ([NotifyGuard]) — المؤقّت والمنبّه مسارين من السبعة.
+        if (!NotifyGuard.allow(context, if (kind == KIND_TIMER) NotifyPaths.TIMER else NotifyPaths.ALARM)) return
         val open = PendingIntent.getActivity(
             context, REQ + 1, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE

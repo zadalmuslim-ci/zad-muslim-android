@@ -19,10 +19,12 @@ package com.zadmuslim.app2
  * mosques · pdfReader · futuhat · placeItem · b3Group · hifzHide · monthChallenge · honorBoard ·
  * asmaOrder · hifzSrs. و«recorder» (تسجيلاتي للمراجعة) اتشال معاهم لأنه وعد بميزة تسجيل الصوت الملغية.
  * التعديل مقيس بـ`python3 tools/gate_reach.py` و`python3 tools/gates.py .` — مش مكتوب بالإيد.
+ * EDITED BY HAND (2026-12-13، جرد الـ٣٣ لقطة): ٣ صفوف اتشالوا من GEN_ENTRIES بعد تصنيف مقيس —
+ * `home` (هو الرئيسية نفسها، مش مدخل) و`imam169` + `mnq` (صفر مصدر محتوى). الثلاثة مسجّلين في
+ * tools/CONTENT_BACKLOG.tsv بسببهم، والقرار في tools/DECISIONS.tsv. GEN_ENTRIES: ١٨٧ -> ١٨٤.
  */
 class GenEntry(val id: String, val argc: Int, val probe: String)
 val GEN_ENTRIES: List<GenEntry> = listOf(
-    GenEntry("home", 0, "السلام عليكم ورحمة الله وبركاته"),
     GenEntry("quran", 0, "متابعة القراءة"),
     GenEntry("surah", 1, "سورة الفاتحة"),
     GenEntry("bookmarks", 0, "علاماتي في المصحف"),
@@ -62,7 +64,6 @@ val GEN_ENTRIES: List<GenEntry> = listOf(
     GenEntry("prophet", 1, "إدريس عليه السلام"),
     GenEntry("qstory", 1, "فسار موسى والخَضِر حتى أتيا أهل قرية"),
     GenEntry("dalil", 0, "دليل حياة المسلم"),
-    GenEntry("bidaya", 0, "هذه الصفحة تُفتح من داخل التطبيق."),
     GenEntry("spiritDash", 0, "لوحتي الروحية"),
     GenEntry("lifeChart", 0, "لوحة الحياة الإيمانية"),
     GenEntry("textStats", 0, "إحصاءات عددية من النص"),
@@ -139,7 +140,6 @@ val GEN_ENTRIES: List<GenEntry> = listOf(
     GenEntry("bzdList", 1, "فتاوى الدروس (ابن باز)"),
     GenEntry("oiAbout", 0, "إسناد نصوص OpenITI"),
     GenEntry("pdfReader", 0, "قارئ PDF"),
-    GenEntry("imam169", 1, "خروج"),
     GenEntry("haram190One", 1, "المسجد الحرام"),
     GenEntry("usageGuide", 0, "دليل الاستخدام"),
     GenEntry("packCenter", 0, "مركز سلامة المحتوى"),
@@ -182,7 +182,6 @@ val GEN_ENTRIES: List<GenEntry> = listOf(
     GenEntry("libCat", 1, "المكتبة"),
     GenEntry("holidays", 1, "الإجازات والأعياد الرسمية"),
     GenEntry("highs", 0, "مظلَّلاتي"),
-    GenEntry("mnq", 0, "من القائل؟"),
     GenEntry("duas14", 0, "أدعية منقولة من حلية الأولياء"),
     GenEntry("shelves", 0, "رفوف مكتبتي"),
     GenEntry("libAll", 0, "المكتبة الكاملة"),
@@ -208,6 +207,5 @@ val GEN_ENTRIES: List<GenEntry> = listOf(
     GenEntry("b20Tools", 1, "أدواتي"),
     GenEntry("b20Countdown", 0, "المناسبات الهجرية"),
     GenEntry("b20Sadaqa", 0, "بطاقة صدقة جارية"),
-    GenEntry("b20Mashaeri", 1, "هذه الميزة تعمل عبر «مصحف يراعي حالتك» ("),
     GenEntry("b20Mutash", 1, "المتشابهات"),
 )

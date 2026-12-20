@@ -1,0 +1,12 @@
+# captureToImage — سقف مكتبة Compose (2000 مللي) مش سقفنا. الدَين المسجّل بمالك.
+# file	count	owner	reason
+# العدد ما يزيدش. أي ملف جديد بيستخدم captureToImage ⇒ G210 تحمرّ.
+app/src/test/java/com/zadmuslim/app2/ButtonSweepRobolectricTest.kt	1	ci (تحويل تدريجي لـRoborazzi)	يتحوّل لـcaptureRoboImage
+app/src/test/java/com/zadmuslim/app2/DirectionShotsTest.kt	1	ci (أول المتحوّلين — هو اللي بيفشل فعلًا)	يتحوّل لـcaptureRoboImage
+app/src/test/java/com/zadmuslim/app2/GoldenScreensTest.kt	1	ci (تحويل تدريجي لـRoborazzi)	يتحوّل لـcaptureRoboImage
+app/src/test/java/com/zadmuslim/app2/IconMockupTest.kt	1	ci (تحويل تدريجي لـRoborazzi)	يتحوّل لـcaptureRoboImage
+app/src/test/java/com/zadmuslim/app2/KMapShotTest.kt	1	ci (تحويل تدريجي لـRoborazzi)	يتحوّل لـcaptureRoboImage
+app/src/test/java/com/zadmuslim/app2/MushafToneRenderTest.kt	3	ci (تحويل تدريجي لـRoborazzi)	يتحوّل لـcaptureRoboImage
+app/src/test/java/com/zadmuslim/app2/ScreenRenderTest.kt	1	ci (تحويل تدريجي لـRoborazzi)	يتحوّل لـcaptureRoboImage
+app/src/test/java/com/zadmuslim/app2/SettingsPressTest.kt	1	ci (تحويل تدريجي لـRoborazzi)	يتحوّل لـcaptureRoboImage
+app/src/test/java/com/zadmuslim/app2/ShotTest.kt	1	ci (تحويل تدريجي لـRoborazzi)	يتحوّل لـcaptureRoboImage

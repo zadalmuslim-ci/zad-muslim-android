@@ -37,8 +37,35 @@ def parse(path):
         return None, "AppPermissions.kt مش موجود: " + path
     src = open(path, encoding="utf-8").read()
     out = []
-    for m in re.finditer(r'Decl\(\s*"([A-Z_]+)"\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"\s*\)', src, re.S):
-        name, title, reason = m.group(1), m.group(2), m.group(3)
+    # 2026-12-13 (عيب مقيس): الـregex القديم كان بيطلب نص واحد لكل وسيط، فـ`USE_EXACT_ALARM` — اللي
+    # سببه مكتوب على سطرين بـ`+` — كان **بيختفي من الملف المولَّد بصمت** (6 صلاحيات في الشجرة ⇒ 5 في
+    # الملف). قايمة المصدر الواحد اللي بتنقص صلاحية أسوأ من مفيش قايمة. دلوقتي بيتقرا أي عدد من
+    # النصوص المتوصّلة بـ+.
+    LIT = re.compile(r'\s*"((?:[^"\\]|\\.)*)"\s*(\+)?', re.S)
+
+    def _lits(text, i):
+        parts = []
+        while True:
+            m = LIT.match(text, i)
+            if not m:
+                return None, i
+            parts.append(m.group(1))
+            i = m.end()
+            if m.group(2):
+                continue
+            return "".join(parts), i
+
+    for m in re.finditer(r'Decl\(\s*"([A-Z_]+)"\s*,', src):
+        name = m.group(1)
+        title, i = _lits(src, m.end())
+        if title is None:
+            continue
+        cm = re.compile(r'\s*,\s*').match(src, i)
+        if not cm:
+            continue
+        reason, _ = _lits(src, cm.end())
+        if reason is None:
+            continue
         if name not in out:
             out.append(name)
     if not out:

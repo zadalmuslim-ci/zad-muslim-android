@@ -69,10 +69,10 @@ import kotlin.math.roundToInt
  *      بطل الصلاة + شريط أفقي          → الرأس بيرسم البطل، وبعده [HomeStrip] (شريط بيتسحب أفقيًا).
  *      قائمة صفوف بأيقونة يسار          → [HomeRow] (صف النظام بفاصل — نفسه اللي كان في «ورق»).
  *      كاروسيل صفحات                   → [HomeCarousel] (صفحات بتتسحب أفقيًا + نقاط الصفحات).
- *      دائرة مركزية + أيقونات حولها     → [HomeRingBand] (بلاطة في المركز و٧ حواليها بمواضع محسوبة).
+ *      دائرة مركزية + أيقونات حولها     → [HomeRingBand] (بلاطة في المركز و٤ حواليها بمواضع محسوبة).
  *      أقسام قابلة للطي                → [HomeFold] (مجموعة بتتفتح وتتقفل).
  *  - «دائرة مركزية» اترسمت راديالي بحق: المواضع محسوبة بـcos/sin على دايرة نصف قطرها من `tileDp`
- *    (نصف القطر ١٫٥×البلاطة، ف٧ بلاطات على المحيط ٢π×١٫٥ = ٩٫٤٢ بلاطة — مسافة كافية بين كل بلاطتين).
+ *    ([HomeRing.radiusFor]: ١٫٥×العرض بس مقصوص على العرض المتاح، فالدايرة ما بتخرجش بره الشاشة).
  *    مش شبكة متسمّية «دائرة».
  *
  * الحاجات المحفوظة حرف بحرف: التاجات home_scroller · home_greet · home_next_prayer · home_next_name ·
@@ -94,80 +94,142 @@ fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (Sc
     val user = DataStore.userLine()
     // التخطيط من السمة نفسها: ده اللي بيفرّق سمة عن سمة في المحتوى مش في اللون.
     val layout = HomeLayout.of(theme.layout)
-    val pages = remember(defs, layout) { homePages(defs, layout) }
+    val density = LocalDensity.current
+    val baseStyle = LocalTextStyle.current
+    val measurer = rememberTextMeasurer()
+    // ارتفاع بلاطة الدايرة من النص — مرة واحدة للرئيسية كلها، عشان عدد البلاطات في الشريحة
+    // وارتفاع البلاطة يتحسبوا من نفس الرقم (الحلقة بترسم اللي الصفحة اتقسمت عليه بالظبط).
+    // التكلفة: قياس عناوين الشاشات مرة واحدة، وبس على تخطيط الدايرة (سمتين من ال٣٧).
+    val ringTileH = remember(defs, layout, density, baseStyle, d) {
+        if (!layout.ring) 0f else {
+            val w = layout.tileDp.toFloat()
+            val lines = labelLines(measurer, baseStyle, d, defs.map { it.title }, w - 2f * d.cardPadDp, density)
+            maxOf(w, tileMinHeightDp(d, ZadIdentity.Role.BODY, maxOf(lines, TILE_LABEL_LINES), density.fontScale))
+        }
+    }
     // مواقيت اليوم كاملة — للخط الزمني بس؛ التخطيطات التانية بتاخد الصلاة القادمة من [next].
     val times = remember(Data.ready.value, ctx, layout) {
         if (layout.timeline) prayerTimeline(ctx) else emptyList()
     }
-    // المجموعات المفتوحة في «أقسام قابلة للطي». الافتراضي مفتوح: التخطيط بيقفل بإيد المستخدم،
-    // مش بيخبّي محتوى من أول مرة.
-    val folded = remember(pages.size) { mutableStateMapOf<Int, Boolean>() }
-    Box(modifier.fillMaxSize().background(SkinC.pal(theme.mode == "dark").bg)) {
-        GlassBackdrop(budget, ZadSurface.blobs(theme), Modifier.fillMaxSize())
-        LazyColumn(
-            Modifier.fillMaxSize().testTag("home_scroller"),
-            contentPadding = PaddingValues(bottom = dockReserve()),
-        ) {
-            item(key = "head") {
-                Box(Modifier.zadEnterD(d, 0)) { HomeHead(d, p, date, user, next, d.grid || layout.hero) }
-            }
-            // تتبّع الصلاة: ٥ خانات، ضغطة واحدة، والحالة ظاهرة. البيانات محلية (PrayerTracker) —
-            // البوابة G79/G99 بتطلب مدخل من الواجهة، وده المدخل.
-            item(key = "prayer_track") {
-                Box(
-                    Modifier.zadEnterD(d, 1)
-                        .padding(horizontal = dpx(DesignTokens.SCREEN_MARGIN.toFloat()), vertical = dpx(DesignTokens.SPACE[3].toFloat())),
-                ) {
-                    PrayerTrackChips(
-                        day = PrayerTracker.today(),
-                        dark = theme.mode == "dark",
-                        fonts = rememberSkinCFonts(),
-                        onOpenWeek = {
-                            Registry.all().firstOrNull { it.id == "prayerWeek" }?.let { onOpen(it) }
-                        },
-                    )
+    // 2026-12-12: التصميم الزخرفي المعتمد — تخطيط [HomeLayout.ORNATE]، وباقي التخطيطات زي ما هي.
+    // 2026-12-12: سطر إذن الإشعارات فوق أي تخطيط. الرئيسية هي المكان اللي المستخدم بيشوفه كل يوم،
+    // وتطبيق صلاة من غير إذن إشعارات = أذان وإقامة وتذكير جمعة ما بيصوّتش. السطر بيختفي لوحده
+    // أول ما الإذن يرجع (الحالة بتتقرا كل رسم + عند كل رجوع للتطبيق).
+    if (layout.ornate) {
+        Column(modifier.fillMaxSize()) {
+            NotifyDeniedLine()
+            // 2026-12-13: الأورنات بياخد `defs` و`onOpen` — قبل كده كان بيترسم **بدل** شجرة الرئيسية
+            // ومن غير `defs`، فالسمة اللي بتستخدمه كانت بتفقد كل البلاطات وكل المداخل الثابتة.
+            HomeOrnateScreen(Modifier.weight(1f).fillMaxWidth(), defs, onOpen)
+        }
+        return
+    }
+    // عدد المداخل اللي الشجرة دي بترسمها فعلاً — الحارس بيقراه لكل سمة (HomeEntriesParityTest).
+    Column(modifier.fillMaxSize().homeEntries(defs)) {
+        NotifyDeniedLine()
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().background(SkinC.pal(theme.mode == "dark").bg)) {
+            GlassBackdrop(budget, ZadSurface.blobs(theme), Modifier.fillMaxSize())
+            // عدد الشاشات في شريحة الدايرة **دالة في العرض** (٣٢٠ ⇒ ٤ حوالين المركز · ٣٦٠ وطالع ⇒ ٦)،
+            // مش رقم ثابت لمقاس متغيّر. باقي التخطيطات بتاخد `pageSize` بتاعها من التخطيط نفسه.
+            val ringCount = if (layout.ring)
+                HomeRing.pageSize(maxWidth.value - 2f * d.rowPadDp, layout.tileDp.toFloat(), ringTileH)
+            else layout.pageSize
+            val pages = remember(defs, layout, ringCount) { homePages(defs, layout, ringCount) }
+            // المجموعات المفتوحة في «أقسام قابلة للطي». الافتراضي مفتوح: التخطيط بيقفل بإيد المستخدم،
+            // مش بيخبّي محتوى من أول مرة.
+            val folded = remember(pages.size) { mutableStateMapOf<Int, Boolean>() }
+            LazyColumn(
+                Modifier.fillMaxSize().testTag("home_scroller"),
+                contentPadding = PaddingValues(bottom = dockReserve()),
+            ) {
+                item(key = "head") {
+                    Box(Modifier.zadEnterD(d, 0)) { HomeHead(d, p, date, user, next, d.grid || layout.hero) }
                 }
-            }
-            // V93: «متابعة القراءة». الموضع كان محفوظ في Store.lastRead ومفيش أي طريق للرجوع له من الرئيسية،
-            // فالمستخدم كان لازم يفتكر رقم السورة كل مرة. بيظهر بس لما يكون فيه موضع محفوظ فعلاً.
-            val lastRead = Store.lastRead
-            if (lastRead in 1..114) {
-                val sName = Data.quran.getOrNull(lastRead - 1)?.name ?: ""
-                item(key = "resume") {
-                    Box(Modifier.zadEnterD(d, 1)) {
-                        Column(
-                            Modifier.fillMaxWidth().padding(horizontal = dpx(d.rowPadDp)).testTag("home_resume")
-                                .zadClickable { Nav.go("surah", lastRead) },
-                        ) {
-                            ZadGroupHeader("متابعة القراءة", d, p, tag = "home_resume_head")
-                            Text(ar("سورة $sName"), modifier = Modifier.padding(horizontal = dpx(d.rowPadDp)))
-                            Text(ar("اضغط لتكمل من حيث وقفت"), modifier = Modifier.padding(horizontal = dpx(d.rowPadDp), vertical = dpx(d.rowPadDp / 2f)))
+                // حديث اليوم: كارت في أعلى الرئيسية بمصدره ودرجته (2026-12-13). المحتوى جوّه الحزمة، صفر نداء شبكة.
+                // الرسم نفسه في `HomeDailyHadithItem` — نفس الدالة بيستخدمها التصميم الزخرفي كمان.
+                item(key = "daily_hadith") {
+                    Box(
+                        Modifier.zadEnterD(d, 1)
+                            .padding(horizontal = dpx(DesignTokens.SCREEN_MARGIN.toFloat()), vertical = dpx(DesignTokens.SPACE[3].toFloat())),
+                    ) { HomeDailyHadithItem(defs, onOpen) }
+                }
+                // تتبّع الصلاة: ٥ خانات، ضغطة واحدة، والحالة ظاهرة. البيانات محلية (PrayerTracker) —
+                // البوابة G79/G99 بتطلب مدخل من الواجهة، وده المدخل.
+                item(key = "prayer_track") {
+                    Box(
+                        Modifier.zadEnterD(d, 1)
+                            .padding(horizontal = dpx(DesignTokens.SCREEN_MARGIN.toFloat()), vertical = dpx(DesignTokens.SPACE[3].toFloat())),
+                    ) { HomePrayerTrackItem(defs, onOpen) }
+                }
+                // محاسبة النفس: كانت مسجّلة وبتفتح، بس مدخلها الوحيد كان البلاطة رقم ١٧٧ من ١٨٦
+                // (٢٩ مجموعة سكرول). السطر ده ضغطة واحدة من أول الشاشة، وبيعرض حالة النهارده.
+                item(key = "muhasaba") {
+                    Box(
+                        Modifier.zadEnterD(d, 1)
+                            .padding(horizontal = dpx(DesignTokens.SCREEN_MARGIN.toFloat()), vertical = dpx(DesignTokens.SPACE[3].toFloat())),
+                    ) { HomeMuhasabaItem(defs, onOpen) }
+                }
+                // V93: «متابعة القراءة». الموضع كان محفوظ في Store.lastRead ومفيش أي طريق للرجوع له من الرئيسية،
+                // فالمستخدم كان لازم يفتكر رقم السورة كل مرة. بيظهر بس لما يكون فيه موضع محفوظ فعلاً.
+                val lastRead = Store.lastRead
+                if (lastRead in 1..114) {
+                    val sName = Data.quran.getOrNull(lastRead - 1)?.name ?: ""
+                    item(key = "resume") {
+                        Box(Modifier.zadEnterD(d, 1)) {
+                            Column(
+                                Modifier.fillMaxWidth().padding(horizontal = dpx(d.rowPadDp)).testTag("home_resume")
+                                    .zadClickable { Nav.go("surah", lastRead) },
+                            ) {
+                                ZadGroupHeader("متابعة القراءة", d, p, tag = "home_resume_head")
+                                Text(ar("سورة $sName"), modifier = Modifier.padding(horizontal = dpx(d.rowPadDp)))
+                                Text(ar("اضغط لتكمل من حيث وقفت"), modifier = Modifier.padding(horizontal = dpx(d.rowPadDp), vertical = dpx(d.rowPadDp / 2f)))
+                            }
                         }
                     }
                 }
-            }
-            // بحث شامل: مدخل ثابت فوق الأقسام. الشاشة بتدور في كل المصادر مرة واحدة ([ZadIndex]).
-            item(key = "search") {
-                Box(Modifier.zadEnterD(d, 1)) {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = dpx(d.rowPadDp), vertical = dpx(ZadIdentity.space(1)))
-                            .background(p.raised, zadShape(d, 18))
-                            .border(dpx(DesignTokens.HAIRLINE_DP), p.border, zadShape(d, 18))
-                            .zadClickable { Nav.go("unifiedSearch", 1) }
-                            .padding(horizontal = dpx(ZadIdentity.space(3)), vertical = dpx(ZadIdentity.space(2)))
-                            .testTag("home_search"),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text("ابحث في كل حاجة…", color = p.inkMuted)
+                // 2026-12-13: «متابعة قراءة الكتاب» — موضع محفوظ في `BookResume` (مخزن مشفّر مستقل،
+                // مش في Store ولا في سكيمة الباك أب). بيظهر بس لما يكون فيه كتاب مفتوح فعلًا.
+                val bookPos = BookResume.read()
+                if (bookPos != null) {
+                    val bookName = Oi.load(Assets.oi)?.book(bookPos.key)?.name ?: ""
+                    if (bookName.isNotBlank()) {
+                        item(key = "book_resume") {
+                            Box(Modifier.zadEnterD(d, 1)) {
+                                Column(
+                                    Modifier.fillMaxWidth().padding(horizontal = dpx(d.rowPadDp)).testTag("home_book_resume")
+                                        .zadClickable { BookOpen.request(bookPos); Nav.go("library", 1) },
+                                ) {
+                                    ZadGroupHeader("متابعة قراءة الكتاب", d, p, tag = "home_book_resume_head")
+                                    Text(ar(bookName), modifier = Modifier.padding(horizontal = dpx(d.rowPadDp)))
+                                    Text(ar("الجزء ${bookPos.vol} · اضغط لتكمل من حيث وقفت"), modifier = Modifier.padding(horizontal = dpx(d.rowPadDp), vertical = dpx(d.rowPadDp / 2f)))
+                                }
+                            }
+                        }
                     }
                 }
+                // بحث شامل: مدخل ثابت فوق الأقسام. الشاشة بتدور في كل المصادر مرة واحدة ([ZadIndex]).
+                item(key = "search") {
+                    Box(Modifier.zadEnterD(d, 1)) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = dpx(d.rowPadDp), vertical = dpx(ZadIdentity.space(1)))
+                                .background(p.raised, zadShape(d, 18))
+                                .border(dpx(DesignTokens.HAIRLINE_DP), p.border, zadShape(d, 18))
+                                .zadClickable { Nav.go("unifiedSearch", 1) }
+                                .padding(horizontal = dpx(ZadIdentity.space(3)), vertical = dpx(ZadIdentity.space(2)))
+                                .testTag("home_search"),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("ابحث في كل حاجة…", color = p.inkMuted)
+                        }
+                    }
+                }
+                item(key = "sections") {
+                    Box(Modifier.zadEnterD(d, 1)) { ZadGroupHeader("الأقسام", d, p, tag = "home_sections") }
+                }
+                homeContent(d, p, layout, defs, pages, times, folded, ringTileH, onOpen)
             }
-            item(key = "sections") {
-                Box(Modifier.zadEnterD(d, 1)) { ZadGroupHeader("الأقسام", d, p, tag = "home_sections") }
-            }
-            homeContent(d, p, layout, defs, pages, times, folded, onOpen)
         }
     }
 }
@@ -187,6 +249,7 @@ private fun LazyListScope.homeContent(
     pages: List<List<ScreenDef>>,
     times: List<Triple<String, String, Boolean>>,
     folded: MutableMap<Int, Boolean>,
+    ringTileH: Float,
     onOpen: (ScreenDef) -> Unit,
 ) {
     when {
@@ -194,7 +257,7 @@ private fun LazyListScope.homeContent(
         layout.paged -> item(key = "pages") { HomeCarousel(d, p, layout, pages, onOpen) }
         // دائرة مركزية: شريحة = دايرة، وكل شريحة عنصر في القائمة (بتفضل افتراضية الأداء).
         layout.ring -> pages.forEachIndexed { i, page ->
-            item(key = "ring_$i") { HomeRingBand(d, p, layout, page, onOpen) }
+            item(key = "ring_$i") { HomeRingBand(d, p, layout.tileDp.toFloat(), ringTileH, page, onOpen) }
         }
         // أقسام قابلة للطي: كل مجموعة عنصر في القائمة، وحالتها من الخريطة فوق.
         layout.collapsible -> pages.forEachIndexed { i, page ->
@@ -304,7 +367,7 @@ private fun HomeHead(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = dpx(d.rowPadDp), vertical = dpx(ZadIdentity.space(3)))
-                    .testTag("home_next_prayer"),
+                    .testTag("home_next_prayer_wide"),
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -496,6 +559,9 @@ private fun HomeStrip(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     // اتجاه الشريط: في LTR الشاشة التانية على اليمين، وفي RTL على الشمال.
     val dir = if (rtl) -1f else 1f
+    // 2026-12-13: الشريط ده snapTo وقت السحب (الصباع هو اللي بيقود) — مفيش حركة تلقائية
+    // تتقفل، والسياسة بتتقرأ هنا عشان تبقى صريحة مش مفهومة بالغلط.
+    val reduce = MotionSpec.LocalReduceMotion.current
     val scroll = remember(defs.size) { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -564,6 +630,8 @@ private fun HomeCarousel(
     onOpen: (ScreenDef) -> Unit,
 ) {
     if (pages.isEmpty()) return
+    // 2026-12-13 (إصلاح ترجمة): السياسة بتتقرا هنا — HomeCarousel كانت بتستخدم reduce بلا تعريف في نطاقها.
+    val reduce = MotionSpec.LocalReduceMotion.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val dir = if (rtl) -1f else 1f
     // تقدّم الصفحات بالوحدات: ٠ = الأولى، ١ = التانية… وبينهم كسور وقت السحب.
@@ -588,7 +656,10 @@ private fun HomeCarousel(
                             },
                             onDragEnd = {
                                 val k = progress.value.roundToInt().coerceIn(0, pages.size - 1)
-                                scope.launch { progress.animateTo(k.toFloat(), tween(ZadMotion.SWITCH_MS)) }
+                                scope.launch {
+                                    // 2026-12-13: تثبيت الصفحة بعد السحب حركة — snap لما الحركة مقفولة.
+                                    progress.animateTo(k.toFloat(), MotionSpec.motionSpec(reduce, tween(ZadMotion.SWITCH_MS)))
+                                }
                             },
                         )
                     },
@@ -626,45 +697,35 @@ private fun HomeCarousel(
 /**
  * «دائرة مركزية + أيقونات حولها»: أول شاشة في الشريحة في النص، والباقي موزّعين على دايرة حولها.
  *
- * المواضع محسوبة في [HomeRing]: نصف القطر ١٫٥ × ضلع البلاطة، والزاوية بتتقسم بالتساوي من فوق (−٩٠°).
- * عدم التراكب بيتقاس بالشرط الحقيقي للمربعات: `|dx| < tile && |dy| < tile` معًا — مش الوتر بين المركزين.
- * المقيس: ٢..٨ بلاطات على المحيط ⇒ صفر تراكب، و٩ ⇒ ٦ أزواج. والـRADIAL بيرسم ٧.
+ * المواضع محسوبة في [HomeRing]، ونصف القطر من [HomeRing.radiusFor] (مقصوص على العرض المتاح).
+ * عدم التراكب بيتقاس بالشرط الحقيقي للمستطيلات: `|dx| < w && |dy| < h` معًا — مش الوتر بين المركزين.
  */
 @Composable
 private fun HomeRingBand(
     d: ZadIdentity.Direction,
     p: ZadIdentity.Palette,
-    layout: HomeLayout,
+    tileW: Float,
+    tileH: Float,
     page: List<ScreenDef>,
     onOpen: (ScreenDef) -> Unit,
 ) {
-    // 2026-12-11 (قياس الـrig عند fontScale ٢٫٠): بلاطة المركز ٣١٧px وصندوق نصها ٢٦٩px والنص محتاج
-    // ٥١٠px — مستحيل يدخل في ٩٢dp ثابتة. والتراكب القديم (٨ أزواج) جه من بلاطات بأحجام مختلفة في نفس
-    // المحيط، مش من التكبير. القاعدة دلوقتي:
-    //  - مقاس واحد للدايرة كلها = أقصى احتياج بين الثمانية (مقاس مش تقدير)، وكلهم مربعات بنفس الضلع.
-    //  - نصف القطر ١٫٥ × الضلع زي معادلة المواضع الأصلية، والمواضع من [HomeRing.offsets].
-    //    الشرط الصح للمربعات: تراكب لو |dx| < tile **و** |dy| < tile معًا. الوتر بين الجيران
-    //    (٣×tile×sin(π/n)) مش هو الحكم — عند ٨ بلاطات الوتر ١٫١٤٨×tile والمربعات لسه سليمة لأن
-    //    أوسع زوج |dx|=١٫٣٨٥ أو |dy|=١٫٣٨٥، وعند ٩ بلاطات أول زوج بيبقى |dx|=٠٫٩٦٤ و|dy|=٠٫٣٥١ ⇒ تراكب.
-    //    القياس على الأرقام دي في HomeRingGeometryTest.
-    //  - الشريحة بتطول مع الضلع، والقائمة بتتمرر — مفيش قص.
-    val density = LocalDensity.current
-    val fontScale = density.fontScale
-    val baseStyle = LocalTextStyle.current
-    val measurer = rememberTextMeasurer()
-    val ringW = layout.tileDp.toFloat()
-    val ringLines = remember(page, ringW, d, density, baseStyle) {
-        labelLines(measurer, baseStyle, d, page.map { it.title }, ringW - 2f * d.cardPadDp, density)
-    }
-    val tile = maxOf(ringW, tileMinHeightDp(d, ZadIdentity.Role.BODY, maxOf(ringLines, TILE_LABEL_LINES), fontScale))
-    // نفس الثوابت اللي HomeRingGeometryTest بيقيسها — رقم واحد، مش رقم في الكود ورقم في التعليق.
-    val centerTile = tile * HomeRing.CENTER_UNITS
-    val band = HomeRing.BAND_UNITS * tile
+    // 2026-12-12 (رندر على ٣٦٠dp): البلاطة كانت **مربعة** بضلع = أقصى احتياج رأسي (١١٤dp)،
+    // ونصف القطر ١٫٥×الضلع = ١٧١dp ⇒ الحلقة ٤٥٦dp عرض والمساحة المتاحة ٣٢٨dp. النتيجة: بلاطتين
+    // كانوا بيتقصّوا ٤٨dp لكل واحدة وعناوينهم معاهم (اللقطة: ring-before). القاعدة دلوقتي:
+    //  - العرض من التخطيط (`tileDp`)، والارتفاع من النص — مش مربع.
+    //  - نصف القطر من [HomeRing.radiusFor]: ١٫٥×العرض بس مقصوص على العرض المقيس، فالحلقة ما بتخرجش.
+    //  - اللي حول المركز ٤ (`pageSize`)، وهو أقصى عدد بيقعد عند أضيق شاشة — HomeRingGeometryTest.
+    // العرض والارتفاع جايين من [HomeScreen]: نفس الرقمين اللي عدد الشاشات في الشريحة اتحسب بيهم،
+    // فمستحيل الحلقة ترسم عدد أكبر من اللي العرض بيسمح بيه.
+    val centerW = tileW * HomeRing.CENTER_UNITS
+    val centerH = maxOf(centerW, tileH)
 
-    Box(
-        Modifier.fillMaxWidth().heightIn(min = dpx(band)).padding(horizontal = dpx(d.rowPadDp)),
+    BoxWithConstraints(
+        Modifier.fillMaxWidth().padding(horizontal = dpx(d.rowPadDp)),
         contentAlignment = Alignment.Center,
     ) {
+        val radius = HomeRing.radiusFor(maxWidth.value, tileW)
+        val band = maxOf(centerH, 2f * (radius + tileH / 2f))
         Box(Modifier.fillMaxWidth().heightIn(min = dpx(band)), contentAlignment = Alignment.Center) {
             val center = page.firstOrNull()
             if (center != null) {
@@ -675,18 +736,21 @@ private fun HomeRingBand(
                     title = center.title,
                     tag = homeTag(center),
                     onClick = { onOpen(center) },
-                    modifier = Modifier.width(dpx(centerTile)).heightIn(min = dpx(centerTile)),
-                    minHeightDp = centerTile,
+                    modifier = Modifier.width(dpx(centerW)).heightIn(min = dpx(centerH)),
+                    minHeightDp = centerH,
                 )
             }
             val around = page.drop(1)
-            val offs = remember(around.size) { HomeRing.offsets(around.size) }
+            val offs = remember(around.size, radius, tileW) {
+                if (tileW <= 0f) emptyList()
+                else HomeRing.offsets(around.size, radius / tileW).map { it.first * tileW to it.second * tileW }
+            }
             around.forEachIndexed { i, def ->
                 val o = offs[i]
                 Box(
                     Modifier.offset(
-                        x = dpx(o.first * tile),
-                        y = dpx(o.second * tile),
+                        x = dpx(o.first),
+                        y = dpx(o.second),
                     )
                 ) {
                     ZadTile(
@@ -696,8 +760,8 @@ private fun HomeRingBand(
                         title = def.title,
                         tag = homeTag(def),
                         onClick = { onOpen(def) },
-                        modifier = Modifier.width(dpx(tile)).heightIn(min = dpx(tile)),
-                        minHeightDp = tile,
+                        modifier = Modifier.width(dpx(tileW)).heightIn(min = dpx(tileH)),
+                        minHeightDp = tileH,
                     )
                 }
             }
@@ -933,4 +997,63 @@ private fun hijriLine(ctx: android.content.Context): String = Guard.safe("home-d
     // تاريخ اليوم من ساعة التطبيق + تصحيح اليوم الهجري المحفوظ، مش من ساعة الجهاز مباشرة.
     val t = AppClock.hijriToday(ctx)
     HijriLabel.of(Data.hijOrNull(), t.year, t.monthValue, t.dayOfMonth)
+}
+
+// ---------------------------------------------------------------- مداخل الرئيسية الثابتة
+
+/**
+ * المداخل التلاتة اللي لازم تظهر في **كل** سمة: حديث اليوم · تتبّع الصلاة · محاسبة النفس.
+ *
+ * الدوال دي هي الرسم الوحيد ليهم، والمساريْن (التخطيطات العادية في [HomeScreen] والتصميم الزخرفي
+ * في `HomeOrnateScreen`) بينادوا على نفس الدوال — فمفيش مسار بيقدر ينسى واحد منهم، ولو حد شال
+ * واحد منهم الحارس `HomeEntriesParityTest` بيبقى أحمر بالاسم.
+ */
+@Composable
+fun HomeDailyHadithItem(defs: List<ScreenDef>, onOpen: (ScreenDef) -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    // المحتوى بيتحمّل هنا مرة واحدة (كارت الرئيسية بيترسم قبل ما أي شاشة تفتح).
+    remember { com.zadmuslim.app2.dailyhadith.DailyHadith.load(ctx) }
+    Box(Modifier.testTag("home_daily_hadith")) {
+        // 2026-12-13: التحميل بيتنفّذ **قبل** أول قراءة في نفس التركيب، واليوم بيتحسب
+        // بدالة واحدة (`DailyHadith.todayEpoch`) بنفس توقيت المستخدم — مش حساب محلّي هنا.
+        com.zadmuslim.app2.dailyhadith.DailyHadithCard(
+            entry = com.zadmuslim.app2.dailyhadith.DailyHadith.ofDay(
+                com.zadmuslim.app2.dailyhadith.DailyHadith.todayEpoch(
+                    System.currentTimeMillis(), java.util.TimeZone.getDefault()
+                )
+            ),
+            onOpen = { defs.firstOrNull { it.id == "dailyHadith" }?.let { onOpen(it) } },
+        )
+    }
+}
+
+@Composable
+fun HomePrayerTrackItem(defs: List<ScreenDef>, onOpen: (ScreenDef) -> Unit) {
+    Box(Modifier.testTag("home_prayer_track")) {
+        PrayerTrackChips(
+            day = PrayerTracker.today(),
+            dark = Theme22Material.active().mode == "dark",
+            fonts = rememberSkinCFonts(),
+            onOpenWeek = { defs.firstOrNull { it.id == "prayerWeek" }?.let { onOpen(it) } },
+        )
+    }
+}
+
+@Composable
+fun HomeMuhasabaItem(defs: List<ScreenDef>, onOpen: (ScreenDef) -> Unit) {
+    com.zadmuslim.app2.muhasaba.MuhasabaHomeRow(dark = Theme22Material.active().mode == "dark") {
+        defs.firstOrNull { it.id == "muhasaba" }?.let { onOpen(it) }
+    }
+}
+
+/** صفحات بلاطات المداخل — نفس تقسيم التخطيط، متاحة للتصميم الزخرفي عشان يرسم نفس البلاطات. */
+fun homeEntryPages(defs: List<ScreenDef>, layout: HomeLayout): List<List<ScreenDef>> =
+    homePages(defs, layout, layout.pageSize)
+
+@Composable
+fun HomeEntriesPage(page: List<ScreenDef>, onOpen: (ScreenDef) -> Unit) {
+    val d = ZadIdentity.current
+    val p = SkinC.skinCPalette(Theme22Material.active().mode == "dark")
+    val layout = HomeLayout.of(Theme22Material.active().layout)
+    HomeTileGrid(d, p, layout, page, onOpen)
 }

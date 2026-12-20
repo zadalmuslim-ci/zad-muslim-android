@@ -31,7 +31,9 @@ class CorpusImportPolicyTest {
     @Test fun theLengthMustMatchExactly() {
         assertTrue(CorpusImportPolicy.lengthMatches(expected, expected))
         assertFalse(CorpusImportPolicy.lengthMatches(expected - 1, expected))
-        assertFalse(CorpusImportPolicy.lengthMatches(expected + 1, expected))
+        // 2026-12-13 (main): المساواة بالظبط بقت >=. ملف أكبر من المتوقع بيعدّي هنا لأن البصمة هي
+        // الإثبات (EXPECTED_SHA)، والحجم بيمنع الناقص بس. الثابت نفسه محروس بـCorpusImportSizeTest.
+        assertTrue(CorpusImportPolicy.lengthMatches(expected + 1, expected))
     }
 
     @Test fun theOversizeLineSaysWhatWasExpectedAndStopsSilence() {
@@ -82,5 +84,22 @@ class CorpusImportPolicyTest {
         val s = CorpusImportPolicy.failedLine()
         assertTrue(s.contains("ما كمّلش"))
         assertTrue(s.contains("جرّب تانى"))
+    }
+
+    /**
+     * 2026-12-13 (أمر main): «المحتوى مش موجود» مش «الحزمة مش موجودة».
+     * التطبيق كان بيفتح على شاشة استيراد والمكتبة (٦٧٥ مجلد) جوّاه في الشجرة.
+     */
+    @Test fun theImportScreenIsForMissingContentNotForAMissingPack() {
+        assertTrue("مفيش محتوى ولا حزمة: الشاشة", CorpusImportPolicy.importNeeded(false, 0))
+        assertTrue("سرد فشل (-1) ولا حزمة: الشاشة", CorpusImportPolicy.importNeeded(false, -1))
+        assertFalse("الشجرة فيها كتب: صفر شاشة", CorpusImportPolicy.importNeeded(false, 675))
+        assertFalse("الحزمة جاهزة: صفر شاشة", CorpusImportPolicy.importNeeded(true, 0))
+    }
+
+    @Test fun theTreeContentLineNamesTheCountAndSaysThePackIsOptional() {
+        val s = CorpusImportPolicy.treeContentLine(675)
+        assertTrue(s, s.contains("675"))
+        assertTrue(s, s.contains("optional"))
     }
 }

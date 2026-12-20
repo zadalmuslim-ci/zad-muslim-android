@@ -1,0 +1,22 @@
+# tools/GATE_ALL_UNMEASURED.txt — اللي gate_all **مش بيقيسه** في الشجرة، بالاسم والسبب.
+# 2026-12-14 (أمر محمد: «وصل gate_all في verify fail-closed»). القاعدة:
+#   · أي FAIL/BROKEN = الرن يفشل (ده مش محتاج ملف).
+#   · أي حاجة **مش مقاسة** لازم تكون في الملف ده بالاسم — الجديد يفشل الرن.
+#   · الملف بيرصّ (ratchet): لما موديول يتقاس، سطره يتشال. سطر مش مقاس = عطل، مش استثناء دايم.
+gate_apk_parity	محتاج APK مبنى (--apk)
+gate_content_reproducible	محتاج شبكة + البيان الكامل (NEEDS_CI_INPUT)
+gate_arabic_digits3	NEEDS_CI_INPUT: محتاج شجرة سيمانتكس مولّدة (مش في الشجرة)
+gate_asset_pins	محتاج APK/مانيفست أصول
+gate_book_has_file	محتاج كتالوج + باك مفتوح
+gate_calibrate	محتاج مدخلات معايرة
+gate_cancelled	NEEDS_CI_INPUT: محتاج --terms (CANCELLED_TERMS في أسرار الـCI)
+gate_corpus_pin	محتاج باك + pin كاملين
+gate_digit_states	NEEDS_CI_INPUT: محتاج شجرة سيمانتكس مولّدة (مش في الشجرة)
+gate_one_key	محتاج --apk
+gate_provenance	محتاج مدخلات أثر
+gate_search_index_apk	محتاج APK مبنى
+gate_search_text	محتاج APK مبنى
+gate_smoke_rows	محتاج --tsv
+G100	CI-only: انتقالات مقيسة على جهاز (JVM مش دليل سلاسة)
+G81	CI-only: كومبايل التستات: محتاج gradle + Android SDK
+G98	CI-only: أداء الجهاز: أول فتح والرام (am start -W · dumpsys meminfo)

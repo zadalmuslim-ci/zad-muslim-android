@@ -45,11 +45,13 @@ object RootSearchData {
     fun bookOf(book: String, ref: String): String =
         if (book.isNotBlank()) book else ref.substringBefore("#").trim()
 
-    fun line(answer: AskAnswer?): String = when {
+    // 2026-12-13: `answer.note` و`unit.label` بييجوا من نصوص الكتب، والكتب فيها وسوم `{{…}}`.
+    // التحويل هنا كخط دفاع تاني — المصدر الأنضف يتنضّف في البناء، بس المحتوى المشحون أصلًا لسه فيه.
+    fun line(answer: AskAnswer?): String = Markers.resolve(when {
         answer == null -> ""
         !answer.understood -> answer.note
         else -> ar(answer.number) + " " + (answer.unit?.label ?: "")
-    }
+    })
 }
 
 @Composable
@@ -118,7 +120,8 @@ fun RootSearchScreen() {
             }
             itemsIndexed(a.positions) { i, pos ->
                 Column(Modifier.fillMaxWidth().padding(horizontal = Pad.s16, vertical = Pad.s6)) {
-                    Text(pos.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("root_search_text_$i"))
+                    // 2026-12-13: مواضع «بحث بالجذر» من نص الكتب مباشرة — الوسوم بتتفكّ قبل العرض.
+                    Text(Markers.resolve(pos.text), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("root_search_text_$i"))
                     Text(
                         RootSearchData.bookOf(pos.book, pos.ref),
                         style = MaterialTheme.typography.labelSmall,

@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,18 +42,23 @@ fun ClockDateScreen(tag: String = "clockdate") {
     var off by remember { mutableIntStateOf(AppClock.get(ctx)) }
     var hij by remember { mutableIntStateOf(CalSettings.get(ctx)) }
     var greg by remember { mutableIntStateOf(CalSettings.getGregorian(ctx)) }
+    // 2026-12-13: الحفظ بقى بيرجّع نتيجة — الشاشة ما بتتقدمش للقيمة الجديدة غير لما القرص يقبلها،
+    // ولو رفض، السطر ده بيقول للمستخدم إن الإعداد رجع زي ما كان.
+    var note by remember { mutableStateOf<String?>(null) }
     // الساعة المعروضة بتتحسب من الفارق الحالي، فأي ضغطة بتتحرك في الشاشة فورًا.
     val nowLabel = remember(off) { AppClock.clockLabel(AppClock.nowMillis(ctx)) }
     val deviceLabel = remember(off) { AppClock.clockLabel(System.currentTimeMillis()) }
     val gregToday = remember(off, greg) { AppClock.gregorianToday(ctx) }
     val hijriLine = remember(off, hij) {
-        val l = Calendars.hijriLabel(Assets.hijri, AppClock.hijriToday(ctx), Calendars.HijriOffset.DEFAULT)
+        // quiet: الحساب ده جوّه remember، يعني من التركيب — ممنوع يكتب حالة snapshot (AppNotIdle).
+        val l = Faults.quiet { Calendars.hijriLabel(Assets.hijri, AppClock.hijriToday(ctx), Calendars.HijriOffset.DEFAULT) }
         if (l.isEmpty()) "التاريخ الهجري غير متاح" else l
     }
     val rowPad = dpx(d.rowPadDp)
     val rowV = dpx(DesignTokens.ROW_V_PAD_DP)
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).testTag(tag)) {
+        SaveNoteLine(note, tag + "_save_note")
         ZadLargeTitle(
             "الساعة والتاريخ",
             d,
@@ -80,11 +86,11 @@ fun ClockDateScreen(tag: String = "clockdate") {
                     Text("الفارق", style = MaterialTheme.typography.bodyLarge)
                     Text(AppClock.label(off), Modifier.testTag(tag + "_value"), style = MaterialTheme.typography.titleMedium)
                 }
-                ZadTextButton({ off = AppClock.clamp(off - 60); AppClock.save(ctx, off) }, Modifier.testTag(tag + "_minus60")) { Text("−٦٠") }
-                ZadTextButton({ off = AppClock.clamp(off - 15); AppClock.save(ctx, off) }, Modifier.testTag(tag + "_minus15")) { Text("−١٥") }
-                ZadTextButton({ off = AppClock.clamp(off + 15); AppClock.save(ctx, off) }, Modifier.testTag(tag + "_plus15")) { Text("+١٥") }
-                ZadTextButton({ off = AppClock.clamp(off + 60); AppClock.save(ctx, off) }, Modifier.testTag(tag + "_plus60")) { Text("+٦٠") }
-                ZadTextButton({ off = AppClock.DEFAULT; AppClock.save(ctx, off) }, Modifier.testTag(tag + "_reset")) { Text("صفر") }
+                ZadTextButton({ val n0 = AppClock.clamp(off - 60); if (AppClock.save(ctx, n0)) { off = n0; note = null } else note = SaveNote.PREFS_FAILED }, Modifier.testTag(tag + "_minus60")) { Text("−٦٠") }
+                ZadTextButton({ val n0 = AppClock.clamp(off - 15); if (AppClock.save(ctx, n0)) { off = n0; note = null } else note = SaveNote.PREFS_FAILED }, Modifier.testTag(tag + "_minus15")) { Text("−١٥") }
+                ZadTextButton({ val n0 = AppClock.clamp(off + 15); if (AppClock.save(ctx, n0)) { off = n0; note = null } else note = SaveNote.PREFS_FAILED }, Modifier.testTag(tag + "_plus15")) { Text("+١٥") }
+                ZadTextButton({ val n0 = AppClock.clamp(off + 60); if (AppClock.save(ctx, n0)) { off = n0; note = null } else note = SaveNote.PREFS_FAILED }, Modifier.testTag(tag + "_plus60")) { Text("+٦٠") }
+                ZadTextButton({ val n0 = AppClock.DEFAULT; if (AppClock.save(ctx, n0)) { off = n0; note = null } else note = SaveNote.PREFS_FAILED }, Modifier.testTag(tag + "_reset")) { Text("صفر") }
             }
         }
 
@@ -94,18 +100,18 @@ fun ClockDateScreen(tag: String = "clockdate") {
                     Text("الميلادي", style = MaterialTheme.typography.bodyLarge)
                     Text(AppClock.dayLabel(greg), Modifier.testTag(tag + "_greg_value"), style = MaterialTheme.typography.titleMedium)
                 }
-                ZadTextButton({ greg = Calendars.GregorianOffset.clamp(greg - 1); CalSettings.saveGregorian(ctx, greg) }, Modifier.testTag(tag + "_greg_minus")) { Text("−") }
-                ZadTextButton({ greg = Calendars.GregorianOffset.clamp(greg + 1); CalSettings.saveGregorian(ctx, greg) }, Modifier.testTag(tag + "_greg_plus")) { Text("+") }
-                ZadTextButton({ greg = Calendars.GregorianOffset.DEFAULT; CalSettings.saveGregorian(ctx, greg) }, Modifier.testTag(tag + "_greg_reset")) { Text("صفر") }
+                ZadTextButton({ val n0 = Calendars.GregorianOffset.clamp(greg - 1); if (CalSettings.saveGregorian(ctx, n0)) { greg = n0; note = null } else note = SaveNote.PREFS_FAILED }, Modifier.testTag(tag + "_greg_minus")) { Text("−") }
+                ZadTextButton({ val n0 = Calendars.GregorianOffset.clamp(greg + 1); if (CalSettings.saveGregorian(ctx, n0)) { greg = n0; note = null } else note = SaveNote.PREFS_FAILED }, Modifier.testTag(tag + "_greg_plus")) { Text("+") }
+                ZadTextButton({ val n0 = Calendars.GregorianOffset.DEFAULT; if (CalSettings.saveGregorian(ctx, n0)) { greg = n0; note = null } else note = SaveNote.PREFS_FAILED }, Modifier.testTag(tag + "_greg_reset")) { Text("صفر") }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = rowPad, vertical = rowV), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("الهجري", style = MaterialTheme.typography.bodyLarge)
                     Text(AppClock.dayLabel(hij), Modifier.testTag(tag + "_hijri_value"), style = MaterialTheme.typography.titleMedium)
                 }
-                ZadTextButton({ hij = Calendars.HijriOffset.clamp(hij - 1); CalSettings.save(ctx, hij) }, Modifier.testTag(tag + "_hijri_minus")) { Text("−") }
-                ZadTextButton({ hij = Calendars.HijriOffset.clamp(hij + 1); CalSettings.save(ctx, hij) }, Modifier.testTag(tag + "_hijri_plus")) { Text("+") }
-                ZadTextButton({ hij = Calendars.HijriOffset.DEFAULT; CalSettings.save(ctx, hij) }, Modifier.testTag(tag + "_hijri_reset")) { Text("صفر") }
+                ZadTextButton({ val n0 = Calendars.HijriOffset.clamp(hij - 1); if (CalSettings.save(ctx, n0)) { hij = n0; note = null } else note = SaveNote.PREFS_FAILED }, Modifier.testTag(tag + "_hijri_minus")) { Text("−") }
+                ZadTextButton({ val n0 = Calendars.HijriOffset.clamp(hij + 1); if (CalSettings.save(ctx, n0)) { hij = n0; note = null } else note = SaveNote.PREFS_FAILED }, Modifier.testTag(tag + "_hijri_plus")) { Text("+") }
+                ZadTextButton({ val n0 = Calendars.HijriOffset.DEFAULT; if (CalSettings.save(ctx, n0)) { hij = n0; note = null } else note = SaveNote.PREFS_FAILED }, Modifier.testTag(tag + "_hijri_reset")) { Text("صفر") }
             }
         }
 

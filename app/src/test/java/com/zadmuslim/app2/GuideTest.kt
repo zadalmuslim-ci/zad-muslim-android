@@ -25,7 +25,7 @@ import java.io.File
 class GuideTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
-    @org.junit.Before fun ready() { rule.waitUntil(10000) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value) }
+    @org.junit.Before fun ready() { rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }; assertTrue("content load failed: " + ErrLog.snapshot().takeLast(3), Data.ready.value) }
 
     private val js: String get() = Assets.guide.ifBlank { File("src/main/assets/guide.js").readText() }
 

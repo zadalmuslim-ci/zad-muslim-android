@@ -21,7 +21,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.LayoutDirection
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -51,11 +50,21 @@ class ZadSettingsUiTest {
 
     @get:Rule val rule = createComposeRule()
 
+    /**
+     * المجموعات والصفوف **من الشجرة نفسها** (SettingsV2.kt: ZAD_SETTINGS_GROUPS و ZAD_SETTINGS).
+     * 2026-12-12: القايمة القديمة كانت بتدوّر على «qibla» (مش صف في الإعدادات — القبلة في الدوك،
+     * ZadChrome.kt) وعلى مجموعة `settings_group_themes22` (اسمها بقى من أول صف فيها)،
+     * وكانت ناقصة clockdate وmushafPack وautostart — يعني التست كان أحمر أو بيمشي على شجرة مش دي.
+     * علامة المجموعة = `settings_group_` + معرّف أول صف فيها (SettingsV2.kt:165).
+     */
     private val groups = listOf(
-        "settings_group_muezzin" to listOf("muezzin", "prayer", "qibla", "calendars", "hijri"),
-        "settings_group_themes22" to listOf("themes22", "appIcons", "mushaf", "quran", "bookmarks", "ayahNow"),
+        "settings_group_muezzin" to listOf("muezzin", "prayer", "clockdate", "calendars", "hijri"),
+        // 2026-12-12 (قرار الأب): صف «معاينات التصميم» اتشال من الإعدادات، فأول صف في المجموعة بقى
+        // `themes22` وتاج المجموعة بقى `settings_group_themes22`. الشاشة نفسها لسه في الكود.
+        "settings_group_themes22" to
+            listOf("themes22", "appIcons", "mushaf", "mushafPack", "quran", "bookmarks", "ayahNow"),
         "settings_group_library" to listOf("library", "tafsirSadi", "kbank", "azkar", "duaJami", "bukhari"),
-        "settings_group_selfcheck" to listOf("selfcheck", "corpusImport", "changelog", "sources"),
+        "settings_group_selfcheck" to listOf("selfcheck", "repair", "autostart", "corpusImport", "changelog", "sources"),
         "settings_group_about" to listOf("about", "guide", "licenses", "dedication", "emergency"),
     )
     private val rows = groups.flatMap { it.second }
@@ -94,12 +103,12 @@ class ZadSettingsUiTest {
         dir.value = d
         dock.value = withDock
         rule.waitForIdle()
-        rule.onNodeWithTag("settings_hub").performScrollToNode(hasTestTag("settings_title"))
+        rule.scrollToAndAssert(rule.onNodeWithTag("settings_hub"), hasTestTag("settings_title"))
         rule.waitForIdle()
     }
 
     private fun scrollTo(tag: String) {
-        rule.onNodeWithTag("settings_hub").performScrollToNode(hasTestTag(tag))
+        rule.scrollToAndAssert(rule.onNodeWithTag("settings_hub"), hasTestTag(tag))
         rule.waitForIdle()
     }
 
@@ -130,9 +139,10 @@ class ZadSettingsUiTest {
         mount()
         for (d in ZadIdentity.ALL) {
             use(d)
-            val inGroup = topDp("settings_themes22") - bottomDp("settings_muezzin")
+            // صفين متجاورين في نفس الكارت، وآخر صف في مجموعة ٢ مع عنوان مجموعة ٣.
+            val inGroup = topDp("settings_prayer") - bottomDp("settings_muezzin")
             assertTrue("المسافة بين صفين في نفس المجموعة في " + d.id + " = " + inGroup, inGroup <= 2f)
-            val gap = topDp("settings_group_selfcheck_title") - bottomDp("settings_themes22")
+            val gap = topDp("settings_group_library_title") - bottomDp("settings_ayahNow")
             assertTrue("المسافة بين مجموعتين في " + d.id + " = " + gap, gap in 24f..28f)
             println("SETTINGS_GAP dir=" + d.id + " in=" + inGroup + " between=" + gap)
         }
@@ -145,10 +155,12 @@ class ZadSettingsUiTest {
             scrollTo("settings_muezzin")
             assertEquals("فاصل ناقص بين صفين في " + d.id, 1,
                 rule.onAllNodesWithTag("settings_muezzin_divider").fetchSemanticsNodes().size)
+            // آخر صف في المجموعة الأولى (hijri): مفيش فاصل تحته.
             assertEquals("فاصل بعد آخر صف في " + d.id, 0,
-                rule.onAllNodesWithTag("settings_themes22_divider").fetchSemanticsNodes().size)
+                rule.onAllNodesWithTag("settings_hijri_divider").fetchSemanticsNodes().size)
+            // آخر صف في المجموعة الخامسة (emergency): مفيش فاصل تحته.
             assertEquals("فاصل بعد آخر صف في " + d.id, 0,
-                rule.onAllNodesWithTag("settings_licenses_divider").fetchSemanticsNodes().size)
+                rule.onAllNodesWithTag("settings_emergency_divider").fetchSemanticsNodes().size)
             // الفاصل بيبدأ من أول النص: عرضه أقل من عرض الصف بالهامش + الأيقونة + المسافة.
             val rowW = bounds("settings_muezzin").width / rule.density.density
             val divW = bounds("settings_muezzin_divider").width / rule.density.density
@@ -185,7 +197,7 @@ class ZadSettingsUiTest {
         }
     }
 
-    @Test fun threeGroupsWithTheirTitlesAndTheDirectionSwitch() {
+    @Test fun fiveGroupsWithTheirTitlesAndTheDirectionSwitch() {
         mount()
         for (d in ZadIdentity.ALL) {
             use(d)
