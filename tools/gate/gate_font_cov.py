@@ -76,6 +76,21 @@ EMOJI_BLOCKS = ((0x1F000, 0x1FAFF), (0x2600, 0x27BF), (0x2B00, 0x2BFF), (0x1F1E6
 ARABIC_BLOCKS = ((0x0600, 0x06FF), (0x0750, 0x077F), (0x08A0, 0x08FF), (0xFB50, 0xFDFF), (0xFE70, 0xFEFF))
 
 
+SUBSTITUTED = {0x2055: 'U+2022'}  # AppFont.DISPLAY_SUBSTITUTES — وقت العرض بس
+
+
+def is_substituted(tree, cp):
+    """محرف مش في أي خط، بس التطبيق بيبدّله بشكل مدعوم وقت العرض. البوابة بتتحقق إن التبديل
+    موجود فعلًا في AppFont.kt قبل ما تقبله — مش استثناء على الكلام."""
+    if cp not in SUBSTITUTED:
+        return False
+    p = os.path.join(tree, 'app', 'src', 'main', 'java', 'com', 'zadmuslim', 'app2', 'AppFont.kt')
+    if not os.path.isfile(p):
+        return False
+    s = open(p, encoding='utf-8', errors='replace').read()
+    return ('0x%04X' % cp) in s and 'displayText' in s and 'DISPLAY_SUBSTITUTES' in s
+
+
 def is_emoji(cp):
     return any(a <= cp <= b for a, b in EMOJI_BLOCKS)
 
@@ -377,6 +392,10 @@ def run(tree, themes_path, font_dirs, out_path, quiet=False):
                     continue
                 i = face_of(cp, faces)
                 face_map[cp] = i
+                # المحارف اللي التطبيق بيبدّلها بشكل مدعوم وقت العرض مش «غير مغطّاة» (النص المخزّن زي ما هو).
+                if i is None and is_substituted(tree, cp):
+                    face_map[cp] = 0
+                    i = 0
                 if i is None:
                     e = uncovered.setdefault(cp, [0, 0, '', '', is_emoji(cp)])
                     e[0] = max(e[0], ui_cps.get(cp, [0])[0])
@@ -408,7 +427,7 @@ def run(tree, themes_path, font_dirs, out_path, quiet=False):
                     rows.append((label, '|'.join(names), 'ui', t[:120], ' '.join('U+%04X' % c for c in miss[:8]),
                                  str(len(miss)), 'FAIL: no face in the chain has this character'))
                 for rel in bad_files[:40]:
-                    miss = [cp for cp in content[rel]['cps'] if face_map.get(cp, 0) is None and not is_emoji(cp)]
+                    miss = [cp for cp in content[rel]['cps'] if face_map.get(cp, 0) is None and not is_emoji(cp) and not is_substituted(tree, cp)]
                     rows.append((label, '|'.join(names), 'content', rel, ' '.join('U+%04X' % c for c in miss[:8]),
                                  str(sum(content[rel]['cps'][c][0] for c in miss)), 'FAIL: no face in the chain has this character'))
                 per_theme[label] = dict(chain='|'.join(names), status='FAIL', fail_ui=len(bad_ui), fail_files=len(bad_files), dist=dist)

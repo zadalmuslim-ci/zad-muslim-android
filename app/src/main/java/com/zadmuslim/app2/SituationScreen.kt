@@ -123,7 +123,7 @@ fun SituationScreen() {
                         .testTag("situation_card")
                 ) {
                     // نص قرآني: ٢٣/٤٤ ما اتغيّرش.
-                    Text(a.text, color = p.ink, fontSize = 23.sp, lineHeight = 44.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    Text(a.text, color = p.ink, fontSize = DesignTokens.CMP_AYAH_SP.sp, lineHeight = DesignTokens.CMP_AYAH_LINE_SP.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.height(dpx(V2.Space.S2.toFloat())))
                     V2Type(
                         ar("سورة ${a.surahName} · آية ${a.ayah}"),

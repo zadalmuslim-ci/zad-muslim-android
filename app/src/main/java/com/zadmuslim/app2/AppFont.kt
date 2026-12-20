@@ -105,6 +105,26 @@ object AppFont {
         return p.hasGlyph(String(Character.toChars(cp)))
     }
 
+    /**
+     * محارف موجودة في المحتوى ومش في أي خط مشحون، وبتتبدّل بشكل مدعوم **وقت العرض بس**.
+     *
+     * النص المخزّن ما بيتغيّرش: البايتات في `assets/` زي ما هي (قرار صاحب التطبيق إن المحتوى الديني
+     * ما يتعدّلش). اللي بيتغيّر هو الجليف اللي بيترسم: العلامة بتتبدّل بمربّع عربي مدعوم في كل الخطوط.
+     *
+     * ‏U+2055 («⁕» FLOWER PUNCTUATION MARK) علامة فاصلة جوّه نص التفسير — ٤١٦ مرة في ٦٨ ملف
+     * `surah_maps`. مفيش خط مشحون عنده الجليف ده، فكان بيترسم مربع فاضي. البديل «•» موجود في
+     * DejaVu Sans اللي في السلسلة، فبيترسم.
+     */
+    val DISPLAY_SUBSTITUTES: Map<Int, String> = mapOf(0x2055 to "\u2022")
+
+    /** النص زي ما بيترسم: المحارف اللي في [DISPLAY_SUBSTITUTES] بتتبدّل، والباقي زي ما هو. */
+    fun displayText(text: String): String {
+        if (text.none { it.code in DISPLAY_SUBSTITUTES }) return text
+        val sb = StringBuilder(text.length)
+        for (c in text) sb.append(DISPLAY_SUBSTITUTES[c.code] ?: c.toString())
+        return sb.toString()
+    }
+
     fun codepoints(text: String): List<Int> {
         val out = ArrayList<Int>(text.length)
         var i = 0
@@ -119,7 +139,8 @@ object AppFont {
     /** Codepoints no face in the chain can draw. An empty list is the only passing answer. */
     fun uncovered(ctx: Context, text: String, theme: Themes22.Theme22): List<Int> {
         val ch = chain(theme)
-        return codepoints(text).filter { cp -> ch.none { covers(ctx, it, cp) } }.distinct()
+        // المحارف اللي بتتبدّل وقت العرض مش «غير مغطّاة»: اللي بيترسم منها هو البديل المدعوم.
+        return codepoints(displayText(text)).filter { cp -> ch.none { covers(ctx, it, cp) } }.distinct()
     }
 
     /** A stretch of the string that one face draws. [end] is exclusive. */
@@ -165,9 +186,11 @@ object AppFont {
 
     /** The text as an AnnotatedString whose spans carry the face each run needs. */
     fun annotated(ctx: Context, text: String, theme: Themes22.Theme22, bold: Boolean): AnnotatedString {
-        val rs = runs(ctx, text, theme)
+        // وقت العرض: البديل المدعوم بدل المحرف اللي مفيش خط بيرسمه (النص المخزّن ما اتغيّرش).
+        val shown = displayText(text)
+        val rs = runs(ctx, shown, theme)
         return buildAnnotatedString {
-            append(text)
+            append(shown)
             for (r in rs) addStyle(SpanStyle(fontFamily = familyOf(ctx, r.face, bold)), r.start, r.end)
         }
     }

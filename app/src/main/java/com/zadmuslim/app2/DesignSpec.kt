@@ -431,4 +431,29 @@ object ScreenTokens {
     /** ٩٦dp: ارتفاع مسطرة القياس. */
     const val RULER_CANVAS_H_DP = 96f
 
+    // ——— ٢٠٢٦-١٢-٢٠: ١٧ مقاس كان مكتوب بالإيد في ٥ شاشات (بوابة C3). نفس القيم بالحرف،
+    // مصدرها بقى هنا — أي تعديل مستقبلي بيتعمل مرة واحدة بدل خمسة ملفات. ———
+    /** ١١sp: تسمية صغيرة جدًا. */
+    const val TEXT_11_SP = 11f
+    /** ٢٢sp: نص آية في شاشة الجواب. */
+    const val ANSWER_AYAH_SP = 22f
+    /** ٤٢sp: ارتفاع سطر آية الجواب. */
+    const val ANSWER_AYAH_LINE_SP = 42f
+    /** ١٧sp: نص آية في شاشة الإتمام. */
+    const val COMPLETE_AYAH_SP = 17f
+    /** ٣٢sp: ارتفاع سطر آية الإتمام. */
+    const val COMPLETE_AYAH_LINE_SP = 32f
+    /** ٢٧sp: نص الآية في شاشة «آية الآن». */
+    const val NOW_AYAH_SP = 27f
+    /** ٥٢sp: ارتفاع سطر آية «آية الآن». */
+    const val NOW_AYAH_LINE_SP = 52f
+    /** ١٨dp: حشو أفقي لشريط الحالة في «فين وصلت». */
+    const val WHERE_PAD_H_DP = 18f
+    /** ١٤dp: فجوة بين عناصر سطر الحالة. */
+    const val WHERE_GAP_DP = 14f
+    /** ٣dp: حشو رأسي دقيق. */
+    const val WHERE_PAD_V_DP = 3f
+    /** ٣٤dp: أقل ارتفاع لصف قابل للضغط في «فين وصلت». */
+    const val WHERE_ROW_MIN_DP = 34f
+
 }

@@ -91,7 +91,7 @@ fun AnswerScreen() {
                     V2Type("من القرآن", V2.Role.LABEL, p.primary, tag = "answer_ayah_src")
                     Spacer(Modifier.height(dpx(V2.Space.S1.toFloat())))
                     // نص قرآني: المقاس وارتفاع السطر ما اتغيّرش (٢٢/٤٢ قرار مالك، ومقاسه مقيس في AyahTapSlopTest).
-                    Text(a.text, color = p.ink, fontSize = 22.sp, lineHeight = 42.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    Text(a.text, color = p.ink, fontSize = DesignTokens.ANSWER_AYAH_SP.sp, lineHeight = DesignTokens.ANSWER_AYAH_LINE_SP.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.height(dpx(V2.Space.S2.toFloat())))
                     V2Type(
                         ar("سورة ${a.surahName} · آية ${a.ayah}"),

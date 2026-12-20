@@ -116,7 +116,7 @@ fun AyahCompleteScreen() {
                 V2Type(ar("سورة ${h.surahName} · آية ${h.ayah}"), V2.Role.LABEL, p.primary, tag = "complete_src_$i")
                 Spacer(Modifier.height(dpx(V2.Space.S1.toFloat() / 2f)))
                 // نص قرآني: ١٧/٣٢ ما اتغيّرش.
-                Text(h.text, color = p.ink, fontSize = 17.sp, lineHeight = 32.sp)
+                Text(h.text, color = p.ink, fontSize = DesignTokens.COMPLETE_AYAH_SP.sp, lineHeight = DesignTokens.COMPLETE_AYAH_LINE_SP.sp)
             }
         }
     }
