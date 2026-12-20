@@ -1,1 +1,1 @@
-go 2026-12-20T15:16Z shots
+go 2026-12-20T15:36Z uiverify run2 (build log committed)
