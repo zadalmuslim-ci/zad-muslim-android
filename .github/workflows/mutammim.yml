@@ -273,6 +273,9 @@ jobs:
           while [ "$attempt" -le 3 ]; do
             if git push origin "$NEW:mutammim/state"; then
               echo "STATE_PUSHED $(git rev-parse --short "$NEW") attempt=$attempt" | tee mutammim_state_commit.txt
+              # 2026-12-20 (أمر main): دليل إن الدفع حصل فعلًا.
+              git log --oneline -1 "$NEW"
+              git status --short
               exit 0
             fi
             echo "STATE_PUSH_RETRY attempt=$attempt"
