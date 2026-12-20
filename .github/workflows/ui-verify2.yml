@@ -1,0 +1,201 @@
+name: ui-verify2
+
+# يبني ciTest APK من الأساس الجديد `content/rebuild-1e4e780c` **بعد تطبيق patch إصلاحات الواجهة**،
+# وينزّله على المحاكي، ويلقط الشاشات المسمّاة، ويجيب errors.log.
+# ممنوع BACK في أي خطوة (رن robo-free8 خرج من التطبيق بضغطة BACK) — am start من جديد كل مرة.
+# مفيش || true على أي حكم: كومبايل/تثبيت/تشغيل فاشل = job فاشل.
+
+on:
+  push:
+    branches: [probe/models]
+    paths: ['.ci/run-uiverify2.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: probe/models
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: the corpus pack this base pins
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p final_pack
+          gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"
+          P="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
+          test -f "$P" || { echo "::error::الباك مش موجود"; exit 1; }
+          echo "ZAD_CORPUS=$P" >> "$GITHUB_ENV"
+          stat -c%s "$P"
+          sha256sum "$P"
+      - name: the CI signing key
+        env:
+          KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KS_B64:-}" ] || [ -z "${KS_PW:-}" ]; then
+            echo "::error::ZAD_KEYSTORE_B64 / ZAD_STORE_PASSWORD مش مضبوطين"; exit 1
+          fi
+          mkdir -p .ci/ci-key
+          KS="$GITHUB_WORKSPACE/.ci/ci-key/zad-ci.jks"
+          printf '%s' "$KS_B64" | base64 -d > "$KS"
+          printf '%s' "$KS_PW" > .ci/ci-key/store.pw
+          chmod 600 "$KS" .ci/ci-key/store.pw
+          PIN="$(keytool -exportcert -keystore "$KS" -alias zad-ci -storepass "$KS_PW" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+          {
+            echo "CI_CERT_SHA=$PIN"
+            echo "ZAD_STORE_FILE=$KS"
+            echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw"
+            echo "ZAD_CI_STORE_FILE=$KS"
+            echo "ZAD_CI_STORE_PW_FILE=$GITHUB_WORKSPACE/.ci/ci-key/store.pw"
+          } >> "$GITHUB_ENV"
+          echo "CI_CERT_SHA=$PIN"
+      - name: switch to the new base and apply the patch
+        run: |
+          set -o pipefail
+          cp .ci/ui-fixes-1e4e780c.patch /tmp/fix.patch
+          git fetch origin content/rebuild-1e4e780c
+          git checkout -B work FETCH_HEAD
+          git apply --verbose /tmp/fix.patch
+          git diff --stat
+          grep -n "EXPECTED_SHA\|BYTES =\|ENTRIES =" app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | head -3
+      - name: build the ciTest APK
+        run: |
+          set -o pipefail
+          rc=0
+          gradle :app:assembleCiTest -x packageDebugUnitTestForUnitTest -x packageReleaseUnitTestForUnitTest \
+            -x :app:testDebugUnitTest -Pzad.embedCorpus=YES -Pzad.ciCertSha="$CI_CERT_SHA" \
+            --no-daemon --stacktrace > build.log 2>&1 || rc=$?
+          echo "BUILD_RC=$rc"
+          grep -nE "^e: |error:|What went wrong|BUILD FAILED|refusing to package" build.log | head -30 || true
+          tail -15 build.log
+          mkdir -p out/shots
+          cp build.log out/build.log
+          echo "$rc" > out/build_rc.txt
+          ls -l app/build/outputs/apk/ciTest/ || true
+          cp app/build/outputs/apk/ciTest/*.apk out/zad.apk 2>/dev/null || true
+          if [ "$rc" != "0" ] || [ ! -f out/zad.apk ]; then
+            echo "::error::البناء فشل أو مفيش APK (rc=$rc)"
+            exit 1
+          fi
+          sha256sum out/zad.apk | tee out/apk.sha256
+          stat -c%s out/zad.apk
+      - name: KVM rules
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+      - name: boot the AVD
+        run: |
+          set +e
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="$SDK" ANDROID_HOME="$SDK"
+          export PATH="$SDK/platform-tools:$SDK/emulator:$SDK/cmdline-tools/latest/bin:$PATH"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          AVM="$SDK/cmdline-tools/latest/bin/avdmanager"
+          DBG=out/debug.txt
+          echo "adb=$(command -v adb || echo MISSING)" >> $DBG
+          yes | "$SM" --licenses > /dev/null 2>&1
+          "$SM" --install "system-images;android-34;google_apis;x86_64" >> $DBG 2>&1; echo "sdk_rc=$?" >> $DBG
+          echo "no" | "$AVM" create avd -n zad -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force >> $DBG 2>&1; echo "avd_rc=$?" >> $DBG
+          for d in "$HOME/.config/.android/avd" "$HOME/.android/avd"; do
+            if [ -f "$d/zad.ini" ]; then export ANDROID_AVD_HOME="$d"; break; fi
+          done
+          echo "avd_home=${ANDROID_AVD_HOME:-UNSET}" >> $DBG
+          nohup "$SDK/emulator/emulator" -avd zad -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > out/emulator.log 2>&1 &
+          echo "emu_pid=$!" >> $DBG
+          adb start-server >> $DBG 2>&1
+          timeout 600 adb wait-for-device >> $DBG 2>&1; echo "wait_rc=$?" >> $DBG
+          b=""
+          for i in $(seq 1 120); do
+            b=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            [ "$b" = "1" ] && break
+            sleep 5
+          done
+          echo "boot_completed=$b" >> $DBG
+          adb devices >> $DBG 2>&1
+          tail -20 out/emulator.log >> $DBG 2>&1
+          if [ "$b" != "1" ]; then echo "::error::المحاكي ما اقلعش"; exit 1; fi
+      - name: install and walk the named screens (no BACK anywhere)
+        run: |
+          set +e
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export PATH="$SDK/platform-tools:$SDK/emulator:$PATH"
+          DBG=out/debug.txt
+          adb shell settings put system system_locales ar-EG >> $DBG 2>&1; echo "locale_rc=$?" >> $DBG
+          adb install -r -g out/zad.apk >> $DBG 2>&1; INSTALL_RC=$?; echo "install_rc=$INSTALL_RC" >> $DBG
+          adb shell pm list packages | grep -i zad >> $DBG 2>&1
+          : > out/shotmap.tsv
+          shot() { adb exec-out screencap -p > "out/shots/$2" 2>/dev/null; printf '%s\t%s\n' "$2" "$1" >> out/shotmap.tsv; }
+          start() { adb shell am start -n com.zadmuslim.app2/.MainActivity > /dev/null 2>&1; sleep 18; }
+          tap() { adb shell input tap "$1" "$2"; sleep 4; }
+          start; shot "home-or-gate" "00-start.png"
+          tap 541 2020; shot "after-gate-tap" "01-gate.png"
+          start; tap 796 1855; shot "adhkar-card" "02-adhkar.png"
+          start; tap 433 2103; shot "qibla-dock" "03-qibla.png"
+          start; tap 218 2103; shot "settings-dock" "04-settings.png"
+          start; tap 871 2103; shot "search-dock" "05-search.png"
+          start; tap 255 1855; shot "library-card" "06-library.png"
+          tap 540 1200; shot "first-book" "07-reader.png"
+          adb shell run-as com.zadmuslim.app2 cat files/errors.log > out/errors.log 2>&1
+          adb shell run-as com.zadmuslim.app2 ls -l files >> out/errors.log 2>&1
+          adb logcat -b crash -d > out/crash.txt 2>&1
+          adb logcat -d | grep -iE "FATAL EXCEPTION|ANR in" | tail -100 > out/fatal.txt
+          echo done >> $DBG
+          fail=0
+          [ "${INSTALL_RC:-1}" = "0" ] || { echo "::error::التثبيت فشل ($INSTALL_RC)"; fail=1; }
+          exit $fail
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-verify2
+          path: |
+            out/build.log
+            out/build_rc.txt
+            out/debug.txt
+            out/errors.log
+            out/crash.txt
+            out/fatal.txt
+            out/shotmap.tsv
+            out/apk.sha256
+            out/shots/*.png
+          if-no-files-found: warn
+      - name: commit the results
+        if: always()
+        run: |
+          git config user.name "zad-ci"
+          git config user.email "ci@users.noreply.github.com"
+          mkdir -p ci-results/uiverify2/shots
+          cp out/build.log out/build_rc.txt out/debug.txt out/errors.log out/crash.txt out/fatal.txt out/shotmap.tsv out/apk.sha256 ci-results/uiverify2/ 2>/dev/null || true
+          cp out/shots/*.png ci-results/uiverify2/shots/ 2>/dev/null || true
+          git add -f ci-results/uiverify2
+          git commit -m "ui-verify2: ciTest build of the new base + patch, named screens [skip ci]" || true
+          for i in 1 2 3 4 5 6; do
+            git pull --rebase --autostash origin probe/models || true
+            git push origin HEAD:probe/models && break
+            sleep 10
+          done
+          git log --oneline -1
