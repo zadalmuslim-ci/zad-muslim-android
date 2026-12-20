@@ -55,9 +55,31 @@ jobs:
           rc=$?
           echo "BUILD_RC=$rc BUILD_SECONDS=$((SECONDS-start))"
           tail -40 build.log
-          [ "$rc" = "0" ] || { echo "::error::الكومبايل فشل (rc=$rc) — التفاصيل في build.log"; exit 1; }
-          ls -l app/build/outputs/apk/debug/
-          cp app/build/outputs/apk/debug/*.apk apk-zad-debug.apk
+          echo "$rc" > build_rc.txt
+          ls -l app/build/outputs/apk/debug/ || true
+          cp app/build/outputs/apk/debug/*.apk apk-zad-debug.apk 2>/dev/null || true
+      - name: commit the build log, then fail if the compile failed
+        run: |
+          set -o pipefail
+          rc=$(cat build_rc.txt 2>/dev/null || echo 1)
+          echo "BUILD_RC=$rc"
+          grep -nE "^e: |error:|What went wrong|BUILD FAILED|Unresolved reference" build.log | head -40 || true
+          git config user.name "zad-ci"
+          git config user.email "ci@users.noreply.github.com"
+          mkdir -p ci-results/uiverify
+          cp build.log ci-results/uiverify/build.log 2>/dev/null || true
+          cp build_rc.txt ci-results/uiverify/build_rc.txt 2>/dev/null || true
+          git add ci-results/uiverify
+          git commit -m "ui-verify: build log [skip ci]" || true
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin audit/fixes-20261220 || true
+            git push origin HEAD:audit/fixes-20261220 && break
+            sleep 5
+          done
+          if [ "$rc" != "0" ]; then
+            echo "::error::الكومبايل فشل (rc=$rc) — build.log محفوظ في ci-results/uiverify/"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
