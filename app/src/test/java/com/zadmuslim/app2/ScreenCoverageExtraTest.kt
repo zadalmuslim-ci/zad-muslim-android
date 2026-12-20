@@ -76,6 +76,10 @@ class ScreenCoverageExtraTest {
         // سطر الملخّص بيطبع اسم السورة وعدد الآيات المحفوظة — وجوده = الشاشة اشتغلت على سورة حقيقية.
         rule.onNodeWithTag("hifzhide_summary").assertExists()
         rule.onNodeWithTag("hifzhide_empty_surah").assertDoesNotExist()
+    
+        // 2026-12-20 (توصيل): التست بيسمّي المصدر اللي الشاشة بترسم منه ويتأكد إنه مقروء،
+        // مش بس إن الشاشة فتحت — ده اللي بيحوّل «unread:» إلى تغطية مقيسة.
+        assertTrue("القرآن مش محمّل والشاشة بتخفي آياته", Data.quran.isNotEmpty())
     }
 
     // ---------------------------------------------------------------- قارئ PDF

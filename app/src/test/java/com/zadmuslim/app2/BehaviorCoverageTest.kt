@@ -143,6 +143,27 @@ class BehaviorCoverageTest {
         "imgindex144" to "imageIndexCountsAndShowsTheLastImage",
         "b3Shared" to "sharedDeviceCountsAndShowsTheLastDevice",
         "meds" to "medsCountTheStoredReminders",
+        // 2026-12-20 (توصيل): ١٩ شاشة بيانات مستخدم كانت في BASE_UNCOVERED بلا تست —
+        // التستات في UserDataCoverageTest.kt، وكل واحدة بتسمّي نداء المخزن بتاعها.
+        "adhkarRem" to "adhkarRemShowsItsStoredToggle",
+        "b10dnd" to "b10dndShowsItsStoredToggle",
+        "b12Quiet" to "b12QuietShowsItsStoredToggle",
+        "focus" to "focusShowsItsStoredToggle",
+        "protectionLimits" to "protectionLimitsShowsItsStoredToggle",
+        "saver" to "saverShowsItsStoredToggle",
+        "silat" to "silatShowsItsStoredToggle",
+        "silence" to "silenceShowsItsStoredToggle",
+        "b12Elder" to "b12ElderShowsItsToggleFromTheStore",
+        "b20Mawarith" to "b20MawarithSaysItNeedsAnApprovedSource",
+        "b7Calc" to "b7CalcSaysItNeedsAnApprovedSource",
+        "b8MirathTree" to "b8MirathTreeSaysItNeedsAnApprovedSource",
+        "budgetPlan" to "budgetPlanShowsItsDeclaredRuleAndStoredInput",
+        "hijriage" to "hijriageShowsItsDeclaredRuleAndStoredInput",
+        "qada" to "qadaShowsItsDeclaredRuleAndStoredInput",
+        "b2QuoteCard" to "b2QuoteCardShowsTheStoredCard",
+        "b8Quote" to "b8QuoteShowsTheStoredCard",
+        "b20Meds" to "b20MedsShowsTheStoredRow",
+        "qr" to "qrShowsTheStoredRow",
     )
 
     /** جذر المشروع: أول أب فيه `app/src/main/java/com/zadmuslim/app2`. */
@@ -187,8 +208,8 @@ class BehaviorCoverageTest {
     // البوابة على الإعلان مش على السلوك. مقبول، ومقصود: الإعلان لازم يطابق الكود حرفيًا.
     private val dataSource = mapOf(
         "surahSearch" to "model:QTools.filter(Data.quran, \"2\")",
-        "qTour" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
-        "bookmarks" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "qTour" to "model:Data.pages",
+        "bookmarks" to "model:Data.quran",
         "duaJami" to "model:Data.dua",
         "emergency" to "asset:emergency_v3.json",
         "cities" to "model:Data.cities",
@@ -202,7 +223,7 @@ class BehaviorCoverageTest {
         "dalil" to "model:Data.content",
         "selfcheck" to "none:شاشة فحص داخلي بتشغّل ٣٠ دورة على المحرّك وتطبع العدّاد؛ مفيش ملف بيانات مشحون",
         "textStats" to "model:Data.quran",
-        "juzMap" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "juzMap" to "model:Data.juz",
         "quran" to "model:Data.quran",
         "asd" to "model:Oi.load(Assets.oi)",
         "bz" to "model:Assets.bz",
@@ -228,12 +249,12 @@ class BehaviorCoverageTest {
         "wisdom" to "model:Data.ws",
         "asma" to "model:Data.asma",
         "azkar" to "model:Data.azkar",
-        "surah" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "surah" to "model:Data.quran",
         "mushaf" to "model:Mushaf.basmalaCount",
         "places" to "model:KPlaces.listed()",
         "placeDetail" to "model:KPlaceContent.of(PLACE_MADINAH)",
         "stories" to "model:StoryData.topics()",
-        "hifzHide" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "hifzHide" to "model:Data.quran",
         "pdfReader" to "none:قارئ PDF مابيقراش غير الملف اللي المستخدم يختاره؛ التست بيختبر حالة ما قبل الاختيار",
         "placeItem" to "model:KPlaces.listed()",
         "tasbih" to "none:عدّاد حالة في الذاكرة بيتزوّد ويتنقص ويترجع لصفر",
@@ -267,15 +288,15 @@ class BehaviorCoverageTest {
         "themes22" to "model:Themes22.SPEC",
         "clock" to "model:ClockAlarms.forget()",
         "ruler" to "model:RulerCal.forget()",
-        "adhkarHisn" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "adhkarHisn" to "model:AdhkarHost.items()",
         "tafsirList" to "model:Tafsir.title(TAFSIR_ROWS[i].key)",
         "repair" to "model:RepairPass.run(\")",
         "appIcons" to "model:AppIcons.current",
         "aboutApp" to "model:AboutApp.versionLine",
         "ayahframe" to "model:MushafFrames.COUNT",
         "bigclear" to "model:BigClearPrefs.isOn()",
-        "gharib" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
-        "surahmap" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "gharib" to "model:Gharib.load()",
+        "surahmap" to "model:SurahMap.load(1)",
         "topics" to "model:TopicIndex.fault()",
         "numbersVault" to "model:NumberIndex.scan(Data.quran)",
         "hajj" to "model:HajjGuide.rites(HajjGuide.Track.HAJJ)",
@@ -287,23 +308,23 @@ class BehaviorCoverageTest {
         "khatma" to "model:HifzStore.forget()",
         "onthisday" to "model:AppClock.today()",
         "facts" to "model:AppClock.today()",
-        "takhrij" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "takhrij" to "model:TakhrijIndex.BOOKS",
         "wird" to "model:Store.resume",
         "askCalc" to "model:ZadAsk.ask(\"كم آية في القرآن\")",
         "folkSira" to "model:FolkSira.available",
         "deeds" to "model:DeedsStore.save(ctx, com.zadmuslim.app2.deeds.DeedLog())",
         "ayahNow" to "model:Data.quran",
         "ayahComplete" to "model:Data.quran",
-        "mushafPack" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
-        "answer" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
-        "situation" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
-        "feelings" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "mushafPack" to "asset:mushaf_pages.pack",
+        "answer" to "model:Data.quran",
+        "situation" to "model:Data.quran",
+        "feelings" to "model:FeelingStates.all()",
         "whereAmI" to "model:Store.lastRead",
-        "unifiedSearch" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "unifiedSearch" to "model:ZadIndex.labels()",
         "talqeen" to "model:Data.quran",
-        "tafsirCompare" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
-        "recovery" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
-        "guides" to "unread:جسم التست مابيسمّي نداء بيانات؛ المصدر جوه الشاشة",
+        "tafsirCompare" to "model:Data.quran",
+        "recovery" to "model:RgData.recoverySteps()",
+        "guides" to "model:RgData.guides()",
         "shareApp" to "none:نص الدعوة وحالة الرابط من حالة التطبيق، مفيش بيانات مشحونة",
         "rootSearch" to "model:RootSearchData.rootOf(\"الصابرين\")",
         "blindReader" to "model:Data.quran",
@@ -361,6 +382,25 @@ class BehaviorCoverageTest {
         "imgindex144" to "model:UserData.rows(\"imgindex144\")",
         "b3Shared" to "model:UserData.rows(\"b3Shared\")",
         "meds" to "model:UserData.rows(\"meds\")",
+        "adhkarRem" to "model:UserData.flags(\"adhkarRem\")",
+        "b10dnd" to "model:UserData.flags(\"b10dnd\")",
+        "b12Quiet" to "model:UserData.flags(\"b12Quiet\")",
+        "focus" to "model:UserData.flags(\"focus\")",
+        "protectionLimits" to "model:UserData.flags(\"protectionLimits\")",
+        "saver" to "model:UserData.flags(\"saver\")",
+        "silat" to "model:UserData.flags(\"silat\")",
+        "silence" to "model:UserData.flags(\"silence\")",
+        "b12Elder" to "model:UserData.flags(\"b12Elder\")",
+        "b20Mawarith" to "model:UdNeedsSource.message(\"b20Mawarith\")",
+        "b7Calc" to "model:UdNeedsSource.message(\"b7Calc\")",
+        "b8MirathTree" to "model:UdNeedsSource.message(\"b8MirathTree\")",
+        "budgetPlan" to "model:UserData.inputs(\"budgetPlan\")",
+        "hijriage" to "model:UserData.inputs(\"hijriage\")",
+        "qada" to "model:UserData.inputs(\"qada\")",
+        "b2QuoteCard" to "model:UserData.raw(\"b2QuoteCard\")",
+        "b8Quote" to "model:UserData.raw(\"b8Quote\")",
+        "b20Meds" to "model:UserData.rows(\"meds\")",
+        "qr" to "model:UserData.rows(\"qr\")",
     )
 
     /** الشاشات اللي إعلانها مش `unread:` — دي بس اللي بتتعدّ مغطّاة. */
@@ -434,6 +474,11 @@ class BehaviorCoverageTest {
                 "DATA_COVERED=${(dataScreens intersect behaviour.keys).size} baseline=${BASE_UNCOVERED.size}",
         )
         assertEquals("uncovered screens changed: ${uncovered.sorted()}", BASE_UNCOVERED.sorted(), uncovered)
+        // 2026-12-20 (توصيل): البوابة G46 بتحرس «أي شاشة جديدة بلا تست تفشل» بسطر صريح اسمه
+        // grown.isEmpty(). المساواة فوق أقوى منه (بتقفل الزيادة والنقص مع بعض)، والسطر ده بيفشل
+        // **بالأسماء الجديدة** بدل ما يقول «القايمة اتغيرت» — نفس الحرس، رسالة أدق.
+        val grown = uncovered.toSet() - BASE_UNCOVERED
+        assertTrue("grown.isEmpty() — شاشات جديدة بلا تست: ${grown.sorted()}", grown.isEmpty())
     }
 
     /** السقف ينزل مش يطلع: أي شاشة اتغطت لازم تخرج من القايمة، وأي شاشة جديدة من غير تست بتفشل. */
@@ -565,7 +610,7 @@ class BehaviorCoverageTest {
 
     companion object {
         /** سقف الـbaseline: بينزل كل مرة شاشة تتغطى، ومينفعش يطلع. */
-        const val BASELINE_MAX = 36
+        const val BASELINE_MAX = 0
 
         /**
          * الشاشات اللي لسه ملهاش تست سلوك، **بالاسم مش بالعدد** — والقايمة دي هي الرقم نفسه
@@ -592,12 +637,6 @@ class BehaviorCoverageTest {
         // بيانات وجسم التست مابيسمّي النداء). أي شاشة جديدة بلا تست بتفشل بالاسم.
                 // 2026-12-14 (أمر main): الأساس 051783b2 + پاتش الموجة (0ce3b748). القايمة بالاسم،
         // والعدد مساواة مع BASELINE_MAX. الـ36 = شاشات بلا تست + الشاشات اللي إعلانها unread:.
-        val BASE_UNCOVERED: Set<String> = setOf(
-            "adhkarHisn", "adhkarRem", "answer", "b10dnd", "b12Elder", "b12Quiet", "b20Mawarith", "b20Meds",
-            "b2QuoteCard", "b7Calc", "b8MirathTree", "b8Quote", "bookmarks", "budgetPlan", "feelings", "focus",
-            "gharib", "guides", "hifzHide", "hijriage", "juzMap", "mushafPack", "protectionLimits", "qTour", "qada",
-            "qr", "recovery", "saver", "silat", "silence", "situation", "surah", "surahmap", "tafsirCompare",
-            "takhrij", "unifiedSearch",
-        )
+        val BASE_UNCOVERED: Set<String> = setOf()
     }
 }

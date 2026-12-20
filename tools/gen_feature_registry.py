@@ -63,8 +63,16 @@ def screens_kt_files(root):
 def screen_defs(root):
     """كل شاشة مسجّلة في أي ملف kotlin — مش في Screens.kt لوحده.
 
-    الشاشة بتتسجّل بطريقتين: `ScreenDef("id")` أو `SpecRegistry.of("id")` (شاشة مواصفة).
-    الاتنين بيترسموا للمستخدم، فالاتنين صفوف `screen`.
+    الشاشة بتتسجّل بتلات طرق، وكلها بتوصل للمستخدم:
+      · `ScreenDef("id")` — أي ملف.
+      · `SpecRegistry.of("id")` — شاشة مواصفة.
+      · `UDSpec("id", …)` — شاشة بيانات مستخدم؛ `UserDataSpecs.defs()` بيبنيها `ScreenDef` حقيقي
+        و`Screens.kt` بيحطها في `Registry.all()` (السطر اللي بيبدأ بـ`val hand = UserDataSpecs.defs()`).
+
+    2026-12-20 (توصيل — عيب قياس مقيس): `UDSpec` مكانش في العدّ، فالـ٦٢ شاشة اللي بتتسجّل من
+    `UserDataSpecs.defs()` كانت بتتحسب «صفر كود» وبتطلع `unavailable` في `feature_registry.tsv`
+    (٦٣ صف، منهم `hifzSrs` اللي جسمه في `GEN_REAL_BODY`). الشاشات دي مسجّلة ومتستة وبتقرا
+    `CryptoStore` — الرقم الغلط كان في المولّد، مش في الشجرة.
     """
     hits = {}
     for p in _kt(root):
@@ -73,6 +81,14 @@ def screen_defs(root):
             hits.setdefault(i, (_rel(root, p), 'ScreenDef("%s"' % i))
         for i in re.findall(r'SpecRegistry\.of\(\s*"([A-Za-z0-9_]+)"', txt):
             hits.setdefault(i, (_rel(root, p), 'SpecRegistry.of("%s")' % i))
+        for i in re.findall(r'UDSpec\(\s*"([A-Za-z0-9_]+)"', txt):
+            hits.setdefault(i, (_rel(root, p), 'UDSpec("%s"' % i))
+        # `GEN_REAL_BODY` في GenScreens.kt: معرّفات ليها جسم حقيقي بيترسم (زي `hifzSrs` → `HifzDueToday`)،
+        # فالفلاتر بتمشيها ولو مالهاش لقطة. من غير السطر ده تفضل «unavailable» وهي شاشة شغّالة.
+        m = re.search(r'GEN_REAL_BODY:\s*Set<String>\s*=\s*setOf\(([^)]*)\)', txt)
+        if m:
+            for i in re.findall(r'"([A-Za-z0-9_]+)"', m.group(1)):
+                hits.setdefault(i, (_rel(root, p), 'GEN_REAL_BODY("%s")' % i))
     return hits
 
 

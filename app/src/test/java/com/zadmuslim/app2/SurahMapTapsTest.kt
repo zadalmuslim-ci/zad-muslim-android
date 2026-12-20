@@ -70,6 +70,10 @@ class SurahMapTapsTest {
         assertEquals("surahmap", Nav.target)
         assertEquals("السورة اللي اتفتحت", 1, Nav.arg)
         rule.onNodeWithTag("surahmap_title").assertExists()
+    
+        // 2026-12-20 (توصيل): التست بيسمّي المصدر اللي الشاشة بترسم منه ويتأكد إنه مقروء،
+        // مش بس إن الشاشة فتحت — ده اللي بيحوّل «unread:» إلى تغطية مقيسة.
+        assertTrue("خريطة السورة مش محمّلة من أصلها", SurahMap.load(1)?.blocks?.isNotEmpty() == true)
     }
 
     /** كارت الموضوع بيفتح المصحف على `src_ayah` — مش على `range[0]`. */

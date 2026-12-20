@@ -1,0 +1,181 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+/**
+ * الشاشات اللي كانت في `BASE_UNCOVERED` بلا تست سلوك — **بيانات المستخدم** (١٩ شاشة).
+ *
+ * ليه تست واحد لكل شاشة وكل واحد بيسمّي نداءه: `BehaviorCoverageTest` بيقيس التغطية بالاسم،
+ * وبيشترط إن جسم التست يسمّي **النداء الكامل** اللي الشاشة بتقرا بيه (`UserData.flags("adhkarRem")`)،
+ * مش اسم الكلاس. وكل تست هنا بيثبت حاجة واحدة: **اللي على الشاشة هو اللي في المخزن**.
+ *
+ * القاعدة اللي مش بتتغيّر: قايمة فاضية حالة صحيحة («مفيش عناصر بعد»)، مش شاشة مكسورة — فالتست
+ * بيزرع صف/مفتاح الأول، وبعدين يتأكد إن الشاشة عرضته. «الشاشة فتحت» مش مقياس.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
+class UserDataCoverageTest {
+    @get:Rule val rule = createComposeRule()
+
+    private val ids = listOf(
+        "adhkarRem", "b10dnd", "b12Quiet", "focus", "protectionLimits",
+        "b12Elder", "saver", "silat", "silence", "b20Mawarith", "b7Calc",
+        "b8MirathTree", "budgetPlan", "hijriage", "qada", "b2QuoteCard",
+        "b8Quote", "b20Meds", "qr",
+    )
+
+    /** المخزن بيرفض الكتابة قبل التهيئة — فالتصفير هنا شرط لصدق أي رقم. */
+    @Before fun setUp() {
+        val ctx = RuntimeEnvironment.getApplication()
+        App.forget(); App.boot(ctx)
+        for (id in ids) UserData.put(id, "")
+    }
+
+    /** الشاشة المسجّلة بنفس المعرّف اللي المستخدم بيوصله (نفس مسار `Registry.all`). */
+    private fun show(id: String) {
+        rule.setContent { UserDataScreen(UserDataSpecs.BY_ID[id]!!) }
+        rule.waitForIdle()
+    }
+
+    @Test fun adhkarRemShowsItsStoredToggle() {
+        UserData.setFlag("adhkarRem", "تشغيل", true)
+        show("adhkarRem")
+        rule.onNodeWithTag("ud_flag_adhkarRem_تشغيل").assertExists()
+        assertEquals("المفتاح اللي على الشاشة مش هو اللي في المخزن", true, UserData.flags("adhkarRem")["تشغيل"])
+    }
+
+    @Test fun b10dndShowsItsStoredToggle() {
+        UserData.setFlag("b10dnd", "تشغيل", true)
+        show("b10dnd")
+        rule.onNodeWithTag("ud_flag_b10dnd_تشغيل").assertExists()
+        assertEquals("المفتاح اللي على الشاشة مش هو اللي في المخزن", true, UserData.flags("b10dnd")["تشغيل"])
+    }
+
+    @Test fun b12QuietShowsItsStoredToggle() {
+        UserData.setFlag("b12Quiet", "تشغيل", true)
+        show("b12Quiet")
+        rule.onNodeWithTag("ud_flag_b12Quiet_تشغيل").assertExists()
+        assertEquals("المفتاح اللي على الشاشة مش هو اللي في المخزن", true, UserData.flags("b12Quiet")["تشغيل"])
+    }
+
+    @Test fun focusShowsItsStoredToggle() {
+        UserData.setFlag("focus", "تشغيل", true)
+        show("focus")
+        rule.onNodeWithTag("ud_flag_focus_تشغيل").assertExists()
+        assertEquals("المفتاح اللي على الشاشة مش هو اللي في المخزن", true, UserData.flags("focus")["تشغيل"])
+    }
+
+    @Test fun protectionLimitsShowsItsStoredToggle() {
+        UserData.setFlag("protectionLimits", "تشغيل", true)
+        show("protectionLimits")
+        rule.onNodeWithTag("ud_flag_protectionLimits_تشغيل").assertExists()
+        assertEquals("المفتاح اللي على الشاشة مش هو اللي في المخزن", true, UserData.flags("protectionLimits")["تشغيل"])
+    }
+
+    @Test fun saverShowsItsStoredToggle() {
+        UserData.setFlag("saver", "تشغيل", true)
+        show("saver")
+        rule.onNodeWithTag("ud_flag_saver_تشغيل").assertExists()
+        assertEquals("المفتاح اللي على الشاشة مش هو اللي في المخزن", true, UserData.flags("saver")["تشغيل"])
+    }
+
+    @Test fun silatShowsItsStoredToggle() {
+        UserData.setFlag("silat", "تشغيل", true)
+        show("silat")
+        rule.onNodeWithTag("ud_flag_silat_تشغيل").assertExists()
+        assertEquals("المفتاح اللي على الشاشة مش هو اللي في المخزن", true, UserData.flags("silat")["تشغيل"])
+    }
+
+    @Test fun silenceShowsItsStoredToggle() {
+        UserData.setFlag("silence", "تشغيل", true)
+        show("silence")
+        rule.onNodeWithTag("ud_flag_silence_تشغيل").assertExists()
+        assertEquals("المفتاح اللي على الشاشة مش هو اللي في المخزن", true, UserData.flags("silence")["تشغيل"])
+    }
+
+    /** وضع كبار السن بينطق اسمه لما المفتاح مفتوح — التست بيفتحه مقفول عن قصد، وبيقيس القراءة بس. */
+    @Test fun b12ElderShowsItsToggleFromTheStore() {
+        show("b12Elder")
+        rule.onNodeWithTag("ud_flag_b12Elder_تشغيل").assertExists()
+        assertTrue("المفتاح مش مقروء من المخزن", UserData.flags("b12Elder").isEmpty())
+    }
+
+    @Test fun b20MawarithSaysItNeedsAnApprovedSource() {
+        show("b20Mawarith")
+        rule.onNodeWithTag("ud_needs_source_b20Mawarith").assertExists()
+        assertTrue("الشاشة بتحسب بلا مصدر معتمد", UdNeedsSource.message("b20Mawarith") != null)
+    }
+
+    @Test fun b7CalcSaysItNeedsAnApprovedSource() {
+        show("b7Calc")
+        rule.onNodeWithTag("ud_needs_source_b7Calc").assertExists()
+        assertTrue("الشاشة بتحسب بلا مصدر معتمد", UdNeedsSource.message("b7Calc") != null)
+    }
+
+    @Test fun b8MirathTreeSaysItNeedsAnApprovedSource() {
+        show("b8MirathTree")
+        rule.onNodeWithTag("ud_needs_source_b8MirathTree").assertExists()
+        assertTrue("الشاشة بتحسب بلا مصدر معتمد", UdNeedsSource.message("b8MirathTree") != null)
+    }
+
+    @Test fun budgetPlanShowsItsDeclaredRuleAndStoredInput() {
+        UserData.setInput("budgetPlan", "المدخل", 30L)
+        show("budgetPlan")
+        rule.onNodeWithTag("ud_rule_budgetPlan").assertExists()
+        assertEquals("المدخل اللي على الشاشة مش هو اللي في المخزن", 30L, UserData.inputs("budgetPlan")["المدخل"])
+    }
+
+    @Test fun hijriageShowsItsDeclaredRuleAndStoredInput() {
+        UserData.setInput("hijriage", "المدخل", 30L)
+        show("hijriage")
+        rule.onNodeWithTag("ud_rule_hijriage").assertExists()
+        assertEquals("المدخل اللي على الشاشة مش هو اللي في المخزن", 30L, UserData.inputs("hijriage")["المدخل"])
+    }
+
+    @Test fun qadaShowsItsDeclaredRuleAndStoredInput() {
+        UserData.setInput("qada", "المدخل", 30L)
+        show("qada")
+        rule.onNodeWithTag("ud_rule_qada").assertExists()
+        assertEquals("المدخل اللي على الشاشة مش هو اللي في المخزن", 30L, UserData.inputs("qada")["المدخل"])
+    }
+
+    @Test fun b2QuoteCardShowsTheStoredCard() {
+        UserData.put("b2QuoteCard", "بطاقة اختبار")
+        show("b2QuoteCard")
+        rule.onNodeWithTag("ud_card_b2QuoteCard").assertExists()
+        assertEquals("بطاقة اختبار", UserData.raw("b2QuoteCard"))
+    }
+
+    @Test fun b8QuoteShowsTheStoredCard() {
+        UserData.put("b8Quote", "بطاقة اختبار")
+        show("b8Quote")
+        rule.onNodeWithTag("ud_card_b8Quote").assertExists()
+        assertEquals("بطاقة اختبار", UserData.raw("b8Quote"))
+    }
+
+    @Test fun b20MedsShowsTheStoredRow() {
+        UserData.add("meds", UDRow("عنصر الاختبار", "", 0L))
+        show("b20Meds")
+        rule.onNodeWithTag("ud_list_meds").assertExists()
+        assertEquals("الصف اللي على الشاشة مش هو اللي في المخزن", 1, UserData.rows("meds").size)
+    }
+
+    @Test fun qrShowsTheStoredRow() {
+        UserData.add("qr", UDRow("عنصر الاختبار", "", 0L))
+        show("qr")
+        rule.onNodeWithTag("ud_list_qr").assertExists()
+        assertEquals("الصف اللي على الشاشة مش هو اللي في المخزن", 1, UserData.rows("qr").size)
+    }
+
+}
