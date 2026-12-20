@@ -1,0 +1,177 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.7/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/build.gradle.kts:831:15: 'getter for buildDir: File!' is deprecated. Deprecated in Java
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/build.gradle.kts:832:15: 'getter for buildDir: File!' is deprecated. Deprecated in Java
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/build.gradle.kts:833:15: 'getter for buildDir: File!' is deprecated. Deprecated in Java
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/build.gradle.kts:834:15: 'getter for buildDir: File!' is deprecated. Deprecated in Java
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/build.gradle.kts:835:15: 'getter for buildDir: File!' is deprecated. Deprecated in Java
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/build.gradle.kts:837:16: 'getter for buildDir: File!' is deprecated. Deprecated in Java
+ZAD: الكوربس بره الـAPK — نسخة التسليم + حزمة منفصلة (build/outputs/content/zad_corpus.pack)
+
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :zpk:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :content:processResources NO-SOURCE
+> Task :app:generateDebugBuildConfig
+> Task :zpk:compileKotlin FROM-CACHE
+> Task :zpk:compileJava NO-SOURCE
+> Task :zpk:processResources NO-SOURCE
+> Task :zpk:classes UP-TO-DATE
+> Task :zpk:jar
+> Task :content:compileKotlin FROM-CACHE
+> Task :content:compileJava NO-SOURCE
+> Task :content:classes UP-TO-DATE
+> Task :content:jar
+> Task :core:processResources NO-SOURCE
+> Task :app:generateDebugResValues FROM-CACHE
+> Task :app:checkDebugAarMetadata
+> Task :app:collectDependenciesDebug
+> Task :app:prepareLibraryDefinitionsDebug
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:parseDebugLocalResources
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :app:processDebugMainManifest
+> Task :app:mergeDebugResources
+> Task :app:processDebugManifest
+
+> Task :app:stagePacks
+stagePacks: الباكات مختومة بالفعل (--check READY) — الختم اتخطى، الشجرة ما اتغيّرتش
+
+> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:processDebugManifestForPackage
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:processDebugResources
+
+> Task :core:compileKotlin
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/core/src/main/kotlin/zadcore/Data.kt:57:33 Unchecked cast of 'kotlin.Any?' to 'kotlin.collections.MutableMap<kotlin.String, kotlin.Any?>'.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/core/src/main/kotlin/zadcore/Data.kt:60:41 Unchecked cast of 'kotlin.Any?' to 'kotlin.collections.MutableList<kotlin.Any?>'.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/core/src/main/kotlin/zadcore/Data.kt:61:154 Unchecked cast of 'kotlin.collections.MutableList<*>' to 'kotlin.collections.MutableList<kotlin.Any?>'.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/core/src/main/kotlin/zadcore/LibFastRows.kt:151:27 Condition is always 'true'.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/core/src/main/kotlin/zadcore/LibFastRows.kt:181:28 Condition is always 'true'.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/core/src/main/kotlin/zadcore/LibFastRows.kt:182:24 Condition is always 'true'.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/core/src/main/kotlin/zadcore/SearchIndex.kt:468:37 Condition is always 'true'.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/core/src/main/kotlin/zadcore/SearchIndex.kt:487:33 Condition is always 'true'.
+
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+
+> Task :app:oiIndexSplit
+keys=273  prefix=34  suffix=b'};'  sep=b', '  parts_bytes=60842083  file=60842663
+roundtrip_sha256=cb3bafe3e7d6ab6290d8e2f8cc6b680339adb335b4a9215278b5c4e3c05d84ae (MATCH)
+written: corpus/index/parts (273 parts + meta.json)
+pin: tools/oi_index.sha256 = cb3bafe3e7d6ab6290d8e2f8cc6b680339adb335b4a9215278b5c4e3c05d84ae
+pin: tools/oi_index.sha256 = cb3bafe3e7d6ab6290d8e2f8cc6b680339adb335b4a9215278b5c4e3c05d84ae
+
+> Task :app:oiIndexBuild
+built app/src/main/assets/oi_index.js: 60842663 bytes sha256=cb3bafe3e7d6ab6290d8e2f8cc6b680339adb335b4a9215278b5c4e3c05d84ae
+GATE OK — sha256 مطابق (cb3bafe3e7d6ab6290d8e2f8cc6b680339adb335b4a9215278b5c4e3c05d84ae)
+
+> Task :app:compileDebugKotlin
+> Task :app:xzTextAssets
+
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/B64.kt:19:30 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ElderVoice.kt:56:58 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ElderVoice.kt:56:96 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/HomeOrnate.kt:932:79 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/Jumua.kt:26:88 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/PrayerTrackUi.kt:139:53 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ReaderTools.kt:91:98 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ZadHaptic.kt:62:41 'static field HAPTIC_FEEDBACK_ENABLED: String' is deprecated. Deprecated in Java.
+
+> Task :app:xzTextAssets
+ar-stems.tsv                                      5479578 ->     989056 ( 18.0%)
+bzn_index.js                                      1497966 ->     235724 ( 15.7%)
+data/had_abdurrazzaq.js                           6989872 ->    1029148 ( 14.7%)
+data/had_abudawud.js                              3009202 ->     477936 ( 15.9%)
+data/had_abuyala.js                               3805019 ->     568660 ( 14.9%)
+data/had_ahmad.js                                 7490702 ->     980068 ( 13.1%)
+data/had_ahmad__p02.js                            6528593 ->     909536 ( 13.9%)
+data/had_bayhaqi.js                               7500424 ->     923100 ( 12.3%)
+data/had_bayhaqi__p02.js                          7500610 ->     978036 ( 13.0%)
+data/had_bayhaqi__p03.js                          3919892 ->     566644 ( 14.5%)
+data/had_bazzar.js                                6071510 ->     776864 ( 12.8%)
+data/had_bukhari.js                               4657459 ->     668640 ( 14.4%)
+data/had_daraqutni.js                             2607713 ->     353960 ( 13.6%)
+data/had_darimi.js                                1569154 ->     258660 ( 16.5%)
+data/had_hakim.js                                 7289584 ->     990160 ( 13.6%)
+data/had_ibnabishaybah.js                         7499597 ->    1094860 ( 14.6%)
+data/had_ibnabishaybah__p02.js                    4867674 ->     812448 ( 16.7%)
+data/had_ibnhibban.js                             6122602 ->     878240 ( 14.3%)
+data/had_ibnkhuzaymah.js                          2539552 ->     387636 ( 15.3%)
+data/had_ibnmajah.js                              2252129 ->     330068 ( 14.7%)
+data/had_malik.js                                 1218661 ->     212384 ( 17.4%)
+data/had_muslim.js                                4365679 ->     612728 ( 14.0%)
+data/had_nasai.js                                 3103476 ->     420544 ( 13.6%)
+data/had_nasaikubra.js                            6768842 ->     856712 ( 12.7%)
+data/had_tabaraniawsat.js                         5978939 ->     771680 ( 12.9%)
+data/had_tabaranikabir.js                         7499212 ->     966848 ( 12.9%)
+data/had_tabaranikabir__p02.js                    6123915 ->     801568 ( 13.1%)
+data/had_tahawi.js                                4866570 ->     706908 ( 14.5%)
+data/had_tayalisi.js                              1471885 ->     234388 ( 15.9%)
+data/had_tirmidhi.js                              3236888 ->     463216 ( 14.3%)
+oi_index.js                                      60842663 ->    8126104 ( 13.4%)
+quran.js                                          1368557 ->     179580 ( 13.1%)
+riyad.js                                          1500829 ->     244004 ( 16.3%)
+vol/data/asbab.js                                 1689311 ->     294144 ( 17.4%)
+vol/data/dp/rijal_tahdhib_1.js                    2058193 ->     340872 ( 16.6%)
+vol/data/dp/rijal_tahdhib_2.js                    2057109 ->     328636 ( 16.0%)
+vol/data/dp/rijal_tahdhib_3.js                    2061572 ->     327388 ( 15.9%)
+vol/data/dp/rijal_tahdhib_4.js                    2063099 ->     333852 ( 16.2%)
+vol/data/dp/rijal_tahdhib_5.js                    2062385 ->     325872 ( 15.8%)
+vol/data/dp/rijal_tahdhib_6.js                    1417423 ->     231376 ( 16.3%)
+vol/data/dp/sira_hisham.js                        2634369 ->     520560 ( 19.8%)
+vol/data/qis.js                                   1511823 ->     295436 ( 19.5%)
+vol/data/tafsir_jalalayn.js                       2804349 ->     448444 ( 16.0%)
+vol/data/tafsir_mokhtasar.js                      1971133 ->     386368 ( 19.6%)
+vol/data/tafsir_muyassar.js                       2863775 ->     435696 ( 15.2%)
+world_z7_9.js                                     2185210 ->     608420 ( 27.8%)
+manifest: xz_manifest.manifest (226 entries)
+files=226 raw=252971595 xz=37076952 saved=215894643 (85.3%)
+written: <file>.xz beside each source file
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
+
+> Task :app:mergeDebugAssets
+ZAD: embedCorpus=NO => oi_lz excluded from the APK: files=1042 bytes=311405660
+
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
+> Task :app:processDebugJavaRes
+> Task :app:compileDebugUnitTestKotlin
+e: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/UiTest.kt:1420:64 Cannot access 'object AdhkarHost : Any': it is private in file.
+e: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/UiTest.kt:1420:75 Cannot access 'object AdhkarHost : Any': it is private in file.
+
+> Task :app:compileDebugUnitTestKotlin FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1797767698638.json
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileDebugUnitTestKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 4m 4s
+38 actionable tasks: 32 executed, 6 from cache
