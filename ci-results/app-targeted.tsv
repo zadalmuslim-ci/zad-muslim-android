@@ -1,1 +1,25 @@
 class	test	status	message
+com.zadmuslim.app2.BehaviorCoverageTest	everyDataScreenTestMeasuresTheStoredData	fail	java.lang.AssertionError: data screens whose test does not read the store and assert: [b20Mawarith→b20MawarithSaysItNeedsAnApprovedSource (reads=false asserts=true), b7Calc→b7CalcSaysItNeedsAnApprovedSource (reads=false asserts=true), b8MirathTree→b8MirathTreeSaysItNeedsAnApprovedSource (reads=false
+com.zadmuslim.app2.BehaviorCoverageTest	everyMappedTestExistsAndMapsToARegisteredScreen	pass	
+com.zadmuslim.app2.BehaviorCoverageTest	uncoveredScreensAreExactlyTheDeclaredOnes	pass	
+com.zadmuslim.app2.BehaviorCoverageTest	baselineOnlyShrinks	pass	
+com.zadmuslim.app2.BehaviorCoverageTest	everyMappedScreenDeclaresItsDataSource	pass	
+com.zadmuslim.app2.UserDataCoverageTest	qadaShowsItsDeclaredRuleAndStoredInput	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms
+com.zadmuslim.app2.UserDataCoverageTest	silenceShowsItsStoredToggle	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms
+com.zadmuslim.app2.UserDataCoverageTest	b8QuoteShowsTheStoredCard	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms
+com.zadmuslim.app2.UserDataCoverageTest	b12ElderShowsItsToggleFromTheStore	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms
+com.zadmuslim.app2.UserDataCoverageTest	silatShowsItsStoredToggle	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms
+com.zadmuslim.app2.UserDataCoverageTest	hijriageShowsItsDeclaredRuleAndStoredInput	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms
+com.zadmuslim.app2.UserDataCoverageTest	b12QuietShowsItsStoredToggle	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms
+com.zadmuslim.app2.UserDataCoverageTest	saverShowsItsStoredToggle	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms
+com.zadmuslim.app2.UserDataCoverageTest	focusShowsItsStoredToggle	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms
+com.zadmuslim.app2.UserDataCoverageTest	b8MirathTreeSaysItNeedsAnApprovedSource	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms
+com.zadmuslim.app2.UserDataCoverageTest	b7CalcSaysItNeedsAnApprovedSource	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms
+com.zadmuslim.app2.UserDataCoverageTest	b10dndShowsItsStoredToggle	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms
+com.zadmuslim.app2.UserDataCoverageTest	budgetPlanShowsItsDeclaredRuleAndStoredInput	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms
+com.zadmuslim.app2.UserDataCoverageTest	b20MedsShowsTheStoredRow	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms
+com.zadmuslim.app2.UserDataCoverageTest	adhkarRemShowsItsStoredToggle	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms
+com.zadmuslim.app2.UserDataCoverageTest	protectionLimitsShowsItsStoredToggle	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms
+com.zadmuslim.app2.UserDataCoverageTest	b2QuoteCardShowsTheStoredCard	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms
+com.zadmuslim.app2.UserDataCoverageTest	b20MawarithSaysItNeedsAnApprovedSource	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms
+com.zadmuslim.app2.UserDataCoverageTest	qrShowsTheStoredRow	fail	androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 2000 ms

@@ -10,10 +10,10 @@ w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/build.grad
 w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/build.gradle.kts:837:16: 'getter for buildDir: File!' is deprecated. Deprecated in Java
 ZAD: الكوربس بره الـAPK — نسخة التسليم + حزمة منفصلة (build/outputs/content/zad_corpus.pack)
 
-> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :zpk:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :zpk:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :content:processResources NO-SOURCE
@@ -36,10 +36,10 @@ ZAD: الكوربس بره الـAPK — نسخة التسليم + حزمة من
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
 > Task :app:createDebugCompatibleScreenManifests
-> Task :app:parseDebugLocalResources
 > Task :app:extractDeepLinksDebug FROM-CACHE
-> Task :app:processDebugMainManifest
+> Task :app:parseDebugLocalResources
 > Task :app:mergeDebugResources
+> Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
 
 > Task :app:stagePacks
@@ -50,9 +50,7 @@ stagePacks: الباكات مختومة بالفعل (--check READY) — الخ�
 > Task :app:javaPreCompileDebugUnitTest FROM-CACHE
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
-> Task :app:processDebugManifestForPackage
 > Task :app:generateDebugAssets UP-TO-DATE
-> Task :app:processDebugResources
 
 > Task :core:compileKotlin
 w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/core/src/main/kotlin/zadcore/Data.kt:57:33 Unchecked cast of 'kotlin.Any?' to 'kotlin.collections.MutableMap<kotlin.String, kotlin.Any?>'.
@@ -79,19 +77,7 @@ pin: tools/oi_index.sha256 = cb3bafe3e7d6ab6290d8e2f8cc6b680339adb335b4a9215278b
 built app/src/main/assets/oi_index.js: 60842663 bytes sha256=cb3bafe3e7d6ab6290d8e2f8cc6b680339adb335b4a9215278b5c4e3c05d84ae
 GATE OK — sha256 مطابق (cb3bafe3e7d6ab6290d8e2f8cc6b680339adb335b4a9215278b5c4e3c05d84ae)
 
-> Task :app:compileDebugKotlin
-> Task :app:xzTextAssets
-
-> Task :app:compileDebugKotlin
-w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/B64.kt:19:30 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
-w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ElderVoice.kt:56:58 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ElderVoice.kt:56:96 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/HomeOrnate.kt:932:79 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/Jumua.kt:26:88 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/PrayerTrackUi.kt:139:53 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ReaderTools.kt:91:98 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ZadHaptic.kt:62:41 'static field HAPTIC_FEEDBACK_ENABLED: String' is deprecated. Deprecated in Java.
-
+> Task :app:processDebugManifestForPackage
 > Task :app:xzTextAssets
 ar-stems.tsv                                      5479578 ->     989056 ( 18.0%)
 bzn_index.js                                      1497966 ->     235724 ( 15.7%)
@@ -143,35 +129,219 @@ manifest: xz_manifest.manifest (226 entries)
 files=226 raw=252971595 xz=37076952 saved=215894643 (85.3%)
 written: <file>.xz beside each source file
 
-> Task :app:compileDebugJavaWithJavac
-> Task :app:bundleDebugClassesToCompileJar
-> Task :app:bundleDebugClassesToRuntimeJar
-
 > Task :app:mergeDebugAssets
 ZAD: embedCorpus=NO => oi_lz excluded from the APK: files=1042 bytes=311405660
 
+> Task :app:processDebugResources
 > Task :app:packageDebugUnitTestForUnitTest
 > Task :app:generateDebugUnitTestConfig
-> Task :app:processDebugJavaRes
-> Task :app:compileDebugUnitTestKotlin
-e: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/UiTest.kt:1420:64 Cannot access 'object AdhkarHost : Any': it is private in file.
-e: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/UiTest.kt:1420:75 Cannot access 'object AdhkarHost : Any': it is private in file.
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/B64.kt:19:30 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ElderVoice.kt:56:58 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ElderVoice.kt:56:96 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/HomeOrnate.kt:932:79 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/Jumua.kt:26:88 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/PrayerTrackUi.kt:139:53 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ReaderTools.kt:91:98 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ZadHaptic.kt:62:41 'static field HAPTIC_FEEDBACK_ENABLED: String' is deprecated. Deprecated in Java.
 
-> Task :app:compileDebugUnitTestKotlin FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1797767698638.json
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:compileDebugUnitTestKotlin
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/AdhanSettingsStateTest.kt:37:45 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/AdhanSettingsStateTest.kt:88:43 'field operation: PendingIntent!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/AlarmSchedulerTest.kt:36:44 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/AlarmSchedulerTest.kt:49:48 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/AppStandbyIqamaTest.kt:45:55 'field operation: PendingIntent!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/AskRealAssetsTest.kt:44:25 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/ClockAlarmsTest.kt:49:35 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/ClockAlarmsTest.kt:51:58 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/ClockAlarmsTest.kt:52:115 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/ClockAlarmsTest.kt:83:46 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/ClockAlarmsTest.kt:105:49 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/ExactAlarmContractTest.kt:59:51 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/ExactAlarmContractTest.kt:60:49 'field type: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/FullDayAlarmTest.kt:131:54 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/FullDayAlarmTest.kt:138:57 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/FullDayAlarmTest.kt:139:42 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/FullDayAlarmTest.kt:140:59 'field operation: PendingIntent!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/FullDayAlarmTest.kt:162:62 'field operation: PendingIntent!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/FullDayAlarmTest.kt:221:57 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/IqamaAlarmsTest.kt:30:55 'field operation: PendingIntent!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/IqamaAlarmsTest.kt:60:64 'field operation: PendingIntent!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/IqamaAlarmsTest.kt:61:54 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/LazyDataFullTest.kt:21:9 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.lang.ClassLoader?'.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/PackManifestPathRegressionTest.kt:8:19 'fun createTempDir(prefix: String = ..., suffix: String? = ..., directory: File? = ...): File' is deprecated. Avoid creating temporary directories in the default temp location with this function due to too wide permissions on the newly created directory. Use kotlin.io.path.createTempDirectory instead.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/PrayerAlarmsTest.kt:96:88 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/PrayerAlarmsTest.kt:99:72 'field operation: PendingIntent!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/PrayerAlarmsTest.kt:100:52 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/PrayerAlarmsTest.kt:107:40 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/PrayerAlarmsTest.kt:111:39 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/PrayerAlarmsTest.kt:127:39 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/PrayerAlarmsTest.kt:132:39 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/PrayerAlarmsTest.kt:160:43 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/PrayerAlarmsTest.kt:180:38 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/PrayerAlarmsTest.kt:216:40 'field operation: PendingIntent!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/PrayerAlarmsTest.kt:217:62 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/PrayerWeekScreenTest.kt:37:75 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/RemindersTest.kt:95:26 'field operation: PendingIntent!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/RemindersTest.kt:96:23 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/RemindersTest.kt:107:61 'field operation: PendingIntent!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/RemindersTest.kt:186:26 'field operation: PendingIntent!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/RemindersTest.kt:187:23 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/RepairLayerAuditTest.kt:50:9 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/RepairLayerAuditTest.kt:114:13 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.lang.Thread.UncaughtExceptionHandler?'.
+w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/SelfCheckTrialButtonsTest.kt:45:32 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+
+> Task :app:testDebugUnitTest
+
+com.zadmuslim.app2.BehaviorCoverageTest > everyDataScreenTestMeasuresTheStoredData STARTED
+FAIL_MSG com.zadmuslim.app2.BehaviorCoverageTest > everyDataScreenTestMeasuresTheStoredData :: data screens whose test does not read the store and assert: [b20Mawarith→b20MawarithSaysItNeedsAnApprovedSource (reads=false asserts=true), b7Calc→b7CalcSaysItNeedsAnApprovedSource (reads=false asserts=true), b8MirathTree→b8MirathTreeSaysItNeedsAnApprovedSource (reads=false asserts=true)] expected:<[]> but was:<[b20Mawarith→b20MawarithSaysItNeedsAnApprovedSource (reads=false asserts=true), b7Calc→
+
+com.zadmuslim.app2.BehaviorCoverageTest > everyDataScreenTestMeasuresTheStoredData FAILED
+    java.lang.AssertionError at BehaviorCoverageTest.kt:463
+
+com.zadmuslim.app2.BehaviorCoverageTest > everyMappedTestExistsAndMapsToARegisteredScreen STARTED
+
+com.zadmuslim.app2.BehaviorCoverageTest > uncoveredScreensAreExactlyTheDeclaredOnes STARTED
+
+com.zadmuslim.app2.BehaviorCoverageTest > baselineOnlyShrinks STARTED
+
+com.zadmuslim.app2.BehaviorCoverageTest > everyMappedScreenDeclaresItsDataSource STARTED
+
+com.zadmuslim.app2.UserDataCoverageTest > qadaShowsItsDeclaredRuleAndStoredInput STARTED
+FAIL_MSG com.zadmuslim.app2.UserDataCoverageTest > qadaShowsItsDeclaredRuleAndStoredInput :: Condition still not satisfied after 2000 ms
+
+com.zadmuslim.app2.UserDataCoverageTest > qadaShowsItsDeclaredRuleAndStoredInput FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at UserDataCoverageTest.kt:59
+
+com.zadmuslim.app2.UserDataCoverageTest > silenceShowsItsStoredToggle STARTED
+FAIL_MSG com.zadmuslim.app2.UserDataCoverageTest > silenceShowsItsStoredToggle :: Condition still not satisfied after 2000 ms
+
+com.zadmuslim.app2.UserDataCoverageTest > silenceShowsItsStoredToggle FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at UserDataCoverageTest.kt:59
+
+com.zadmuslim.app2.UserDataCoverageTest > b8QuoteShowsTheStoredCard STARTED
+FAIL_MSG com.zadmuslim.app2.UserDataCoverageTest > b8QuoteShowsTheStoredCard :: Condition still not satisfied after 2000 ms
+
+com.zadmuslim.app2.UserDataCoverageTest > b8QuoteShowsTheStoredCard FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at UserDataCoverageTest.kt:59
+
+com.zadmuslim.app2.UserDataCoverageTest > b12ElderShowsItsToggleFromTheStore STARTED
+FAIL_MSG com.zadmuslim.app2.UserDataCoverageTest > b12ElderShowsItsToggleFromTheStore :: Condition still not satisfied after 2000 ms
+
+com.zadmuslim.app2.UserDataCoverageTest > b12ElderShowsItsToggleFromTheStore FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at UserDataCoverageTest.kt:59
+
+com.zadmuslim.app2.UserDataCoverageTest > silatShowsItsStoredToggle STARTED
+FAIL_MSG com.zadmuslim.app2.UserDataCoverageTest > silatShowsItsStoredToggle :: Condition still not satisfied after 2000 ms
+
+com.zadmuslim.app2.UserDataCoverageTest > silatShowsItsStoredToggle FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at UserDataCoverageTest.kt:59
+
+com.zadmuslim.app2.UserDataCoverageTest > hijriageShowsItsDeclaredRuleAndStoredInput STARTED
+FAIL_MSG com.zadmuslim.app2.UserDataCoverageTest > hijriageShowsItsDeclaredRuleAndStoredInput :: Condition still not satisfied after 2000 ms
+
+com.zadmuslim.app2.UserDataCoverageTest > hijriageShowsItsDeclaredRuleAndStoredInput FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at UserDataCoverageTest.kt:59
+
+com.zadmuslim.app2.UserDataCoverageTest > b12QuietShowsItsStoredToggle STARTED
+FAIL_MSG com.zadmuslim.app2.UserDataCoverageTest > b12QuietShowsItsStoredToggle :: Condition still not satisfied after 2000 ms
+
+com.zadmuslim.app2.UserDataCoverageTest > b12QuietShowsItsStoredToggle FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at UserDataCoverageTest.kt:59
+
+com.zadmuslim.app2.UserDataCoverageTest > saverShowsItsStoredToggle STARTED
+FAIL_MSG com.zadmuslim.app2.UserDataCoverageTest > saverShowsItsStoredToggle :: Condition still not satisfied after 2000 ms
+
+com.zadmuslim.app2.UserDataCoverageTest > saverShowsItsStoredToggle FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at UserDataCoverageTest.kt:59
+
+com.zadmuslim.app2.UserDataCoverageTest > focusShowsItsStoredToggle STARTED
+FAIL_MSG com.zadmuslim.app2.UserDataCoverageTest > focusShowsItsStoredToggle :: Condition still not satisfied after 2000 ms
+
+com.zadmuslim.app2.UserDataCoverageTest > focusShowsItsStoredToggle FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at UserDataCoverageTest.kt:59
+
+com.zadmuslim.app2.UserDataCoverageTest > b8MirathTreeSaysItNeedsAnApprovedSource STARTED
+FAIL_MSG com.zadmuslim.app2.UserDataCoverageTest > b8MirathTreeSaysItNeedsAnApprovedSource :: Condition still not satisfied after 2000 ms
+
+com.zadmuslim.app2.UserDataCoverageTest > b8MirathTreeSaysItNeedsAnApprovedSource FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at UserDataCoverageTest.kt:59
+
+com.zadmuslim.app2.UserDataCoverageTest > b7CalcSaysItNeedsAnApprovedSource STARTED
+FAIL_MSG com.zadmuslim.app2.UserDataCoverageTest > b7CalcSaysItNeedsAnApprovedSource :: Condition still not satisfied after 2000 ms
+
+com.zadmuslim.app2.UserDataCoverageTest > b7CalcSaysItNeedsAnApprovedSource FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at UserDataCoverageTest.kt:59
+
+com.zadmuslim.app2.UserDataCoverageTest > b10dndShowsItsStoredToggle STARTED
+FAIL_MSG com.zadmuslim.app2.UserDataCoverageTest > b10dndShowsItsStoredToggle :: Condition still not satisfied after 2000 ms
+
+com.zadmuslim.app2.UserDataCoverageTest > b10dndShowsItsStoredToggle FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at UserDataCoverageTest.kt:59
+
+com.zadmuslim.app2.UserDataCoverageTest > budgetPlanShowsItsDeclaredRuleAndStoredInput STARTED
+FAIL_MSG com.zadmuslim.app2.UserDataCoverageTest > budgetPlanShowsItsDeclaredRuleAndStoredInput :: Condition still not satisfied after 2000 ms
+
+com.zadmuslim.app2.UserDataCoverageTest > budgetPlanShowsItsDeclaredRuleAndStoredInput FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at UserDataCoverageTest.kt:59
+
+com.zadmuslim.app2.UserDataCoverageTest > b20MedsShowsTheStoredRow STARTED
+FAIL_MSG com.zadmuslim.app2.UserDataCoverageTest > b20MedsShowsTheStoredRow :: Condition still not satisfied after 2000 ms
+
+com.zadmuslim.app2.UserDataCoverageTest > b20MedsShowsTheStoredRow FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at UserDataCoverageTest.kt:59
+
+com.zadmuslim.app2.UserDataCoverageTest > adhkarRemShowsItsStoredToggle STARTED
+FAIL_MSG com.zadmuslim.app2.UserDataCoverageTest > adhkarRemShowsItsStoredToggle :: Condition still not satisfied after 2000 ms
+
+com.zadmuslim.app2.UserDataCoverageTest > adhkarRemShowsItsStoredToggle FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at UserDataCoverageTest.kt:59
+
+com.zadmuslim.app2.UserDataCoverageTest > protectionLimitsShowsItsStoredToggle STARTED
+FAIL_MSG com.zadmuslim.app2.UserDataCoverageTest > protectionLimitsShowsItsStoredToggle :: Condition still not satisfied after 2000 ms
+
+com.zadmuslim.app2.UserDataCoverageTest > protectionLimitsShowsItsStoredToggle FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at UserDataCoverageTest.kt:59
+
+com.zadmuslim.app2.UserDataCoverageTest > b2QuoteCardShowsTheStoredCard STARTED
+FAIL_MSG com.zadmuslim.app2.UserDataCoverageTest > b2QuoteCardShowsTheStoredCard :: Condition still not satisfied after 2000 ms
+
+com.zadmuslim.app2.UserDataCoverageTest > b2QuoteCardShowsTheStoredCard FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at UserDataCoverageTest.kt:59
+
+com.zadmuslim.app2.UserDataCoverageTest > b20MawarithSaysItNeedsAnApprovedSource STARTED
+FAIL_MSG com.zadmuslim.app2.UserDataCoverageTest > b20MawarithSaysItNeedsAnApprovedSource :: Condition still not satisfied after 2000 ms
+
+com.zadmuslim.app2.UserDataCoverageTest > b20MawarithSaysItNeedsAnApprovedSource FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at UserDataCoverageTest.kt:59
+
+com.zadmuslim.app2.UserDataCoverageTest > qrShowsTheStoredRow STARTED
+FAIL_MSG com.zadmuslim.app2.UserDataCoverageTest > qrShowsTheStoredRow :: Condition still not satisfied after 2000 ms
+
+com.zadmuslim.app2.UserDataCoverageTest > qrShowsTheStoredRow FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at UserDataCoverageTest.kt:59
+TEST_SUMMARY PASS=4 FAIL=20 SKIPPED=0 UNMEASURED=0
+
+24 tests completed, 20 failed
+
+> Task :app:testDebugUnitTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1797768092176.json
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':app:compileDebugUnitTestKotlin'.
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
-   > Compilation error. See log for more details
+Execution failed for task ':app:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/build/reports/tests/testDebugUnitTest/index.html
 
 * Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
 > Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
 
-BUILD FAILED in 4m 4s
-38 actionable tasks: 32 executed, 6 from cache
+BUILD FAILED in 7m 18s
+40 actionable tasks: 34 executed, 6 from cache
