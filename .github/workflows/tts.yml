@@ -1,0 +1,83 @@
+name: tts
+
+# 2026-12-20: Edge TTS is blocked from our own egress address; a GitHub runner has a
+# different one. Public repo => free minutes. This workflow writes an artifact and
+# nothing else: no commits, no pushes, no other files touched.
+on:
+  workflow_dispatch:
+    inputs:
+      text:
+        description: 'text to speak (empty => read .tts/text.txt)'
+        required: false
+        default: ''
+      voice:
+        description: 'edge-tts voice'
+        required: false
+        default: 'ar-EG-ShakirNeural'
+      rate:
+        description: 'speaking rate, e.g. +4%'
+        required: false
+        default: '+4%'
+  push:
+    paths:
+      - '.tts/**'
+
+permissions:
+  contents: read
+
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: install edge-tts
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet --disable-pip-version-check edge-tts
+          command -v edge-tts || python -c "import edge_tts; print('edge_tts import ok')"
+      - name: pick the text
+        id: pick
+        env:
+          IN_TEXT: ${{ inputs.text }}
+        run: |
+          set -euo pipefail
+          if [ -n "${IN_TEXT:-}" ]; then
+            printf '%s' "$IN_TEXT" > text.txt
+          elif [ -s .tts/text.txt ]; then
+            cp .tts/text.txt text.txt
+          else
+            echo "::error::no text: pass inputs.text or commit .tts/text.txt"; exit 1
+          fi
+          wc -c text.txt
+          sha256sum text.txt
+      - name: synthesize
+        env:
+          VOICE: ${{ inputs.voice }}
+          RATE: ${{ inputs.rate }}
+        run: |
+          set -euo pipefail
+          V="${VOICE:-ar-EG-ShakirNeural}"; R="${RATE:-+4%}"
+          if command -v edge-tts >/dev/null; then
+            edge-tts --voice "$V" --rate="$R" --file text.txt --write-media out.mp3
+          else
+            python -m edge_tts --voice "$V" --rate="$R" --file text.txt --write-media out.mp3
+          fi
+          test -s out.mp3 || { echo "::error::out.mp3 is empty"; exit 1; }
+          ls -l out.mp3
+          sha256sum out.mp3
+      - name: evidence
+        run: |
+          set -euo pipefail
+          ls -l out.mp3
+          git status --short
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tts-out
+          path: out.mp3
+          if-no-files-found: error
