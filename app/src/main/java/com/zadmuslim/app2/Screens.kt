@@ -268,6 +268,12 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             }) { ZadGlassPage { TafsirListScreen() } },
             ScreenDef("tafsirMuyassar", "التفسير الميسر", { "1. ${quranFirst()}" }) { TafsirScreen("muyassar") },
             ScreenDef("tafsirMokhtasar", "المختصر في التفسير", { "1. ${quranFirst()}" }) { TafsirScreen("mokhtasar") },
+            // 2026-12-21 (قرار المالك): «معنى الآية بالعامية» = نص التفسير الميسر نفسه، مش صياغة من عندنا.
+            // البروب من النص المشحون (أول آية من سورة الفاتحة)، والشاشة بتعرض الأصل والمعنى جنب بعض.
+            ScreenDef("maanaAyat", "معنى الآية — من التفسير الميسر", {
+                val f = Data.quran.firstOrNull() ?: throw IllegalStateException("المصحف مش محمّل")
+                need("آية", f.verses.size)
+            }) { MaanaAyatScreen() },
             ScreenDef("whereAmI", "أنا فين", { Store.lastRead.toString() }) { WhereAmIScreen() },
             // 2026-12-14: كان `need(…, manifest()?.total ?: 0)` — والمانيفست بيقرا `data/search/manifest.js` من
             // **حزمة البحث** (مش في الأصول)، فـ`null` ⇒ ٠ ⇒ `need` بيرمي ⇒ NO_DATA على «مفيش بيانات» مش على

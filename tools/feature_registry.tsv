@@ -5,15 +5,15 @@
 #         owed (أمر من المالك ومتأخر) · missing (مطلوب ولسه ما اتبنيش) · unavailable (مدخل كتالوج بلا كود)
 #         screen (شاشة مسجّلة في ScreenDef)
 الوضع الليلي	_tone	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::testTag(tag + "_tone")	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::testTag(tag + "_tone")	wired	زرار واحد للقارئ والأرشيف
-حجم الخط	Reader.font	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::Reader.font()	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::"cs_font_up"	partial	الزرار في شاشة الأرشيف بس — پاتش في الطابور
+حجم الخط	Reader.font	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::tag + "_font_up"	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::Reader.font()	wired	زرار A+/A− في ترويسة القارئ نفسه، والقيمة محفوظة وتُقرأ عند فتح الكتاب
 الإشارات المرجعية	bm_btn	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::testTag("bm_btn")	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::testTag("bm_btn")	wired	زر حفظ علامة + شاشة bookmarks
 آخر موضع قراءة	Reader.savePos	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::Reader.savePos	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::initialFirstVisibleItemIndex = Reader.pos	wired	تلقائي مع التمرير
-البحث داخل السورة	AyahNav.search	-	-	queued	پاتش ayah_nav في طابور الدمج
+البحث داخل السورة	AyahNav.search	app/src/main/java/com/zadmuslim/app2/AyahNav.kt::fun search(verses: List<String>, query: String)	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::AyahNavRow(	wired	صف البحث جوه السورة بيلوّن ويعدّ النتايج
 التلاوة الصوتية	_listen	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_listen"	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_listen"	partial	TTS موصول؛ صفر تسجيل قارئ — قرار المالك
 مشاركة الآية	ayah_share_image	app/src/main/java/com/zadmuslim/app2/AyahCardGenerator.kt::fun render	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::ayah_share_image	wired	بطاقة PNG من الآية نفسها بخط المصحف وإطاره، أوفلاين وبلا صلاحيات — الزرار في حوار الآية، والشاشة AyahShareScreen. مشاركة النص القديمة (`cs_share` في ReaderToolbar) لسه موجودة ومسمّاة باسمها
 الوضع الكبير	BigClearScreen	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bigclear"	app/src/main/java/com/zadmuslim/app2/SettingsV2.kt::BigClearPrefs.set	wired	مفتاح في الإعدادات + فتح تلقائي
 الفهرس الموضوعي	topics	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("topics"	app/src/main/java/com/zadmuslim/app2/HomeLayout.kt::fun homePages	wired	تايل على الرئيسية
-الانتقال برقم آية	AyahNav.goTo	-	-	queued	پاتش ayah_nav في طابور الدمج
+الانتقال برقم آية	AyahNav.goTo	app/src/main/java/com/zadmuslim/app2/AyahNav.kt::fun goTo(ayah: Int, surah: Int)	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::AyahNav.goTo(ayah, n)	wired	صف الانتقال جوه السورة بيمر على QuranOpen.request + Nav.go
 خرائط السور	surahmap	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("surahmap"	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::testTag("to_surahmap")	wired	من داخل السورة
 خريطة العالم	kmap	app/src/main/java/com/zadmuslim/app2/KBank.kt::KMapData.parse(Assets.kmap)	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("kbank"	wired	بنك المعرفة
 حدث في مثل هذا اليوم	onthisday	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("onthisday"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("onthisday"	wired	شاشة مسجّلة + تايل
@@ -112,6 +112,8 @@
 مولّد: srcbrowser148	srcbrowser148	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("srcbrowser148"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"srcbrowser148" to	wired	له مسار في LegacyRoutes
 مولّد: tdPage	tdPage	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("tdPage"	app/src/main/assets/screens_snap.json::"tdPage"	wired	له محتوى في screens_snap
 مولّد: usageGuide	usageGuide	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("usageGuide"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"usageGuide" to	wired	له مسار في LegacyRoutes
+المخطط الدراسي	studyPlan	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("studyPlan"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("studyPlan"	wired	جدول حصص محلي: يوم + مادة + وقت، مخزّن على الجهاز، بلا صلاحيات
+معنى الآية بالعامية	MaanaAyatScreen	app/src/main/java/com/zadmuslim/app2/MaanaAyatScreen.kt::Tafsir.ayahs("muyassar"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("maanaAyat"	wired	نص التفسير الميسر نفسه مع الأصل جنبه — صفر صياغة
 اللوحة الشرفية	honorBoard	app/src/main/java/com/zadmuslim/app2/DeedsHonors.kt::object HonorBoard	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("honor"	wired	ترتيب الأعمال الأربعة على السلسلة والأيام — محلي
 تحدّي الشهر	monthChallenge	app/src/main/java/com/zadmuslim/app2/MonthChallenge.kt::object MonthChallenge	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("challenge"	wired	هدف شهري لأيام كاملة + تقدّم محسوب من السجل
 مساجد قريبة	mosques	app/src/main/java/com/zadmuslim/app2/MosqueIndex.kt::fun nearest	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mosques"	wired	ترتيب المساجد بالمسافة من مسجد المستخدم — صفر صلاحيات
@@ -119,13 +121,10 @@
 مصحف يتكيّف مع حفظك	hifzHide	core/src/main/kotlin/zadcore/HifzHide.kt::fun hideMask	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hifzHide"	wired	الآيات اللي حفظتها تظهر والباقي مخفي وراء ضغطة — التعليم محلي مشفّر
 قارئ PDF	pdfReader	app/src/main/java/com/zadmuslim/app2/PdfReaderScreen.kt::fun pdfPageLabel	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("pdfReader"	wired	PdfRenderer من أندرويد نفسه — صفر ديپندنسي وصفر إذن، ملف المستخدم من SAF وبيترسم محليًا
 ترتيب الأسماء	asmaOrder	core/src/main/kotlin/zadcore/AsmaOrder.kt::fun byLetters	app/src/main/java/com/zadmuslim/app2/SpecRegistry.kt::asma_sort_letters	wired	شريط ترتيب فوق قائمة الأسماء: المصحف · الحروف · المعنى
-إنت حاسس بإيه	-	-	-	missing	صفر: الپاتش feelings_feature في الطابور ومش على الشجرة
 صفحة الموضوع المصوّرة	-	-	-	missing	صفر: الپاتش topic_pages في الطابور ومش على الشجرة
 قبلة بالكاميرا	-	-	-	missing	صفر: مفيش Camera/CameraX/Camera2 في أي ملف Kotlin
 OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف Kotlin
 تصحيح التلاوة	-	-	-	missing	صفر: مفيش TilawaCorrect/Tarteel ولا نص «تصحيح التلاوة»
-معنى الآية بالعامية	-	-	-	missing	صفر: مفيش «عامية» ولا colloquial في أي ملف
-المخطط الدراسي	-	-	-	missing	صفر: مفيش studyPlan ولا «المخطط الدراسي»
 الألعاب	-	-	-	missing	صفر: مفيش لعبة/ألعاب/MiniGame في التطبيق
 تسجيل صوتي	-	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · صفر أثر في الشجرة · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
 شاشة: about	about	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("about"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("about"	screen	مسجّلة في Screens.kt
@@ -237,6 +236,7 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 شاشة: library	library	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("library"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("library"	screen	مسجّلة في Screens.kt
 شاشة: licenses	licenses	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("licenses"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("licenses"	screen	مسجّلة في Screens.kt
 شاشة: lifeChart	lifeChart	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("lifeChart"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("lifeChart"	screen	مسجّلة في UserData.kt
+شاشة: maanaAyat	maanaAyat	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("maanaAyat"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("maanaAyat"	screen	مسجّلة في Screens.kt
 شاشة: malik	malik	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("malik"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("malik"	screen	مسجّلة في Screens.kt
 شاشة: marks	marks	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("marks"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("marks"	screen	مسجّلة في UserData.kt
 شاشة: masjid	masjid	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("masjid"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("masjid"	screen	مسجّلة في Screens.kt
@@ -292,6 +292,7 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 شاشة: sources	sources	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("sources"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("sources"	screen	مسجّلة في Screens.kt
 شاشة: spiritDash	spiritDash	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("spiritDash"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("spiritDash"	screen	مسجّلة في UserData.kt
 شاشة: stories	stories	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("stories"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("stories"	screen	مسجّلة في Screens.kt
+شاشة: studyPlan	studyPlan	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("studyPlan"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("studyPlan"	screen	مسجّلة في UserData.kt
 شاشة: sunan	sunan	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("sunan")	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("sunan")	screen	مسجّلة في Screens.kt
 شاشة: surah	surah	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("surah"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("surah"	screen	مسجّلة في Screens.kt
 شاشة: surahPages	surahPages	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("surahPages"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("surahPages"	screen	مسجّلة في Screens.kt

@@ -37,7 +37,7 @@ class UserDataCoverageTest {
         "adhkarRem", "b10dnd", "b12Quiet", "focus", "protectionLimits",
         "b12Elder", "saver", "silat", "silence", "b20Mawarith", "b7Calc",
         "b8MirathTree", "budgetPlan", "hijriage", "qada", "b2QuoteCard",
-        "b8Quote", "b20Meds", "qr",
+        "b8Quote", "b20Meds", "qr", "studyPlan",
     )
 
     /** المخزن بيرفض الكتابة قبل التهيئة — فالتصفير هنا شرط لصدق أي رقم. */
@@ -217,4 +217,13 @@ class UserDataCoverageTest {
         assertEquals("الصف اللي على الشاشة مش هو اللي في المخزن", 1, UserData.rows("qr").size)
     }
 
+
+    /** 2026-12-21: المخطط الدراسي — جدول حصص محلي: الصف اللي بيتحفظ هو اللي بيتعرض. */
+    @Test fun studyPlanCountsTheStoredClasses() {
+        assertTrue(UserData.add("studyPlan", UDRow("السبت", "رياضيات", todayEpoch())))
+        show("studyPlan")
+        assertEquals("الصف مش في المخزن", 1, UserData.rows("studyPlan").size)
+        rule.onNodeWithTag("ud_root_studyPlan").assertExists()
+        rule.onNodeWithTag("ud_list_studyPlan").assertExists()
+    }
 }

@@ -163,6 +163,8 @@ class BehaviorCoverageTest {
         "b2QuoteCard" to "b2QuoteCardShowsTheStoredCard",
         "b8Quote" to "b8QuoteShowsTheStoredCard",
         "b20Meds" to "b20MedsShowsTheStoredRow",
+        "studyPlan" to "studyPlanCountsTheStoredClasses",
+        "maanaAyat" to "maanaAyatShowsTheAyahAndTheShippedMeaning",
         "qr" to "qrShowsTheStoredRow",
     )
 
@@ -343,6 +345,8 @@ class BehaviorCoverageTest {
         "b3Prio" to "model:UserData.rows(\"b3Prio\")",
         "b20Shop" to "model:UserData.rows(\"b20Shop\")",
         "b20Countdown" to "model:UserData.rows(\"b20Countdown\")",
+        "studyPlan" to "model:UserData.rows(\"studyPlan\")",
+        "maanaAyat" to "model:Tafsir.ayahs(\"muyassar\"",
         "libLicenses" to "asset:res/raw/aboutlibraries",
         "notes" to "model:UserData.rows(\"notes\")",
         "journal" to "model:UserData.rows(\"journal\")",

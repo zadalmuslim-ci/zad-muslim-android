@@ -172,6 +172,8 @@ object UserDataSpecs {
         UDSpec("notes", "ملاحظاتي وقوائمي", UDKind.RECORDS, listOf("العنوان", "النص", "التاريخ")),
         UDSpec("plans", "قوالب الخطط", UDKind.RECORDS, listOf("العنوان", "النص", "التاريخ")),
         UDSpec("program", "برنامجك اليومي", UDKind.RECORDS, listOf("العنوان", "النص", "التاريخ")),
+        // 2026-12-21 (قرار المالك): المخطط الدراسي — جدول حصص محلي، أوفلاين، بلا أي صلاحية.
+        UDSpec("studyPlan", "المخطط الدراسي", UDKind.RECORDS, listOf("اليوم", "المادة", "الوقت")),
         UDSpec("qr", "الباركود و QR", UDKind.RECORDS, listOf("العنوان", "النص", "التاريخ")),
         UDSpec("sadaqa", "أرشيف الصدقة الجارية", UDKind.RECORDS, listOf("العنوان", "النص", "التاريخ")),
         UDSpec("salahLog", "سجلي وإنجازاتي", UDKind.RECORDS, listOf("العنوان", "النص", "التاريخ")),

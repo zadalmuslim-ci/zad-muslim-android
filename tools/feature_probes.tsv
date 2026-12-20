@@ -2,15 +2,15 @@
 # مكتوب بالإيد — ده الحكم البشري: أي رمز بيثبت الميزة، وأي رمز بيثبت إن المستخدم بيوصلها.
 # المولّد بيقراه ويطلّع feature_registry.tsv. متعدّلش الجرد نفسه.
 الوضع الليلي	_tone	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::testTag(tag + "_tone")	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::testTag(tag + "_tone")	wired	زرار واحد للقارئ والأرشيف
-حجم الخط	Reader.font	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::Reader.font()	app/src/main/java/com/zadmuslim/app2/ContentScreen.kt::"cs_font_up"	partial	الزرار في شاشة الأرشيف بس — پاتش في الطابور
+حجم الخط	Reader.font	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::tag + "_font_up"	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::Reader.font()	wired	زرار A+/A− في ترويسة القارئ نفسه، والقيمة محفوظة وتُقرأ عند فتح الكتاب
 الإشارات المرجعية	bm_btn	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::testTag("bm_btn")	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::testTag("bm_btn")	wired	زر حفظ علامة + شاشة bookmarks
 آخر موضع قراءة	Reader.savePos	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::Reader.savePos	app/src/main/java/com/zadmuslim/app2/ReaderSurface.kt::initialFirstVisibleItemIndex = Reader.pos	wired	تلقائي مع التمرير
-البحث داخل السورة	AyahNav.search	-	-	queued	پاتش ayah_nav في طابور الدمج
+البحث داخل السورة	AyahNav.search	app/src/main/java/com/zadmuslim/app2/AyahNav.kt::fun search(verses: List<String>, query: String)	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::AyahNavRow(	wired	صف البحث جوه السورة بيلوّن ويعدّ النتايج
 التلاوة الصوتية	_listen	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_listen"	app/src/main/java/com/zadmuslim/app2/ReaderToolbar.kt::"_listen"	partial	TTS موصول؛ صفر تسجيل قارئ — قرار المالك
 مشاركة الآية	ayah_share_image	app/src/main/java/com/zadmuslim/app2/AyahCardGenerator.kt::fun render	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::ayah_share_image	wired	بطاقة PNG من الآية نفسها بخط المصحف وإطاره، أوفلاين وبلا صلاحيات — الزرار في حوار الآية، والشاشة AyahShareScreen. مشاركة النص القديمة (`cs_share` في ReaderToolbar) لسه موجودة ومسمّاة باسمها
 الوضع الكبير	BigClearScreen	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bigclear"	app/src/main/java/com/zadmuslim/app2/SettingsV2.kt::BigClearPrefs.set	wired	مفتاح في الإعدادات + فتح تلقائي
 الفهرس الموضوعي	topics	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("topics"	app/src/main/java/com/zadmuslim/app2/HomeLayout.kt::fun homePages	wired	تايل على الرئيسية
-الانتقال برقم آية	AyahNav.goTo	-	-	queued	پاتش ayah_nav في طابور الدمج
+الانتقال برقم آية	AyahNav.goTo	app/src/main/java/com/zadmuslim/app2/AyahNav.kt::fun goTo(ayah: Int, surah: Int)	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::AyahNav.goTo(ayah, n)	wired	صف الانتقال جوه السورة بيمر على QuranOpen.request + Nav.go
 خرائط السور	surahmap	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("surahmap"	app/src/main/java/com/zadmuslim/app2/QuranScreens.kt::testTag("to_surahmap")	wired	من داخل السورة
 خريطة العالم	kmap	app/src/main/java/com/zadmuslim/app2/KBank.kt::KMapData.parse(Assets.kmap)	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("kbank"	wired	بنك المعرفة
 حدث في مثل هذا اليوم	onthisday	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("onthisday"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("onthisday"	wired	شاشة مسجّلة + تايل
@@ -109,3 +109,5 @@
 مولّد: srcbrowser148	srcbrowser148	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("srcbrowser148"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"srcbrowser148" to	wired	له مسار في LegacyRoutes
 مولّد: tdPage	tdPage	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("tdPage"	app/src/main/assets/screens_snap.json::"tdPage"	wired	له محتوى في screens_snap
 مولّد: usageGuide	usageGuide	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("usageGuide"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"usageGuide" to	wired	له مسار في LegacyRoutes
+المخطط الدراسي	studyPlan	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("studyPlan"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("studyPlan"	wired	جدول حصص محلي: يوم + مادة + وقت، مخزّن على الجهاز، بلا صلاحيات
+معنى الآية بالعامية	MaanaAyatScreen	app/src/main/java/com/zadmuslim/app2/MaanaAyatScreen.kt::Tafsir.ayahs("muyassar"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("maanaAyat"	wired	نص التفسير الميسر نفسه مع الأصل جنبه — صفر صياغة
