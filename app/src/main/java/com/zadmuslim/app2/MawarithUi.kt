@@ -49,9 +49,13 @@ object MawarithUi {
     private const val BLOCKED = "blocked:"
     private const val PREGNANCY = "pregnancy"
     private const val KHANTHA = "khantha"
+    private const val MISSING = "missing:"
 
     /** حالة المدخل من المخزن: عدد كل وارث + الموانع + الحمل + الخنثى. */
-    class Input(val counts: Map<Heir, Int>, val blocked: Set<Heir>, val pregnancy: Boolean, val khantha: Int)
+    class Input(
+        val counts: Map<Heir, Int>, val blocked: Set<Heir>, val pregnancy: Boolean, val khantha: Int,
+        val missing: Heir? = null
+    )
 
     fun read(id: String): Input {
         val saved = UserData.inputs(id)
@@ -62,14 +66,17 @@ object MawarithUi {
             if (n > 0) counts[h] = n
         }
         val blocked = ASKED.filter { flags[BLOCKED + it.name] == true }.toSet()
-        return Input(counts, blocked, flags[PREGNANCY] == true, (saved[KHANTHA] ?: 0L).toInt())
+        // المفقود واحد بس: أول وارث عليه علامة «مفقود». المحرك بيوقف نصيبه (م45) ومبيحسبهوش مفقودًا نهائيًا.
+        val missing = ASKED.firstOrNull { flags[MISSING + it.name] == true }
+        return Input(counts, blocked, flags[PREGNANCY] == true, (saved[KHANTHA] ?: 0L).toInt(), missing)
     }
 
     fun solve(id: String): Outcome {
         val i = read(id)
         val c = Case(
             id = id, title = "مسألة المستخدم",
-            heirs = i.counts, options = Options(khantha = i.khantha, pregnancy = i.pregnancy, blocked = i.blocked),
+            heirs = i.counts,
+            options = Options(khantha = i.khantha, pregnancy = i.pregnancy, blocked = i.blocked, missing = i.missing),
             expected = emptyMap(), expectStatus = Status.OK, expectDivergence = false,
             refs = emptyList(), source = "شاشة المستخدم",
         )
@@ -105,6 +112,13 @@ object MawarithUi {
                         UserData.setFlag(id, BLOCKED + h.name, !blocked)
                         tick++; onChanged()
                     }, Modifier.testTag("mw_block_" + h.name)) { Text(if (blocked) "ارفع المنع" else "محروم") }
+                    val missing = input.missing == h
+                    ZadTextButton({
+                        // المفقود واحد: العلامة بتتشال من الباقي (م45)
+                        for (other in ASKED) if (other != h) UserData.setFlag(id, MISSING + other.name, false)
+                        UserData.setFlag(id, MISSING + h.name, !missing)
+                        tick++; onChanged()
+                    }, Modifier.testTag("mw_missing_" + h.name)) { Text(if (missing) "ارفع الغياب" else "مفقود") }
                 }
             }
             item {
@@ -151,7 +165,21 @@ object MawarithUi {
                             Modifier.testTag("mw_row_" + r.heirName),
                         )
                         r.layers.forEach { l ->
-                            Text("   " + l.kind + ": " + l.title, style = MaterialTheme.typography.bodySmall)
+                            // الطبقة بتتعرض باسمها العربي ونصها: «آية برقمها · حديث بكتابه ورقمه ·
+                            // مادة القانون · موقف الحنفية». كان هنا `l.kind` (اسم الـenum الإنجليزي)
+                            // والعنوان بس — يعني الطبقة موجودة والآية نفسها مش معروضة.
+                            Text(
+                                "   " + l.kind.ar + ": " + l.title,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.testTag("mw_layer_" + l.kind.name),
+                            )
+                            if (l.text.isNotBlank()) {
+                                Text(
+                                    "      " + l.text,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.testTag("mw_layer_text_" + l.kind.name),
+                                )
+                            }
                         }
                     }
                 }
@@ -193,7 +221,7 @@ object MawarithUi {
                         item { Text(g, style = MaterialTheme.typography.titleSmall) }
                         items(nodes) { n ->
                             Text(
-                                n.label + " — " + n.state.name + " · " + n.detail,
+                                n.label + " — " + n.state.ar + " · " + n.detail,
                                 Modifier.testTag("mw_node_" + n.id),
                             )
                         }
