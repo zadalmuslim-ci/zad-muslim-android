@@ -1,5 +1,6 @@
 {
  "files": {
+  "app/src/main/java/com/zad/search/LexicalSearch.kt": "fb8b11f3ed93edd725b97227b066e24fdf0ec3ac14b6cca788116602be79636e",
   "app/src/main/java/com/zadmuslim/app2/AboutApp.kt": "9faafc70d8ca1f436f1b68aba862f4ba0500c296ca37774a175122f6f7df1a75",
   "app/src/main/java/com/zadmuslim/app2/AboutPermissions.kt": "301a888eb307b6c7536256f34472586ec3c66e5cb78edaea0791c2caa4c291c9",
   "app/src/main/java/com/zadmuslim/app2/AdhanPrefs.kt": "c75606cb118eda412cad0ada7d31006927c71f1e53eea9337c7cf52ce732cb48",
@@ -20,6 +21,7 @@
   "app/src/main/java/com/zadmuslim/app2/AppText.kt": "712516ae2aabc63afa7f81bb6248aba9aaa64744989d297e096cea95b39ca2a4",
   "app/src/main/java/com/zadmuslim/app2/AskCatalog.kt": "7f8c8bd28dcc8cc4e0558e4569b0ca428c6a2d5b14ebc1a25618dbb08dce48de",
   "app/src/main/java/com/zadmuslim/app2/AskComputed.kt": "1d491230daab6ea9172ccb3aaf31ca674a0fe358b606a98fd531631471ac1bb5",
+  "app/src/main/java/com/zadmuslim/app2/AssetIo.kt": "a7c0df01fdb83f07e2c5be2a82f3a8b8da46f8bf48bf3ed16d5fa68513d6d4d4",
   "app/src/main/java/com/zadmuslim/app2/AssetPaths.kt": "8a4df1fe236fc6916099d1cf2a894f70aab517bfe1dc6d36f36ae75c54aa769f",
   "app/src/main/java/com/zadmuslim/app2/AssetSource.kt": "eaa5a81beb719c40f8029abbda2ffd844fb55d6e5ef84d55fd185ed4083d8b9f",
   "app/src/main/java/com/zadmuslim/app2/AtomicIo.kt": "6a1570597712ada3db449fb24d9a4a88d38371b23bc9dbbf83edb1b53ef9e698",
@@ -110,6 +112,7 @@
   "app/src/main/java/com/zadmuslim/app2/KhatmaScreen.kt": "68ac0bf8d2d9381938a9281173edfbc550e50aa0eb73054c23dffcbd8101421e",
   "app/src/main/java/com/zadmuslim/app2/LazyData.kt": "f1280d4a4fb0dee35ba04c96b328cb58797277e6e79f4607e39c657def9438c7",
   "app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt": "8c6395c3d87e060b432b782c235db2de2d67aeabd9777ccc1791fb36b108995b",
+  "app/src/main/java/com/zadmuslim/app2/LexicalLayer.kt": "e5f4981712156b29bbcfc8d72ba33a53a6ddeee3d00198fa1de5ef473a5d1e0f",
   "app/src/main/java/com/zadmuslim/app2/LibDocs.kt": "030947e252b2218b5813f7e36c356e154da13f64e13e8d04e323f3798e577beb",
   "app/src/main/java/com/zadmuslim/app2/LibTabs.kt": "b8deec495e22f3deef9de18fed18e82faba4246557297bd9d7a082017d65dca0",
   "app/src/main/java/com/zadmuslim/app2/LibTextSearch.kt": "1543889cfaee9ab4fba676e88ef8b05711fb17a75acc4021955c34409d5e357b",

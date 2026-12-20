@@ -24,8 +24,8 @@ import androidx.compose.runtime.snapshots.Snapshot
  */
 object CorpusImport {
     /** sha256 of the corpus file the app expects (computed from the reference build, not typed by hand). */
-    const val EXPECTED_SHA = "20642dee16bd033b6a4c4c714fda519ceba0166dfda03fb6ccdf6c30f533a12e"
-    const val BYTES = 114743879L
+    const val EXPECTED_SHA = "1e4e780c3806bc86b1387decd1d4399378258f5160d0bf4e084871a4ecdc1c5d"
+    const val BYTES = 114743900L
     /** عدد مداخل الحزمة — مقيس من الباك نفسه بـ`tools/gate_corpus_pin.py --tree` (٣٢٩ كتاب + ٦٢ فهرس).
      *  النص المعروض للمستخدم بياخده من هنا، مش رقم مكتوب بالإيد (كان ١٧٢٤ وهو مش رقم أي حزمة موجودة). */
     const val ENTRIES = 645
