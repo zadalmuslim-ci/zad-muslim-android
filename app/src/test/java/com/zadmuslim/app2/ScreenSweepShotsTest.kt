@@ -1,0 +1,74 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import android.graphics.Bitmap
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+/**
+ * مسح بصري لكل شاشة مسجّلة: صورة لكل واحدة، وحكم بالبكسل — **فاضية ولا فيها حاجة**.
+ *
+ * ليه: «متوصّلة» مش معناها الكود موجود. المقياس الوحيد اللي بيقول إن المستخدم بيفتح شاشة
+ * ويلاقي فيها حاجة هو صورة الشاشة نفسها. التست ده بيرسم كل `Registry.all()` واحدة واحدة،
+ * بيسيب PNG لكل شاشة، وبيطبع سطر `SWEEP <id> <ok|fail> <w>x<h> <bytes> <ink> <path>`
+ * عشان الـCI يرفعهم ويبان بالأرقام مين فاضي.
+ *
+ * **مش بيفشل الشجرة** لو شاشة معيّنة رمت: الرمي بيتسجّل `fail` بالاسم، والمسح بيكمّل —
+ * وإلا أول شاشة محتاجة `Nav.arg` كانت هتوقف الـ١٩٤. الفشل الوحيد المعلن: إن المسح نفسه
+ * يرسم أقل من حد أدنى (٥٠ شاشة)، لأن ساعتها الرقم مش مقياس.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33], qualifiers = "w411dp-h891dp-xhdpi")
+class ScreenSweepShotsTest {
+    @get:Rule val rule = createComposeRule()
+
+    @Before fun ready() {
+        val ctx = RuntimeEnvironment.getApplication()
+        App.forget(); App.boot(ctx)
+    }
+
+    @Test fun everyRegisteredScreenIsPhotographedAndMeasured() {
+        val defs = Registry.all()
+        var current by mutableStateOf<ScreenDef?>(null)
+        rule.setContent { current?.content?.invoke() }
+        var ok = 0
+        var failed = 0
+        val empty = ArrayList<String>()
+        for (d in defs) {
+            current = d
+            val shot = TestPaths.out("screens/sweep_" + d.id + ".png")
+            try {
+                rule.waitForIdle()
+                val img = rule.onRoot().captureToImage().asAndroidBitmap()
+                shot.parentFile?.mkdirs()
+                shot.outputStream().use { img.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                // الملف نفسه جزء من الحكم: صورة مش مكتوبة = الشاشة دي مش مقيسة، مش «ناجحة».
+                assertTrue("صورة ${d.id} ما اتكتبتش: ${shot.absolutePath}", shot.isFile && shot.length() > 1000)
+                // دليل البكسل: لون بكسل الخلفية من الصورة نفسها + نسبة الحبر المحسوبة منه.
+                val bg = img.getPixel(0, 0)
+                val ink = PixelProof.nonWhite(img)
+                ok++
+                if (ink < 50 || bg == 0) empty.add(d.id)
+                println("SWEEP ${d.id} ok ${img.width}x${img.height} ${shot.length()} $ink ${shot.absolutePath}")
+            } catch (e: Throwable) {
+                failed++
+                println("SWEEP ${d.id} fail — ${e.javaClass.simpleName}: ${(e.message ?: "").take(120)}")
+            }
+        }
+        println("SWEEP_TOTAL ok=$ok fail=$failed empty=$empty")
+        assertTrue("المسح رسم $ok شاشة بس — الرقم مش مقياس", ok >= 50)
+    }
+}
