@@ -101,6 +101,9 @@
     <!-- BATTERY-OK: تحديث الودجت عند وصول منبّه أو فتح التطبيق — updatePeriodMillis=0 فمافيش مؤقّت -->
     <receiver android:name=".RamadanWidget" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_ramadan_info"/></receiver>
     <receiver android:name=".ZadWidget" android:exported="true" android:permission="android.permission.BIND_APPWIDGET"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_zad_info"/></receiver>
+    <!-- BATTERY-OK: ودجت الأذكار — نفس قاعدة ودجت الصلاة: updatePeriodMillis=0، والتحديث من منبّه الصلاة
+         أو فتح التطبيق. صفر صلاحية جديدة (محمي بـBIND_APPWIDGET زي ودجت الصلاة). -->
+    <receiver android:name=".AdhkarWidget" android:exported="true" android:permission="android.permission.BIND_APPWIDGET"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_adhkar_info"/></receiver>
     <!-- BATTERY-OK: أحداث نظام (BOOT/TIMEZONE/TIME_SET) — إعادة تسليح المنبّهات، صفر إيقاظ في الخمول
          2026-12-11 (قرار المالك): اتضاف عليهم حدثين لازمين عشان الأذان ما يقفش بصمت:
          · MY_PACKAGE_REPLACED — كل تحديث/إعادة تثبيت بيلغي منبّهات التطبيق، وماكانش فيه حاجة بترجّعها.

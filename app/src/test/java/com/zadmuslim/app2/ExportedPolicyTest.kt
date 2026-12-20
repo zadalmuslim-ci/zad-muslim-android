@@ -26,13 +26,14 @@ class ExportedPolicyTest {
         comp("activity", "com.zadmuslim.app2.LauncherDefault", true),
     ) + AppIcons.ALL.map { comp("activity", "com.zadmuslim.app2." + it.alias, true) } + listOf(
         comp("receiver", "com.zadmuslim.app2.ZadWidget", true, "android.permission.BIND_APPWIDGET"),
+        comp("receiver", "com.zadmuslim.app2.AdhkarWidget", true, "android.permission.BIND_APPWIDGET"),
         comp("receiver", "com.zadmuslim.app2.AlarmReceiver", false),
         comp("receiver", "com.zadmuslim.app2.BootReceiver", false),
     )
 
     @Test fun theShippedConfigurationIsClean() {
         val s = ExportedPolicy.surface(shipped)
-        assertEquals("المشغّل + الودجت + ١١ alias أيقونات", 2 + AppIcons.ALL_ALIASES.size, s.exported)
+        assertEquals("المشغّل + ودجتين + ١١ alias أيقونات", 3 + AppIcons.ALL_ALIASES.size, s.exported)
         assertTrue("لا مكوّن مكشوف بلا صلاحية: " + s.unguarded, s.unguarded.isEmpty())
     }
 

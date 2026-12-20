@@ -364,6 +364,7 @@ class MainActivity : ComponentActivity() {
                 // 2026-12-11: الودجت يتحدّث أول ما التطبيق يفتح. الخيط ده شغال أصلًا، فالتكلفة الإضافية صفر.
                 Guard.safe("widget-open", Unit) { ZadWidget.refresh(applicationContext) }
                 Guard.safe("widget-open-ramadan", Unit) { RamadanWidget.refresh(applicationContext) }
+                Guard.safe("widget-open-adhkar", Unit) { AdhkarWidget.refresh(applicationContext) }
                 // 2026-12-12: فهرس البحث كان بيتحمّل أول ما المستخدم يفتح «بحث شامل» جوّه الشاشة
                 // (UnifiedSearchScreen.kt:73)، فأول استعلام كان بيدفع ١٩٠ م.ث على JVM دافي.
                 // هنا بنحمّله في الخلفية مع باقي شغل الإقلاع، وبنعمل استعلام تسخيني واحد —

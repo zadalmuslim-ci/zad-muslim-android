@@ -32,8 +32,8 @@ class SecurityAuditShippedTest {
         // (الفحص فوق بيثبت unguarded=0).
         val aliases = Regex("<activity-alias").findAll(java.io.File("src/main/AndroidManifest.xml").readText()).count()
         println("EXPORTED_MEASURED=" + n + " ALIASES=" + aliases)
-        assertTrue("exported=" + n + " aliases=" + aliases + " — لازم الودجت لوحده أو الودجت + الـaliases",
-            n == 2 || n == 2 + aliases)
+        assertTrue("exported=" + n + " aliases=" + aliases + " — لازم الودجتين لوحدهم أو الودجتين + الـaliases",
+            n == 3 || n == 3 + aliases)
         assertTrue("sec_keys_sealed موجود ومقروء: " + items.getValue("sec_keys_sealed").value,
             items.getValue("sec_keys_sealed").value.contains("deks="))
     }

@@ -134,6 +134,8 @@ class AlarmReceiver : BroadcastReceiver() {
         Guard.safe("adhan-widget", Unit) { ZadWidget.refresh(context) }
         // نفس المسار للودجت رمضان: كان `refresh` مالهاش مستدعي خالص، فالعدّاد بيقف على أول قيمة.
         Guard.safe("adhan-widget-ramadan", Unit) { RamadanWidget.refresh(context) }
+        // ذكر اليوم في ودجت الأذكار بيتغيّر على أول صلاة بعد نص الليل — نفس المسار، صفر إيقاظ إضافي.
+        Guard.safe("adhan-widget-adhkar", Unit) { AdhkarWidget.refresh(context) }
     }
 }
 

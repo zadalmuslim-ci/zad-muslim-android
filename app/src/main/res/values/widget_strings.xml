@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_desc">الصلاة القادمة من زاد المسلم</string>
+    <string name="widget_adhkar_desc">ذكر اليوم من زاد المسلم</string>
 </resources>
