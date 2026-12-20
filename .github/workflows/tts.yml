@@ -3,11 +3,15 @@ name: tts
 # 2026-12-20: Edge TTS is blocked from our own egress address; a GitHub runner has a
 # different one. Public repo => free minutes. This workflow writes an artifact and
 # nothing else: no commits, no pushes, no other files touched.
+#
+# Two ways in:
+#   - workflow_dispatch with `text`  -> one mp3 (out/out.mp3)
+#   - push of `.tts/<id>.txt` files  -> one mp3 per file (out/<id>.mp3), one run for the batch
 on:
   workflow_dispatch:
     inputs:
       text:
-        description: 'text to speak (empty => read .tts/text.txt)'
+        description: 'text to speak (empty => read every .tts/*.txt)'
         required: false
         default: ''
       voice:
@@ -28,7 +32,7 @@ permissions:
 jobs:
   tts:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,43 +45,47 @@ jobs:
           set -euo pipefail
           python -m pip install --quiet --disable-pip-version-check edge-tts
           command -v edge-tts || python -c "import edge_tts; print('edge_tts import ok')"
-      - name: pick the text
-        id: pick
-        env:
-          IN_TEXT: ${{ inputs.text }}
-        run: |
-          set -euo pipefail
-          if [ -n "${IN_TEXT:-}" ]; then
-            printf '%s' "$IN_TEXT" > text.txt
-          elif [ -s .tts/text.txt ]; then
-            cp .tts/text.txt text.txt
-          else
-            echo "::error::no text: pass inputs.text or commit .tts/text.txt"; exit 1
-          fi
-          wc -c text.txt
-          sha256sum text.txt
       - name: synthesize
         env:
+          IN_TEXT: ${{ inputs.text }}
           VOICE: ${{ inputs.voice }}
           RATE: ${{ inputs.rate }}
         run: |
           set -euo pipefail
           V="${VOICE:-ar-EG-ShakirNeural}"; R="${RATE:-+4%}"
-          if command -v edge-tts >/dev/null; then
-            edge-tts --voice "$V" --rate="$R" --file text.txt --write-media out.mp3
+          mkdir -p out
+          speak() {  # speak <file> <out>
+            if command -v edge-tts >/dev/null; then
+              edge-tts --voice "$V" --rate="$R" --file "$1" --write-media "$2"
+            else
+              python -m edge_tts --voice "$V" --rate="$R" --file "$1" --write-media "$2"
+            fi
+            test -s "$2" || { echo "::error::$2 is empty"; exit 1; }
+          }
+          if [ -n "${IN_TEXT:-}" ]; then
+            printf '%s' "$IN_TEXT" > text.txt
+            wc -c text.txt
+            speak text.txt out/out.mp3
           else
-            python -m edge_tts --voice "$V" --rate="$R" --file text.txt --write-media out.mp3
+            shopt -s nullglob
+            files=(.tts/*.txt)
+            if [ ${#files[@]} -eq 0 ]; then echo "::error::no text: pass inputs.text or commit .tts/*.txt"; exit 1; fi
+            for f in "${files[@]}"; do
+              name=$(basename "$f" .txt)
+              echo "--- $name"
+              wc -c "$f"
+              speak "$f" "out/$name.mp3"
+            done
           fi
-          test -s out.mp3 || { echo "::error::out.mp3 is empty"; exit 1; }
-          ls -l out.mp3
-          sha256sum out.mp3
+          ls -l out
       - name: evidence
         run: |
           set -euo pipefail
-          ls -l out.mp3
+          ls -l out
+          sha256sum out/*.mp3
           git status --short
       - uses: actions/upload-artifact@v4
         with:
           name: tts-out
-          path: out.mp3
+          path: out/
           if-no-files-found: error
