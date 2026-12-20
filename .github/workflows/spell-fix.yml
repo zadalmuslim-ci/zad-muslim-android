@@ -11,7 +11,8 @@ on:
     # صار التريجر ماركر واحد: لمس `.ci/**` = اطلب الرن. غير كده = workflow_dispatch بس.
     branches: [tools-spell-fix]
     paths:
-      - '.ci/**'
+      # 2026-12-20: ماركر مستقل، مش `.ci/**` العام.
+      - '.ci/run-spell.txt'
   workflow_dispatch:
 
 permissions:
