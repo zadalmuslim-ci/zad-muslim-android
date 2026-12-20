@@ -1,0 +1,153 @@
+== install image
+Loading package information...                                                  Loading local repository...                                                     [                                       ] 3% Loading local repository...        [                                       ] 3% Fetch remote repository...         [=                                      ] 3% Fetch remote repository...         [=                                      ] 4% Fetch remote repository...         [=                                      ] 5% Fetch remote repository...         [==                                     ] 5% Fetch remote repository...         [==                                     ] 6% Fetch remote repository...         [==                                     ] 7% Fetch remote repository...         [==                                     ] 7% Computing updates...               [===                                    ] 8% Computing updates...               [===                                    ] 10% Computing updates...              [===                                    ] 10% Installing Android Emulator       [===                                    ] 10% Downloading emulator-linux_x64-169[====                                   ] 10% Downloading emulator-linux_x64-169[====                                   ] 11% Downloading emulator-linux_x64-169[====                                   ] 12% Downloading emulator-linux_x64-169[=====                                  ] 13% Downloading emulator-linux_x64-169[=====                                  ] 14% Downloading emulator-linux_x64-169[=====                                  ] 15% Downloading emulator-linux_x64-169[======                                 ] 15% Downloading emulator-linux_x64-169[======                                 ] 16% Downloading emulator-linux_x64-169[======                                 ] 17% Downloading emulator-linux_x64-169[=======                                ] 18% Downloading emulator-linux_x64-169[=======                                ] 19% Downloading emulator-linux_x64-169[=======                                ] 20% Downloading emulator-linux_x64-169[========                               ] 20% Downloading emulator-linux_x64-169[========                               ] 21% Downloading emulator-linux_x64-169[========                               ] 21% Unzipping...                      [========                               ] 21% Unzipping... emulator/            [========                               ] 21% Unzipping... emulator/resources/  [========                               ] 21% Unzipping... emulator/qsn         [========                               ] 21% Unzipping... emulator/emulator    [========                               ] 21% Unzipping... emulator/netsimd     [========                               ] 22% Unzipping... emulator/netsimd     [========                               ] 22% Unzipping... emulator/bin64/      [========                               ] 22% Unzipping... emulator/qemu/       [========                               ] 22% Unzipping... emulator/NOTICE.txt  [========                               ] 22% Unzipping... emulator/crashpad_han[========                               ] 22% Unzipping... emulator/source.prope[========                               ] 22% Unzipping... emulator/nimble_bridg[========                               ] 22% Unzipping... emulator/LICENSE     [========                               ] 22% Unzipping... emulator/lib/        [========                               ] 22% Unzipping... emulator/qemu-img    [========                               ] 22% Unzipping... emulator/include/    [========                               ] 22% Unzipping... emulator/NOTICE.csv  [========                               ] 22% Unzipping... emulator/lib64/      [========                               ] 22% Unzipping... emulator/emulator-che[========                               ] 22% Unzipping... emulator/crashreport [========                               ] 22% Unzipping... emulator/mksdcard    [========                               ] 22% Unzipping... emulator/resources/To[========                               ] 22% Unzipping... emulator/resources/de[========                               ] 22% Unzipping... emulator/resources/To[========                               ] 22% Unzipping... emulator/resources/de[========                               ] 22% Unzipping... emulator/resources/To[========                               ] 22% Unzipping... emulator/resources/ma[========                               ] 22% Unzipping... emulator/resources/de[========                               ] 22% Unzipping... emulator/resources/sk[========                               ] 22% Unzipping... emulator/resources/de[========                               ] 22% Unzipping... emulator/resources/ma[========                               ] 22% Unzipping... emulator/resources/po[========                               ] 22% Unzipping... emulator/resources/ma[=========                              ] 23% Unzipping... emulator/resources/ma[=========                              ] 23% Unzipping... emulator/resources/sk[=========                              ] 23% Unzipping... emulator/resources/ma[=========                              ] 23% Unzipping... emulator/bin64/e2fsck[=========                              ] 23% Unzipping... emulator/bin64/fsck.e[=========                              ] 23% Unzipping... emulator/bin64/tune2f[=========                              ] 23% Unzipping... emulator/bin64/resize[=========                              ] 23% Unzipping... emulator/bin64/mkfs.e[=========                              ] 23% Unzipping... emulator/qemu/linux-x[=========                              ] 24% Unzipping... emulator/qemu/linux-x[=========                              ] 25% Unzipping... emulator/qemu/linux-x[==========                             ] 25% Unzipping... emulator/qemu/linux-x[==========                             ] 26% Unzipping... emulator/qemu/linux-x[==========                             ] 26% Unzipping... emulator/lib/emulator[==========                             ] 26% Unzipping... emulator/lib/rtc_serv[==========                             ] 26% Unzipping... emulator/lib/advanced[==========                             ] 26% Unzipping... emulator/lib/cmake/  [==========                             ] 26% Unzipping... emulator/lib/emulator[==========                             ] 26% Unzipping... emulator/lib/control_[==========                             ] 26% Unzipping... emulator/lib/emulated[==========                             ] 26% Unzipping... emulator/lib/rtc_serv[==========                             ] 26% Unzipping... emulator/lib/emu-orig[==========                             ] 26% Unzipping... emulator/lib/hardware[==========                             ] 26% Unzipping... emulator/lib/pkgconfi[==========                             ] 26% Unzipping... emulator/lib/pc-bios/[==========                             ] 26% Unzipping... emulator/lib/snapshot[==========                             ] 26% Unzipping... emulator/lib/adb_serv[==========                             ] 26% Unzipping... emulator/lib/hostapd.[==========                             ] 26% Unzipping... emulator/lib/grpc_end[==========                             ] 26% Unzipping... emulator/lib/ca-bundl[==========                             ] 26% Unzipping... emulator/lib/ui_contr[==========                             ] 26% Unzipping... emulator/lib/snapshot[==========                             ] 26% Unzipping... emulator/lib/ice_conf[==========                             ] 26% Unzipping... emulator/lib/libflatb[==========                             ] 26% Unzipping... emulator/lib/emulator[==========                             ] 26% Unzipping... emulator/lib/waterfal[==========                             ] 26% Unzipping... emulator/lib/emulated[==========                             ] 26% Unzipping... emulator/lib/cmake/fl[==========                             ] 26% Unzipping... emulator/lib/pkgconfi[==========                             ] 26% Unzipping... emulator/lib/pc-bios/[==========                             ] 26% Unzipping... emulator/include/flat[==========                             ] 26% Unzipping... emulator/lib64/libgli[==========                             ] 26% Unzipping... emulator/lib64/libpro[==========                             ] 26% Unzipping... emulator/lib64/qt/   [==========                             ] 26% Unzipping... emulator/lib64/liband[==========                             ] 26% Unzipping... emulator/lib64/libgfx[==========                             ] 26% Unzipping... emulator/lib64/gles_l[==========                             ] 26% Unzipping... emulator/lib64/liband[==========                             ] 26% Unzipping... emulator/lib64/vulkan[==========                             ] 26% Unzipping... emulator/lib64/gles_s[==========                             ] 26% Unzipping... emulator/lib64/libemu[==========                             ] 26% Unzipping... emulator/lib64/libpro[==========                             ] 26% Unzipping... emulator/lib64/liband[==========                             ] 26% Unzipping... emulator/lib64/libtcm[==========                             ] 26% Unzipping... emulator/lib64/libima[==========                             ] 26% Unzipping... emulator/lib64/libc++[==========                             ] 26% Unzipping... emulator/lib64/liband[==========                             ] 26% Unzipping... emulator/lib64/libabs[==========                             ] 26% Unzipping... emulator/lib64/gles_a[==========                             ] 26% Unzipping... emulator/lib64/libsha[==========                             ] 26% Unzipping... emulator/lib64/libc++[==========                             ] 26% Unzipping... emulator/lib64/qt/res[==========                             ] 26% Unzipping... emulator/lib64/qt/lib[==========                             ] 26% Unzipping... emulator/lib64/qt/tra[==========                             ] 26% Unzipping... emulator/lib64/qt/plu[==========                             ] 26% Unzipping... emulator/lib64/qt/res[==========                             ] 27% Unzipping... emulator/lib64/qt/res[==========                             ] 27% Unzipping... emulator/lib64/qt/lib[===========                            ] 28% Unzipping... emulator/lib64/qt/lib[===========                            ] 29% Unzipping... emulator/lib64/qt/lib[===========                            ] 30% Unzipping... emulator/lib64/qt/lib[============                           ] 30% Unzipping... emulator/lib64/qt/lib[============                           ] 30% Unzipping... emulator/lib64/qt/tra[============                           ] 30% Unzipping... emulator/lib64/qt/plu[============                           ] 30% Unzipping... emulator/lib64/gles_l[============                           ] 31% Unzipping... emulator/lib64/gles_l[============                           ] 31% Unzipping... emulator/lib64/vulkan[============                           ] 32% Unzipping... emulator/lib64/vulkan[============                           ] 32% Unzipping... emulator/lib64/gles_s[============                           ] 32% Unzipping... emulator/lib64/gles_a[=============                          ] 33% Unzipping... emulator/lib64/gles_a[=====================                  ] 55% Unzipping... emulator/lib64/gles_a[=====================                  ] 55% Installing AOSP ATD Intel x86_64 A[=====================                  ] 55% Downloading x86_64-34_r02.zip... e[======================                 ] 55% Downloading x86_64-34_r02.zip... e[======================                 ] 56% Downloading x86_64-34_r02.zip... e[======================                 ] 57% Downloading x86_64-34_r02.zip... e[=======================                ] 58% Downloading x86_64-34_r02.zip... e[=======================                ] 59% Downloading x86_64-34_r02.zip... e[=======================                ] 60% Downloading x86_64-34_r02.zip... e[========================               ] 60% Downloading x86_64-34_r02.zip... e[========================               ] 61% Downloading x86_64-34_r02.zip... e[========================               ] 62% Downloading x86_64-34_r02.zip... e[=========================              ] 63% Downloading x86_64-34_r02.zip... e[=========================              ] 64% Downloading x86_64-34_r02.zip... e[=========================              ] 65% Downloading x86_64-34_r02.zip... e[==========================             ] 65% Downloading x86_64-34_r02.zip... e[==========================             ] 66% Downloading x86_64-34_r02.zip... e[==========================             ] 66% Unzipping... emulator/lib64/gles_a[==========================             ] 66% Unzipping... x86_64/NOTICE.txt    [==========================             ] 66% Unzipping... x86_64/VerifiedBootPa[==========================             ] 66% Unzipping... x86_64/advancedFeatur[==========================             ] 66% Unzipping... x86_64/build.prop    [==========================             ] 66% Unzipping... x86_64/encryptionkey.[==========================             ] 66% Unzipping... x86_64/kernel-ranchu [==========================             ] 67% Unzipping... x86_64/kernel-ranchu [==========================             ] 67% Unzipping... x86_64/ramdisk.img   [==========================             ] 67% Unzipping... x86_64/source.propert[==========================             ] 67% Unzipping... x86_64/system.img    [===========================            ] 68% Unzipping... x86_64/system.img    [===========================            ] 69% Unzipping... x86_64/system.img    [===========================            ] 70% Unzipping... x86_64/system.img    [============================           ] 70% Unzipping... x86_64/system.img    [============================           ] 71% Unzipping... x86_64/system.img    [============================           ] 72% Unzipping... x86_64/system.img    [=============================          ] 73% Unzipping... x86_64/system.img    [=============================          ] 74% Unzipping... x86_64/system.img    [=============================          ] 75% Unzipping... x86_64/system.img    [==============================         ] 75% Unzipping... x86_64/system.img    [==============================         ] 76% Unzipping... x86_64/system.img    [==============================         ] 77% Unzipping... x86_64/system.img    [==============================         ] 77% Unzipping... x86_64/userdata.img  [==============================         ] 77% Unzipping... x86_64/vendor.img    [==============================         ] 77% Unzipping... x86_64/data/local.pro[==============================         ] 77% Unzipping... x86_64/data/misc/apns[==============================         ] 77% Unzipping... x86_64/data/misc/emul[==============================         ] 77% Unzipping... x86_64/data/misc/gcec[==============================         ] 77% Unzipping... x86_64/data/misc/mode[==============================         ] 77% Unzipping... x86_64/data/misc/pixe[==============================         ] 78% Unzipping... x86_64/data/misc/pixe[=======================================] 100% Unzipping... x86_64/data/misc/pix
+
+sdk_rc=0
+== create avd
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+avd_rc=0
+Available Android Virtual Devices:
+    Name: zad
+  Device: pixel_6 (Google)
+    Path: /home/runner/.config/.android/avd/zad.avd
+  Target: AOSP ATD (Google Inc.)
+          Based on: Android 14.0 ("UpsideDownCake") Tag/ABI: aosp_atd/x86_64
+  Sdcard: 512 MB
+== boot
+emu_pid=3210
+/home/runner/work/_temp/46fa901a-d8ed-4b65-98ea-29156491f0c9.sh: line 16: adb: command not found
+timeout: failed to execute process: No such file or directory (os error 2)
+wait_rc=127
+boot[1]=
+boot[2]=
+boot[3]=
+boot[4]=
+boot[5]=
+boot[6]=
+boot[7]=
+boot[8]=
+boot[9]=
+boot[10]=
+boot[11]=
+boot[12]=
+boot[13]=
+boot[14]=
+boot[15]=
+boot[16]=
+boot[17]=
+boot[18]=
+boot[19]=
+boot[20]=
+boot[21]=
+boot[22]=
+boot[23]=
+boot[24]=
+boot[25]=
+boot[26]=
+boot[27]=
+boot[28]=
+boot[29]=
+boot[30]=
+boot[31]=
+boot[32]=
+boot[33]=
+boot[34]=
+boot[35]=
+boot[36]=
+boot[37]=
+boot[38]=
+boot[39]=
+boot[40]=
+boot[41]=
+boot[42]=
+boot[43]=
+boot[44]=
+boot[45]=
+boot[46]=
+boot[47]=
+boot[48]=
+boot[49]=
+boot[50]=
+boot[51]=
+boot[52]=
+boot[53]=
+boot[54]=
+boot[55]=
+boot[56]=
+boot[57]=
+boot[58]=
+boot[59]=
+boot[60]=
+boot[61]=
+boot[62]=
+boot[63]=
+boot[64]=
+boot[65]=
+boot[66]=
+boot[67]=
+boot[68]=
+boot[69]=
+boot[70]=
+boot[71]=
+boot[72]=
+boot[73]=
+boot[74]=
+boot[75]=
+boot[76]=
+boot[77]=
+boot[78]=
+boot[79]=
+boot[80]=
+boot[81]=
+boot[82]=
+boot[83]=
+boot[84]=
+boot[85]=
+boot[86]=
+boot[87]=
+boot[88]=
+boot[89]=
+boot[90]=
+boot[91]=
+boot[92]=
+boot[93]=
+boot[94]=
+boot[95]=
+boot[96]=
+boot[97]=
+boot[98]=
+boot[99]=
+boot[100]=
+boot[101]=
+boot[102]=
+boot[103]=
+boot[104]=
+boot[105]=
+boot[106]=
+boot[107]=
+boot[108]=
+boot[109]=
+boot[110]=
+boot[111]=
+boot[112]=
+boot[113]=
+boot[114]=
+boot[115]=
+boot[116]=
+boot[117]=
+boot[118]=
+boot[119]=
+boot[120]=
+/home/runner/work/_temp/46fa901a-d8ed-4b65-98ea-29156491f0c9.sh: line 24: adb: command not found
+INFO         | Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+INFO         | Graphics backend: gfxstream
+ERROR        | Unknown AVD name [zad], use -list-avds to see valid list.
+ERROR        | HOME is defined but there is no file zad.ini in $HOME/.android/avd
+ERROR        | (Note: Directories are searched in the order $ANDROID_AVD_HOME, $ANDROID_SDK_HOME/avd and $HOME/.android/avd)
+/home/runner/work/_temp/328e2063-8fee-4ab5-a936-7a7b3b1c8c2d.sh: line 3: adb: command not found
+locale_rc=127
+/home/runner/work/_temp/328e2063-8fee-4ab5-a936-7a7b3b1c8c2d.sh: line 4: adb: command not found
+install_rc=127
+/home/runner/work/_temp/328e2063-8fee-4ab5-a936-7a7b3b1c8c2d.sh: line 6: adb: command not found
+start_rc=127
+monkey_rc=127
+done
