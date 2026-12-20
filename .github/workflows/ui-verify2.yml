@@ -152,14 +152,18 @@ jobs:
           shot() { adb exec-out screencap -p > "out/shots/$2" 2>/dev/null; printf '%s\t%s\n' "$2" "$1" >> out/shotmap.tsv; }
           start() { adb shell am start -n com.zadmuslim.app2/.MainActivity > /dev/null 2>&1; sleep 18; }
           tap() { adb shell input tap "$1" "$2"; sleep 4; }
-          start; shot "home-or-gate" "00-start.png"
-          tap 541 2020; shot "after-gate-tap" "01-gate.png"
-          start; tap 796 1855; shot "adhkar-card" "02-adhkar.png"
-          start; tap 433 2103; shot "qibla-dock" "03-qibla.png"
-          start; tap 218 2103; shot "settings-dock" "04-settings.png"
-          start; tap 871 2103; shot "search-dock" "05-search.png"
-          start; tap 255 1855; shot "library-card" "06-library.png"
+          # رن ui-verify2 الأول (50647268769) بيّن إن am start بيرجع لبوابة الاستيراد، والضغطة على
+          # (871,2103) هي الوحيدة اللي وصّلت للرئيسية. فبقى: ضغطة خروج من البوابة ← بعدها الدوك،
+          # من غير أي BACK ومن غير am start جديد بين الشاشات (عشان الرئيسية تفضل مفتوحة).
+          start; shot "gate" "00-start.png"
+          tap 871 2103; shot "home" "01-home.png"
+          tap 796 1855; shot "adhkar-card" "02-adhkar.png"
+          start; tap 871 2103; tap 433 2103; shot "qibla-dock" "03-qibla.png"
+          start; tap 871 2103; tap 218 2103; shot "settings-dock" "04-settings.png"
+          start; tap 871 2103; tap 871 2103; shot "search-dock" "05-search.png"
+          start; tap 871 2103; tap 255 1855; shot "library-card" "06-library.png"
           tap 540 1200; shot "first-book" "07-reader.png"
+          start; tap 871 2103; tap 647 2103; shot "signals-dock" "08-signals.png"
           adb shell run-as com.zadmuslim.app2 cat files/errors.log > out/errors.log 2>&1
           adb shell run-as com.zadmuslim.app2 ls -l files >> out/errors.log 2>&1
           adb logcat -b crash -d > out/crash.txt 2>&1
