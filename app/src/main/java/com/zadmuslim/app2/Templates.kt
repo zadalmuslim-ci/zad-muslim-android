@@ -65,7 +65,13 @@ fun ListTemplate(
     p: ZadIdentity.Palette = zadPalette(d),
     emptyTitle: String = "مفيش محتوى",
     emptyBody: String? = "الشاشة دي ملهاش صفوف في البيانات المشحونة.",
-) = ZadListState(count = rows.size, emptyTitle = emptyTitle, emptyBody = emptyBody) {
+) = ZadListState(
+    count = rows.size,
+    emptyTitle = emptyTitle,
+    emptyBody = emptyBody,
+    emptyActionLabel = "رجوع للرئيسية",
+    emptyAction = { Nav.go("home", 1) },
+) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = dockReserve())) {
         // 2026-12-13 (قرار main): المفتاح كان `rows[i].title` — أي عنوان مكرر بيوقع الشاشة.
         // المفتاح بقى رقم الصف: فريد دايمًا ومستقر على نفس القايمة.
@@ -96,6 +102,8 @@ fun CategoryTemplate(
             emptyTitle = "مفيش أقسام",
             emptyBody = "الشاشة دي ملهاش أقسام في البيانات المشحونة.",
             modifier = if (tag.isEmpty()) Modifier else Modifier.testTag(tag),
+            emptyActionLabel = "رجوع للرئيسية",
+            emptyAction = { Nav.go("home", 1) },
         ) { LazyColumn(
             if (tag.isEmpty()) Modifier.fillMaxSize() else Modifier.fillMaxSize().testTag(tag),
             contentPadding = PaddingValues(bottom = dockReserve()),
@@ -113,6 +121,8 @@ fun CategoryTemplate(
                 count = l.size,
                 emptyTitle = "مفيش عناصر",
                 emptyBody = "القسم ده ملهوش عناصر في البيانات المشحونة.",
+                emptyActionLabel = "رجوع للأقسام",
+                emptyAction = { cat = null },
             ) { LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = dockReserve())) { items(l.size, key = { i -> i }) { i -> val r = l[i]
                 ZadListRow(
                     d, p, r.title, r.sub,

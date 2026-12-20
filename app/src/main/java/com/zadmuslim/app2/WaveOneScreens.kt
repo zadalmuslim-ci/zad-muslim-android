@@ -176,7 +176,7 @@ private fun CountdownScreen() {
         )
         if (badDates > 0) {
             Text(
-                "تاريخ غير مفهوم: " + ar(badDates.toString()) + " مناسبة مش ظاهرة في القايمة — امسحها وضيفها بالشكل ده: 2027-03-15.",
+                "تاريخ غير مفهوم: " + ar(badDates.toString()) + " مناسبة مش ظاهرة في القايمة — احذفها وضيفها بالشكل ده: 2027-03-15.",
                 Modifier.testTag("countdown_bad_dates"),
             )
         }

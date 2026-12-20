@@ -120,6 +120,10 @@
 التنفّس مع الذكر	BreathingScreen	app/src/main/java/com/zadmuslim/app2/IdeasBatch.kt::fun BreathingScreen(	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("breathingDhikr"	wired	إيقاع ٤/٧/١١ مع ذكر من حصن المسلم المشحون
 مسار رمضان	RamadanPlanScreen	app/src/main/java/com/zadmuslim/app2/IdeasBatch.kt::fun RamadanPlanScreen(	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ramadanPlan"	wired	٣٠ يومًا معلّمين في المخزن
 بطاقات الحديث ٤٢	HadithCardGenerator	app/src/main/java/com/zadmuslim/app2/HadithCardGenerator.kt::fun render(	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hadithCards"	wired	٤٢/٤٢ من had_arbaeen.js — Canvas بلا مكتبات، مشاركة FileProvider
+مستشار الورد	WirdAdvice	app/src/main/java/com/zadmuslim/app2/IdeasBatch2.kt::fun advise(	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wirdAdvisor"	wired	ورد محسوب من آخر صفحة + الوقت المتاح
+كاشف الأحاديث غير الموثّقة	hadithVerdict	app/src/main/java/com/zadmuslim/app2/IdeasBatch2.kt::fun hadithVerdict(	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hadithFinder"	wired	يدوّر في المشحون ويقول موجود/لم أجده بلا حكم
+ماسح الأذونات	requestedPermissions	app/src/main/java/com/zadmuslim/app2/IdeasBatch2.kt::fun requestedPermissions(	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("permissionScan"	wired	الأذونات من PackageManager وقت التشغيل + سبب كل واحد
+ماسح الاتصال	netFacts	app/src/main/java/com/zadmuslim/app2/IdeasBatch2.kt::fun netFacts(	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("networkScan"	wired	يثبت غياب INTERNET وallowBackup=false من النظام
 اللوحة الشرفية	honorBoard	app/src/main/java/com/zadmuslim/app2/DeedsHonors.kt::object HonorBoard	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("honor"	wired	ترتيب الأعمال الأربعة على السلسلة والأيام — محلي
 تحدّي الشهر	monthChallenge	app/src/main/java/com/zadmuslim/app2/MonthChallenge.kt::object MonthChallenge	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("challenge"	wired	هدف شهري لأيام كاملة + تقدّم محسوب من السجل
 مساجد قريبة	mosques	app/src/main/java/com/zadmuslim/app2/MosqueIndex.kt::fun nearest	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mosques"	wired	ترتيب المساجد بالمسافة من مسجد المستخدم — صفر صلاحيات
@@ -217,6 +221,7 @@ OCR عربي	-	-	-	queued	مؤجل بقرار main 2026-12-21 بسبب الحج�
 شاشة: guides	guides	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("guides"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("guides"	screen	مسجّلة في Screens.kt
 شاشة: hadithBooks	hadithBooks	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hadithBooks"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hadithBooks"	screen	مسجّلة في Screens.kt
 شاشة: hadithCards	hadithCards	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hadithCards"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hadithCards"	screen	مسجّلة في Screens.kt
+شاشة: hadithFinder	hadithFinder	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hadithFinder"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hadithFinder"	screen	مسجّلة في Screens.kt
 شاشة: hajj	hajj	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hajj"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hajj"	screen	مسجّلة في Screens.kt
 شاشة: hcards	hcards	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("hcards"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("hcards"	screen	مسجّلة في UserData.kt
 شاشة: health	health	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("health"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("health"	screen	مسجّلة في UserData.kt
@@ -258,6 +263,7 @@ OCR عربي	-	-	-	queued	مؤجل بقرار main 2026-12-21 بسبب الحج�
 شاشة: myGloss	myGloss	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("myGloss"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("myGloss"	screen	مسجّلة في UserData.kt
 شاشة: narrator	narrator	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("narrator"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("narrator"	screen	مسجّلة في Screens.kt
 شاشة: nasai	nasai	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("nasai"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("nasai"	screen	مسجّلة في Screens.kt
+شاشة: networkScan	networkScan	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("networkScan"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("networkScan"	screen	مسجّلة في Screens.kt
 شاشة: niyyat	niyyat	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("niyyat"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("niyyat"	screen	مسجّلة في UserData.kt
 شاشة: noteTags	noteTags	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("noteTags"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("noteTags"	screen	مسجّلة في UserData.kt
 شاشة: notes	notes	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("notes"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("notes"	screen	مسجّلة في UserData.kt
@@ -265,6 +271,7 @@ OCR عربي	-	-	-	queued	مؤجل بقرار main 2026-12-21 بسبب الحج�
 شاشة: occasions	occasions	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("occasions"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("occasions"	screen	مسجّلة في Screens.kt
 شاشة: onthisday	onthisday	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("onthisday"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("onthisday"	screen	مسجّلة في Screens.kt
 شاشة: pdfReader	pdfReader	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("pdfReader"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("pdfReader"	screen	مسجّلة في Screens.kt
+شاشة: permissionScan	permissionScan	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("permissionScan"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("permissionScan"	screen	مسجّلة في Screens.kt
 شاشة: placeDetail	placeDetail	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("placeDetail"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("placeDetail"	screen	مسجّلة في Screens.kt
 شاشة: placeItem	placeItem	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("placeItem"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("placeItem"	screen	مسجّلة في Screens.kt
 شاشة: places	places	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("places"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("places"	screen	مسجّلة في Screens.kt
@@ -336,5 +343,6 @@ OCR عربي	-	-	-	queued	مؤجل بقرار main 2026-12-21 بسبب الحج�
 شاشة: wiki118	wiki118	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wiki118"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wiki118"	screen	مسجّلة في Screens.kt
 شاشة: wikt120	wikt120	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wikt120"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wikt120"	screen	مسجّلة في Screens.kt
 شاشة: wird	wird	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wird"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wird"	screen	مسجّلة في Screens.kt
+شاشة: wirdAdvisor	wirdAdvisor	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wirdAdvisor"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wirdAdvisor"	screen	مسجّلة في Screens.kt
 شاشة: wisdom	wisdom	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wisdom"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("wisdom"	screen	مسجّلة في Screens.kt
 شاشة: worldmap	worldmap	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("worldmap"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("worldmap"	screen	مسجّلة في Screens.kt
