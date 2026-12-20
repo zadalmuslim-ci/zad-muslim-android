@@ -6,6 +6,9 @@ name: gates-pair
 on:
   push:
     branches: [audit/fixes-20261220]
+    # 2026-12-20 (أمر main): ماركر مستقل بدل ما كل دفع يشغّل الوركفلو.
+    paths:
+      - '.ci/run-gates-pair.txt'
   workflow_dispatch:
 
 permissions:
@@ -65,9 +68,14 @@ jobs:
           git config user.name "zad-ci"
           git config user.email "ci@users.noreply.github.com"
           git add gates-*.txt
-          git commit -m "ci: gate suite output for 1ada7084 and 99a0b13 [skip ci]" || true
+          if git diff --cached --quiet; then echo "::error::nothing staged to commit"; exit 1; fi
+          git commit -m "ci: gate suite output for 1ada7084 and 99a0b13 [skip ci]"
           for i in 1 2 3; do
             git pull --rebase --autostash origin audit/fixes-20261220 || true
-            git push origin HEAD:audit/fixes-20261220 && break
+            if git push origin HEAD:audit/fixes-20261220; then echo "pushed on attempt $i"; break; fi
             sleep 5
           done
+          echo "--- evidence: remote tip + local status"
+          git fetch -q origin || true
+          git log --oneline -1
+          git status --short

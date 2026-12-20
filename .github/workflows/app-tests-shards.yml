@@ -3,6 +3,9 @@ name: app-tests-shards
 on:
   push:
     branches: [audit/fixes-20261220]
+    # 2026-12-20 (أمر main): ماركر مستقل بدل ما كل دفع يشغّل الوركفلو.
+    paths:
+      - '.ci/run-app-tests-shards.txt'
   workflow_dispatch:
 
 permissions:
@@ -90,9 +93,14 @@ jobs:
           git config user.name "zad-ci"
           git config user.email "ci@users.noreply.github.com"
           git add ci-results
-          git commit -m "ci: app unit results shard ${{ matrix.shard }} [skip ci]" || true
+          if git diff --cached --quiet; then echo "::error::nothing staged to commit"; exit 1; fi
+          git commit -m "ci: app unit results shard ${{ matrix.shard }} [skip ci]"
           for i in 1 2 3; do
             git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
-            git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then echo "pushed on attempt $i"; break; fi
             sleep 5
           done
+          echo "--- evidence: remote tip + local status"
+          git fetch -q origin || true
+          git log --oneline -1
+          git status --short
