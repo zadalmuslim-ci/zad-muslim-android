@@ -1,5 +1,5 @@
 bd729c94f5303afb403c7d62811840642c7bbc00d33ee1498e55cc87fd0b5cca  ./.github/workflows/apk-only.yml
-9365031b88fe34dfd7543eda1a07d202043d95929b389fb34d8025ddddd71058  ./.github/workflows/ci-apk.yml
+a03f7979d9b718320fef3e895ab0173079f2cbb22b02875ce19648de67087527  ./.github/workflows/ci-apk.yml
 9dfd9b2ced1fdd8c8629f9d310b813b96b4c4cb000677726a77c7f0b53a75054  ./.github/workflows/ci.yml
 572bba8472d4bdaccaab8667b35dc4263aa3c59a3f784a1177e82b8e7ad132e1  ./.github/workflows/deliver.yml
 91fb3b98af22a7b0ec71dede8642396a2e5a62b9e238ca57cbb1cd11ff0725c2  ./.github/workflows/emulator-matrix.yml
@@ -981,7 +981,7 @@ ceb3701fb3c2ef270e5b0e030161bad280b2a256ff3c0f06583deb9b53997696  ./app/src/main
 56c85ea4c5d30df57374caa2458b726003740ae9e0db77bd8893c014e5c587f2  ./app/src/main/java/com/zadmuslim/app2/ContentScreen.kt
 83dd060d0b16f9211191cf308cd55d8a0ed5b9e36b180338585aab8eda0ad3d4  ./app/src/main/java/com/zadmuslim/app2/ContentSources.kt
 e89f56793a545ca5090d6a963a3fef1ce94cb8925f1d047a889d633e742d2ba2  ./app/src/main/java/com/zadmuslim/app2/CorpusFastPath.kt
-25dec1ad7c348117dca7a99dcd4ec763004f89e42ce3261640011fb5e7bd1ba5  ./app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
+1419c962561dc50d382e2e910a320310cc23b0988a2e77e70b217bb5adf3f9bf  ./app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
 6a7d589ec705af0b6b7f9a6c924c9ecb17695105535be5226abae4a30a609eb2  ./app/src/main/java/com/zadmuslim/app2/CorpusImportPolicy.kt
 865804bce5611d0d0ac874d781311c6dc9b65554fba002cbe8b449ab8d5b304e  ./app/src/main/java/com/zadmuslim/app2/CorpusSearchIndex.kt
 b52e32b595276d7c089dcb420f5905eac31000a6601a0a9fffd33a743a383494  ./app/src/main/java/com/zadmuslim/app2/CorpusStamp.kt
