@@ -59,8 +59,8 @@ private fun FontArchiveScreen() {
         Text("أرشيف الخطوط", style = MaterialTheme.typography.titleLarge)
         if (shipped.isNotEmpty()) {
             Text(
-                "مشحون مع التطبيق: " + ar(shipped.size) + " خط · " + ar(shipped.sumOf { it.second }) + " كيلوبايت — " +
-                    shipped.joinToString(" · ") { it.first + " " + ar(it.second) + "ك.ب" },
+                "مشحون مع التطبيق: " + ar(shipped.size) + " خط · " + ar(shipped.sumOf { it.second }.toString()) + " كيلوبايت — " +
+                    shipped.joinToString(" · ") { it.first + " " + ar(it.second.toString()) + "ك.ب" },
                 Modifier.testTag("fontarch_shipped"),
             )
         }

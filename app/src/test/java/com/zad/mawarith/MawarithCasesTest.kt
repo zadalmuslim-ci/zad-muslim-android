@@ -101,9 +101,10 @@ class MawarithCasesTest {
             val out = engine.solve(c)
             assertEquals("حالة مفروض تفضل «تحتاج مراجعة»", Status.NEEDS_REVIEW, out.status)
             assertTrue("حالة «تحتاج مراجعة» بلا سبب مكتوب: " + c.id, out.reason.isNotBlank())
-            // قاعدة العرض: «تحتاج مراجعة» ما بتعرضش رقم — أي نصيب بيطلع لازم يكون موقوفًا معلنًا.
-            assertTrue("حالة «تحتاج مراجعة» طلعت نصيبًا غير موقوف: " + c.id,
-                out.shares.all { it.basis == Basis.MAUQUF })
+            // قاعدة العرض: «تحتاج مراجعة» ما بتعرضش رقمًا. المقيس على C41: بيطلع صف واحد للابن
+            // بكسر صفر وأساس MAHRUM (محروم) — صف بيقول السبب، مش نصيب. فالممنوع هو كسر موجب.
+            assertTrue("حالة «تحتاج مراجعة» طلعت نصيبًا موجبًا: " + c.id,
+                out.shares.none { it.frac.isPositive() })
         }
     }
 }

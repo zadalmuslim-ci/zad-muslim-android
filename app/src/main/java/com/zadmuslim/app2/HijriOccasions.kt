@@ -36,8 +36,8 @@ object HijriOccasions {
         val hy = h[0]
         val out = ArrayList<Pair<String, LocalDate>>()
         for (o in LIST) {
-            var d = Hijri.h2g(t, hy, o.month, o.day)
-            if (d == null || d.isBefore(today)) d = Hijri.h2g(t, hy + 1, o.month, o.day)
+            var d = Calendars.h2g(t, hy, o.month, o.day)
+            if (d == null || d.isBefore(today)) d = Calendars.h2g(t, hy + 1, o.month, o.day)
             if (d != null) out.add(o.name to d)
         }
         return out.sortedBy { it.second }.take(count)

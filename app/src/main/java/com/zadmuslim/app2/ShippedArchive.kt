@@ -34,7 +34,7 @@ object ShippedArchive {
         try {
             val r = Class.forName("com.zadmuslim.app2.R\$drawable")
             for (f in r.fields) {
-                if (!f.name.contains("$") && !f.name.startsWith("Companion")) out.add(f.name + ".png")
+                if (!f.name.contains('$') && !f.name.startsWith("Companion")) out.add(f.name + ".png")
             }
         } catch (t: Throwable) {
             ErrLog.log("ARCHIVE", "R.drawable مش مقروء: " + t.javaClass.simpleName)
