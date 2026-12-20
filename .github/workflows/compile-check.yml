@@ -1,0 +1,79 @@
+name: compile-check
+
+# يطبّق patch إصلاحات الواجهة على الأساس الجديد `content/rebuild-1e4e780c` ويعمل كومبايل فقط.
+# الـpatch ملف في `.ci/` على probe/models، فبيتنسخ لـ/tmp قبل ما ننتقل للأساس.
+# مفيش || true: كومبايل فاشل = job فاشل، واللوج بيتـcommit عشان يتقرا.
+
+on:
+  push:
+    branches: [probe/models]
+    paths: ['.ci/run-compile.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: probe/models
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: the corpus pack this base pins
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p final_pack
+          gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"
+          P="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
+          test -f "$P" || { echo "::error::الباك مش موجود"; exit 1; }
+          echo "ZAD_CORPUS=$P" >> "$GITHUB_ENV"
+          stat -c%s "$P"
+          sha256sum "$P"
+      - name: switch to the new base and apply the patch
+        run: |
+          set -o pipefail
+          cp .ci/ui-fixes-1e4e780c.patch /tmp/fix.patch
+          git fetch origin content/rebuild-1e4e780c
+          git checkout -B work FETCH_HEAD
+          git apply --verbose /tmp/fix.patch
+          git diff --stat
+          grep -n "EXPECTED_SHA\|BYTES =\|ENTRIES =" app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | head -3
+      - name: compile only
+        run: |
+          set -o pipefail
+          rc=0
+          gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin -Pzad.embedCorpus=YES --no-daemon --stacktrace > compile.log 2>&1 || rc=$?
+          echo "COMPILE_RC=$rc"
+          grep -nE "^e: |error:|What went wrong|BUILD FAILED|Unresolved reference" compile.log | head -40 || true
+          tail -20 compile.log
+          git config user.name "zad-ci"
+          git config user.email "ci@users.noreply.github.com"
+          mkdir -p ci-results/compile
+          cp compile.log ci-results/compile/compile.log
+          echo "$rc" > ci-results/compile/rc.txt
+          git add -f ci-results/compile
+          git commit -m "compile-check on the new base: rc=$rc [skip ci]" || true
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin probe/models || true
+            git push origin HEAD:probe/models && break
+            sleep 5
+          done
+          exit $rc
