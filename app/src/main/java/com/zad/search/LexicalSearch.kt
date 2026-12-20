@@ -194,7 +194,8 @@ object LexicalSearch {
             if (d == 0 || d > MAX_DF) continue
             val idf = Math.log(1.0 + (n - d + 0.5) / (d + 0.5))
             val docsFor = postings[tid] ?: continue
-            val tfs = postFreq[tid]!!
+            // 2026-12-20: صفر tf لو المفتاح مش موجود — مفيش NPE في وش المستخدم أثناء الكتابة
+            val tfs = postFreq[tid] ?: IntArray(docsFor.size)
             for (k in docsFor.indices) {
                 val doc = docsFor[k]; val tf = tfs[k]
                 val dl = docs[doc].len
