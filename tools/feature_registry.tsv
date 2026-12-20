@@ -114,6 +114,12 @@
 مولّد: usageGuide	usageGuide	app/src/main/java/com/zadmuslim/app2/Gen713.kt::GenEntry("usageGuide"	app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt::"usageGuide" to	wired	له مسار في LegacyRoutes
 المخطط الدراسي	studyPlan	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("studyPlan"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("studyPlan"	wired	جدول حصص محلي: يوم + مادة + وقت، مخزّن على الجهاز، بلا صلاحيات
 معنى الآية بالعامية	MaanaAyatScreen	app/src/main/java/com/zadmuslim/app2/MaanaAyatScreen.kt::Tafsir.ayahs("muyassar"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("maanaAyat"	wired	نص التفسير الميسر نفسه مع الأصل جنبه — صفر صياغة
+سلسلة الأيام	StreakScreen	app/src/main/java/com/zadmuslim/app2/IdeasBatch.kt::fun consecutiveDays(	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("streakDays"	wired	أيام متتالية من المخزن، بلا عقاب على الانقطاع
+عدّاد الطواف والسعي	TawafCounterScreen	app/src/main/java/com/zadmuslim/app2/IdeasBatch.kt::fun TawafCounterScreen(	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tawafCounter"	wired	عدّاد بلمسة + اهتزاز بلا صلاحية
+عدّاد الركعات	RakatCounterScreen	app/src/main/java/com/zadmuslim/app2/IdeasBatch.kt::fun RakatCounterScreen(	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("rakatCounter"	wired	عدّاد ركعات بلمسة + تراجع
+التنفّس مع الذكر	BreathingScreen	app/src/main/java/com/zadmuslim/app2/IdeasBatch.kt::fun BreathingScreen(	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("breathingDhikr"	wired	إيقاع ٤/٧/١١ مع ذكر من حصن المسلم المشحون
+مسار رمضان	RamadanPlanScreen	app/src/main/java/com/zadmuslim/app2/IdeasBatch.kt::fun RamadanPlanScreen(	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ramadanPlan"	wired	٣٠ يومًا معلّمين في المخزن
+بطاقات الحديث ٤٢	HadithCardGenerator	app/src/main/java/com/zadmuslim/app2/HadithCardGenerator.kt::fun render(	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hadithCards"	wired	٤٢/٤٢ من had_arbaeen.js — Canvas بلا مكتبات، مشاركة FileProvider
 اللوحة الشرفية	honorBoard	app/src/main/java/com/zadmuslim/app2/DeedsHonors.kt::object HonorBoard	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("honor"	wired	ترتيب الأعمال الأربعة على السلسلة والأيام — محلي
 تحدّي الشهر	monthChallenge	app/src/main/java/com/zadmuslim/app2/MonthChallenge.kt::object MonthChallenge	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("challenge"	wired	هدف شهري لأيام كاملة + تقدّم محسوب من السجل
 مساجد قريبة	mosques	app/src/main/java/com/zadmuslim/app2/MosqueIndex.kt::fun nearest	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("mosques"	wired	ترتيب المساجد بالمسافة من مسجد المستخدم — صفر صلاحيات
@@ -167,6 +173,7 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 شاشة: bigclear	bigclear	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bigclear"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bigclear"	screen	مسجّلة في Screens.kt
 شاشة: blindReader	blindReader	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("blindReader"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("blindReader"	screen	مسجّلة في Screens.kt
 شاشة: bookmarks	bookmarks	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bookmarks"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bookmarks"	screen	مسجّلة في Screens.kt
+شاشة: breathingDhikr	breathingDhikr	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("breathingDhikr"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("breathingDhikr"	screen	مسجّلة في Screens.kt
 شاشة: budget	budget	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("budget"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("budget"	screen	مسجّلة في UserData.kt
 شاشة: budgetPlan	budgetPlan	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("budgetPlan"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("budgetPlan"	screen	مسجّلة في UserData.kt
 شاشة: bukhari	bukhari	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bukhari"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bukhari"	screen	مسجّلة في Screens.kt
@@ -209,6 +216,7 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 شاشة: guide	guide	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("guide"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("guide"	screen	مسجّلة في Screens.kt
 شاشة: guides	guides	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("guides"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("guides"	screen	مسجّلة في Screens.kt
 شاشة: hadithBooks	hadithBooks	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hadithBooks"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hadithBooks"	screen	مسجّلة في Screens.kt
+شاشة: hadithCards	hadithCards	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hadithCards"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hadithCards"	screen	مسجّلة في Screens.kt
 شاشة: hajj	hajj	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hajj"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hajj"	screen	مسجّلة في Screens.kt
 شاشة: hcards	hcards	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("hcards"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("hcards"	screen	مسجّلة في UserData.kt
 شاشة: health	health	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("health"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("health"	screen	مسجّلة في UserData.kt
@@ -271,6 +279,8 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 شاشة: qisas	qisas	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("qisas")	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("qisas")	screen	مسجّلة في Screens.kt
 شاشة: qr	qr	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("qr"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("qr"	screen	مسجّلة في UserData.kt
 شاشة: quran	quran	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("quran"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("quran"	screen	مسجّلة في Screens.kt
+شاشة: rakatCounter	rakatCounter	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("rakatCounter"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("rakatCounter"	screen	مسجّلة في Screens.kt
+شاشة: ramadanPlan	ramadanPlan	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ramadanPlan"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ramadanPlan"	screen	مسجّلة في Screens.kt
 شاشة: recovery	recovery	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("recovery"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("recovery"	screen	مسجّلة في Screens.kt
 شاشة: repair	repair	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("repair"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("repair"	screen	مسجّلة في Screens.kt
 شاشة: riyad	riyad	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("riyad"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("riyad"	screen	مسجّلة في Screens.kt
@@ -292,6 +302,7 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 شاشة: sources	sources	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("sources"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("sources"	screen	مسجّلة في Screens.kt
 شاشة: spiritDash	spiritDash	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("spiritDash"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("spiritDash"	screen	مسجّلة في UserData.kt
 شاشة: stories	stories	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("stories"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("stories"	screen	مسجّلة في Screens.kt
+شاشة: streakDays	streakDays	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("streakDays"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("streakDays"	screen	مسجّلة في Screens.kt
 شاشة: studyPlan	studyPlan	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("studyPlan"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("studyPlan"	screen	مسجّلة في UserData.kt
 شاشة: sunan	sunan	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("sunan")	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("sunan")	screen	مسجّلة في Screens.kt
 شاشة: surah	surah	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("surah"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("surah"	screen	مسجّلة في Screens.kt
@@ -309,6 +320,7 @@ OCR عربي	-	-	-	missing	صفر: مفيش OCR/Tesseract/MLKit في أي ملف
 شاشة: takhrij	takhrij	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("takhrij"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("takhrij"	screen	مسجّلة في Screens.kt
 شاشة: talqeen	talqeen	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("talqeen"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("talqeen"	screen	مسجّلة في Screens.kt
 شاشة: tasbih	tasbih	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tasbih"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tasbih"	screen	مسجّلة في Screens.kt
+شاشة: tawafCounter	tawafCounter	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tawafCounter"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tawafCounter"	screen	مسجّلة في Screens.kt
 شاشة: textStats	textStats	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("textStats"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("textStats"	screen	مسجّلة في Screens.kt
 شاشة: themes22	themes22	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("themes22"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("themes22"	screen	مسجّلة في Screens.kt
 شاشة: timetrack	timetrack	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("timetrack"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("timetrack"	screen	مسجّلة في UserData.kt

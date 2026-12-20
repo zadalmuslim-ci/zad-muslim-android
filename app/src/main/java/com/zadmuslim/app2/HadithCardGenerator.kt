@@ -11,7 +11,24 @@ import android.net.Uri
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.core.content.FileProvider
+import com.zadmuslim.app2.ui.Pad
 import java.io.File
 
 /**
@@ -61,7 +78,7 @@ object HadithCardGenerator {
         return out
     }
 
-    fun caption(h: Hadith): String = BOOK + " · الحديث " + ar(h.n)
+    fun caption(h: Hadith): String = "زاد المسلم · " + BOOK + " · الحديث " + ar(h.n)
 
     fun render(ctx: Context, h: Hadith, w: Int = 1080): CardResult {
         if (h.text.isBlank()) return CardResult.Failed("الحديث " + ar(h.n) + " نصه فاضي في الأصل")
@@ -100,7 +117,7 @@ object HadithCardGenerator {
         layout.draw(c)
         c.restore()
         c.drawText(
-            "المصدر: " + BOOK + " · الحديث " + ar(h.n),
+            "زاد المسلم · " + BOOK + " · الحديث " + ar(h.n),
             (w - inset).toFloat(), (hgt - inset).toFloat(), foot,
         )
         return CardResult.Ok(out, caption(h))
@@ -127,5 +144,35 @@ object HadithCardGenerator {
     } catch (e: Throwable) {
         ErrLog.log("HADITH", "share failed: " + e.javaClass.simpleName)
         false
+    }
+}
+
+
+/** شاشة «بطاقات الحديث»: قايمة الـ٤٢ حديثًا، وكل واحد بيتحوّل بطاقة صورة تتشارك. */
+@Composable
+fun HadithCardsScreen() {
+    val ctx = LocalContext.current
+    val all = remember { HadithCardGenerator.all(ctx) }
+    var last by remember { mutableStateOf("") }
+    Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("hadith_cards_root")) {
+        Text("بطاقات الحديث — " + ar(all.size.toString()) + " حديثًا", style = MaterialTheme.typography.titleLarge)
+        Text(
+            "كل حديث بيتحوّل صورة: النص + «زاد المسلم · الأربعون النووية · الحديث N».",
+            style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("hadith_cards_rule"),
+        )
+        Text(last, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("hadith_cards_note"))
+        LazyColumn(Modifier.fillMaxWidth().testTag("hadith_cards_list")) {
+            items(all) { h ->
+                ZadTextButton({
+                    last = when (val r = HadithCardGenerator.render(ctx, h)) {
+                        is CardResult.Ok -> {
+                            val uri = HadithCardGenerator.writeToCache(ctx, r.bitmap, "hadith_" + h.n + ".png")
+                            if (uri == null) "مش قادر أكتب الصورة" else { HadithCardGenerator.share(ctx, uri); r.caption }
+                        }
+                        is CardResult.Failed -> r.reason
+                    }
+                }, Modifier.testTag("hadith_card_" + h.n)) { Text("بطاقة الحديث " + ar(h.n.toString())) }
+            }
+        }
     }
 }

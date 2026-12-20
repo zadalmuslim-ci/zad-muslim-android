@@ -270,6 +270,13 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             ScreenDef("tafsirMokhtasar", "المختصر في التفسير", { "1. ${quranFirst()}" }) { TafsirScreen("mokhtasar") },
             // 2026-12-21 (قرار المالك): «معنى الآية بالعامية» = نص التفسير الميسر نفسه، مش صياغة من عندنا.
             // البروب من النص المشحون (أول آية من سورة الفاتحة)، والشاشة بتعرض الأصل والمعنى جنب بعض.
+            // 2026-12-21: خمس أفكار من الـ٦٠٠ كانت ضايعة (صفر أثر) — اتبنت في IdeasBatch.kt.
+            ScreenDef("hadithCards", "بطاقات الحديث", { ar(HadithCardGenerator.all(App.ctx).size.toString()) + " حديثًا" }) { HadithCardsScreen() },
+            ScreenDef("streakDays", "سلسلة الأيام", { ar(UserData.rows("streakDays").size.toString()) + " يوم مسجّل" }) { StreakScreen() },
+            ScreenDef("tawafCounter", "عدّاد الطواف والسعي", { "شوط ١ من ٧" }) { TawafCounterScreen() },
+            ScreenDef("rakatCounter", "عدّاد الركعات", { "الركعة ١" }) { RakatCounterScreen() },
+            ScreenDef("breathingDhikr", "التنفّس مع الذكر", { "شهيق ٤ · حبس ٧ · زفير ١١" }) { BreathingScreen() },
+            ScreenDef("ramadanPlan", "مسار رمضان", { ar(UserData.rows("ramadanPlan").size.toString()) + " من ٣٠ يوم معلّم" }) { RamadanPlanScreen() },
             ScreenDef("maanaAyat", "معنى الآية — من التفسير الميسر", {
                 val f = Data.quran.firstOrNull() ?: throw IllegalStateException("المصحف مش محمّل")
                 need("آية", f.verses.size)
