@@ -1,0 +1,43 @@
+name: emu-diag
+
+on:
+  push:
+    branches: [probe/models]
+    paths: ['.ci/run-diag.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: can this runner run an emulator at all
+        run: |
+          {
+            echo "== kvm"; ls -l /dev/kvm 2>&1
+            echo "== cpu virt"; egrep -c '(vmx|svm)' /proc/cpuinfo 2>&1
+            echo "== disk"; df -h / /dev/shm 2>&1
+            echo "== mem"; free -g 2>&1
+            echo "== sdk"; echo "ANDROID_HOME=$ANDROID_HOME ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+            ls "$ANDROID_HOME" 2>&1 | head
+            echo "== system images"; ls "$ANDROID_HOME/system-images" 2>&1 | head
+            echo "== tools"; which avdmanager emulator adb 2>&1
+            echo "== emulator version"; "$ANDROID_HOME/emulator/emulator" -version 2>&1 | head -3
+          } > diag.txt 2>&1
+          cat diag.txt
+      - name: commit
+        if: always()
+        run: |
+          git config user.name "zad-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add diag.txt
+          git commit -m "diag: runner emulator capability [skip ci]" || true
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin probe/models || true
+            git push origin HEAD:probe/models && break
+            sleep 5
+          done
