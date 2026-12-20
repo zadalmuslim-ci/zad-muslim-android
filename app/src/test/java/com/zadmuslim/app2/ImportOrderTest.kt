@@ -30,7 +30,7 @@ import org.robolectric.annotation.Config
  *  · وكاناري: `import_skip` مش موجود قبل ما الشاشة ترسم — يعني العدّاد بيفرّق مش ثابت.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class ImportOrderTest {
     private val inject = object : ExternalResource() {

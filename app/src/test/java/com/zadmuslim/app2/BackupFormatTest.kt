@@ -6,6 +6,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import zadcore.Hifz
 import zadcore.Khatma
 
@@ -13,6 +16,8 @@ import zadcore.Khatma
  * صيغة الملف: تصدير ثم استيراد = نفس الحالة بالظبط، والملف المقطوع/التالف/الغريب/الفاضي
  * بيترفض برسالة عربية من غير ما يلمس حاجة. منطق نقي على JVM.
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
 class BackupFormatTest {
 
     private fun sample(): BackupState = BackupState(

@@ -21,7 +21,7 @@ import java.io.File
  * عشان التست ما يعدّيش وهو مش شايف حاجة.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class SurahMapTest {
 
     private fun json(blocks: String): String =

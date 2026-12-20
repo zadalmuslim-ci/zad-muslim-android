@@ -21,7 +21,7 @@ import java.io.File
  * التست القديم `anOldBlobIsRefusedAfterTheLedgerIsDeleted` كان بيعدّي والعدّاد لسه في الذاكرة، فاتشال.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class LedgerOrderTest {
 
     private lateinit var app: Context

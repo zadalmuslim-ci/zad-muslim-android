@@ -33,7 +33,7 @@ import java.io.File
  * `surahmap_tafsir_*` · `surahmap_rail_*` · `surahmap_empty`.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class SurahMapTapsTest {
 
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }

@@ -151,6 +151,22 @@ class UiTest {
         assertEquals(2, Store.resume[2]); assertEquals(2, Store.lastRead)
     }
 
+    /** «خريطة السورة»: بتتفتح من السورة، والدوسة على موضوع بتفتح المصحف على `src_ayah` — مش على أول نطاق الموضوع. */
+    @Test fun surahmapOpensFromTheSurahAndATopicOpensTheMushafAtItsSourceAyah() {
+        openHomeScreen("surah")
+        sc("to_surahmap"); rule.onNodeWithTag("to_surahmap").performClick()
+        rule.waitForIdle()
+        val map = SurahMap.load(1)!!
+        val topic = map.blocks[0].topics[0]
+        rule.onNodeWithTag("surahmap_block_0").assertExists()
+        rule.onNodeWithTag("surahmap_topic_0_0").assertExists()
+        rule.onNodeWithTag("surahmap_topic_0_0").performClick()
+        rule.mainClock.advanceTimeBy(3_000)
+        rule.waitForIdle()
+        assertEquals("وجهة الموضوع", "mushaf", Nav.target)
+        assertEquals("آية المصدر", zadcore.Mushaf.pageOfAyah(Data.quran, Data.pages, 1, topic.srcAyah), Nav.arg)
+    }
+
     @Test fun surah9HasNoBasmalaAndLimit() {
         Store.bookmarks.clear(); for (k in 1..500) Store.bookmarks.add(k)
         assertEquals("بلغت الحد الأقصى للعلامات (٥٠٠) — احذف من القديم أولًا", Store.addBookmark(600 % 114 + 1))

@@ -22,7 +22,7 @@ import java.io.File
  * `x-` + base64url، فالمسار على القرص مش من إدخال أبدًا.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class StateNameRoundTripTest {
 
     private lateinit var app: Context

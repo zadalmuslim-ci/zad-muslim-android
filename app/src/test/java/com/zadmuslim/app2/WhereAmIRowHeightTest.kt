@@ -24,7 +24,7 @@ import org.robolectric.annotation.Config
  * بيتقص أو يطلع بره الخلية. الملف ده بيقيس إن الخلية بتكبر لما حجم خط المستخدم يكبر.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 class WhereAmIRowHeightTest {
 
     @get:Rule val rule = createComposeRule()

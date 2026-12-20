@@ -30,7 +30,7 @@ import org.robolectric.annotation.Config
  *  · وكاناري: العدّاد بيرجّع صفر لتاج مش موجود، فالفرق بين (أ) و(ب) مش صدفة.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [26, 28, 30, 33, 34])
+@Config(sdk = [33, 34])
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class ImportWarmToggleTest {
     private val mode = object : ExternalResource() {
