@@ -1,0 +1,17 @@
+CLEAN2 entries: 2611
+DIFFS_CONTENT: 5
+DIFFS_TOOLING: 8
+CONTENT SIZE app/src/main/assets/content_manifest.txt want=142483 got=134101
+CONTENT HASH app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
+CONTENT SIZE app/src/main/java/com/zadmuslim/app2/Integrity.kt want=111642 got=101221
+CONTENT SIZE tools/TREE_MANIFEST.txt want=360233 got=230866
+CONTENT SIZE tools/assets_sha256.txt want=86899 got=78446
+TOOLING SIZE .github/workflows/ci.yml want=20155 got=20605
+TOOLING MISSING tools/content_fix_log/baseline.json
+TOOLING SIZE tools/content_fix_log/empty_sections_removed.csv want=52 got=19584
+TOOLING SIZE tools/content_fix_log/sections_log.csv want=20268120 got=18863618
+TOOLING SIZE tools/content_fix_log/titles_log.csv want=7274546 got=7260644
+TOOLING SIZE tools/content_fix_log/titles_rules_log.csv want=16538 got=1308853
+TOOLING SIZE tools/rebuild_content.py want=35268 got=35971
+TOOLING MISSING tools/spell/spell_pins.json
+rc=0

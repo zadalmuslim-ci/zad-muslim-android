@@ -1,0 +1,4 @@
+/tmp/run1/tools/spell_audit.py:209: SyntaxWarning: invalid escape sequence '\s'
+  AYAH_NUM = re.compile('\ufd3f\s*[0-9\u0660-\u0669]+\s*\ufd3e')
+{"pins": null, "fix_total": 45759, "fix_editable": 45759, "fix_exempt_packs": 0, "error": "مفيش تثبيت: 45759 خطأ باقي — صلّحهم الأول", "top_files": ["app/src/main/assets/vol/data/oi_lz/x08504.lzma: 3242", "app/src/main/assets/vol/data/oi_lz/oumd01.lzma: 2548", "app/src/main/assets/vol/data/oi_lz/muwafaqat02.lzma: 1579", "app/src/main/assets/vol/data/oi_lz/ola01.lzma: 1525", "app/src/main/assets/vol/data/oi_lz/ibnqysabirin01.lzma: 1467"]}
+rc=1

@@ -1,0 +1,3 @@
+diff_rc=0
+--- changed lines: 0 ---
+CORPUSIMPORT: 0 changed lines - not only EXPECTED_SHA

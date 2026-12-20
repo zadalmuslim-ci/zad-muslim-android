@@ -1,0 +1,4 @@
+/tmp/run1/tools/spell_audit.py:209: SyntaxWarning: invalid escape sequence '\s'
+  AYAH_NUM = re.compile('\ufd3f\s*[0-9\u0660-\u0669]+\s*\ufd3e')
+FAIL 463 ملف نصي جديد بلا تثبيت إملائي: app/src/main/assets/vol/data/oi_lz/admuf01.lzma، app/src/main/assets/vol/data/oi_lz/arb4001.lzma، app/src/main/assets/vol/data/oi_lz/asbab01.lzma
+rc=1
