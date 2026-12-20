@@ -1,0 +1,78 @@
+name: gates-pair2
+
+# The project's own gate suite (python3 only, ~30s) on two commits, committed into the branch.
+# Checkout is done by hand: actions/checkout with ref=<sha> failed on this repo for commits that
+# are not on the default branch. A depth-1 fetch of the SHA is enough and cheap.
+# G78 and G84 depend on run order, so the suite runs whole - never with --only.
+on:
+  push:
+    branches: [audit/fixes-20261220]
+    paths: ['.github/workflows/gates-pair2.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  gates:
+    name: "gates at ${{ matrix.sha }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sha: 1ada7084d6c2
+          - sha: 99a0b1394923
+    steps:
+      - name: fetch the commit
+        run: |
+          git init -q .
+          git remote add origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/zadalmuslim-ci/zad-muslim-android.git
+          git fetch -q --depth 1 origin ${{ matrix.sha }}
+          git checkout -q FETCH_HEAD
+          echo "head=$(git rev-parse --short HEAD)"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: run the whole gate suite
+        run: |
+          short=$(git rev-parse --short HEAD)
+          echo "SHORT=$short" >> "$GITHUB_ENV"
+          python3 tools/gates.py . > "gates-$short.txt" 2>&1
+          echo "rc=$?" >> "gates-$short.txt"
+          tail -20 "gates-$short.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gates-${{ matrix.sha }}
+          path: gates-*.txt
+
+  publish:
+    name: "commit both gate files into the branch"
+    needs: [gates]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: audit/fixes-20261220
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: gates-*
+          merge-multiple: true
+          path: /tmp/gates
+      - name: commit
+        run: |
+          ls -l /tmp/gates
+          cp /tmp/gates/gates-*.txt .
+          git config user.name "zad-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add gates-*.txt
+          git commit -m "ci: gate suite output for 1ada7084 and 99a0b13 [skip ci]" || true
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin audit/fixes-20261220 || true
+            git push origin HEAD:audit/fixes-20261220 && break
+            sleep 5
+          done
