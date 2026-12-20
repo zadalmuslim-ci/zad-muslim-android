@@ -21,6 +21,7 @@ object Integrity {
         "adhan/muezzins.json" to Pair("d7a79ba74c309177e4384d4f3419e2d3ccd3318a432026d44d2ee561f841c309", 2889L),
         "adhkar_hisn61.json" to Pair("bf12fa6a56e62884ad6cfa7f2c5959c87e114fd511bf66ee43981b61532d1b0e", 33683L),
         "ar-stems.tsv" to Pair("2f6a66dbbbee86f2db873497463d6e93eb0fddc431b7fd002244d99699fb79ee", 5479578L),
+        "asd_index.js" to Pair("a93fc69b146d83f64a6aac3748d479c79b85124c84c6fa1c765522450933162c", 484418L),
         "asma.js" to Pair("2ae3c07843a2b9d52bed3f7070e8398de9ee581ad7ff73257e919104710fb48d", 13660L),
         "azkar.js" to Pair("91464425b6cbc2a4a2c9958c79072b078c0ecc6fe74ee6ff541a73394af7492c", 147427L),
         "basmala.txt" to Pair("803dee27b5a9ddf866112eac2f8a34e5bd83ca08015ec4acaaffeba25a378352", 73L),
@@ -32,7 +33,7 @@ object Integrity {
         "content1.js" to Pair("652a9a6904f69da6d61c31c876b8d343d193bd672792d775af6db53fa4c87428", 82096L),
         "content2.js" to Pair("052c410a928dc5babad493160b2f90da87f04c300d376fa5e1e76fa5c1305605", 36270L),
         "content3.js" to Pair("5c6b2bce5137b12df993f473a40f11e9508e3f76428b372948ef8ac8ac29fdfe", 5548985L),
-        "content_manifest.txt" to Pair("3062dc1bbb1b137225f10b916b8b70b02046baff1c09affc4aa3efc3b26c810f", 183833L),
+        "content_manifest.txt" to Pair("8ccf4503ba6b3301df8047927296977a4b950842e75adb719c3faf6b91756ad1", 184092L),
         "daily_hadith.json" to Pair("66e71ada33bf589b7657c5828a73ed3b7d2f0d6c6f744d9e9e16dc0f6b73c08b", 143487L),
         "data/HADITH_LICENSE.txt" to Pair("d86686f7718c9fe81ee40111c39dfdeb812aae216143b178071cbe4a4fe9ad9a", 3814L),
         "data/content-lines.json" to Pair("921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1", 6534L),
@@ -77,6 +78,7 @@ object Integrity {
         "mushaf_pages.pack" to Pair("2a9feae29aceb1b166482660474ab79c9fb5f20e3941bf26cb34bde6af0405b8", 44495963L),
         "oem_autostart.json" to Pair("cc7121945f7fbc6e9cb44cb3dd5db5dec079ded0092e4639871594a5112523ca", 11513L),
         "oi_books.json" to Pair("032940097e8b20b4d0cd881e1cadf8df9f51de2de96601d5e4918f592be9b2cb", 141258L),
+        "oi_index.js" to Pair("bbdd87d962425d9d8e831280ec517edcf544e9174c30bba09a07e7ae0a6ca9bf", 19211805L),
         "oi_new6.manifest" to Pair("4fafc04791496934a17f175142096c88501179a4aff02da4b497c86804cdbb4c", 532L),
         "oi_new6.pack" to Pair("901e7315f3fb5587e874180316fdb1f7f356050dc800cfbd618dc0df23b96dd5", 2542145L),
         "oi_search.idx.gz" to Pair("104ffd03e143cd840826a1493832a85a4739606af2ec7d22a04ec3f2e84f79d4", 50804509L),
@@ -235,6 +237,7 @@ object Integrity {
         "vol/data/dp/rijal_taqrib_1.js" to Pair("9264461c176d87cc088cf64ec04a300d15d3b9545727c5a883195a609a1b9d57", 703172L),
         "vol/data/dp/rijal_taqrib_2.js" to Pair("da91cc419cd9bbfd250009919c07d6021aafd863453001eb155810b463e0ddce", 701892L),
         "vol/data/dp/rijal_taqrib_3.js" to Pair("0470a027f3da2f597c794b77da7e3b6808c6dc5cdc5925a19d4897a9f6c800d4", 583070L),
+        "vol/data/had_arbaeen.js" to Pair("58b24d94f2ed43174a92a7da6807017d53c19dc811c3db31a323b91e787f6f72", 43654L),
         "vol/data/hisn106.js" to Pair("d6b523861f083101c3569291ea8d4ef8415677d9408379a03e4c83b93693ff59", 132317L),
         "vol/data/jazariyya.js" to Pair("1af6b255a883c362d5dd55b271e44ad7f9759746e5ceda4cad804a80f36bf8c2", 10844L),
         "vol/data/mutun.js" to Pair("95c1f2d011261fea1f8674dfce0d6c203c1797180d38e566326bc3754e8cc528", 37679L),
@@ -1345,7 +1348,6 @@ object Integrity {
      * Test integrityVolMatchesAssets walks src/main/assets/vol recursively and fails if this map and the tree disagree.
      */
         val VOL_FILES: Map<String, Pair<String, Long>> = mapOf(
-        "vol/data/had_arbaeen.js" to Pair("58b24d94f2ed43174a92a7da6807017d53c19dc811c3db31a323b91e787f6f72", 43654L),
     )
 
     /**
