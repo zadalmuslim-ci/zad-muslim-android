@@ -7,7 +7,11 @@ name: spell-fix
 # of its 2611 files the run stops there and nothing is measured on a tree we cannot match.
 on:
   push:
+    # 2026-12-20 (أمر main): كل دفع على الفرع كان بيفجّر شغل ١٢٠ دقيقة ويسدّ الطابور.
+    # صار التريجر ماركر واحد: لمس `.ci/**` = اطلب الرن. غير كده = workflow_dispatch بس.
     branches: [tools-spell-fix]
+    paths:
+      - '.ci/**'
   workflow_dispatch:
 
 permissions:
@@ -139,17 +143,27 @@ jobs:
         with:
           pattern: spellfix-${{ github.run_id }}
           path: /tmp/out
+          # 2026-12-20: بلا merge-multiple الملفات بتنزل في /tmp/out/<اسم-الـartifact>/،
+          # والـcp تحت كان بيدوّر في /tmp/out مباشرة ⇒ صفر ملفات، كوميت فاضي، جوب «success» كداب.
+          merge-multiple: true
       - name: Commit
         run: |
+          set -euo pipefail
           mkdir -p ci-results/spell
-          cp /tmp/out/rebuild.txt /tmp/out/manifest-diff.txt /tmp/out/spell-*.txt ci-results/spell/ 2>/dev/null || true
+          # الـartifact بينزل في /tmp/out (merge-multiple) — أي مسار تاني = فشل صريح، مش نجاح كداب.
+          test -s /tmp/out/manifest-diff.txt || { echo "::error::manifest-diff.txt not found under /tmp/out"; ls -lR /tmp/out; exit 1; }
+          cp /tmp/out/rebuild.txt /tmp/out/manifest-diff.txt ci-results/spell/
+          for f in /tmp/out/spell-*.txt; do [ -e "$f" ] && cp "$f" ci-results/spell/; done
           ls -l ci-results/spell
           git config user.name "zad-ci"
           git config user.email "ci@users.noreply.github.com"
           git add ci-results/spell
-          git commit -m "ci: spell-fix outputs [skip ci]" || true
+          if git diff --cached --quiet; then echo "::error::nothing staged under ci-results/spell"; exit 1; fi
+          git commit -m "ci: spell-fix outputs [skip ci]"
           for i in 1 2 3; do
             git pull --rebase --autostash origin tools-spell-fix || true
-            git push origin HEAD:tools-spell-fix && break
+            if git push origin HEAD:tools-spell-fix; then echo "pushed on attempt $i"; exit 0; fi
             sleep 5
           done
+          echo "::error::push to tools-spell-fix failed after 3 attempts"
+          exit 1
