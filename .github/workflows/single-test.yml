@@ -8,6 +8,15 @@ on:
         description: 'نمط اسم التست (مثال: *LibTabsPersistenceTest*)'
         required: true
         default: '*LibTabsPersistenceTest*'
+      # 2026-12-21 (temporary, branch shots/tmp): تقسيم مسح الشاشات على شاردات.
+      shard:
+        description: 'رقم الشارد (0-based) — للـsweep بس'
+        required: false
+        default: '0'
+      shards:
+        description: 'عدد الشاردات — للـsweep بس'
+        required: false
+        default: '1'
 
 permissions:
   contents: read
@@ -151,6 +160,9 @@ jobs:
             [ -n "$p" ] && TESTS+=(--tests "$p")
           done
           echo "FILTER_PATTERNS=${#TESTS[@]} ⇒ ${TESTS[*]}"
+          export SWEEP_SHARD="${{ github.event.inputs.shard }}"
+          export SWEEP_SHARDS="${{ github.event.inputs.shards }}"
+          echo "SWEEP shard=$SWEEP_SHARD shards=$SWEEP_SHARDS"
           gradle :app:testDebugUnitTest "${TESTS[@]}" --no-daemon --stacktrace > single-test.log 2>&1
           rc=$?
           tail -200 single-test.log
@@ -190,7 +202,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: sweep-screens
+          name: sweep-screens-${{ github.event.inputs.shard }}
           path: |
             app/build/test-out/screens
           if-no-files-found: warn

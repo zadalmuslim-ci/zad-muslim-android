@@ -42,7 +42,14 @@ class ScreenSweepShotsTest {
     }
 
     @Test fun everyRegisteredScreenIsPhotographedAndMeasured() {
-        val defs = Registry.all()
+        // 2026-12-21 (shots/tmp): الـ194 شاشة في تست واحد عدّت سقف الـ45 دقيقة (رن 50680358989:
+        // "Timeout has been exceeded" بعد 47m51s، وصفر صورة). التقسيم على شاردات بيفصل الرسم
+        // على رنات متوازية: كل شارد بياخد الشاشات اللي (index % shards == shard).
+        val shards = (System.getenv("SWEEP_SHARDS") ?: "1").trim().toInt().coerceAtLeast(1)
+        val shard = (System.getenv("SWEEP_SHARD") ?: "0").trim().toInt().coerceIn(0, shards - 1)
+        val all = Registry.all()
+        val defs = all.filterIndexed { i, _ -> i % shards == shard }
+        println("SWEEP_SHARD shard=$shard shards=$shards of=${all.size} mine=${defs.size}")
         var current by mutableStateOf<ScreenDef?>(null)
         rule.setContent { current?.content?.invoke() }
         var ok = 0
@@ -77,6 +84,6 @@ class ScreenSweepShotsTest {
             }
         }
         println("SWEEP_TOTAL ok=$ok fail=$failed empty=$empty")
-        assertTrue("المسح رسم $ok شاشة بس — الرقم مش مقياس", ok >= 50)
+        assertTrue("المسح رسم $ok شاشة بس — الرقم مش مقياس", ok >= minOf(50, defs.size))
     }
 }
