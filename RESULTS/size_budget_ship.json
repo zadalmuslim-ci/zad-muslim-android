@@ -1,0 +1,136 @@
+{
+ "apk": "/tmp/apks/ship_plain.apk",
+ "bytes": 200390068,
+ "MiB": 191.11,
+ "entries": 1149,
+ "compressed_total": 200203985,
+ "uncompressed_total": 356375066,
+ "groups": {
+  "other": {
+   "files": 61,
+   "compressed": 53366,
+   "raw": 89276
+  },
+  "assets/dexopt": {
+   "files": 2,
+   "compressed": 4496,
+   "raw": 4496
+  },
+  "dex": {
+   "files": 1,
+   "compressed": 3776476,
+   "raw": 3776476
+  },
+  "assets": {
+   "files": 45,
+   "compressed": 62029083,
+   "raw": 84045601
+  },
+  "assets/adhan": {
+   "files": 1,
+   "compressed": 631,
+   "raw": 2889
+  },
+  "assets/data": {
+   "files": 35,
+   "compressed": 30088994,
+   "raw": 139681424
+  },
+  "assets/fonts": {
+   "files": 11,
+   "compressed": 472585,
+   "raw": 915723
+  },
+  "assets/mushaf_frames": {
+   "files": 10,
+   "compressed": 1469991,
+   "raw": 1469991
+  },
+  "assets/surah_maps": {
+   "files": 114,
+   "compressed": 958114,
+   "raw": 3580707
+  },
+  "assets/vol": {
+   "files": 578,
+   "compressed": 95910290,
+   "raw": 117347797
+  },
+  "resources": {
+   "files": 291,
+   "compressed": 5439959,
+   "raw": 5460686
+  }
+ },
+ "top": [
+  {
+   "compressed": 44495963,
+   "raw": 44495963,
+   "name": "assets/mushaf_pages.pack"
+  },
+  {
+   "compressed": 9078238,
+   "raw": 9078238,
+   "name": "assets/fatawa_plain.pack"
+  },
+  {
+   "compressed": 3907893,
+   "raw": 19211805,
+   "name": "assets/oi_index.js"
+  },
+  {
+   "compressed": 3776476,
+   "raw": 3776476,
+   "name": "classes.dex"
+  },
+  {
+   "compressed": 2542145,
+   "raw": 2542145,
+   "name": "assets/oi_new6.pack"
+  },
+  {
+   "compressed": 1883532,
+   "raw": 1882957,
+   "name": "assets/vol/data/oi_lz/ola01.lzma"
+  },
+  {
+   "compressed": 1668403,
+   "raw": 7490702,
+   "name": "assets/data/had_ahmad.js"
+  },
+  {
+   "compressed": 1639499,
+   "raw": 7499597,
+   "name": "assets/data/had_ibnabishaybah.js"
+  },
+  {
+   "compressed": 1615933,
+   "raw": 7289584,
+   "name": "assets/data/had_hakim.js"
+  },
+  {
+   "compressed": 1570308,
+   "raw": 1569828,
+   "name": "assets/vol/data/oi_lz/ole01.lzma"
+  },
+  {
+   "compressed": 1556075,
+   "raw": 7500610,
+   "name": "assets/data/had_bayhaqi__p02.js"
+  },
+  {
+   "compressed": 1519601,
+   "raw": 7499212,
+   "name": "assets/data/had_tabaranikabir.js"
+  }
+ ],
+ "pack": {
+  "path": "/tmp/zad_corpus_118.pack",
+  "bytes": 118043939,
+  "entries": 637,
+  "sha256": "9c7719d25ddf412fe74e85621d58eb13bf5e2e72cc3cce009975476f2d340f52",
+  "duplicate_files": 439,
+  "duplicate_bytes": 71470786,
+  "duplicate_MiB": 68.16
+ }
+}

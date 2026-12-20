@@ -845,4 +845,15 @@ object Integrity {
     /** Empty in the tree: the keyring is written by tools/stage_packs.py at packaging time and pinned by that step,
      *  so nothing here is pinned-but-absent. Kept as a name because the self check and ContentBundle both read it. */
     val EXPECTED_MISSING: Set<String> = emptySet()
+
+    /**
+     * 2026-12-20 (قرار محمد ٢٩ نوفمبر، مؤكَّد ٢٠ ديسمبر): المحتوى بيتشحن في `zad_corpus.pack` مش في الـAPK.
+     * الأسماء دي بتفضل **مبصومة** في [FILES] — الحزمة بتتحقق ببصمتها الكاملة عند الاستيراد (CorpusImport)،
+     * وكل مدخل بيتفحص CRC عند القراءة (ZpkReader). غيابها من الـAPK مش تلف، ووجودها في الشجرة مش تناقض:
+     * الشجرة هي المصدر اللي الحزمة بتتبني منه.
+     * الفرق عن [EXPECTED_MISSING]: دول **موجودين في الشجرة**، فـ`gate_pins_complete` ما بيعتبرهم ناقصين.
+     */
+    val PACK_ONLY_PREFIXES = listOf("vol/", "data/had_")
+    val PACK_ONLY_EXACT = setOf("mushaf_pages.pack")
+    fun isPackOnly(name: String): Boolean = name in PACK_ONLY_EXACT || PACK_ONLY_PREFIXES.any { name.startsWith(it) }
 }

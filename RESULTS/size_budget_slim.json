@@ -1,0 +1,166 @@
+{
+ "apk": "/tmp/apks/ship_slim.apk",
+ "bytes": 29810062,
+ "MiB": 28.43,
+ "entries": 537,
+ "compressed_total": 29711859,
+ "uncompressed_total": 54860230,
+ "groups": {
+  "other": {
+   "files": 61,
+   "compressed": 53365,
+   "raw": 89276
+  },
+  "assets/dexopt": {
+   "files": 2,
+   "compressed": 4496,
+   "raw": 4496
+  },
+  "dex": {
+   "files": 1,
+   "compressed": 3776476,
+   "raw": 3776476
+  },
+  "assets": {
+   "files": 44,
+   "compressed": 17533120,
+   "raw": 39549638
+  },
+  "assets/adhan": {
+   "files": 1,
+   "compressed": 631,
+   "raw": 2889
+  },
+  "assets/data": {
+   "files": 2,
+   "compressed": 3122,
+   "raw": 10348
+  },
+  "assets/fonts": {
+   "files": 11,
+   "compressed": 472585,
+   "raw": 915723
+  },
+  "assets/mushaf_frames": {
+   "files": 10,
+   "compressed": 1469991,
+   "raw": 1469991
+  },
+  "assets/surah_maps": {
+   "files": 114,
+   "compressed": 958114,
+   "raw": 3580707
+  },
+  "resources": {
+   "files": 291,
+   "compressed": 5439959,
+   "raw": 5460686
+  }
+ },
+ "top": [
+  {
+   "compressed": 9078238,
+   "raw": 9078238,
+   "name": "assets/fatawa_plain.pack"
+  },
+  {
+   "compressed": 3907893,
+   "raw": 19211805,
+   "name": "assets/oi_index.js"
+  },
+  {
+   "compressed": 3776476,
+   "raw": 3776476,
+   "name": "classes.dex"
+  },
+  {
+   "compressed": 2542145,
+   "raw": 2542145,
+   "name": "assets/oi_new6.pack"
+  },
+  {
+   "compressed": 863326,
+   "raw": 863326,
+   "name": "res/hr.ogg"
+  },
+  {
+   "compressed": 724425,
+   "raw": 724425,
+   "name": "res/kM.ogg"
+  },
+  {
+   "compressed": 668896,
+   "raw": 668896,
+   "name": "res/lZ.ogg"
+  },
+  {
+   "compressed": 447026,
+   "raw": 447026,
+   "name": "res/v1.ogg"
+  },
+  {
+   "compressed": 432044,
+   "raw": 432044,
+   "name": "resources.arsc"
+  },
+  {
+   "compressed": 346187,
+   "raw": 1497966,
+   "name": "assets/bzn_index.js"
+  },
+  {
+   "compressed": 344970,
+   "raw": 1500829,
+   "name": "assets/riyad.js"
+  },
+  {
+   "compressed": 305141,
+   "raw": 305141,
+   "name": "res/3U.ogg"
+  },
+  {
+   "compressed": 298109,
+   "raw": 298109,
+   "name": "res/21.ogg"
+  },
+  {
+   "compressed": 291669,
+   "raw": 291669,
+   "name": "res/LI.ogg"
+  },
+  {
+   "compressed": 287643,
+   "raw": 1368557,
+   "name": "assets/quran.js"
+  },
+  {
+   "compressed": 167217,
+   "raw": 692934,
+   "name": "assets/bzd_index.js"
+  },
+  {
+   "compressed": 158429,
+   "raw": 307592,
+   "name": "assets/fonts/NotoNaskhArabicVar.ttf"
+  },
+  {
+   "compressed": 152337,
+   "raw": 152337,
+   "name": "assets/mushaf_frames/d05.png"
+  },
+  {
+   "compressed": 152102,
+   "raw": 278544,
+   "name": "assets/fonts/ReadexProVar.ttf"
+  },
+  {
+   "compressed": 150413,
+   "raw": 150413,
+   "name": "assets/mushaf_frames/d08.png"
+  }
+ ],
+ "gate": {
+  "files": 0,
+  "bytes": 0
+ }
+}

@@ -209,7 +209,11 @@ object DataStore {
                 1, 2 -> {
                     // 2026-12-06: بصمة على ملف بييجي في حزمة المحتوى مش في الشجرة = «مؤجل»، مش «تالف».
                     // V90 بيستثنيهم من `shipped` أصلًا؛ الفرع ده شبكة أمان لو اسم اتضاف للـDEFERRED قبل V90.
-                    if (name in ContentBundle.DEFERRED) { ErrLog.log("DEFERRED", "$name ships in the content bundle (" + ContentBundle.REASON + "), not in this tree"); continue }
+                    // 2026-12-20: ملف محتوى بيشحن في الحزمة (vol/ · data/had_*) ومش في الـAPK = مؤجل، مش تالف.
+                    // res=1 (الأصل مش في الـAPK) بس — لو الأصل موجود وبصمته مختلفة (res=2) يفضل عطل حقيقي.
+                    if (name in ContentBundle.DEFERRED || (res == 1 && Integrity.isPackOnly(name))) {
+                        ErrLog.log("DEFERRED", "$name ships in the content pack, not in the APK"); continue
+                    }
                     bad.add(name); ErrLog.log("FATAL", "$name: bad copy and the original does not match either")
                 }
                 else -> { served.add(name); ErrLog.log("REPAIR", "could not write $name, serving it from the original") }
@@ -463,7 +467,7 @@ object SelfCheck {
             if (!ok) { failed++; failedByName[name] = (failedByName[name] ?: 0) + 1; if (name !in ENV_CHECKS) contentFails++; if (fails.size < 5) fails.add(name) } }
         // The self check measures what this tree ships: the sealed names are pinned but absent here, and counting
         // them would report 12 permanent failures on every run.
-        val shipped = Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING }
+        val shipped = Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING && !Integrity.isPackOnly(it) }
         for (c in 0 until cycles) {
             val before = contentFails
             // One full hash on the first cycle, then a rotating slice each cycle: the same coverage over 30 cycles at

@@ -1,3 +1,13 @@
+import com.android.build.api.artifact.SingleArtifact
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.provider.ListProperty
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.Locale
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
@@ -21,6 +31,78 @@ val corpusSource = System.getenv("ZAD_CORPUS")?.let { file(it) } ?: rootProject.
  * يعني «APK واحد فيه كل حاجة» مستحيل يطابق قاعدة محمد. الافتراضي: نسخة التسليم بلا كوربس + `contentPack`
  * ملف منفصل بيستورده التطبيق بـSAF (CorpusImport). `-Pzad.embedCorpus=YES` بيدخّل الكوربس لنسخة الإثبات بس.
  */
+/**
+ * 2026-12-20 (قرار محمد ٢٩ نوفمبر، مؤكَّد عبر main): المحتوى كله في حزمة منفصلة، والـAPK كود وأصول واجهة بس.
+ * اللي بيخرج من الـAPK: assets/vol (كتب OpenITI) · assets/data/had_*.js (كتب الحديث) · mushaf_pages.pack (صفحات المصحف).
+ * البايتات نفسها بتتشحن في `zad_corpus.pack` اللي المستخدم بيستوردها مرة واحدة (CorpusImport).
+ * `-Pzad.contentInApk=YES` بيرجّع السلوك القديم للمقارنة فقط — وبوابة `tools/size_budget.py --gate` بتمسك أي رجوع.
+ */
+val contentInApk = project.hasProperty("zad.contentInApk")
+val contentAssetExcludes = listOf(
+    "vol/**",
+    "data/had_*.js",
+    "data/dropped_empty.tsv",
+    "mushaf_pages.pack",
+)
+
+/**
+ * يستبعد مسارات المحتوى من **مجلد الأصول اللي بيتحزم في الـAPK** فقط.
+ * الشجرة ما بتتغيّرش: التستات والبوابات بتقرا من `app/src/main/assets` وبتفضل شايفة كل ملف.
+ * الملفات بتترابط هارد-لينك (مش نسخ) فالكلفة أجزاء من الثانية.
+ */
+abstract class ZadFilterContentAssets : DefaultTask() {
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val inputDir: DirectoryProperty
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+    @get:Input abstract val patterns: ListProperty<String>
+
+    private fun matches(rel: String, pattern: String): Boolean {
+        val rx = pattern.split("**").joinToString(".*") { part ->
+            part.split("*").joinToString("[^/]*") { Regex.escape(it) }
+        }
+        return Regex("^" + rx + "$").matches(rel)
+    }
+
+    @TaskAction
+    fun run() {
+        val inRoot = inputDir.get().asFile.toPath()
+        val outRoot = outputDir.get().asFile.toPath()
+        if (Files.exists(outRoot)) outRoot.toFile().deleteRecursively()
+        Files.createDirectories(outRoot)
+        val ps = patterns.get()
+        var kept = 0L; var dropped = 0L
+        Files.walk(inRoot).use { st ->
+            st.forEach { p ->
+                val rel = inRoot.relativize(p).toString().replace('\\', '/')
+                if (rel.isEmpty()) return@forEach
+                if (ps.any { matches(rel, it) }) { dropped++; return@forEach }
+                val dst = outRoot.resolve(rel)
+                if (Files.isDirectory(p)) Files.createDirectories(dst)
+                else {
+                    Files.createDirectories(dst.parent)
+                    try { Files.createLink(dst, p) } catch (e: Exception) {
+                        Files.copy(p, dst, StandardCopyOption.REPLACE_EXISTING)
+                    }
+                    kept++
+                }
+            }
+        }
+        logger.lifecycle("ZAD: content filter — kept=$kept dropped=$dropped patterns=" + ps.joinToString(" · "))
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        if (!contentInApk) {
+            val t = tasks.register<ZadFilterContentAssets>("filterContentAssets" + variant.name.replaceFirstChar { it.uppercase() }) {
+                patterns.set(contentAssetExcludes)
+            }
+            variant.artifacts.use(t)
+                .wiredWithDirectories(ZadFilterContentAssets::inputDir, ZadFilterContentAssets::outputDir)
+                .toTransform(SingleArtifact.ASSETS)
+        }
+    }
+}
 val embedCorpus = project.hasProperty("zad.embedCorpus")
 val stageCorpus by tasks.registering(Copy::class) {
     doFirst { if (!corpusSource.isFile) throw GradleException("corpus pack missing: ${corpusSource.path}") }
@@ -396,6 +478,14 @@ android {
   }
   testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = (project.findProperty("testHeap") as String?) ?: "1600m"; it.extensions.configure(org.gradle.testing.jacoco.plugins.JacocoTaskExtension::class.java) { isIncludeNoLocationClasses = true; excludes = listOf("jdk.internal.*") }; it.jvmArgs("-XX:MaxMetaspaceSize=300m"); if (project.hasProperty("openOne")) it.systemProperty("openOne", project.property("openOne") as String); if (project.hasProperty("reviewPasses")) it.systemProperty("reviewPasses", project.property("reviewPasses") as String); if (project.hasProperty("fuzzCycles")) it.systemProperty("fuzzCycles", project.property("fuzzCycles") as String); if (project.hasProperty("fuzzSeed")) it.systemProperty("fuzzSeed", project.property("fuzzSeed") as String); if (project.hasProperty("booksRange")) it.systemProperty("booksRange", project.property("booksRange") as String); if (project.hasProperty("books")) it.systemProperty("books", project.property("books") as String)
           if (project.hasProperty("openSabotage")) it.systemProperty("openSabotage", "1"); if (project.hasProperty("repairSabotage")) it.systemProperty("repairSabotage", "1") } } }
+  if (!contentInApk) {
+    // الاستبعاد على مستوى التغليف: الملفات تفضل في الشجرة (التستات والبوابات بتقرا من المسار)، والـAPK ما بيشيلهاش.
+    // الاستبعاد بيتنفّذ على مجلد الأصول النهائي اللي بيتحزم (تحويل على SingleArtifact.ASSETS تحت)،
+    // مش على الشجرة — التستات والبوابات بتقرا من المسار وبتفضل شايفة كل الملفات.
+    logger.lifecycle("ZAD: المحتوى خارج الـAPK (حزمة منفصلة) — " + contentAssetExcludes.joinToString(" · "))
+  } else {
+    logger.lifecycle("ZAD: -Pzad.contentInApk=YES — المحتوى جوّه الـAPK (سلوك قديم للمقارنة فقط)")
+  }
   androidResources { noCompress += listOf("pack", "manifest") }
   // rig/: منتج قياس الانتقالات (MotionPerfTest) تست أجهزة، فبيتحوّل لمصدر androidTest.
   // من غيره الملف كان قاعد في الشجرة ومش بيتنفّذ ولا بيتقاس.
