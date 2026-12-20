@@ -13,7 +13,9 @@ package com.zadmuslim.app2
 object UdNeedsSource {
 
     /** المعرّفات اللي حالتها `needs_source` — مقصورة على اللي محتاج مصدر شرعي، مش أي شاشة ناقصة. */
-    val IDS: Set<String> = setOf("b20Mawarith", "b8MirathTree", "b7Calc")
+    // 2026-12-20: `b20Mawarith` و`b8MirathTree` خرجوا من هنا — بقى لهم مصدر معتمد (محرك com.zad.mawarith:
+    // قانون ٧٧/١٩٤٣ + الفرائض السراجية). اللي فاضل: `b7Calc` (النصاب) — لسه بلا مصدر، ويفضل «غير متاح».
+    val IDS: Set<String> = setOf("b7Calc")
 
     const val MESSAGE = "غير متاح بعد — محتاج مصدر معتمد"
 

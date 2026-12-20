@@ -13,7 +13,7 @@ import org.junit.Test
 class UdNeedsSourceTest {
 
     @Test fun theThreeSourceScreensAreExactlyTheOnes() {
-        assertEquals(setOf("b20Mawarith", "b8MirathTree", "b7Calc"), UdNeedsSource.IDS)
+        assertEquals(setOf("b7Calc"), UdNeedsSource.IDS)
     }
 
     @Test fun everyNeedsSourceScreenShowsAMessageAndNoNumbers() {

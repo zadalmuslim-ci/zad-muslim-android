@@ -1,0 +1,178 @@
+package com.zad.mawarith
+
+/**
+ * حاسبة المواريث — نموذج البيانات الأساسي.
+ * المرجع: قانون المواريث المصري 77/1943 (آخر تعديل 2017) + الفقه الحنفي (الفرائض السراجية).
+ * لا يحتوي هذا الملف أي معادلة؛ القواعد في MawarithEngine.kt وكل ثابت بمصدره في Sources.kt.
+ */
+
+/** كسر عادي دقيق (بلا فواصل عشرية) — كل الحساب بالفئران. */
+class Frac private constructor(val n: Long, val d: Long) : Comparable<Frac> {
+
+    companion object {
+        val ZERO = Frac(0, 1)
+        val ONE = Frac(1, 1)
+
+        fun of(n: Long, d: Long): Frac {
+            require(d != 0L) { "مقام صفري" }
+            val sign = if (d < 0) -1 else 1
+            val nn = n * sign
+            val dd = d * sign
+            val g = gcd(Math.abs(nn), dd)
+            return Frac(nn / g, dd / g)
+        }
+
+        fun parse(s: String): Frac {
+            val t = s.trim()
+            if (t.contains('/')) {
+                val p = t.split('/')
+                return of(p[0].trim().toLong(), p[1].trim().toLong())
+            }
+            return of(t.toLong(), 1)
+        }
+
+        private fun gcd(a: Long, b: Long): Long = if (b == 0L) (if (a == 0L) 1L else a) else gcd(b, a % b)
+    }
+
+    operator fun plus(o: Frac) = of(n * o.d + o.n * d, d * o.d)
+    operator fun minus(o: Frac) = of(n * o.d - o.n * d, d * o.d)
+    operator fun times(o: Frac) = of(n * o.n, d * o.d)
+    operator fun div(o: Frac) = of(n * o.d, d * o.n)
+
+    fun isZero(): Boolean = n == 0L
+    fun isPositive(): Boolean = n > 0L
+
+    override fun compareTo(other: Frac): Int = (n * other.d).compareTo(other.n * d)
+    override fun equals(other: Any?): Boolean = other is Frac && n == other.n && d == other.d
+    override fun hashCode(): Int = (n * 31 + d).toInt()
+    override fun toString(): String = if (d == 1L) "$n" else "$n/$d"
+
+    /** نسبة مئوية مقربة للعرض فقط (لا تدخل في أي حكم). */
+    fun percent(): String {
+        val v = n.toDouble() * 100.0 / d.toDouble()
+        return String.format("%.4f", v).trimEnd('0').trimEnd('.')
+    }
+}
+
+/** أصحاب الفروض والعصبة وذوو الأرحام. */
+enum class Heir(val ar: String, val male: Boolean) {
+    HUSBAND("الزوج", true),
+    WIFE("الزوجة", false),
+    SON("الابن", true),
+    KHANTHA("الخنثى المشكل", true),
+    UNBORN("الحمل", true),
+    DAUGHTER("البنت", false),
+    SON_SON("ابن الابن", true),
+    SON_DAUGHTER("بنت الابن", false),
+    FATHER("الأب", true),
+    MOTHER("الأم", false),
+    GRANDFATHER("الجد الصحيح", true),
+    GRANDMOTHER_MAT("الجدة (أم الأم)", false),
+    GRANDMOTHER_PAT("الجدة (أم الأب)", false),
+    FULL_BROTHER("الأخ الشقيق", true),
+    FULL_SISTER("الأخت الشقيقة", false),
+    PAT_BROTHER("الأخ لأب", true),
+    PAT_SISTER("الأخت لأب", false),
+    MAT_BROTHER("الأخ لأم", true),
+    MAT_SISTER("الأخت لأم", false),
+    FULL_NEPHEW("ابن الأخ الشقيق", true),
+    PAT_NEPHEW("ابن الأخ لأب", true),
+    FULL_UNCLE("العم الشقيق", true),
+    PAT_UNCLE("العم لأب", true),
+    FULL_COUSIN("ابن العم الشقيق", true),
+    PAT_COUSIN("ابن العم لأب", true),
+    // ذوو الأرحام — الصنف الأول (م31)
+    DAUGHTER_SON("ابن البنت", true),
+    DAUGHTER_DAUGHTER("بنت البنت", false),
+    // ذوو الأرحام — الصنف الثاني (م31)
+    FALSE_GRANDFATHER("الجد غير الصحيح", true),
+    FALSE_GRANDMOTHER("الجدة غير الصحيحة", false),
+    // ذوو الأرحام — الصنف الثالث (م31) — ترتيب الطوائف يحتاج مراجعة
+    MAT_NEPHEW("ابن الأخ لأم", true),
+    SISTER_SON("ابن الأخت", true),
+    SISTER_DAUGHTER("بنت الأخت", false),
+    BROTHER_DAUGHTER("بنت الأخ", false)
+}
+
+/** طريق الإرث. */
+enum class Basis(val ar: String) {
+    FARD("فرض"),
+    ASABA("تعصيب بالنفس"),
+    ASABA_GH("عصبة بالغير"),
+    ASABA_MAA("عصبة مع الغير"),
+    RADD("رد"),
+    ARHAM("ذوو الأرحام"),
+    MAHRUM("محروم بمانع"),
+    MAHJOOB("محجوب"),
+    MAUQUF("موقوف (حمل أو مفقود)"),
+    NONE("لا شيء")
+}
+
+class Share(
+    val heir: Heir,
+    val count: Int,
+    val frac: Frac,
+    val basis: Basis,
+    val perHead: Frac,
+    val refs: List<String>,
+    val note: String = ""
+)
+
+enum class Status { OK, NEEDS_REVIEW }
+
+class Divergence(
+    val topic: String,
+    val law: String,
+    val hanafi: String,
+    val refs: List<String>
+)
+
+class Excluded(val heir: Heir, val reason: String, val mahrum: Boolean)
+
+class Outcome(
+    val shares: List<Share>,
+    val excluded: List<Excluded>,
+    val asl: Long,
+    val awlFrom: Long?,
+    val awlTo: Long?,
+    val raddApplied: Boolean,
+    val arhamApplied: Boolean,
+    val status: Status,
+    val reason: String,
+    val divergences: List<Divergence>,
+    val notes: List<String>
+) {
+    fun fractionOf(h: Heir): Frac {
+        var acc = Frac.ZERO
+        for (s in shares) if (s.heir == h) acc += s.frac
+        return acc
+    }
+
+    fun total(): Frac {
+        var acc = Frac.ZERO
+        for (s in shares) acc += s.frac
+        return acc
+    }
+
+    fun has(h: Heir): Boolean = shares.any { it.heir == h }
+}
+
+/** خيارات الحالة: الأحوال الخاصة المنصوص عليها في القانون. */
+class Options(
+    val khantha: Int = 0,                    // خنثى مشكل — م46
+    val missing: Heir? = null,               // مفقود من الورثة — م45
+    val pregnancy: Boolean = false,          // حمل موجود — م42
+    val blocked: Set<Heir> = emptySet()      // محرومون بمانع: قاتل (م5) أو مخالف دين (م6)
+)
+
+class Case(
+    val id: String,
+    val title: String,
+    val heirs: Map<Heir, Int>,
+    val options: Options,
+    val expected: Map<Heir, String>,
+    val expectStatus: Status,
+    val expectDivergence: Boolean,
+    val refs: List<String>,
+    val source: String
+)

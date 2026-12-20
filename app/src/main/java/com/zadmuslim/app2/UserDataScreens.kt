@@ -162,6 +162,11 @@ private fun RecordsScreen(spec: UDSpec) {
 private fun CalcScreen(spec: UDSpec) {
     // 2026-12-13: `needs_source` بيتقفل **قبل** أي مدخلات — الشاشة بتفضل موجودة وبسطر واحد،
     // ومفيش حاسبة ولا أرقام. القرار: مفيش شاشة بتوعد بحاجة مش موجودة، ومفيش شاشة بتختفي.
+    // 2026-12-20: شاشتا المواريث بقى لهم محرك معتمد — الشاشة بتجمع الورثة والمحرك يحسب.
+    if (spec.id in MawarithUi.IDS) {
+        if (spec.id == "b8MirathTree") MawarithUi.TreeScreen(spec.id) else MawarithUi.CalculatorScreen(spec.id)
+        return
+    }
     UdNeedsSource.message(spec.id)?.let { msg ->
         Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("ud_root_${spec.id}")) {
             Text(spec.title, style = MaterialTheme.typography.titleLarge)

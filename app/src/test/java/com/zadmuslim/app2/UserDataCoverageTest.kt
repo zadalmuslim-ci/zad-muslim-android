@@ -129,10 +129,13 @@ class UserDataCoverageTest {
         assertTrue("المفتاح مش مقروء من المخزن", UserData.flags("b12Elder").isEmpty())
     }
 
-    @Test fun b20MawarithSaysItNeedsAnApprovedSource() {
+    /** 2026-12-20: بقت مربوطة بمحرك معتمد — الشاشة بتفتح على المدخل والمحرك، مش على «غير متاح». */
+    @Test fun b20MawarithOpensTheApprovedEngine() {
         show("b20Mawarith")
-        rule.onNodeWithTag("ud_needs_source_b20Mawarith").assertExists()
-        assertTrue("الشاشة بتحسب بلا مصدر معتمد", UdNeedsSource.message("b20Mawarith") != null)
+        rule.onNodeWithTag("mw_root_b20Mawarith").assertExists()
+        rule.onNodeWithTag("mw_status").assertExists()
+        rule.onNodeWithTag("mw_heirs").assertExists()
+        assertTrue("لسه مسجّلة كـ«محتاجة مصدر»", UdNeedsSource.message("b20Mawarith") == null)
     }
 
     @Test fun b7CalcSaysItNeedsAnApprovedSource() {
@@ -141,10 +144,11 @@ class UserDataCoverageTest {
         assertTrue("الشاشة بتحسب بلا مصدر معتمد", UdNeedsSource.message("b7Calc") != null)
     }
 
-    @Test fun b8MirathTreeSaysItNeedsAnApprovedSource() {
+    @Test fun b8MirathTreeOpensTheApprovedEngine() {
         show("b8MirathTree")
-        rule.onNodeWithTag("ud_needs_source_b8MirathTree").assertExists()
-        assertTrue("الشاشة بتحسب بلا مصدر معتمد", UdNeedsSource.message("b8MirathTree") != null)
+        rule.onNodeWithTag("mw_tree_root_b8MirathTree").assertExists()
+        rule.onNodeWithTag("mw_tree_status").assertExists()
+        assertTrue("لسه مسجّلة كـ«محتاجة مصدر»", UdNeedsSource.message("b8MirathTree") == null)
     }
 
     @Test fun budgetPlanShowsItsDeclaredRuleAndStoredInput() {

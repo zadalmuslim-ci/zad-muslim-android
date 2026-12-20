@@ -1,0 +1,108 @@
+package com.zad.mawarith
+
+/**
+ * ربط الشاشتين بمحرك الحساب.
+ *
+ * b20Mawarith  — شاشة الحاسبة: جدول الأنصباء + الطبقات الأربع + التحذيرات.
+ * b8MirathTree — شاشة شجرة الميراث: عقد الورثة وحالة كل وارث (وارث/محجوب/محروم/موقوف).
+ *
+ * هاتان الدالتان هما العقد الذي تستهلكه الشاشتان: لا تحسب الشاشة أي رقم بنفسها،
+ * بل تعرض مخرجات المحرك كما هي، ومعها مصدر كل حكم.
+ */
+object MawarithScreens {
+
+    // ---------------- b20Mawarith ----------------
+
+    class Row(
+        val heirName: String,
+        val shareText: String,      // "1/2"
+        val percent: String,        // "50"
+        val perHeadText: String,    // نصيب الفرد عند التعدد
+        val count: Int,
+        val basisText: String,      // فرض / تعصيب / رد / ذوو الأرحام / موقوف
+        val layers: List<Layer>,
+        val held: Boolean
+    )
+
+    class CalculatorState(
+        val rows: List<Row>,
+        val aslText: String,          // أصل المسألة
+        val awlText: String?,         // "عالت من 6 إلى 8"
+        val raddApplied: Boolean,
+        val arhamApplied: Boolean,
+        val statusText: String,       // "تم الحساب" أو "تحتاج مراجعة شرعية"
+        val statusIsWarning: Boolean,
+        val reason: String,
+        val warnings: List<String>,
+        val divergences: List<Divergence>,
+        val sourcesSummary: String
+    )
+
+    fun b20(o: Outcome): CalculatorState {
+        val rows = o.shares.map { s ->
+            Row(
+                s.heir.ar, s.frac.toString(), s.frac.percent(),
+                if (s.count > 1) s.perHead.toString() else "",
+                s.count, s.basis.ar, Layers.forShare(s), s.basis == Basis.MAUQUF
+            )
+        }
+        val asl = "أصل المسألة: " + o.asl
+        val awl = if (o.awlFrom != null && o.awlTo != null) "عالت من " + o.awlFrom + " إلى " + o.awlTo else null
+        val status = if (o.status == Status.OK) "تم الحساب" else "تحتاج مراجعة شرعية"
+        val warn = ArrayList<String>()
+        for (n in o.notes) if (n.startsWith("محجوب") || n.contains("مفقود") || n.contains("حمل") || n.contains("خنثى")) warn.add(n)
+        return CalculatorState(
+            rows, asl, awl, o.raddApplied, o.arhamApplied, status, o.status == Status.NEEDS_REVIEW,
+            o.reason, warn, o.divergences,
+            "المصادر: " + Sources.all().size + " نصاً مسجلاً (آيات وأحاديث ومواد قانون ونصوص حنفية)"
+        )
+    }
+
+    // ---------------- b8MirathTree ----------------
+
+    class Node(
+        val id: String,
+        val label: String,
+        val detail: String,       // النصيب أو سبب الحجب
+        val state: NodeState,
+        val group: String,        // الفروع / الأصول / الحواشي / الزوجية
+        val layers: List<Layer>
+    )
+
+    enum class NodeState { WARITH, MAHJOOB, MAHRUM, MAUQUF }
+
+    class TreeState(
+        val rootLabel: String,
+        val nodes: List<Node>,
+        val statusIsWarning: Boolean,
+        val reason: String
+    )
+
+    fun b8(o: Outcome, deceasedLabel: String = "المتوفى"): TreeState {
+        val nodes = ArrayList<Node>()
+        var i = 0
+        for (s in o.shares) {
+            nodes.add(Node("n" + (i++), s.heir.ar,
+                s.basis.ar + " — " + s.frac + (if (s.count > 1) " (لكل فرد " + s.perHead + ")" else ""),
+                if (s.basis == Basis.MAUQUF) NodeState.MAUQUF else NodeState.WARITH,
+                groupOf(s.heir), Layers.forShare(s)))
+        }
+        for (e in o.excluded) {
+            nodes.add(Node("n" + (i++), e.heir.ar,
+                if (e.mahrum) "محروم: " + e.reason else "محجوب بـ" + e.reason,
+                if (e.mahrum) NodeState.MAHRUM else NodeState.MAHJOOB,
+                groupOf(e.heir), emptyList()))
+        }
+        return TreeState(deceasedLabel, nodes, o.status == Status.NEEDS_REVIEW, o.reason)
+    }
+
+    fun groupOf(h: Heir): String = when (h) {
+        Heir.SON, Heir.DAUGHTER, Heir.SON_SON, Heir.SON_DAUGHTER -> "الفروع"
+        Heir.FATHER, Heir.MOTHER, Heir.GRANDFATHER, Heir.GRANDMOTHER_MAT, Heir.GRANDMOTHER_PAT -> "الأصول"
+        Heir.HUSBAND, Heir.WIFE -> "الزوجية"
+        Heir.KHANTHA, Heir.UNBORN -> "الفروع"
+        Heir.DAUGHTER_SON, Heir.DAUGHTER_DAUGHTER, Heir.FALSE_GRANDFATHER, Heir.FALSE_GRANDMOTHER,
+        Heir.MAT_NEPHEW, Heir.SISTER_SON, Heir.SISTER_DAUGHTER, Heir.BROTHER_DAUGHTER -> "ذوو الأرحام"
+        else -> "الحواشي"
+    }
+}

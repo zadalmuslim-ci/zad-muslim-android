@@ -1,0 +1,206 @@
+/* © زاد المسلم · 2026 */
+package com.zadmuslim.app2
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.zad.mawarith.Basis
+import com.zad.mawarith.Case
+import com.zad.mawarith.Heir
+import com.zad.mawarith.MawarithEngine
+import com.zad.mawarith.MawarithScreens
+import com.zad.mawarith.Options
+import com.zad.mawarith.Outcome
+import com.zad.mawarith.Status
+import com.zadmuslim.app2.ui.Pad
+
+/**
+ * ربط شاشتي المواريث بالمحرك المعتمد (`com.zad.mawarith`).
+ *
+ * القاعدة (قرار المالك 2026-12-20): **الشاشة ما بتحسبش رقم**. بتجمع الورثة من المستخدم،
+ * والمحرك هو اللي يحسب، والشاشة تعرض `MawarithScreens.b20` / `b8` كما هي — بالطبقات الأربع
+ * (آية · حديث · مادة قانون · موقف الحنفية) وبالخلافات جنب بعضها.
+ *
+ * و`Status.NEEDS_REVIEW` **ما بيعرضش رقم**: بيعرض السبب وزر «أرسل للمراجعة الشرعية».
+ */
+object MawarithUi {
+
+    val IDS: Set<String> = setOf("b20Mawarith", "b8MirathTree")
+
+    /** الورثة اللي بنسأل عنهم: كل الورثة في النموذج ما عدا الخنثى والحمل (لهم خياراتهم). */
+    val ASKED: List<Heir> = Heir.values().filter { it != Heir.KHANTHA && it != Heir.UNBORN }
+
+    private const val BLOCKED = "blocked:"
+    private const val PREGNANCY = "pregnancy"
+    private const val KHANTHA = "khantha"
+
+    /** حالة المدخل من المخزن: عدد كل وارث + الموانع + الحمل + الخنثى. */
+    class Input(val counts: Map<Heir, Int>, val blocked: Set<Heir>, val pregnancy: Boolean, val khantha: Int)
+
+    fun read(id: String): Input {
+        val saved = UserData.inputs(id)
+        val flags = UserData.flags(id)
+        val counts = LinkedHashMap<Heir, Int>()
+        for (h in ASKED) {
+            val n = (saved[h.name] ?: 0L).toInt()
+            if (n > 0) counts[h] = n
+        }
+        val blocked = ASKED.filter { flags[BLOCKED + it.name] == true }.toSet()
+        return Input(counts, blocked, flags[PREGNANCY] == true, (saved[KHANTHA] ?: 0L).toInt())
+    }
+
+    fun solve(id: String): Outcome {
+        val i = read(id)
+        val c = Case(
+            id = id, title = "مسألة المستخدم",
+            heirs = i.counts, options = Options(khantha = i.khantha, pregnancy = i.pregnancy, blocked = i.blocked),
+            expected = emptyMap(), expectStatus = Status.OK, expectDivergence = false,
+            refs = emptyList(), source = "شاشة المستخدم",
+        )
+        return MawarithEngine().solve(c)
+    }
+
+    /** الشاشة المشتركة: الورثة اللي المستخدم بيعدّهم، وبعدها زر الحساب. */
+    @Composable
+    private fun HeirPicker(id: String, onChanged: () -> Unit) {
+        var tick by remember(id) { mutableIntStateOf(0) }
+        val input = remember(id, tick) { read(id) }
+        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 240.dp).testTag("mw_heirs")) {
+            items(ASKED) { h ->
+                val n = input.counts[h] ?: 0
+                val blocked = h in input.blocked
+                Row(Modifier.fillMaxWidth().padding(vertical = Pad.s3)) {
+                    Text(h.ar + if (blocked) " (محروم)" else "", Modifier.fillMaxWidth(0.5f))
+                    Text(
+                        "− " + ar(n.toString()) + " +",
+                        Modifier.fillMaxWidth().testTag("mw_count_" + h.name),
+                    )
+                }
+                Row {
+                    ZadTextButton({
+                        UserData.setInput(id, h.name, (n - 1).coerceAtLeast(0).toLong())
+                        tick++; onChanged()
+                    }, Modifier.testTag("mw_minus_" + h.name)) { Text("−") }
+                    ZadTextButton({
+                        UserData.setInput(id, h.name, (n + 1).toLong())
+                        tick++; onChanged()
+                    }, Modifier.testTag("mw_plus_" + h.name)) { Text("+") }
+                    ZadTextButton({
+                        UserData.setFlag(id, BLOCKED + h.name, !blocked)
+                        tick++; onChanged()
+                    }, Modifier.testTag("mw_block_" + h.name)) { Text(if (blocked) "ارفع المنع" else "محروم") }
+                }
+            }
+            item {
+                val preg = input.pregnancy
+                ZadTextButton({
+                    UserData.setFlag(id, PREGNANCY, !preg); tick++; onChanged()
+                }, Modifier.testTag("mw_pregnancy")) { Text(if (preg) "✓ حمل موجود" else "✗ حمل موجود") }
+            }
+        }
+    }
+
+    // ---------------------------- b20: الحاسبة ----------------------------
+
+    @Composable
+    fun CalculatorScreen(id: String) {
+        var tick by remember(id) { mutableIntStateOf(0) }
+        val out = remember(id, tick) { runCatching { solve(id) }.getOrNull() }
+        Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("mw_root_$id")) {
+            Text("حاسبة المواريث", style = MaterialTheme.typography.titleLarge)
+            Text(
+                "قانون ٧٧/١٩٤٣ + الفقه الحنفي · المحرك بيعرض الطبقات الأربع والخلافات، ومفيش رقم من غير مصدر.",
+                style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("mw_intro"),
+            )
+            ZadTextButton({ tick++ }, Modifier.testTag("mw_calc")) { Text("احسب") }
+            if (out == null) {
+                Text("المحرك مش متاح دلوقتي.", Modifier.testTag("mw_status"))
+                return@Column
+            }
+            val st = MawarithScreens.b20(out)
+            Text(
+                if (st.statusIsWarning) "تحتاج مراجعة شرعية: " + st.reason else st.statusText,
+                Modifier.testTag("mw_status"),
+            )
+            if (!st.statusIsWarning) {
+                Text(st.aslText, Modifier.testTag("mw_asl"))
+                st.awlText?.let { Text(it, Modifier.testTag("mw_awl")) }
+                if (st.raddApplied) Text("رُدّ الباقي على أصحاب الفروض (م٣٠).", Modifier.testTag("mw_radd"))
+                if (st.arhamApplied) Text("المال لذوي الأرحام (م٣١–٣٨).", Modifier.testTag("mw_arham"))
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 240.dp).testTag("mw_rows")) {
+                    items(st.rows) { r ->
+                        Text(
+                            r.heirName + " — " + r.shareText + " (" + r.percent + "٪) · " + r.basisText +
+                                if (r.count > 1) " · " + ar(r.count.toString()) + " لكل واحد " + r.perHeadText else "",
+                            Modifier.testTag("mw_row_" + r.heirName),
+                        )
+                        r.layers.forEach { l ->
+                            Text("   " + l.kind + ": " + l.title, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+            st.divergences.forEach { d ->
+                Text(
+                    "خلاف — " + d.topic + ": القانون: " + d.law + " · الحنفي: " + d.hanafi,
+                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("mw_divergence"),
+                )
+            }
+            st.warnings.forEach { w -> Text("تنبيه: " + w, style = MaterialTheme.typography.bodySmall) }
+            Text(st.sourcesSummary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("mw_sources"))
+            if (st.statusIsWarning) {
+                ZadTextButton({ }, Modifier.testTag("mw_send_review")) { Text("أرسل للمراجعة الشرعية") }
+            }
+            HeirPicker(id, { tick++ })
+        }
+    }
+
+    // ---------------------------- b8: الشجرة ----------------------------
+
+    @Composable
+    fun TreeScreen(id: String) {
+        var tick by remember(id) { mutableIntStateOf(0) }
+        val out = remember(id, tick) { runCatching { solve(id) }.getOrNull() }
+        Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("mw_tree_root_$id")) {
+            Text("شجرة المواريث المصوّرة", style = MaterialTheme.typography.titleLarge)
+            ZadTextButton({ tick++ }, Modifier.testTag("mw_tree_calc")) { Text("اعرض الشجرة") }
+            if (out == null) return@Column
+            val t = MawarithScreens.b8(out)
+            Text(
+                if (t.statusIsWarning) "تحتاج مراجعة شرعية: " + t.reason else "الشجرة جاهزة",
+                Modifier.testTag("mw_tree_status"),
+            )
+            if (!t.statusIsWarning) {
+                val groups = t.nodes.groupBy { it.group }
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 240.dp).testTag("mw_tree_nodes")) {
+                    for ((g, nodes) in groups) {
+                        item { Text(g, style = MaterialTheme.typography.titleSmall) }
+                        items(nodes) { n ->
+                            Text(
+                                n.label + " — " + n.state.name + " · " + n.detail,
+                                Modifier.testTag("mw_node_" + n.id),
+                            )
+                        }
+                    }
+                }
+            }
+            HeirPicker(id, { tick++ })
+        }
+    }
+}
