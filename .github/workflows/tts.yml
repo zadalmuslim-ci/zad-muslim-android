@@ -7,6 +7,11 @@ name: tts
 # Two ways in:
 #   - workflow_dispatch with `text`  -> one mp3 (out/out.mp3)
 #   - push of `.tts/<id>.txt` files  -> one mp3 per file (out/<id>.mp3), one run for the batch
+#
+# 2026-12-20: the service sometimes closes the connection before any audio
+# (ConnectionClosedBeforeAudio / close code 1006) when several requests run back to
+# back. Every file is retried up to 4 times with a growing pause, and there is a pause
+# between files, so one flaky connection does not lose the whole batch.
 on:
   workflow_dispatch:
     inputs:
@@ -32,7 +37,7 @@ permissions:
 jobs:
   tts:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,13 +59,25 @@ jobs:
           set -euo pipefail
           V="${VOICE:-ar-EG-ShakirNeural}"; R="${RATE:-+4%}"
           mkdir -p out
-          speak() {  # speak <file> <out>
+          speak_once() {
             if command -v edge-tts >/dev/null; then
               edge-tts --voice "$V" --rate="$R" --file "$1" --write-media "$2"
             else
               python -m edge_tts --voice "$V" --rate="$R" --file "$1" --write-media "$2"
             fi
-            test -s "$2" || { echo "::error::$2 is empty"; exit 1; }
+          }
+          speak() {  # speak <file> <out>
+            local attempt=1
+            while [ "$attempt" -le 4 ]; do
+              rm -f "$2"
+              if speak_once "$1" "$2" && [ -s "$2" ]; then
+                echo "ok $2 attempt=$attempt"; return 0
+              fi
+              echo "::warning::$2 failed on attempt $attempt (service closed the connection); retrying"
+              sleep $((attempt * 8))
+              attempt=$((attempt + 1))
+            done
+            echo "::error::$2 still empty after 4 attempts"; return 1
           }
           if [ -n "${IN_TEXT:-}" ]; then
             printf '%s' "$IN_TEXT" > text.txt
@@ -75,6 +92,7 @@ jobs:
               echo "--- $name"
               wc -c "$f"
               speak "$f" "out/$name.mp3"
+              sleep 3
             done
           fi
           ls -l out
