@@ -29,7 +29,7 @@ book_risala	index	line	app/src/main/assets/oi_index.js::"risala"	app/src/main/as
 book_risala	index	line	app/src/main/assets/topic_index.js::"risala"	app/src/main/assets/topic_index.js:2	فهرس المواضيع
 book_kuwaiti	catalogue	tsv_key	tools/CATALOGUE_354.tsv::kuwaiti	-	صف الكتالوج
 book_kuwaiti	index	json_key	app/src/main/assets/oi_books.json::kuwaiti	-	فهرس الكتب
-book_kuwaiti	code	text	الموسوعة الفقهية الكويتية	-
+book_kuwaiti	code	ident	book_kuwaiti	-	العنوان العربى الباقى اقتباس داخل متن قانونى منقول (mawarith/Sources.kt:157) — مش الكتاب مشحون؛ الحارس على المفتاح نفسه
 book_rahbiyya	catalogue	tsv_key	tools/CATALOGUE_354.tsv::rahbiyya	-	صف الكتالوج
 book_rahbiyya	index	json_key	app/src/main/assets/oi_books.json::rahbiyya	-	فهرس الكتب
 book_alf_layla	catalogue	tsv_key	tools/CATALOGUE_354.tsv::alf_layla	-	صف الكتالوج
