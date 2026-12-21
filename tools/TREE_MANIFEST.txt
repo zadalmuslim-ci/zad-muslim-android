@@ -138,7 +138,7 @@ b2a2ef3fde58fb751689c5c91103c2e86f18d3f4dcf0391a7477d0f98c961944  ./app/src/main
 652a9a6904f69da6d61c31c876b8d343d193bd672792d775af6db53fa4c87428  ./app/src/main/assets/content1.js
 9f9787b60c4c5b4366b74d15c2fb01c4f1b1a92169c27824859042080364a800  ./app/src/main/assets/content2.js
 c73e120e766e27d5dd78bbbc4cf763554f0540dae011e5ce84e7a672fbe17e07  ./app/src/main/assets/content3.js
-517cccb711d47c2cc95b656069c20b70bb2729228832472c13d80063285ab00f  ./app/src/main/assets/content_manifest.txt
+09305e4b706ce2c07123f61f6e77f46a88b4302e640bc68d59b9db3dc8a1ade7  ./app/src/main/assets/content_manifest.txt
 66e71ada33bf589b7657c5828a73ed3b7d2f0d6c6f744d9e9e16dc0f6b73c08b  ./app/src/main/assets/daily_hadith.json
 d86686f7718c9fe81ee40111c39dfdeb812aae216143b178071cbe4a4fe9ad9a  ./app/src/main/assets/data/HADITH_LICENSE.txt
 921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1  ./app/src/main/assets/data/content-lines.json
@@ -445,28 +445,6 @@ f16040273096a30ad57704f1a40574d4a372f2abc2f18ef064516cf44788968f  ./app/src/main
 7c9395ad8a2676947dd66ccc99f47ee5c62abe45bfcd8b62e79ee1fb4c0db571  ./app/src/main/assets/vol/data/oi_lz/darm01.lzma
 abb95b2d1b888426baf47e42bc3dce90d9792993d8419b38015735ba20dc33c0  ./app/src/main/assets/vol/data/oi_lz/darm02.lzma
 28db26b5c7b51dd7f1c236564faf8040315b74543122448227435c508a11aa90  ./app/src/main/assets/vol/data/oi_lz/darm_idx.lzma
-fc1a62db2e24f0bc3efed1649ef668164001c5855b003ea88c7d70ad93893fad  ./app/src/main/assets/vol/data/oi_lz/data:الأدب المفرد01.lzma
-108e400bcd003dd3142cab487c3be69d876cba84206cd4f32a169c4722c3dc9d  ./app/src/main/assets/vol/data/oi_lz/data:الأدب المفرد_idx.lzma
-34aed32ebe50f751babf93f92a228631017c197fe770ad9e3c08f65733c36df0  ./app/src/main/assets/vol/data/oi_lz/data:سنن أبي داود01.lzma
-a05ffafe15e61dc69c6f15d45f22d42fad6db2e19650126cf73603310e24b259  ./app/src/main/assets/vol/data/oi_lz/data:سنن أبي داود_idx.lzma
-60e513e520eda07ac379ec4eadc4f684ba23f5ab6025ce4bc4afed22837dd8d2  ./app/src/main/assets/vol/data/oi_lz/data:سنن ابن ماجه01.lzma
-20faa72427a93d93ac41c4188608091acea0ea1b02b7708b728ffa8905696e38  ./app/src/main/assets/vol/data/oi_lz/data:سنن ابن ماجه_idx.lzma
-b616ce7f26741fe883099e3fb86fd3221ed7ec07892871970aa85c7e90e97800  ./app/src/main/assets/vol/data/oi_lz/data:سنن الترمذي01.lzma
-919d75804ff06a4fba02f76a49b31648b7dedb600d4f13c80dd28c1cd85b8d2a  ./app/src/main/assets/vol/data/oi_lz/data:سنن الترمذي_idx.lzma
-a464f2ab5a69eb13bbde3437fadb7f9c07409ebd0f93174b84b78b345d2fef77  ./app/src/main/assets/vol/data/oi_lz/data:سنن الدارمي01.lzma
-49a7e8692d789aa3922f8fd1fe7f92eb1a0734040e30876f983e73f925300ed0  ./app/src/main/assets/vol/data/oi_lz/data:سنن الدارمي_idx.lzma
-3938131b25eef293ccbf7671777858571b42d42651aa5f1460a6303c70af0b50  ./app/src/main/assets/vol/data/oi_lz/data:سنن النسائي01.lzma
-d43dbff94087f82e64c6d9edefab777d1026c190bfffa0a617573ddb2d99699b  ./app/src/main/assets/vol/data/oi_lz/data:سنن النسائي_idx.lzma
-db5967403ebfe4d6c3ab213272f366e9048f58c62ab837e77dafca7d0937ba4b  ./app/src/main/assets/vol/data/oi_lz/data:صحيح ابن حبان01.lzma
-9344d17906a41338457efa5c745857f72cab7750e0e5daadec311b15e66a0240  ./app/src/main/assets/vol/data/oi_lz/data:صحيح ابن حبان_idx.lzma
-013061dd6e709b845e62fe19c4a667e3f07531f4cdbb2fe89a9b50f36feaecab  ./app/src/main/assets/vol/data/oi_lz/data:صحيح ابن خزيمة01.lzma
-7180e1be0f57b2a635e5f89fda2baf9b23aae2a8582ecd71ad7796c57b6cb2e8  ./app/src/main/assets/vol/data/oi_lz/data:صحيح ابن خزيمة_idx.lzma
-63ea73dccab6ef3532713b37b1c86e81c607085368d7ab9e8bf8d1f173b5fc4c  ./app/src/main/assets/vol/data/oi_lz/data:صحيح البخاري01.lzma
-3f48529454ff6d5db241a77d1204386a089213436095a85e2f0891161ba4b4b6  ./app/src/main/assets/vol/data/oi_lz/data:صحيح البخاري_idx.lzma
-eab48fcdb3e8201724613c39583d608ff95baa3120bbd9649bb05e789472d07d  ./app/src/main/assets/vol/data/oi_lz/data:صحيح مسلم01.lzma
-e0f6006bd6f9dd7cc4da626d33c7d2e07f7206bf3caaf5cc7d25a575d613dd20  ./app/src/main/assets/vol/data/oi_lz/data:صحيح مسلم_idx.lzma
-88be4727e28f163ea54ebac66594e9bbd76b9c86dd84a4359a385c18de9f1f81  ./app/src/main/assets/vol/data/oi_lz/data:موطأ مالك01.lzma
-b98d70234fea8de7459a92c4014aacfd4255f7763027dbb777747ef4905811e3  ./app/src/main/assets/vol/data/oi_lz/data:موطأ مالك_idx.lzma
 b5ea258657601d23474ea5f68188c7a35f5dedfecb7e29f14c7ebb25488e84b4  ./app/src/main/assets/vol/data/oi_lz/daud01.lzma
 bd81ce5c82a49d1b934c6a781c55e4f7d340838b085d21dd3232e43e6a9cd187  ./app/src/main/assets/vol/data/oi_lz/daud02.lzma
 14940d2f1ca19e5847dbf04d6b5535f53207d627b809e99afb9f7cc770642e25  ./app/src/main/assets/vol/data/oi_lz/daud03.lzma
@@ -1555,7 +1533,7 @@ dac698a3ab626aab35cd12314383b47ccb703be69ab280f0532e0b1cd49af38b  ./app/src/main
 c1f934c50f115d2a965c0448c0b0cd94d964a0198ba141e131b2ddfaf6166bc4  ./app/src/main/java/com/zadmuslim/app2/HonorBoardScreen.kt
 e83adf008b870d9f5f3a18f7167a0497255c6e020a5f5647cb22c63694c7e647  ./app/src/main/java/com/zadmuslim/app2/IdeasBatch.kt
 99c84af8f80cacd0adae86ff52e716c747fd2e1f2c89110851d63a6741413d62  ./app/src/main/java/com/zadmuslim/app2/IdeasBatch2.kt
-09d4096c7b799cf94d5a2cef052fbcf67dbc326ac7741575bf992e563f2fd959  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
+f7568a9bfefbd7b1d6287e77b640c377f3d727bfaf9b29f033409d537a615cfd  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
 9d480f5ba153eff0b850c3304cc008faf22f5ddcd6614111adba1e0533aa9de4  ./app/src/main/java/com/zadmuslim/app2/IqamaAlarms.kt
 2d7acfc42a9fe33417e6e8ba9124a27ee86898a91e5f855af1e3b1fbc56a121b  ./app/src/main/java/com/zadmuslim/app2/IqamaPrefs.kt
 aeabad8d25c6db0949fd9f7cd298ea9cecd1b284dc8a28e29b9dfe5920cd0960  ./app/src/main/java/com/zadmuslim/app2/IqamaRules.kt
@@ -3235,7 +3213,7 @@ e85bc30634e9c3ddade90be0ac2cedd2ea1446e5f46dc7b4797c3b81e03136ec  ./tools/CORE_P
 71a6acdaea8ad8df260e76f17225dac08a8d854d538b0617a458ed60f1999619  ./tools/CombinedGold.kt
 ea8133263cd06039379fb9ab17b64401b7f45db1316ea505f6d1b8d381fab781  ./tools/DEADEND_EXEMPT.tsv
 15543ae473474976d3c91c5444628cbd4da97b7534afd4810547bde269f50132  ./tools/DEAD_WEIGHT.tsv
-c774faf40301fe7916786bca996ffcc35c302eb73e19f5778a4ea6649a90e5b6  ./tools/DECISIONS.tsv
+c83ae8c07ec801cf367e4274dbcbc8ef8da60fda3d7eec3da805b7459bd39d05  ./tools/DECISIONS.tsv
 df6007018511dff76c81d0a60e837934b461cf7cdc03d61f27b56712fae29e6f  ./tools/DECISIONS_LESSONS.md
 d8d9dc1042271702744fa058ec06e461b07a049380a614c24d1cfb4386f3aa50  ./tools/DEFECTS.tsv
 65e337808ffd97db35a0d7be365690ff03abc7b58d43f549729e4e4c4d546187  ./tools/DEFECTS_D30.tsv
@@ -3360,6 +3338,7 @@ fc7377e41e74b0e95ac63d2ea8cbb90cdc78a687d2b75d086e7220ed2da1374c  ./tools/TOPIC_
 f69f2c52e3df380e2eaafbaf5842c25c02d4e7590afdd1271314466bc9fbea71  ./tools/TOPIC_PAGES_BASELINE.tsv
 097879b43fd8d6f8ba1fc51ad24ab267f379e8a4f1ba5f05f00909fa5c6bc3e2  ./tools/UI_COMPONENTS.txt
 5bf8555dc07bc601b85c595f73f32836b667b7a21138c21736103c03d6bcaf46  ./tools/UI_RUNBOOK.md
+a9644e70f70bdd6a98fd7ab96709be1fbf713b3f648ce6c29cf5915809c3a220  ./tools/UNCATALOGUED_BASELINE.tsv
 9f52557750873d411445dcf9f6b300e6b42ad2441f93f3d2ecefb6a96b9782c3  ./tools/WIRE63.txt
 b134b13201add64a14a26f7829e3b0af86a71c012083a038fb9a57730fbcba30  ./tools/WORKFLOWS.tsv
 ed0adf58cadb08094a2937acc22f33985f7e6c62df534ae57547d44b717b771b  ./tools/WORK_NAMES.tsv
@@ -3396,7 +3375,7 @@ ab6a21c2fa5b15b70f83a1bcc0cbb5f96c06d6c4606904367f2f5aa2d4ccc472  ./tools/apple8
 cdc4ad24ee88f602ff3b0c3df598ebce9ca098f684a277bb2af6f788b645880e  ./tools/apple_limits.py
 05d60a128ed68985d328fdd7fac524eaabaec2a0ab0c70e2bfd08fd70a9817ff  ./tools/apply_surah_titles.py
 f73c20fb8d81f406940136aef4e12a9af10354c43941d714fecea797c60e297c  ./tools/askcalc_wire.py
-e006cc5eabda2661837098e7646ace8efff9026ed57effaa24f6e9a53eb47653  ./tools/assets_sha256.txt
+c1eb13556fa7bdda504550dfb75d922d1d985306ab886b3afc2bd3ab758d014b  ./tools/assets_sha256.txt
 74fd6f35dae2a157f4aa19f43e66fb4db9743c25eb02702cfe1f6c6819d7a40c  ./tools/assets_uncatalogued.py
 d051ad5aa41dab70e1c9b338d2ec9cbc27a7dd08faa24d615ae379fb09023027  ./tools/assume_count.py
 495ba94c44a6a4d5463aa4283d68415cfb813956d4f5a5d943e42add71a4033f  ./tools/atomic_write.py
@@ -3422,7 +3401,7 @@ c742d5dcb2e67a225786556ced358fb3dd509cb0c0e4259dabbcfbeba974a516  ./tools/book_p
 0484f0d9fdbccbc0456101458a08d811bca8519a2fca185b4cfdff657627f2f9  ./tools/bottom_cta_registry.txt
 9b5fd9d37e698023444e95fa70f3cfbcef41722cb8278ddd0b71456800602cde  ./tools/build_licenses.py
 cf392714aada16b1435e8f2d0f44598a2117ed77658e2703a013fff3369aee6b  ./tools/build_oi_part.py
-544a94c290bc9bf73ef0b82fd086c4493e9bd00b9a262a595fcca6617d50f465  ./tools/build_pack.py
+e549ee65ffb9b4b9e3cb842ee4c36675d3aae6cc99d1d188316dfc464943aded  ./tools/build_pack.py
 2de564ddf167c1f1d36de39d9f14deefc6b4636ece69238cfb6ba90c49b8dacf  ./tools/calendar_ref.json
 5e92cb28f56d7defa4aa0f90d50394c61608011904cda8f4dd35f57ce3748e62  ./tools/calendar_ref.py
 e4af03c70496a3a584e088a94394e955df15c4708bfab986647b6bce49250eb1  ./tools/calendar_ref/CalendarRef.kt
@@ -3642,7 +3621,7 @@ bd02df2fa05d6c34047d768a3d151f11cb9808c574721181f6c5b6e9d26ce6b1  ./tools/gate/g
 0cec53c832c1c4721985523b6462ac2a9a325bb9502bbbd5dda5f33e44e4ef08  ./tools/gate/gate_unit_report.py
 0765be00129218f4f3fd5588084bb83b876c671f0e6093adf13247f8264f52dd  ./tools/gate/gate_volumes.py
 5933a4dd6f6770ae5c1f3ecb56354e043d498b041f061650e26fea7fc7b3d8b9  ./tools/gate/gate_write_results.py
-fb27c3dd06a8abb7206428a8ed911b519880268c6cdc2375afa5cba66ae9952b  ./tools/gate/generated_files.tsv
+c9af5dca1cff47f74c09e59d6cdeac590ed55e92d480b6216e6adef2fffce84c  ./tools/gate/generated_files.tsv
 d5e6998b5693c290b4ceb0cd08efb2e001b407e6f4f94fd90fc50f36e06be728  ./tools/gate/grep_head_allow.tsv
 42b2a6e05df61a73743ae7ef89c4f415fe682152af882e7a51c0ae3a8f2e1e3f  ./tools/gate/marker_coverage_allow.tsv
 fee12665511d45ee49055326100246ebbe2d91cf635d66d3c0eec343f26c7500  ./tools/gate/marker_fixtures/real.txt
@@ -3779,6 +3758,7 @@ e07838932e0e4e482e25d56dbd5df89fbb4691c0bf83b670d32c38a6a42a1092  ./tools/gate_t
 b9213596603b63702733e282f937a9a6bbbcb7553359a29a4872ad5873f39cef  ./tools/gate_tool_imports.py
 185445a8baaf2940e101edbe8e7cabc564e6ff2f905f006d89eaff889266ece5  ./tools/gate_topic_pages.py
 c4459a33c1aeb9b8f46f044f10e137aaf61efbdfcb555c8d00b5291a70f1d89c  ./tools/gate_ud_reach.py
+742317db4693c5d03d8eafe67719a6864451926608450cd0d7a60e2811ded619  ./tools/gate_uncatalogued_assets.py
 301cf38b7ab55aeec402e67796043aafed6b07db5403c9e1ec7c126a4342acd6  ./tools/gate_visible_books.py
 c82ba92f50335662c1799434abc393ae5413569141263a25e0ce38b4ce190c84  ./tools/gate_work_paths.py
 f278ab7e023985a36c51d284b7ff7eed3b9480948c1b233de4fad065bec2193f  ./tools/gate_workflows.py
@@ -4084,7 +4064,7 @@ d7e75f9a33ed9d2445ae23bc11812ca13930713a4c41f1bff708befbaa312e50  ./tools/zpk_ma
 edc564e517e07dbe1dcb955adfa2e09f5ec6a77fe884da0d36285158ab2b3c57  ./tools/zpk_unpack.py
 a8c2a469543eea8c4e1bbcfb59a5ade8f9e2ddd22976179b3035fc74e7485ce8  ./tools/zpk_unseal.py
 23f6a6d7fd655571473c17c37940752ec4c4cdf53fac58c8d620a0c48833bdee  ./tools/zpk_v2.py
-6e7bc81d60beca29d6a28cee6e9de8f2815e061ba92bae7f934de3372f311103  ./tools/zpk_write.py
+77c3805e9d18412cd73b9f876547c10a938f6aadf774bea32151fe8acf715640  ./tools/zpk_write.py
 0eae9e3dc27cfded38e3ecd9a99d49bef1b1fbb8b99985a9db192c8ba83a2e59  ./tools/zsi_keys_pins.py
 cd61f53f4ae8d2df190f6e7b3a615c4f2df6dc13856d4d507e9e6c4a96d87b9a  ./tools/zsi_openable.py
 18f0b00d70c88bfde31d07bc70790639b5c63f6898cd16433a0b3213357245dd  ./zad_cp.init.gradle

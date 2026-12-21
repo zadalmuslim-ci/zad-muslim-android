@@ -78,14 +78,17 @@ def sha256_file(path):
 
 # ---------------------------------------------------------------- مانيفست ZPKMANIFEST2
 def read_manifest(path):
-    text = io.open(path, encoding='ascii').read()
+    # 2026-12-21: كان ascii — أي اسم ملف فيه حرف عربي (المستودع فيه مجلدات باسم عربي تحت oi_lz)
+    # كان بيوقّع البناء بـUnicodeEncodeError بلا اسم الملف. المسارات ASCII بتطلع نفس البايتات بالحرف،
+    # فالبصمات القايمة ما بتتحركش.
+    text = io.open(path, encoding='utf-8').read()
     lines = [l for l in text.split('\n') if l]
     if not lines or not lines[0].startswith('ZPKMANIFEST2 '):
         raise SystemExit('manifest header: ' + path)
     if not lines[-1].startswith('ZPKMANIFEST2-END '):
         raise SystemExit('manifest end: ' + path)
     body = '\n'.join(lines[:-1]) + '\n'
-    if lines[-1][len('ZPKMANIFEST2-END '):] != hashlib.sha256(body.encode('ascii')).hexdigest():
+    if lines[-1][len('ZPKMANIFEST2-END '):] != hashlib.sha256(body.encode('utf-8')).hexdigest():
         raise SystemExit('manifest fingerprint mismatch: ' + path)
     n = int(lines[0][len('ZPKMANIFEST2 '):])
     out = []
@@ -100,9 +103,15 @@ def read_manifest(path):
 
 
 def write_manifest(path, rows):
+    # 2026-12-21: UTF-8 صريح. ولو اسم مش قابل للترميز، الفشل بيقول الاسم — مش crash بلا سياق.
+    for p, _sha in rows:
+        try:
+            p.encode('utf-8')
+        except UnicodeEncodeError as e:
+            raise SystemExit('اسم ملف في المانيفست مش قابل للترميز UTF-8: %r (%s)' % (p, e))
     body = '\n'.join(['ZPKMANIFEST2 %d' % len(rows)] + ['%s %s' % (sha, p) for p, sha in rows]) + '\n'
-    io.open(path, 'w', encoding='ascii').write(body + 'ZPKMANIFEST2-END %s\n'
-                                                % hashlib.sha256(body.encode('ascii')).hexdigest())
+    io.open(path, 'w', encoding='utf-8').write(body + 'ZPKMANIFEST2-END %s\n'
+                                               % hashlib.sha256(body.encode('utf-8')).hexdigest())
 
 
 # ---------------------------------------------------------------- قارئ صارم (نفس قيود ZpkReader.init)

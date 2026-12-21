@@ -1,0 +1,4 @@
+# أرقام فهرس البحث المشحون — بيتحقق منها tools/gate_index_fresh.py (sections(index) >= sections(corpus))
+# المصدر: tools/search_index_build.py · الباني: tools/SearchIndexBuild.kt · القياس: ٢١ ديسمبر ٢٠٢٦
+corpus_sha	sections_corpus	sections_index	terms	pairs	bytes_raw	bytes_gzip	sha256_index	built_by	config
+507f1da95da03640674fddcbe2e8dd98c915627b	725532	725532	147980	3013681	47981568	12956512	b76d03999e2420c455560423f4d65c6ddfd1c1aedb016bc9dd9d83fd9e2c72cc	SearchIndexBuildKt (kotlinc 2.1.0 / java 11)	--text title --store-title true --title-cap 40

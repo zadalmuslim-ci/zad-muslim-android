@@ -604,10 +604,18 @@ def main():
         for r in entries:
             h = hashlib.sha256(open(os.path.join(a.src, r), 'rb').read()).hexdigest()
             rows.append('%s %s' % (h, r))
+        # 2026-12-21 (عطل مقيس): الكتابة كانت ascii، فأي اسم ملف فيه حرف عربي — والمستودع فيه ٢٢ ملف
+        # باسم عربي تحت vol/data/oi_lz — كان بيوقّع البناء بـUnicodeEncodeError بلا اسم الملف.
+        # UTF-8 بيدّي نفس البايتات للمسارات ASCII، فبصمات الحزم القايمة ما بتتحركش.
+        for r in entries:
+            try:
+                r.encode('utf-8')
+            except UnicodeEncodeError as e:
+                sys.exit('build_pack.py: اسم ملف مش قابل للترميز UTF-8: %r (%s)' % (r, e))
         body = '\n'.join(['ZPKMANIFEST2 %d' % len(rows)] + rows) + '\n'
-        with open(stage, 'w', encoding='ascii') as f:
+        with open(stage, 'w', encoding='utf-8') as f:
             f.write(body + 'ZPKMANIFEST2-END %s\n'
-                    % hashlib.sha256(body.encode('ascii')).hexdigest())
+                    % hashlib.sha256(body.encode('utf-8')).hexdigest())
 
         tmpout = a.out + '.building'
         cmd = [sys.executable, WRITER, '--manifest', stage, '--root', a.src, '--out', tmpout,
