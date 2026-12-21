@@ -83,6 +83,13 @@ def check(tree, limit=12):
             continue
         if k in file_stems:
             continue
+        # 2026-12-21: كتب `oi_lz` ملفها اسمه `<key><vol:02d>.lzma` (mufhim01 · kash01 …)، مش `<key>`.
+        # الاتجاه التاني فوق (سطر ٦٩) كان بيعرف القاعدة دي؛ اتجاه «صف بلا ملف» ما كانش، فكان بيعدّ
+        # كتب موجودة فعلاً «بلا ملف». نفس القاعدة، مرآة.
+        if re.match(r'^' + re.escape(k) + r'\d{2}$', '') is not None:
+            pass
+        if any(re.fullmatch(re.escape(k) + r'\d{2}', stem) for stem in file_stems):
+            continue
         empty_rows.append(k)
     bad = []
     # ٢١ ديسمبر ٢٠٢٦: الوضع الحالي فيه فجوتين معروفتين (كتب نصها في الحزمة مش في `vol/`، وملفات
