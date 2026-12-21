@@ -246,8 +246,10 @@ object BookCoverArt {
      * «مؤلف الكتاب» نص بديل في المصدر مش اسم، فمايتعرضش على الغلاف.
      */
     fun authorOf(b: OiBook): String =
-        listOf(authorFromLic(b.lic), authorFromNote(b.note), authorFromTitle(b))
-            .firstNotNullOfOrNull { validAuthor(it).ifEmpty { null } } ?: ""
+        // 2026-12-21 (مقيس): `author_ar` كان مكتوب على ١٨٦ كتاب ومحدش بيقراه، فـ١٨٤ كتاب
+        // كانوا بيقولوا «المؤلف غير موثّق» والمؤلف موثّق في الكتالوج. المصدر الصريح أولى من الاستخراج.
+        listOf(validAuthor(b.authorAr), authorFromLic(b.lic), authorFromNote(b.note), authorFromTitle(b))
+            .firstNotNullOfOrNull { it.ifEmpty { null } } ?: ""
 
     /**
      * المؤلف من الرخصة، بأربع صيغ في الفهرس: «<الكتاب> - <الاسم> (ت …)» · «…؛ المؤلف: <الاسم> (ت …)» ·
