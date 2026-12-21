@@ -217,18 +217,6 @@
 "visible": null
 },
 {
-"bytes": 1582,
-"code_ref": "",
-"in_index": null,
-"in_pack": true,
-"key": "",
-"path": "content_manifest.txt.rej",
-"sections": null,
-"sha256": "d7840e4446bb4121b157522e3e05f108a03fe8c0c493667b696dc5f5b0dd2f50",
-"type": "other",
-"visible": null
-},
-{
 "bytes": 143487,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:38",
 "in_index": null,
@@ -254,7 +242,7 @@
 },
 {
 "bytes": 167761,
-"code_ref": "app/src/main/java/com/zadmuslim/app2/EmergencyV3.kt:88",
+"code_ref": "app/src/main/java/com/zadmuslim/app2/EmergencyCorner.kt:70",
 "in_index": null,
 "in_pack": true,
 "key": "",
@@ -286,18 +274,6 @@
 "sections": null,
 "sha256": "74f06e30b6301d97128004652745699375054e778feeb6c443f7494fd1d4b276",
 "type": "text",
-"visible": null
-},
-{
-"bytes": 27477,
-"code_ref": "",
-"in_index": null,
-"in_pack": true,
-"key": "",
-"path": "facts.json.rej",
-"sections": null,
-"sha256": "b64c1a5005bc7d232eca674188b0feecd3199f64579b6bb55e46ca1cde484d7c",
-"type": "other",
 "visible": null
 },
 {
@@ -505,18 +481,6 @@
 "visible": null
 },
 {
-"bytes": 282623,
-"code_ref": "",
-"in_index": null,
-"in_pack": true,
-"key": "",
-"path": "oi_books.json.rej",
-"sections": null,
-"sha256": "9f725631e6b7bcc52d254e63034fcd7fb3ad82e757114fb894ab1ebd39934446",
-"type": "other",
-"visible": null
-},
-{
 "bytes": 19211805,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:86",
 "in_index": null,
@@ -574,18 +538,6 @@
 "sections": null,
 "sha256": "115373e02027d5c17a4c7015d47aa57fb58f7628550630f29809836d3d24bdae",
 "type": "text",
-"visible": null
-},
-{
-"bytes": 7603242,
-"code_ref": "",
-"in_index": null,
-"in_pack": true,
-"key": "",
-"path": "onthisday.json.rej",
-"sections": null,
-"sha256": "38a790e4bffab4c8cdea32d2b34d2f17323b23f4d7ee5d75b05a1f00f3e93e47",
-"type": "other",
 "visible": null
 },
 {
@@ -15651,18 +15603,17 @@
 ],
 "summary": {
 "books": 149,
-"bytes": 592873080,
-"files": 1304,
-"gates": 200,
-"gates_with_canary": 118,
-"in_pack": 1240,
+"bytes": 584958156,
+"files": 1300,
+"gates": 201,
+"gates_with_canary": 119,
+"in_pack": 1236,
 "in_pack_basis": "cover-all لـvol/data/oi_lz/*.lzma (build_pack --dry-run: 1045/1045) + مسار في content_manifest.txt",
 "screens": 148,
 "screens_hidden": 2,
 "screens_on_home": 146,
 "uncatalogued_volumes": 232,
 "visible": 142,
-"visible_in_index": 131,
 "visible_with_text": 142,
 "volume_files": 731
 }

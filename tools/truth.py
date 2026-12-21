@@ -171,7 +171,7 @@ def measure_sections(tree, rel, cache, enabled, sha=''):
     return n, kind
 
 
-def build(tree, sections=True, cache_path=None):
+def build(tree, sections=True, cache_path=None, index_path=None):
     keys, rows = catalogue(tree)
     idx = index_keys(tree)
     packed, packed_keys = pack_paths(tree)
@@ -242,32 +242,35 @@ def build(tree, sections=True, cache_path=None):
         if any(r['key'] == k for r in out) or any(os.path.isfile(os.path.join(root, 'vol', f))
                                                   or os.path.isfile(os.path.join(root, f)) for f in b['files']):
             vis_with_text += 1
-    # 2026-12-21 (عطل قياس مقيس): القاعدة كانت `_idx.lzma` بس، و١٢ كتاب ظاهر محتواهم في `.js`
-    # (hisn106.js · kalila.js · ملفات التفسير) اتحسبوا «مش في الفهرس» وهُم مفهرسين. القاعدة دلوقتي:
-    # الكتاب داخل الفهرس لو مفتاحه في الفهرس، أو فيه `<key>_idx.lzma`، أو أي ملف من `files` بتاعه
-    # (بمفتاحه أو بمساره) داخل الفهرس.
-    _in_idx_paths = {r['path'] for r in out if r.get('in_index')}
-    _in_idx_keys = {r['key'] for r in out if r.get('in_index') and r.get('key')}
+    # 2026-12-21 (قرار main): الرقم ده كان بيتحسب على فهرس **مش موجود في الشجرة** فطلع ١٣١
+    # وهو مش قياس. القاعدة الجديدة: **يا يتقاس على فهرس حقيقي (`--index docs.tsv`) يا ميتكتبش خالص.**
+    # مفيش رقم ناقص في التقرير — الرقم الغلط أسوأ من غياب الرقم.
+    vis_in_index = None
+    if index_path:
+        idx_keys = set()
+        for line in open(index_path, encoding='utf-8', errors='ignore'):
+            k = line.split('\t')[0].strip()
+            if k:
+                idx_keys.add(k)
 
-    def _book_in_index(b):
-        k = b['key']
-        if k in idx or k in _in_idx_keys:
-            return True
-        if os.path.isfile(os.path.join(root, 'vol/data/oi_lz', k + '_idx.lzma')):
-            return True
-        for f in (b.get('files') or []):
-            f = str(f)
-            for cand in (f, 'vol/' + f, 'vol/data/' + f[5:] if f.startswith('data/') else f):
-                if cand in _in_idx_paths:
+        def _book_in_measured_index(b):
+            k = b['key']
+            if k in idx_keys:
+                return True
+            for f in (b.get('files') or []):
+                f = str(f)
+                base = os.path.basename(f)
+                stem = base[:-5] if base.endswith('.lzma') else base.rsplit('.', 1)[0]
+                if stem in idx_keys or f in idx_keys:
                     return True
-        return False
+            return False
 
-    vis_in_index = sum(1 for b in vis if _book_in_index(b))
+        vis_in_index = sum(1 for b in vis if _book_in_measured_index(b))
     summary = {
         'books': len(rows),
         'visible': len(vis),
         'visible_with_text': vis_with_text,
-        'visible_in_index': vis_in_index,
+        **({'visible_in_index': vis_in_index} if vis_in_index is not None else {}),
         'files': len(out),
         'bytes': sum(r['bytes'] for r in out),
         'volume_files': len(vol),
@@ -294,7 +297,7 @@ def ten_numbers(summary, prev):
         ('عدد الكتب في الكتالوج', summary['books']),
         ('الظاهر للمستخدم', summary['visible']),
         ('الظاهر وعنده متن', summary['visible_with_text']),
-        ('الظاهر وداخل الفهرس', summary['visible_in_index']),
+        *([('الظاهر وداخل الفهرس', summary['visible_in_index'])] if 'visible_in_index' in summary else []),
         ('ملفات داخل الحزمة', summary['in_pack']),
         ('الشاشات المسجّلة', summary['screens']),
         ('الشاشات الظاهرة في الرئيسية', summary['screens_on_home']),
@@ -369,6 +372,8 @@ def main(argv):
     ap.add_argument('--no-sections', action='store_true')
     ap.add_argument('--canary', action='store_true')
     ap.add_argument('--quiet', action='store_true')
+    # docs.tsv اللي بيطلع من tools/search_index_build.py — بدونه الرقم ميتكتبش خالص.
+    ap.add_argument('--index', default=None, help='docs.tsv من بناء الفهرس: الرقم بيتقاس عليه أو ميتكتبش')
     a = ap.parse_args(argv)
     if a.canary:
         return canary()
@@ -378,7 +383,7 @@ def main(argv):
             prev = json.load(open(a.out_prefix + '.json', encoding='utf-8'))['summary']
         except Exception:
             prev = None
-    out, summary, names = build(a.tree, sections=not a.no_sections, cache_path=a.cache)
+    out, summary, names = build(a.tree, sections=not a.no_sections, cache_path=a.cache, index_path=a.index)
     tsv, js = write(out, summary, a.out_prefix)
     if not a.quiet:
         print('== truth: %d ملف · %d بايت · %s · %s' % (summary['files'], summary['bytes'], tsv, js))

@@ -356,9 +356,6 @@ jobs:
       - name: Gate — the search index covers the current corpus (index freshness)
         run: python3 tools/gate_index_fresh.py --meta build/index_meta.tsv
 
-      - name: Gate — the TRUTH numbers are generated from this tree
-        run: python3 tools/gate_truth_sync.py .
-
       - name: Compile the on-device tests (ciTest)
         run: |
           if ! gradle :app:compileCiTestAndroidTestKotlin -Pzad.testBuildType=ciTest \
@@ -433,6 +430,43 @@ jobs:
       # علامة تعارض مش شجرة، وأي رقم عليها رقم على حاجة مش موجودة.
       # 2026-12-13 (قرار main): «ممنوع الحذف» قاعدة مفروضة، مش وعد. أي ملف محتوى بيتشال من غير
       # سطر في tools/REMOVED.tsv (أو REMOVED_PATHS.tsv) = FAIL بالاسم.
+      # 2026-12-21 (قرار main): الرقم الرسمي بيتحسب هنا على شجرة الشحن، وبينشر كـartifact اسمه فيه الـsha.
+      # رقم بلا sha = مرفوض. والبوابة اللي فوق بتفشل لو `tools/TRUTH.json` المحفوظ اختلف عن الشجرة،
+      # فمستحيل رقم قديم يفضل حوالين الشجرة بهدوء.
+      - name: Gate TRUTH-SYNC — the saved numbers match this tree
+        if: always() && steps.assets.outputs.present == 'true'
+        run: python3 tools/gate_truth_sync.py .
+
+      - name: Publish TRUTH for this sha (measured on the shipping tree)
+        if: always() && steps.assets.outputs.present == 'true'
+        run: |
+          set -o pipefail
+          # `--index` هو اللي بيخلي `visible_in_index` رقم مقيس. بدونه الرقم ميتكتبش خالص (مش يتكتب غلط).
+          python3 tools/truth.py . --out-prefix build/TRUTH --cache build/TRUTH.cache.json \
+            --index build/search_index/docs.tsv
+          echo "TREE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.assets.outputs.present == 'true'
+        with:
+          name: TRUTH-${{ github.sha }}
+          path: |
+            build/TRUTH.json
+            build/TRUTH.tsv
+          if-no-files-found: error
+
+      # 2026-12-21 (قرار main): مفيش حاجة تدخل الشجرة غير بكمبايل نضيف + تستات عدّت + أرقام من TRUTH
+      # + إثبات إن ليها مستهلك. البوابة معاها كاناري بيزرع كل غلطة ويتأكد إنها مسكتها.
+      - name: Gate DELIVERY — compile + tests + TRUTH + a consumer for every new file
+        if: always() && steps.assets.outputs.present == 'true'
+        run: |
+          set -o pipefail
+          python3 tools/gate_delivery.py --selftest
+          git diff --name-only --diff-filter=A HEAD~1 HEAD > build/new_files.txt || true
+          cat build/new_files.txt
+          python3 tools/gate_delivery.py --tree . --compile-log compile.log \
+            --test-results app/build/test-results/testDebugUnitTest --changed build/new_files.txt
+
       - name: Gate G189 — no content deletion without a removal-log row
         run: python3 tools/gate_no_deletion.py .
 
