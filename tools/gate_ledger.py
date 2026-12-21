@@ -170,8 +170,19 @@ def cmd_run(args):
     for _, r in rows:
         counts[r.get("status")] = counts.get(r.get("status"), 0) + 1
     print("rows: " + ", ".join("%s=%d" % (k, v) for k, v in sorted(counts.items())))
-    print("gate_ledger = %d \u2014 %d/%d \u2014 ledger x tree x todos, measured rules only \u2014 @%s \u2014 measured"
-          % (passed, passed, measured, sha_of(args.root)))
+    # 2026-12-21 (أمر main): «بوابة فيها قاعدة NOT_MEASURED ممنوع تقول كل حاجة خضرا».
+    # قبل كده كانت بتطبع 3/3 و«measured rules only» — يعني 4 قواعد، واحدة ما اتقاستش،
+    # والرقم بيقرا كأنه كله أخضر. دلوقتي المقام = عدد القواعد، والقاعدة اللي ما اتقاستش
+    # بتتسمّى بسببها في نفس السطر، وبصوت عالى.
+    nm = [(k, res[k][1]) for k in RULES if res[k][0] is None]
+    total = len(RULES)
+    if nm:
+        print("gate_ledger = %d \u2014 %d/%d \u2014 %d NOT_MEASURED (%s) \u2014 مش كل حاجة خضرا \u2014 @%s \u2014 NOT_MEASURED"
+              % (passed, passed, total, len(nm),
+                 "; ".join("%s: %s" % (k, d) for k, d in nm), sha_of(args.root)))
+    else:
+        print("gate_ledger = %d \u2014 %d/%d \u2014 ledger x tree x todos, every rule measured \u2014 @%s \u2014 measured"
+              % (passed, passed, total, sha_of(args.root)))
     return 0 if passed == measured and measured == len(RULES) else (0 if passed == measured else 2)
 
 
