@@ -1,7 +1,7 @@
 {
   "generated_by": "tools/spec_report.py",
-  "sha": "4831ee43d696b7203c66d8afd988165c385634fd",
-  "generated_at": "2026-12-21T14:53:27+00:00",
+  "sha": "a011534ae6d5399a5824e84a3186a9a6b8030244",
+  "generated_at": "2026-12-21T14:54:07+00:00",
   "source": "docs/spec-vs-built.csv",
   "total": 91,
   "built": 43,
@@ -10,59 +10,12 @@
   "cancelled": 12,
   "delivery": 3,
   "open": 33,
-  "problems": [
-    "line 2 (أصوات الأذان: السبعة اللي بعتهم بالظبط، بلا زيادة): E_EVIDENCE none of assets/adhan/muezzins.json,MuezzinScreen.kt exists in the tree",
-    "line 3 (الأذان والتنبيهات لازم تضرب دايمًا): E_EVIDENCE none of AdhanService.kt,AlarmScheduler.kt,AndroidManifest.xml exists in the tree",
-    "line 4 (ودجت (أذكار · رمضان · عام)): E_EVIDENCE none of AdhkarWidget.kt,RamadanWidget.kt,ZadWidget.kt exists in the tree",
-    "line 6 (تعديل يدوي للساعة + التوقيت الصيفي): E_EVIDENCE none of ClockDateScreen.kt,CalSettings.kt,BackupSchema.kt exists in the tree",
-    "line 7 (مدن مصر ومنها فاقوس والشرقية): E_EVIDENCE none of cities.js exists in the tree",
-    "line 8 (شاشة إصلاح + تمريرة إصلاح): E_EVIDENCE none of RepairScreen.kt,RepairPass.kt,SelfHeal.kt exists in the tree",
-    "line 9 (نسخ احتياطي واسترجاع): E_EVIDENCE none of Backup.kt,BackupIo.kt,BackupMerge.kt exists in the tree",
-    "line 10 (وضع آمن / عدّاد إقلاع / حارس): E_EVIDENCE none of BootCounter.kt,Guard.kt,AppStandby.kt exists in the tree",
-    "line 11 (بصمات الملفات (تشفير وسلامة)): E_EVIDENCE none of Integrity.kt,Security.kt exists in the tree",
-    "line 12 (زرار الفحص الشامل في الإعدادات): E_EVIDENCE none of SelfCheckScreen.kt,SelfCheckVerdict.kt exists in the tree",
-    "line 13 («التحزيز الأقصى» ضغطة واحدة): E_EVIDENCE none of ZadBoost.kt,SettingsV2.kt exists in the tree",
-    "line 14 (تقرير أعطال قابل للمشاركة): E_EVIDENCE none of SelfCheckVerdict.kt exists in the tree",
-    "line 15 (٣٧ ثيم (٢٢ + ١٥)): E_EVIDENCE none of Themes22.kt,Themes37.kt,Themes41.kt exists in the tree",
-    "line 18 (أيقونات التطبيق: ١٠): E_EVIDENCE none of AppIcons.kt exists in the tree",
-    "line 19 (ترقيم عربي/إنجليزي قابل للتبديل): E_EVIDENCE none of ArabicNumberFormat.kt exists in the tree",
-    "line 21 (شاشات: ١٣٤ مسجّلة): E_EVIDENCE none of Screens.kt exists in the tree",
-    "line 22 (المصحف (مصحف المدينة) + تجويد وألوان): E_EVIDENCE none of MushafPageImage.kt exists in the tree",
-    "line 24 (التفاسير: الميسر وابن كثير): E_EVIDENCE none of TafsirListScreen.kt exists in the tree",
-    "line 25 (كتب الحديث الـ١١ + الأربعين): E_EVIDENCE none of HadithBooksScreen.kt exists in the tree",
-    "line 26 (البداية والنهاية + تهذيبه): E_EVIDENCE none of oi_books.json exists in the tree",
-    "line 31 (بنك المعرفة + كنوزه + خريطة عالم): E_EVIDENCE none of world_z0_3/4_6/7_9.js exists in the tree",
-    "line 34 (ركن التعافي): E_EVIDENCE none of content2/3.js exists in the tree",
-    "line 35 (ركن الطوارئ (أرقام + دليل محافظات)): E_EVIDENCE none of emergency_v3.json exists in the tree",
-    "line 36 (حدث في مثل هذا اليوم + حقائق): E_EVIDENCE none of onthisday.json,facts.json exists in the tree",
-    "line 37 (تقويم: هجري + ميلادي + قبطي + زراعي + أعياد): E_EVIDENCE none of hijri.js,holidays_declared.js,Calendars.kt exists in the tree",
-    "line 38 (أغلفة الكتب): E_EVIDENCE none of BookCover.kt exists in the tree",
-    "line 41 (بحث ذكي أوفلاين + بحث بالجذر + بحث موحّد): E_EVIDENCE none of RootSearch.kt,AskCatalog.kt exists in the tree",
-    "line 42 (المساعد/الإجابة من النص بالمصدر): E_EVIDENCE none of AskComputed.kt,AnswerScreen.kt exists in the tree",
-    "line 43 (الأذكار (حصن المسلم) + أدعية الجامع): E_EVIDENCE none of adhkar_hisn61.json,dua_jami107.js exists in the tree",
-    "line 45 (مواقيت الصلاة + قبلة): E_EVIDENCE none of HomeOrnate.kt/Gen713.kt exists in the tree",
-    "line 47 (حاسبة المواريث (قانون ٧٧/١٩٤٣ + حنفي)): E_EVIDENCE none of MawarithUi.kt exists in the tree",
-    "line 48 (أدواتي: مسطرة · حاسبة · مشاركة ملفات): E_EVIDENCE none of RulerScreen.kt,CalcSimple.kt exists in the tree",
-    "line 49 (مشاركة التطبيق كـAPK): E_EVIDENCE none of ApkShare.kt,ApkScheme.kt,AppShare.kt exists in the tree",
-    "line 50 (صفحة المراجع والتراخيص): E_EVIDENCE none of ReferencesScreen.kt exists in the tree",
-    "line 51 (بطاقات الحديث (٤٢) + بطاقة اليوم): E_EVIDENCE none of AyahCardGenerator.kt exists in the tree",
-    "line 52 (مصحف: مشاركة آية كصورة): E_EVIDENCE none of AyahShareScreen.kt,AyahCardGenerator.kt exists in the tree",
-    "line 53 (بدون إنترنت (مفيش إذن INTERNET)): E_EVIDENCE none of AndroidManifest.xml exists in the tree",
-    "line 58 (تشفير + مقاومة العبث): E_EVIDENCE none of Integrity.kt,Security.kt,CertPolicy.kt exists in the tree",
-    "line 60 (الترجمة/الإنجليزية ممنوعة في الواجهة): E_EVIDENCE none of /downloads/english-in-ui-20261220.csv exists in the tree",
-    "line 68 (دليل الشاشات المولّدة (screens_snap)): E_EVIDENCE none of gen_screens_snap.py exists in the tree",
-    "line 70 (دفتر ملاحظات (زي ColorNote بلا مزامنة)): E_EVIDENCE none of SaveNoteUi.kt,Footnotes.kt exists in the tree",
-    "line 74 (أذكار اليوم + سنن حياة المسلم + صلوات غير مشهورة): E_EVIDENCE none of AdhkarData.kt exists in the tree",
-    "line 81 (موضوع مصوّر): E_EVIDENCE none of Screens.kt,LibIndex.kt,ContentScreensTest.kt exists in the tree",
-    "line 83 (حجم الخط في القارئ): E_EVIDENCE none of DisplayModes.kt,ContentScreen.kt exists in the tree",
-    "line 85 (سرعة وبطارية (بلا تقطيع)): E_EVIDENCE none of BatteryAudit.kt,PerfJank.kt exists in the tree",
-    "line 90 (قارئ: وضع ورق/حبر وأدوات القراءة): E_EVIDENCE none of PaperTone.kt,ReaderTools.kt exists in the tree"
-  ],
+  "problems": [],
   "items_open": [
     {
       "name": "الأذان والتنبيهات لازم تضرب دايمًا",
       "status": "partial",
-      "evidence": "AdhanService.kt · AlarmScheduler.kt · USE_EXACT_ALARM + SCHEDULE_EXACT_ALARM + RECEIVE_BOOT_COMPLETED في AndroidManifest.xml",
+      "evidence": "app/src/main/java/com/zadmuslim/app2/AdhanService.kt · app/src/main/java/com/zadmuslim/app2/AlarmScheduler.kt · USE_EXACT_ALARM + SCHEDULE_EXACT_ALARM + RECEIVE_BOOT_COMPLETED في app/src/main/AndroidManifest.xml",
       "missing": "مفيش إثبات على جهاز حقيقي (اختباره على موبايله لسه)",
       "closes_with": "تشغيل APK على موبايله + لوج إشعار أذان واحد بطابع زمني",
       "first_seen": "2026-12-21"
@@ -78,7 +31,7 @@
     {
       "name": "تعديل يدوي للساعة + التوقيت الصيفي",
       "status": "partial",
-      "evidence": "ClockDateScreen.kt · CalSettings.kt · BackupSchema.kt فيها حقول dst",
+      "evidence": "app/src/main/java/com/zadmuslim/app2/ClockDateScreen.kt · app/src/main/java/com/zadmuslim/app2/CalSettings.kt · app/src/main/java/com/zadmuslim/app2/BackupSchema.kt فيها حقول dst",
       "missing": "محتاج تأكيد إن الإزاحة اليدوية بتتطبق على حساب المواقيت نفسه",
       "closes_with": "تست وحدة: إزاحة +٦٠ دقيقة ⇒ كل المواقيت تتزح ٦٠ دقيقة",
       "first_seen": "2026-12-21"
@@ -86,7 +39,7 @@
     {
       "name": "مدن مصر ومنها فاقوس والشرقية",
       "status": "partial",
-      "evidence": "cities.js مشحون · شاشة prayer",
+      "evidence": "app/src/main/assets/cities.js مشحون · شاشة prayer",
       "missing": "محتاج عدّ فعلي لعدد مدن الشرقية وفاقوس في cities.js",
       "closes_with": "عدّ آلي من cities.js: عدد مدن الشرقية + وجود فاقوس، مطبوع من measure.py",
       "first_seen": "2026-12-21"
@@ -94,7 +47,7 @@
     {
       "name": "بصمات الملفات (تشفير وسلامة)",
       "status": "partial",
-      "evidence": "Integrity.kt (بصمات) · CryptoStore · Security.kt",
+      "evidence": "app/src/main/java/com/zadmuslim/app2/Integrity.kt (بصمات) · CryptoStore · app/src/main/java/com/zadmuslim/app2/Security.kt",
       "missing": "screens_snap.json مش في الشجرة ⇒ البصمة القديمة كانت بتشاور على ملف مش موجود (اتصلحت بقرار المولّد وقت البناء)",
       "closes_with": "توليد screens_snap.json في البناء + بوابة تمنع بصمة على مسار غير موجود",
       "first_seen": "2026-12-21"
@@ -102,7 +55,7 @@
     {
       "name": "«التحزيز الأقصى» ضغطة واحدة",
       "status": "partial",
-      "evidence": "ZadBoost.kt · SettingsV2.kt",
+      "evidence": "app/src/main/java/com/zadmuslim/app2/ZadBoost.kt · app/src/main/java/com/zadmuslim/app2/SettingsV2.kt",
       "missing": "محتاج تأكيد إنه بيعمل تمريرة إصلاح كاملة فعلًا مش مجرد اهتزاز",
       "closes_with": "تست تنادي ZadBoost وتتأكد إنه بيعمل repair pass فعلي مش اهتزاز",
       "first_seen": "2026-12-21"
@@ -110,7 +63,7 @@
     {
       "name": "تقرير أعطال قابل للمشاركة",
       "status": "partial",
-      "evidence": "SelfCheckVerdict.kt · ErrLog",
+      "evidence": "app/src/main/java/com/zadmuslim/app2/SelfCheckVerdict.kt · ErrLog",
       "missing": "مش لاقي زرار مشاركة للتقرير نفسه في الكود",
       "closes_with": "زرار share يبعت ErrLog + تست UI بيضغطه",
       "first_seen": "2026-12-21"
@@ -134,7 +87,7 @@
     {
       "name": "التفاسير: الميسر وابن كثير",
       "status": "partial",
-      "evidence": "TafsirListScreen.kt (TAFSIR_ROWS) · شاشات tafsirMuyassar/tafsirMokhtasar/tafsirJalalayn/tafsirBaghawi/tafsirSadi",
+      "evidence": "app/src/main/java/com/zadmuslim/app2/TafsirListScreen.kt (TAFSIR_ROWS) · شاشات tafsirMuyassar/tafsirMokhtasar/tafsirJalalayn/tafsirBaghawi/tafsirSadi",
       "missing": "ابن كثير: حالة الترخيص لسه متبلّغش، ومحتاج تأكيد إن نصه مشحون فعلًا",
       "closes_with": "إثبات وجود نص ابن كثير في الشجرة + سطر ترخيصه",
       "first_seen": "2026-12-21"
@@ -142,7 +95,7 @@
     {
       "name": "البداية والنهاية + تهذيبه",
       "status": "partial",
-      "evidence": "مفاتيح المكتبة في oi_books.json",
+      "evidence": "مفاتيح المكتبة في app/src/main/assets/oi_books.json",
       "missing": "محتاج تأكيد وجود النص الكامل مش مدخل كتالوج فاضي",
       "closes_with": "عدّ أقسام/كلمات النص في الشجرة مقابل المصدر",
       "first_seen": "2026-12-21"
@@ -174,7 +127,7 @@
     {
       "name": "بنك المعرفة + كنوزه + خريطة عالم",
       "status": "partial",
-      "evidence": "شاشة kbank · worldmap · world_z0_3/4_6/7_9.js",
+      "evidence": "شاشة kbank · worldmap · app/src/main/assets/world_z0_3.js · app/src/main/assets/world_z4_6.js · app/src/main/assets/world_z7_9.js",
       "missing": "«كنوز المعرفة» جوّه البنك — محتاج تأكيد إنها قسم فعلي",
       "closes_with": "تأكيد قسم «كنوز المعرفة» موجود كقسم فعلي في الشجرة",
       "first_seen": "2026-12-21"
@@ -190,7 +143,7 @@
     {
       "name": "مواقيت الصلاة + قبلة",
       "status": "partial",
-      "evidence": "شاشة prayer · Qibla في HomeOrnate.kt/Gen713.kt",
+      "evidence": "شاشة prayer · Qibla في app/src/main/java/com/zadmuslim/app2/HomeOrnate.kt · app/src/main/java/com/zadmuslim/app2/Gen713.kt",
       "missing": "القبلة مش لاقي لها شاشة مستقلة",
       "closes_with": "شاشة قبلة مستقلة بوصلة + تست",
       "first_seen": "2026-12-21"
@@ -198,7 +151,7 @@
     {
       "name": "أدواتي: مسطرة · حاسبة · مشاركة ملفات",
       "status": "partial",
-      "evidence": "شاشة tools · RulerScreen.kt · CalcSimple.kt",
+      "evidence": "شاشة tools · app/src/main/java/com/zadmuslim/app2/RulerScreen.kt · app/src/main/java/com/zadmuslim/app2/CalcSimple.kt",
       "missing": "ساعة الإيقاف مش لاقيها في الكود",
       "closes_with": "بناء ساعة الإيقاف (stopwatch) أو تسجيلها ملغية بسببه",
       "first_seen": "2026-12-21"
@@ -206,7 +159,7 @@
     {
       "name": "بطاقات الحديث (٤٢) + بطاقة اليوم",
       "status": "partial",
-      "evidence": "HadithCardGenerator · شاشة hadithCards · AyahCardGenerator.kt",
+      "evidence": "HadithCardGenerator · شاشة hadithCards · app/src/main/java/com/zadmuslim/app2/AyahCardGenerator.kt",
       "missing": "٤٢ بطاقة معتمدة — محتاج عدّ فعلي للبطاقات المولّدة",
       "closes_with": "عدّ البطاقات المولّدة == ٤٢، مطبوع من measure.py",
       "first_seen": "2026-12-21"
@@ -214,7 +167,7 @@
     {
       "name": "مصحف: مشاركة آية كصورة",
       "status": "partial",
-      "evidence": "AyahShareScreen.kt · AyahCardGenerator.kt",
+      "evidence": "app/src/main/java/com/zadmuslim/app2/AyahShareScreen.kt · app/src/main/java/com/zadmuslim/app2/AyahCardGenerator.kt",
       "missing": "سقف ١٣٥٠ لسه بيتقاس (رن الصور)",
       "closes_with": "قياس سقف ١٣٥٠ بايت في رن الصور ويثبت",
       "first_seen": "2026-12-21"
@@ -230,7 +183,7 @@
     {
       "name": "الترجمة/الإنجليزية ممنوعة في الواجهة",
       "status": "partial",
-      "evidence": "/downloads/english-in-ui-20261220.csv (قياس سابق)",
+      "evidence": "قياس محلي بره الشجرة (english-in-ui) — مش دليل جوّه الشجرة",
       "missing": "فيه نصوص إنجليزية في الواجهة — القايمة اتسلّمت",
       "closes_with": "صفر نص إنجليزي في الواجهة، مقيس من english-in-ui.csv على نفس البناء",
       "first_seen": "2026-12-21"
@@ -246,7 +199,7 @@
     {
       "name": "دليل الشاشات المولّدة (screens_snap)",
       "status": "partial",
-      "evidence": "gen_screens_snap.py + تاسك Gradle في باندل ١",
+      "evidence": "tools/gen_screens_snap.py + تاسك Gradle في باندل ١",
       "missing": "محتاج إثبات unzip -l على APK حقيقي",
       "closes_with": "unzip -l على APK حقيقي + عدّ screens_snap.json",
       "first_seen": "2026-12-21"
@@ -254,7 +207,7 @@
     {
       "name": "دفتر ملاحظات (زي ColorNote بلا مزامنة)",
       "status": "partial",
-      "evidence": "SaveNoteUi.kt · Footnotes.kt",
+      "evidence": "app/src/main/java/com/zadmuslim/app2/SaveNoteUi.kt · app/src/main/java/com/zadmuslim/app2/Footnotes.kt",
       "missing": "حفظ ملاحظة موجود، لكن مفيش شاشة «ملاحظاتي» بقايمة وتحرير وحذف",
       "closes_with": "شاشة «ملاحظاتي» بقايمة وتحرير وحذف + تست",
       "first_seen": "2026-12-21"
@@ -278,7 +231,7 @@
     {
       "name": "أذكار اليوم + سنن حياة المسلم + صلوات غير مشهورة",
       "status": "partial",
-      "evidence": "AdhkarData.kt · شاشة adhkarHisn · content*.js",
+      "evidence": "app/src/main/java/com/zadmuslim/app2/AdhkarData.kt · شاشة adhkarHisn · content*.js",
       "missing": "محتاج تأكيد إن «السنن» و«الصلوات غير المشهورة» أقسام فعلية",
       "closes_with": "تأكيد «السنن» و«الصلوات غير المشهورة» أقسام فعلية أو دمجهما",
       "first_seen": "2026-12-21"
