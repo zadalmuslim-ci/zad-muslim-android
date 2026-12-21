@@ -64,7 +64,7 @@ fun LibTextSearchPane(lib: OiLib, oiIndexJs: String, tag: String, state: LibSear
         // 2026-12-13: الاستعلام ده كان على الـmain. الرقم المسجّل في الكود (MainActivity.kt:331-335
         // عند 1a16918): ١٩٠ مللي أول استعلام و٣٧-٣٨ مللي بعد التسخين — يعني إطارين ضايعين مع كل
         // حرف. المسار البديل تحته كان بياخد Dispatchers.Default أصلاً؛ ده نفس الشيء للمسار السريع.
-        val fast = withContext(Dispatchers.Default) { CorpusSearchIndex.search(query, limit = 40) }
+        val fast = withContext(Dispatchers.Default) { Answers.rows(query, limit = 40) }
         if (fast != null) {
             state.hits = fast.hits.map {
                 // 2026-12-13: مقتطف الفهرس ممكن يكون فيه وسوم لو المسار اللي رجّعه ما فكّوش؛ التفكيك هنا

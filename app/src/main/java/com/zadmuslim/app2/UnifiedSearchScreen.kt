@@ -102,7 +102,7 @@ fun UnifiedSearchScreen() {
         var threw: Throwable? = null
         corpusResult = withContext(Dispatchers.IO) {
             try {
-                CorpusSearchIndex.search(q)
+                Answers.rows(q)
             } catch (e: Throwable) {
                 // بحث بيرمي استثناء كان بيظهر «صفر نتيجة» — والفرق بين «مفيش نتايج» و«البحث وقع» هو كل حاجة.
                 ErrLog.log("SEARCH", "corpus search threw: " + e.javaClass.simpleName)

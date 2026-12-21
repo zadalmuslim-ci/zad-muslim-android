@@ -104,7 +104,7 @@ fun HadithFinderScreen() {
             if (text.length >= 4 && ready == true) {
                 busy = true
                 // البحث في الفهرس المشحون — نفس محرك البحث الموحّد، مش نسخة تانية.
-                val r = runCatching { CorpusSearchIndex.search(text) }.getOrNull()
+                val r = runCatching { Answers.rows(text) }.getOrNull()
                 result = r?.hits?.take(5)?.map { h -> "كتاب #" + h.book + " · مقطع " + h.line } ?: emptyList()
                 busy = false
             }

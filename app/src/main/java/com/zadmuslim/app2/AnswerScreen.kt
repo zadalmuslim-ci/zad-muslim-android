@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,57 +43,24 @@ fun AnswerScreen() {
     val p = zadPalette(d)
     var q by remember { mutableStateOf("") }
     var generation by remember { mutableIntStateOf(0) }
-    var hits by remember { mutableStateOf(listOf<KBank.Hit>()) }
+    var answer by remember { mutableStateOf<AnswerEngine.Answer?>(null) }
     var running by remember { mutableStateOf(false) }
-    var note by remember { mutableStateOf<String?>(null) }
-    var ans by remember { mutableStateOf<AnswerEngine.Answer?>(null) }
+    var full by remember { mutableStateOf(false) }
 
     val ayah = remember(q) { zadAnswerSituation(q) }
 
     LaunchedEffect(generation) {
         val text = q.trim()
-        if (text.length < 2) { hits = emptyList(); note = null; running = false; return@LaunchedEffect }
+        if (text.length < 2) { answer = null; running = false; return@LaunchedEffect }
         val my = generation
-        hits = emptyList(); note = null; running = true
-        // 2026-12-14: كان `KBank.searchStream("الكل", …)`، ومصدره `data/search/manifest.js` — وده مش في أي
-        // باك مشحون (موجود بس في `gap252` المتقاعد، `LIMITS.md:126`)، فالقايمة كانت بتفضل فاضية على الجهاز
-        // كمان. الفهرس المشحون فعلًا هو `CorpusSearchIndex` (ببصمة في Integrity)، وبيعطي نفس اللي الكارت
-        // بيرسمه: مقتطف + اسم الكتاب + موضع. صفر بايت زيادة.
-        // 2026-12-21: الشاشة بقت بتنادي `zadcore.AnswerEngine` نفسه اللي `gate_answer_guard.py` بيختبره.
-        // قبل كده كانت بتعرض «أقرب نص» من غير شرط الجواب، فالأسئلة اللي مش في المكتبة كانت بتاخد
-        // ترجمة أو حديث في الإسناد كأنه جواب — والبوابة كانت خضرا لأنها بتختبر محرك الشاشة مش بتستدعيه.
-        val r = withContext(Dispatchers.Default) {
-            try {
-                AnswerEngine.ask(
-                    index = CorpusSearchIndex.searchIndex(),
-                    query = text,
-                    resolve = { k, o -> ZsiBooks.doc(k, o) },
-                    catOf = { k -> CorpusSearchIndex.catOf(k) },
-                )
-            } catch (e: Throwable) { null }
+        answer = null; running = true; full = false
+        // ٢١ ديسمبر ٢٠٢٦: الشاشة بتمشي على [Answers.ask] — محرك الجواب الوحيد. قبل كده كانت
+        // بتنادي `CorpusSearchIndex.search` وترسم قايمة نتايج وتسميها «اسأل التطبيق».
+        val a = withContext(Dispatchers.Default) {
+            try { Answers.ask(text) } catch (e: Throwable) { null }
         }
         if (generation != my) return@LaunchedEffect
-        ans = r
-        if (r == null) {
-            note = "فهرس المكتبة مش متاح دلوقتي"
-        } else when (r.status) {
-            AnswerEngine.Status.NO_INDEX ->
-                note = "فهرس المكتبة مش متاح دلوقتي"
-            AnswerEngine.Status.ANSWER -> { note = null; hits = emptyList() }
-            else -> {
-                note = "مفيش نص في المكتبة بكلامك ده"
-                hits = r.nearest.map { ref ->
-                    KBank.Hit(
-                        "lib",
-                        ref.bookName,
-                        ref.bookKey,
-                        ZsiBooks.volume(ref.bookKey),
-                        ref.ordinal,
-                        ref.title,
-                    )
-                }
-            }
-        }
+        answer = a
         running = false
     }
 
@@ -113,8 +81,8 @@ fun AnswerScreen() {
                     .testTag("answer_field")
             )
         }
-        val a = ayah
-        if (a != null) {
+        val a0 = ayah
+        if (a0 != null) {
             item(key = "ayah") {
                 Column(
                     Modifier.fillMaxWidth()
@@ -126,48 +94,25 @@ fun AnswerScreen() {
                 ) {
                     V2Type("من القرآن", V2.Role.LABEL, p.primary, tag = "answer_ayah_src")
                     Spacer(Modifier.height(dpx(V2.Space.S1.toFloat())))
-                    // نص قرآني: الزوج بقى توكن مسمّى (AYAH_TEXT_SP/AYAH_LINE_SP = ٢٤/٤٠). كان ٢٢/٤٢ رقم مكتوب بالإيد
-                    // واتقرّب لدرجات السلّم بقرار المالك 2026-12-12 بعد معاينة قبل/بعد: نفس عدد السطور.
-                    Text(a.text, color = p.ink, fontSize = spx(DesignTokens.AYAH_TEXT_SP), lineHeight = spx(DesignTokens.AYAH_LINE_SP), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    Text(a0.text, color = p.ink, fontSize = spx(DesignTokens.AYAH_TEXT_SP), lineHeight = spx(DesignTokens.AYAH_LINE_SP), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.height(dpx(V2.Space.S2.toFloat())))
                     V2Type(
-                        ar("سورة ${a.surahName} · آية ${a.ayah}"),
+                        ar("سورة ${a0.surahName} · آية ${a0.ayah}"),
                         V2.Role.CAPTION, p.inkMuted,
                         modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
                     )
                 }
             }
         }
-        val a2 = ans
-        if (a2 != null && a2.status == AnswerEngine.Status.ANSWER) {
-            item(key = "answer") {
-                Column(
-                    Modifier.fillMaxWidth()
-                        .padding(horizontal = dpx(V2.Space.S3.toFloat()), vertical = dpx(V2.Space.S1.toFloat()))
-                        .background(p.raised, V2.Shape.card())
-                        .border(dpx(V2.Shape.HAIRLINE.toFloat()), p.border, V2.Shape.card())
-                        .padding(dpx(V2.Space.S3.toFloat()))
-                        .testTag("answer_engine_card")
-                ) {
-                    V2Type(a2.sourceLine, V2.Role.LABEL, p.primary, tag = "answer_engine_src")
-                    Spacer(Modifier.height(dpx(V2.Space.S1.toFloat())))
-                    // نص الجواب بحروفه من القسم المشحون — مفيش توليد ومفيش صياغة من عند التطبيق.
-                    Text(a2.passage, color = p.ink, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.BODY)), lineHeight = spx(ScreenTokens.SEARCH_BODY_LINE_SP))
-                    if (a2.truncated) {
-                        Spacer(Modifier.height(dpx(V2.Space.S1.toFloat())))
-                        V2Type("الجواب مقطع — النص كامل في «${a2.title}»", V2.Role.CAPTION, p.inkMuted)
-                    }
-                }
-            }
-        }
+        val ans = answer
         if (q.trim().length >= 2) {
             item(key = "hdr") {
                 V2Type(
                     when {
-                        note != null -> note!!
-                        running && hits.isEmpty() -> "بيدوّر في المكتبة…"
-                        hits.isEmpty() -> "مفيش نص في المكتبة بكلامك ده"
-                        else -> "من المكتبة — ${ar(hits.size)} نص"
+                        running -> "بيدوّر في الكتب…"
+                        ans == null -> "مش قادر يفتح المكتبة دلوقتي"
+                        ans.status == AnswerEngine.Status.ANSWER -> "الجواب"
+                        else -> "مفيش نص بيجاوب على السؤال ده"
                     },
                     V2.Role.BODY, p.inkMuted,
                     modifier = Modifier.fillMaxWidth()
@@ -176,19 +121,49 @@ fun AnswerScreen() {
                 )
             }
         }
-        items(hits.size) { i ->
-            val h = hits[i]
-            Column(
-                Modifier.fillMaxWidth()
-                    .padding(horizontal = dpx(V2.Space.S3.toFloat()), vertical = dpx(V2.Space.S1.toFloat() / 2f))
-                    .background(p.surface, V2.Shape.iconSquare())
-                    .border(dpx(V2.Shape.HAIRLINE.toFloat()), p.border, V2.Shape.iconSquare())
-                    .padding(horizontal = dpx(V2.Space.S2.toFloat()), vertical = dpx(V2.Space.S1.toFloat()))
-                    .testTag("answer_hit_$i")
-            ) {
-                V2Type(h.label, V2.Role.LABEL, p.primary, tag = "answer_hit_src_$i")
-                Spacer(Modifier.height(dpx(V2.Space.S1.toFloat() / 2f)))
-                V2Type(h.text, V2.Role.H2, p.inkMuted)
+        if (ans != null && ans.status == AnswerEngine.Status.ANSWER) {
+            item(key = "ans") {
+                Column(
+                    Modifier.fillMaxWidth()
+                        .padding(horizontal = dpx(V2.Space.S3.toFloat()), vertical = dpx(V2.Space.S1.toFloat()))
+                        .background(p.raised, V2.Shape.card())
+                        .border(dpx(V2.Shape.HAIRLINE.toFloat()), p.border, V2.Shape.card())
+                        .padding(dpx(V2.Space.S3.toFloat()))
+                        .testTag("answer_passage")
+                ) {
+                    // نص الجواب بحروفه من المستند المشحون — مفيش جملة من عندنا.
+                    Text(if (full) ans.fullText else ans.passage, color = p.ink, fontSize = spx(DesignTokens.SIT_TEXT_SP), lineHeight = spx(DesignTokens.SIT_LINE_SP))
+                    Spacer(Modifier.height(dpx(V2.Space.S2.toFloat())))
+                    V2Type(ans.sourceLine, V2.Role.CAPTION, p.inkMuted, tag = "answer_source")
+                    if (ans.truncated || full) {
+                        Spacer(Modifier.height(dpx(V2.Space.S1.toFloat())))
+                        TextButton(onClick = { full = !full }, modifier = Modifier.testTag("answer_full")) {
+                            Text(if (full) "اقصر" else "النص كامل", color = p.primary)
+                        }
+                    }
+                }
+            }
+        }
+        if (ans != null && ans.status != AnswerEngine.Status.ANSWER) {
+            item(key = "near") {
+                V2Type("أقرب ٣ مواضع — مش جواب", V2.Role.CAPTION, p.inkMuted,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = dpx(V2.Space.S3.toFloat()), vertical = dpx(V2.Space.S1.toFloat())),
+                    tag = "answer_nearest_hdr")
+            }
+            items(ans.nearest.size) { i ->
+                val r = ans.nearest[i]
+                Column(
+                    Modifier.fillMaxWidth()
+                        .padding(horizontal = dpx(V2.Space.S3.toFloat()), vertical = dpx(V2.Space.S1.toFloat() / 2f))
+                        .background(p.surface, V2.Shape.iconSquare())
+                        .border(dpx(V2.Shape.HAIRLINE.toFloat()), p.border, V2.Shape.iconSquare())
+                        .padding(horizontal = dpx(V2.Space.S2.toFloat()), vertical = dpx(V2.Space.S1.toFloat()))
+                        .testTag("answer_nearest_$i")
+                ) {
+                    V2Type(r.bookName.ifBlank { r.bookKey }, V2.Role.LABEL, p.primary)
+                    Spacer(Modifier.height(dpx(V2.Space.S1.toFloat() / 2f)))
+                    V2Type(r.title, V2.Role.BODY, p.inkMuted)
+                }
             }
         }
     }

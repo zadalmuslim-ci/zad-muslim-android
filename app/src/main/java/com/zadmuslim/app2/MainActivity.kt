@@ -373,10 +373,10 @@ class MainActivity : ComponentActivity() {
                 Guard.safe("search-warm", Unit) {
                     // 2026-12-13: كان هنا انتظار ١٥ ثانية لنص فهرس المكتبة. الفهرس خرج من الـAPK (مفيش
                     // قارئ بيحلله)، فالانتظار بقى انتظار لحاجة مش جاية.
-                    CorpusSearchIndex.ensure(Oi.load(Assets.oi), Assets.oiIndexOrStart())
+                    Answers.ensure(Oi.load(Assets.oi), Assets.oiIndexOrStart())
                     // الاستعلام ده مش للمستخدم: بيسخّن مسار البحث (JIT + أول قراءة صفحات من الفهرس).
                     // الشاشة بتستعلم من جديد لما المستخدم يكتب، فالنتيجة دي بتتبدّل.
-                    CorpusSearchIndex.search("صلاة", 1)
+                    Answers.rows("صلاة", 1)
                 }
             }
         }.start()

@@ -268,6 +268,20 @@ object CorpusSearchIndex {
     }
 
     /** بحث واحد. بيرجع `null` لو مفيش أي محرك جاهز لسه. */
+    /**
+     * الفهرس المشحون المفتوح — للمحرّكات اللي فوقه ([zadcore.AnswerEngine]).
+     * ٢١ ديسمبر ٢٠٢٦: الباب الوحيد لفتح الفهرس، عشان الجواب والنتايج ما يبقوش مصدرين للحقيقة.
+     */
+    fun shippedIndex(): SearchIndex? = zsi
+
+    /** نص مستند بالكتاب ورقمه من الحزمة — نفس اللي الفهرس قصده، مش رقم مقرّب. */
+    fun resolveDoc(key: String, ordinal: Int): LibSearch.Doc? = try {
+        ZsiBooks.doc(key, ordinal)
+    } catch (e: Throwable) {
+        ErrLog.log("corpus.resolve", e.javaClass.simpleName)
+        null
+    }
+
     fun search(query: String, limit: Int = 40): SearchResult? {
         lastQueryFault = null
         Footnotes.dropped = 0
