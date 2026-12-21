@@ -123,12 +123,39 @@ def check_consumers(tree, changed):
     return True, 'كل ملف جديد له مستهلك (%d ملف اتفحص)' % checked
 
 
+def check_content_evidence(tree, changed):
+    """أي ملف محتوى (تحت `app/src/main/assets/vol/`) بيتغيّر لازم معاه جدول before/after **متكمّت في الشجرة**.
+
+    ٢١ ديسمبر ٢٠٢٦ (قرار main): دفعة ٦٩ ملف محتوى وصلت بجدول في `/tmp` — مش في الشجرة — واختلفت
+    عن الشجرة بـ٥٬٩٦١٬٣٠٠ حرف. الجدول اللي مش متكمّت مش بيثبت حاجة ومش بيرجع مع الملف.
+    """
+    touched = [r for r in changed if r.startswith('app/src/main/assets/vol/')]
+    if not touched:
+        return True, 'مفيش ملفات محتوى في الدفعة'
+    # الجدول لازم يكون ملف متتبَّع في الشجرة وبيذكر اسم الملف.
+    tables = []
+    for dp, _dn, fn in os.walk(os.path.join(tree, 'tools')):
+        for f in fn:
+            if f.endswith(('.tsv', '.csv')):
+                tables.append(os.path.join(dp, f))
+    missing = []
+    for rel in touched:
+        base = os.path.basename(rel)
+        if not any(base in open(t, encoding='utf-8', errors='replace').read() for t in tables):
+            missing.append(rel)
+    if missing:
+        return False, '%d ملف محتوى بلا جدول before/after متكمّت في tools/: %s' % (
+            len(missing), ' · '.join(os.path.basename(m) for m in missing[:5]))
+    return True, 'كل ملف محتوى (%d) له جدول متكمّت' % len(touched)
+
+
 def run(tree, compile_log, results_dir, changed_path, verbose=True):
     checks = [
         ('كمبايل', check_compile(compile_log)),
         ('تستات', check_tests(results_dir)),
         ('أرقام', check_truth(tree)),
         ('مستهلك', check_consumers(tree, read_changed(changed_path))),
+        ('جدول المحتوى', check_content_evidence(tree, read_changed(changed_path))),
     ]
     bad = [n for n, (ok, _d) in checks if not ok]
     if verbose:
@@ -203,6 +230,28 @@ def selftest():
             print('FAIL canary/consumer-positive — بوابة رفضت ملف ليه مستهلك: %s' % why[:80]); bad += 1
         else:
             print('PASS canary/consumer-positive — الملف اللي له مستهلك عدّى')
+
+        # ٥) محتوى: ملف تحت vol/ اتغيّر بلا جدول متكمّت
+        t3 = os.path.join(tmp, 'tree3')
+        os.makedirs(os.path.join(t3, 'app/src/main/assets/vol/data/oi_lz'))
+        os.makedirs(os.path.join(t3, 'tools'))
+        open(os.path.join(t3, 'app/src/main/assets/vol/data/oi_lz/book01.lzma'), 'w').write('x')
+        ch3 = os.path.join(tmp, 'changed3.txt')
+        open(ch3, 'w', encoding='utf-8').write('app/src/main/assets/vol/data/oi_lz/book01.lzma\n')
+        ok, why = check_content_evidence(t3, read_changed(ch3))
+        if ok:
+            print('FAIL canary/content — بوابة قبلت تغيير محتوى بلا جدول'); bad += 1
+        else:
+            print('PASS canary/content — %s' % why[:80])
+
+        # ٥ب) نفس الملف لما الجدول موجود ومتكمّت ⇒ لازم يعدّي
+        open(os.path.join(t3, 'tools', 'CONTENT_CHANGES.tsv'), 'w', encoding='utf-8').write(
+            'file\tbefore\tafter\nbook01.lzma\t1\t0\n')
+        ok, why = check_content_evidence(t3, read_changed(ch3))
+        if not ok:
+            print('FAIL canary/content-positive — بوابة رفضت دفعة معاها جدول: %s' % why[:80]); bad += 1
+        else:
+            print('PASS canary/content-positive — الدفعة اللي معاها جدول عدّت')
 
         print('SELFTEST %s — %d كاناري فشل' % ('FAIL' if bad else 'OK', bad))
         return 1 if bad else 0

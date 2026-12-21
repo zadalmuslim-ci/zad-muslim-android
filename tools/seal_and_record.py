@@ -47,8 +47,11 @@ def main():
     # 2026-12-14: المولّد بياخد مخرجات البناء من هنا — الفهرس وزسي_keys وملف الـdebug الملفّف.
     # من غير الباسبورت ده، كان لازم حد يكتب بصمة الفهرس بإيده من لوج رن CI.
     passthru = []
+    # 2026-12-21: `--drop-pin` كان مش بيتعدّى، فالبصمة اللي المستند بيقول إنها تتشال بالاسم
+    # (sync_pins --drop-pin) كانت مستحيلة من البوابة الرسمية: sync_pins --write ممنوع لوحده،
+    # وseal_and_record مابيعدّيهاش. النتيجة: أي بصمة لملف اتشال بتقفل إعادة التوليد كلها.
     for i, a in enumerate(sys.argv):
-        if a in ('--index-work', '--pin-from') and i + 1 < len(sys.argv):
+        if a in ('--index-work', '--pin-from', '--drop-pin') and i + 1 < len(sys.argv):
             passthru += [a, sys.argv[i + 1]]
     print('1/3 ' + ('seal packs' if seal else 'seal skipped (--seal مش مطلوب)'))
     if seal:

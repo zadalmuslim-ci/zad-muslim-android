@@ -234,7 +234,9 @@ def build(tree, sections=True, cache_path=None, index_path=None):
     if cache_path:
         json.dump(cache, open(cache_path, 'w', encoding='utf-8'), ensure_ascii=False, sort_keys=True)
 
-    vol = [r for r in out if r['type'] in ('volume', 'book', 'book-index')]
+    # «مجلد كتاب» = ملف متن واحد تحت vol/data/oi_lz (`<key>NN.lzma`). ملفات `_idx` فهارس مش كتب،
+    # و`maqam_words.tsv.lzma` بره المجلد ده ومش كتاب — الاتنين كانوا بيزوّدوا الرقم (731/232 بدل 730/231).
+    vol = [r for r in out if r['type'] == 'volume' and r['path'].startswith('vol/data/oi_lz/')]
     vis = [b for b in rows.values() if b['visible']]
     vis_with_text = 0
     for b in vis:
@@ -274,7 +276,10 @@ def build(tree, sections=True, cache_path=None, index_path=None):
         'files': len(out),
         'bytes': sum(r['bytes'] for r in out),
         'volume_files': len(vol),
-        'uncatalogued_volumes': sum(1 for r in vol if not r['key']),
+        # الاسم بيقول هو بيعدّ إيه: ملفات متن (مجلدات) مش كتب. الكتب ليها مفتاح في السطر اللي بعده.
+        'book_volume_files': len(vol),
+        'book_volume_files_uncatalogued': sum(1 for r in vol if not r['key']),
+        'uncatalogued_book_keys': len({re.sub(r'\d{2}$', '', r['path'].rsplit('/', 1)[-1][:-5]) for r in vol if not r['key']}),
         'in_pack': sum(1 for r in out if r['in_pack']),
         'in_pack_basis': 'cover-all لـvol/data/oi_lz/*.lzma (build_pack --dry-run: 1045/1045) + مسار في content_manifest.txt',
         'screens': len(screen_ids) if screen_ids else 0,
