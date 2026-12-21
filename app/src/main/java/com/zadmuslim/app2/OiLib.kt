@@ -532,7 +532,10 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                     }
                 }
                 // أول تشغيل: تعليم مش إخفاء. البانر بيقول إن المكتبة كاملة بعد الاستيراد، والدوس بيفتح شاشة الاستيراد.
-                if (!Packs.corpusReady) item(key = "pack_banner") {
+                // 2026-12-21 (قرار main): البانر كان بيقرا `Packs.corpusReady`، وشاشة الاستيراد بتقرا
+                // `CorpusImport.needed` (اللي بيحسبها `CorpusImport.check` من `contentVolumes(ctx)`).
+                // مصدرين لحقيقة واحدة ⇒ البانر بيقول «استورد» والكتب جوّه التطبيق. دلوقتى مصدر واحد.
+                if (CorpusImport.needed) item(key = "pack_banner") {
                     ZadGroup(d, p, tag = "${tag}_pack_banner") {
                         ZadRow(
                             d = d, p = p,
