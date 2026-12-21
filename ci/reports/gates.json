@@ -8,8 +8,8 @@
    "lines": 8
   },
   "gate_governance": {
-   "exit": 2,
-   "not_measured": true,
+   "exit": 0,
+   "not_measured": false,
    "lines": 7
   },
   "gate_delivery": {
