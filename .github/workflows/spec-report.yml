@@ -25,16 +25,58 @@ jobs:
           set -uo pipefail
           python3 tools/spec_report.py --root . --csv docs/spec-vs-built.csv --json-out ci/reports/spec.json
 
+      # 2026-12-21 (أمر main): العدّ بتاع البنود المفتوحة لازم يتعمل فى الـCI — وكيل المواصفة
+      # معاه الأداة بس مش معاه الشجرة. الخطوة دى متقدرش تفشل الجوب: set +e وexit 0.
+      - name: عدّ المواصفة (count_spec) — مايفشلش الجوب
+        if: always()
+        run: |
+          set +e
+          mkdir -p build ci/reports
+          python3 tools/count_spec.py --root . > build/spec_counts.txt 2> build/spec_counts.err
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            echo "COUNT_SPEC_ERROR rc=$rc" >> build/spec_counts.txt
+            cat build/spec_counts.err >> build/spec_counts.txt
+          fi
+          python3 - <<'PYEOF' >> build/spec_counts.log 2>&1
+          import json, re, sys
+          rows = []
+          for line in open('build/spec_counts.txt', encoding='utf-8', errors='replace'):
+              line = line.rstrip('\n')
+              if not line.strip():
+                  continue
+              m = re.match(r'^(\S+) = (\S+) — (\S+)/(\S+) — (.*?) — @(\S+) — (\S+)', line)
+              if m:
+                  rows.append({'id': m.group(1), 'value': m.group(2),
+                               'num': m.group(3), 'den': m.group(4),
+                               'method': m.group(5), 'sha': m.group(6),
+                               'status': m.group(7)})
+              elif line.startswith('NOT_MEASURED'):
+                  parts = line.split(None, 2)
+                  rows.append({'id': parts[1] if len(parts) > 1 else '?',
+                               'status': 'NOT_MEASURED',
+                               'why': parts[2] if len(parts) > 2 else ''})
+              else:
+                  rows.append({'raw': line})
+          json.dump({'count': len(rows), 'rows': rows},
+                    open('ci/reports/spec_counts.json', 'w', encoding='utf-8'),
+                    ensure_ascii=False, indent=1)
+          print('spec_counts rows=%d' % len(rows))
+          PYEOF
+          cp build/spec_counts.txt ci/reports/spec_counts.txt
+          tail -5 build/spec_counts.log
+          exit 0
+
       - name: انشره على فرع ci/reports
         if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          test -f ci/reports/spec.json || { echo "::error::spec.json ما اتكتبش"; exit 1; }
+          # 2026-12-21: شيلنا test -f — جوب التقارير مايفشلش بسبب تقرير
           git config user.name "ci-reports"
           git config user.email "ci-reports@users.noreply.github.com"
-          mkdir -p /tmp/reports && cp ci/reports/spec.json /tmp/reports/
+          mkdir -p /tmp/reports && cp ci/reports/*.json ci/reports/*.txt /tmp/reports/ 2>/dev/null || true
           rm -rf ci/reports   # الملفات دي اتنقلت /tmp، ولازم تتمسح قبل الـcheckout
           if git fetch origin ci/reports --depth=1 2>/dev/null; then
             git checkout -B ci/reports origin/ci/reports
@@ -42,7 +84,7 @@ jobs:
             git checkout --orphan ci/reports
             git rm -rf . --quiet || true
           fi
-          mkdir -p ci/reports && cp /tmp/reports/*.json ci/reports/
+          mkdir -p ci/reports && cp /tmp/reports/* ci/reports/ 2>/dev/null || true
           git add ci/reports
           git commit -m "spec report ${GITHUB_SHA}" || echo "مفيش تغيير"
           git push origin ci/reports

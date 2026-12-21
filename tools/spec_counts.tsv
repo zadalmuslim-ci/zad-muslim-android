@@ -1,0 +1,23 @@
+id	title	op	target
+cities_sharqiya	مدن الشرقية في cities.js	count_matches:app/src/main/assets/cities.js:الشرقية	
+faqus_present	فاقوس موجودة في المدن	present:app/src/main/assets/cities.js:فاقوس	
+ibn_kathir_sections	أقسام تفسير ابن كثير	truth_sections:kathir	
+ibn_kathir_license	سطر ترخيص ابن كثير	present:app/src/main/assets/**:ابن كثير[^\n]{0,120}(رخصة|ترخيص)	
+bidaya_sections	أقسام البداية والنهاية	truth_sections:bidaya|nihaya|بداية	
+ibn_qayyim_tibb	أقسام الطب النبوي	truth_sections:tibb|tib|طبالنبوي	
+ibn_qayyim_dawa	أقسام الداء والدواء	truth_sections:dawa|دواء	
+ibn_qayyim_hadi	أقسام حادي الأرواح	truth_sections:hadi|arwah|أرواح	
+fatawa_taymiyya_volumes	مجلدات ابن تيمية	truth_sections:taymiyya|تيمية	35
+fatawa_baz	فتاوى ابن باز	truth_sections:baz|باز	
+kanz_section	«كنوز المعرفة» قسم فعلي	present:app/src/main/assets/*.js:كنوز المعرفة	
+hadith_cards_count	بطاقات الحديث المولّدة	count_files:app/src/main/assets/cards/**	42
+qasas_sections	أقسام قصص القرآن والأنبياء	truth_sections:qasas|قصص	
+kalila_sections	أقسام كليلة ودمنة	truth_sections:kalila|كليلة	
+sunan_section	«السنن» قسم فعلي	present:app/src/main/assets/*.js:السنن	
+uncommon_prayers_section	«الصلوات غير المشهورة» قسم فعلي	present:app/src/main/assets/*.js:صلوات غير مشهورة|غير المشهورة	
+women_screen	شاشة قسم النساء بالاسم	present:app/src/main/java/**/Screens.kt:نساء	
+women_fatawa_count	عدّ ١٤٥٧ فتوى نساء	truth_sections:women|نساء	1457
+ideas_map_rows	جدول فكرة↔شاشة من ٦٠١	csv_rows:tools/ideas_to_screens.tsv	601
+english_in_ui	نص إنجليزي في الواجهة	csv_rows:docs/english-in-ui.csv	0
+ayah_number_test	تست رقم الآية موجودة	count_files:**/*TopicAyahNumberTest*.kt	1
+ayah_number_display	العرض بيوري رقم الآية	count_matches:app/src/main/java/**:رقم الآية|ayahNumber	
