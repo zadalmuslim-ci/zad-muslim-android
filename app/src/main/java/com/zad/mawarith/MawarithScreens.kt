@@ -69,7 +69,14 @@ object MawarithScreens {
         val layers: List<Layer>
     )
 
-    enum class NodeState { WARITH, MAHJOOB, MAHRUM, MAUQUF }
+    // 2026-12-21: `MawarithUi.kt:241` بيقرا `n.state.ar` — الوسم العربي كان موجود في `68e332af`
+    // واتشال في `2cae8b51`، فبقى مرجع ميت بيكسر الترجمة. رجّعته بنفس النص الحرفي من `68e332af`.
+    enum class NodeState(val ar: String) {
+        WARITH("وارث"),
+        MAHJOOB("محجوب"),
+        MAHRUM("محروم"),
+        MAUQUF("موقوف")
+    }
 
     class TreeState(
         val rootLabel: String,
