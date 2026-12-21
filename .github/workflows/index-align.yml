@@ -1,0 +1,71 @@
+# © زاد المسلم · 2026
+# فهارس الأبواب: تسوية + عنوان مركّب + بوابة BOOKS-ALIGNED، وبعدها بناء فهرس البحث من جديد.
+#
+# ليه workflow لوحده: تسوية الفهارس بتغيّر ١٢٢ ملف .lzma بايناري — مش بيتشحموا في باتش،
+# فالـCI هو اللي بيولّدهم من المتن. والبوابة بتمنع أي دفعة تنزّل الرقم.
+name: index-align
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/zsi_index_realign.py'
+      - 'tools/zsi_index_align.py'
+      - 'tools/zsi_title_compose.py'
+      - 'app/src/main/assets/vol/data/oi_lz/**'
+      - '.github/workflows/index-align.yml'
+
+jobs:
+  align:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: بوابة قبل — BOOKS-ALIGNED على الشجرة كما هي
+        run: |
+          set -euo pipefail
+          python3 tools/zsi_index_align.py app/src/main/assets/vol/data/oi_lz --tsv build/align-before.tsv || true
+          cat build/align-before.tsv | head -5
+
+      - name: تسوية كل كتاب (عنوان في موضعه)
+        run: |
+          set -euo pipefail
+          for b in $(ls app/src/main/assets/vol/data/oi_lz/*_idx.lzma | xargs -n1 basename | sed 's/_idx\.lzma$//'); do
+            python3 tools/zsi_index_realign.py app/src/main/assets/vol/data/oi_lz "$b"
+          done
+
+      - name: عنوان مركّب من المتن (اختياري بقرار main — شيل الخطوة دي لو hit@3 نزل)
+        run: |
+          set -euo pipefail
+          for b in $(ls app/src/main/assets/vol/data/oi_lz/*_idx.lzma | xargs -n1 basename | sed 's/_idx\.lzma$//'); do
+            python3 tools/zsi_title_compose.py app/src/main/assets/vol/data/oi_lz "$b" --apply
+          done
+
+      - name: بوابة بعد — BOOKS-ALIGNED ٢٩٥/٢٩٥ وإلا تفشل
+        run: |
+          set -euo pipefail
+          python3 tools/zsi_index_align.py app/src/main/assets/vol/data/oi_lz --tsv build/align-after.tsv
+          ok=$(awk -F'\t' 'NR>1 && $5=="OK"' build/align-after.tsv | wc -l)
+          total=$(($(wc -l < build/align-after.tsv) - 1))
+          echo "BOOKS-ALIGNED $ok/$total"
+          test "$ok" -eq "$total"
+
+      - name: بناء فهرس البحث من جديد (نفس خطوة ci-apk)
+        run: |
+          set -euo pipefail
+          python3 tools/zsi_openable.py --tree . --out app/src/main/assets/zsi_keys.tsv
+          python3 tools/search_index_build.py --tree . \
+            --keys app/src/main/assets/zsi_keys.tsv \
+            --verify-source \
+            --work build/search_index
+          cp build/search_index/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz
+          python3 tools/seal_and_record.py . --index-work build/search_index
+
+      - name: قياس الـ١٩٨ (بعد إعادة البناء — قبلها الرقمين زي بعض ومش قياس)
+        run: |
+          set -euo pipefail
+          python3 tools/bench/run_bench.sh app/src/main/assets/oi_search.idx.gz build/search_index/docs.tsv || true
