@@ -896,6 +896,58 @@ jobs:
               raise SystemExit(1)
           PY
 
+      # 2026-12-21 (أمر main): رقم مجمّع واحد خلّى شارد ضايع يعدّي من غير ما حد يشوفه.
+      # الخطوة دي بتنشر التفصيل: كل شارد، XML بتاعه، عدد testcase، وأسماء PROBE_UNVERIFIED
+      # كاملة (الرسالة كانت بتتقص عند ١٢٠ حرف في ضيّعت ٣٢ اسم). ملف واحد على ci/reports
+      # يتقري بلا توكن ولا أرتفاكت.
+      - name: انشر تفصيل الشاردات على ci/reports (shards.json)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHARD_COUNT: ${{ env.SHARD_COUNT }}
+        run: |
+          set +e
+          mkdir -p ci/reports
+          python3 - <<'PY'
+          import glob, json, os, re, xml.etree.ElementTree as ET
+          announced = int(os.environ.get("SHARD_COUNT") or 0)
+          shards = []
+          probe = []
+          for n in range(1, announced + 1):
+              d = "shards/app-shard-%d" % n
+              xmls = sorted(glob.glob(os.path.join(d, "**", "*.xml"), recursive=True))
+              tc = 0
+              for f in xmls:
+                  try:
+                      tc += sum(1 for _ in ET.parse(f).getroot().iter("testcase"))
+                  except Exception as e:
+                      print("::warning::XML مش مقروء %s (%s)" % (f, e.__class__.__name__))
+              size = sum(os.path.getsize(f) for f in xmls)
+              # PROBE_UNVERIFIED: القايمة الكاملة من أي لوج الشارد، بلا قصّ
+              for f in glob.glob(os.path.join(d, "**", "*"), recursive=True):
+                  if not os.path.isfile(f) or os.path.getsize(f) > 8_000_000:
+                      continue
+                  try:
+                      txt = open(f, encoding="utf-8", errors="replace").read()
+                  except Exception:
+                      continue
+                  for m in re.finditer(r"PROBE_UNVERIFIED[^\n]*", txt):
+                      probe.extend(re.findall(r"[A-Za-z_][A-Za-z0-9_]{2,}", m.group(0)))
+              shards.append({"n": n, "reported": os.path.isdir(d), "xml_files": len(xmls),
+                             "testcases": tc, "xml_bytes": size})
+          rec = {"kind": "shards", "total_shards": announced, "sha": os.environ.get("GITHUB_SHA", ""),
+                 "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+                 "shards_with_xml": sum(1 for s in shards if s["xml_files"]),
+                 "testcases_total": sum(s["testcases"] for s in shards),
+                 "probe_unverified": sorted(set(p for p in probe if p != "PROBE_UNVERIFIED")),
+                 "shards": shards}
+          json.dump(rec, open("ci/reports/shards.json", "w"), ensure_ascii=False, indent=1)
+          print("SHARDS_JSON with_xml=%d/%d testcases=%d probe=%d" % (
+              rec["shards_with_xml"], announced, rec["testcases_total"], len(rec["probe_unverified"])))
+          PY
+          python3 tools/ci_publish_report.py --src ci/reports/shards.json --label "shards" || true
+          exit 0
+
       # 2026-12-21 (أمر main): الرقم لازم يفضل بعد الرن. الاتنين تحت `if: always()` لأن الخطوة
       # اللي فوق بتخرج بـ1 عند أي فشل — والرقم أهم لحظة بالظبط.
       - name: احفظ الرقم في ملخّص الرن
