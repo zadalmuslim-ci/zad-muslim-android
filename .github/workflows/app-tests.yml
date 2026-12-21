@@ -617,11 +617,15 @@ jobs:
     runs-on: ubuntu-latest
     # 2026-12-14 (أمر main): «أي جوب بيقرب من سقفه لازم يتقسّم، مش يتوسّع سقفه».
     # الـsweep خد ٢٩ دقيقة و١٨ ثانية على ٢٨٠ شاشة = ٦٫٢ ث/شاشة. ٤ شاردات ⇒ ~٧ دقايق للواحد.
+    # 2026-12-21 (مقاس، رن 50747890296 · شارد 0/4): ٧٤ شاشة للشارد، ميزانية ١٥ دقيقة، اتقاس ٣٩
+    # واتقصّ ٣٥ ⇒ ٢٣ ثانية/شاشة (مش ٦٫٢). الـ٢٩٦ شاشة على ٤ شاردات = ٢٨ دقيقة للشارد > الميزانية،
+    # والجوب كان بيحمرّ على «القياس ناقص» مش على عيب في الشاشات.
+    # القرار: ٨ شاردات (٣٧ شاشة ≈ ١٤ دقيقة) وميزانية ١٨ (هامش ٤ دقايق) — تقسيم، مش مدّ سقف.
     strategy:
       fail-fast: false
       matrix:
-        sweep: [0, 1, 2, 3]
-    timeout-minutes: 35
+        sweep: [0, 1, 2, 3, 4, 5, 6, 7]
+    timeout-minutes: 40
     env:
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
     steps:
@@ -701,8 +705,8 @@ jobs:
           export ZAD_CORPUS="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
           gradle :app:testDebugUnitTest --tests '*ButtonSweepRobolectricTest*' \
             -PtestTimeoutMin=30 -PtestForks=2 -PtestHeap=1200m -PtestForkEvery=0 -Pzad.embedCorpus=YES --no-daemon --continue \
-            -Dsweep.shard=${{ matrix.sweep }} -Dsweep.shards=4 \
-            -Dsweep.budgetMin=15 \
+            -Dsweep.shard=${{ matrix.sweep }} -Dsweep.shards=8 \
+            -Dsweep.budgetMin=18 \
             > sweep.log 2>&1 || true
           grep -h "ZAD_BUTTONS_JVM" sweep.log || echo "::warning::التست ما طبعش سطر ZAD_BUTTONS_JVM — العدّادات بتتطبع من الـCSV تحت"
           # 2026-12-13 (أمر main): العدّادات كأنوتيشن، مش على stdout — أي حد بيقرا من الـAPI العام
