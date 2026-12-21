@@ -29,13 +29,7 @@ tools/ci/judge_emulator.sh:30	عرض: آخر ٦٠ سطر logcat || true — مف
 .github/workflows/emulator-matrix.yml:171	عرض: قايمة مهام androidtest — مفيش قرار
 .github/workflows/emulator-matrix.yml:433	عرض: أول ٥ أسماء في ls shots — مفيش قرار
 .github/workflows/fast-apk.yml:203	عرض: أول ٦٠ سطر من قسم What went wrong في build.log — مفيش قرار
-.github/workflows/gates.yml:169	عرض: أول ٤٠ ملف اتغيّر في بصمة الشجرة — الحكم على العدّاد GATES_WROTE_FILES
 .github/workflows/gate-ledger.yml:74	عرض: آخر ٣ أسطر من truth.py — مفيش قرار
-.github/workflows/gates.yml:146	عرض: آخر ٦٠ سطر من gate_all.log — الحكم على exit code
-.github/workflows/gates.yml:283	عرض: ls -l shots-out — قايمة الملفات في اللوج، مفيش قرار
-.github/workflows/gates.yml:317	عرض: find تحت test-out لتشخيص «coverage.tsv مش موجود» — مفيش قرار
-.github/workflows/gates.yml:506	عرض: آخر ٢٠ سطر من fetch.log || true — مفيش قرار
-.github/workflows/gates.yml:517	عرض: آخر ٤٠ سطر من prov.log || true — مفيش قرار
 .github/workflows/gen-calendar-ref.yml:56	عرض: آخر ٥ أسطر من calendar_ref --canary — القرار على exit code
 .github/workflows/judge.yml:147	آخر سطر ملخّص (PASS/FAIL) في gates.log — آخر كتابة بتكسب، والترتيب حتمي
 .github/workflows/judge.yml:159	عرض: أول ٥ صفوف من إحصاء PASS/FAIL في اللوج — مفيش قرار
@@ -52,3 +46,9 @@ tools/ci/judge_emulator.sh:30	عرض: آخر ٦٠ سطر logcat || true — مف
 .github/workflows/search-index.yml:92	آخر قيمة SKIPPED_EMPTY في build.log — آخر كتابة بتكسب، والترتيب حتمي
 .github/workflows/search-index.yml:93	آخر قيمة HIDDEN_EMPTY في build.log — آخر كتابة بتكسب، والترتيب حتمي
 .github/workflows/spec-report.yml:39	عرض: آخر ٥ أسطر من scan_english_ui — القرار على exit code
+.github/workflows/gates.yml:160	عرض: آخر ٦٠ سطر من gate_all.log — الحكم على exit code
+.github/workflows/gates.yml:183	عرض: أول ٤٠ ملف اتغيّر في بصمة الشجرة — الحكم على العدّاد GATES_WROTE_FILES
+.github/workflows/gates.yml:311	عرض: ls -l shots-out — قايمة الملفات في اللوج، مفيش قرار
+.github/workflows/gates.yml:345	عرض: find تحت test-out لتشخيص «coverage.tsv مش موجود» — مفيش قرار
+.github/workflows/gates.yml:534	عرض: آخر ٢٠ سطر من fetch.log || true — مفيش قرار
+.github/workflows/gates.yml:545	عرض: آخر ٤٠ سطر من prov.log || true — مفيش قرار
