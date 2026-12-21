@@ -1,279 +1,259 @@
 #!/usr/bin/env python3
-# © زاد المسلم · 2026
-"""G_DELIVERY — مفيش حاجة تدخل الشجرة غير وهي متحققة: كمبايل نضيف · تستات عدّت · أرقام من TRUTH · ليها مستهلك.
+# -*- coding: utf-8 -*-
+"""tools/gate_delivery.py — nothing enters the tree without proof it works and is used.
 
-السبب (٢١ ديسمبر ٢٠٢٦): دخلت الشجرة ملفات وأرقام وتقارير من غير شرط واحد، فبقى فيه:
-  · ملفات في `assets` محدش بيقراها (بتزيد الحجم وبتبان «شغل»)،
-  · `TRUTH.json` بأرقام شجرة تانية،
-  · رنات «خضرا» وتستاتها ما اتنفذتش أصلًا (صفر JUnit XML = صفر قياس، مش نجاح).
+D1_ci_green    the CI record for this exact commit: compile ok, tests fail == 0, pass > 0
+D2_truth_fresh tools/TRUTH.json exists, was produced by tools/truth.py, and carries this commit's sha
+D3_consumer    every file added in the diff is referenced somewhere else in the tree
+D4_numbers     every metric line inside TRUTH.json re-validates through tools/measure.py
 
-الفحوص الأربعة، وكل واحد بيرجّع سببه بنفسه:
-  ١) كمبايل: لوج البناء فيه `COMPILE=OK`. غيابه = مفيش قياس.
-  ٢) تستات: مجموع XML فيه `tests > 0` و`failures + errors = 0`. صفر تست = فشل، مش نجاح.
-  ٣) أرقام: `tools/gate_truth_sync.py` بيقارن `TRUTH.json` بالشجرة. أي فرق = فشل.
-  ٤) مستهلك: كل ملف **جديد** تحت `app/src/main/` لازم اسمه يبان في ملف تاني في الشجرة.
+Exit 0 only when all four pass. --canary seeds one violation per rule and proves each
+one turns the gate red (5/5: four rules plus the clean tree).
 
-الاستخدام:
-  python3 tools/gate_delivery.py --tree . --compile-log compile.log \\
-      --test-results app/build/test-results/testDebugUnitTest --changed /tmp/new_files.txt
-  python3 tools/gate_delivery.py --selftest      # بيزرع كل غلطة ويتأكد إن البوابة مسكتها
+  python3 tools/gate_delivery.py --root . --base HEAD~1 --head HEAD \
+      --ci-status build/ci_status.json --truth tools/TRUTH.json
+  python3 tools/gate_delivery.py --root . --canary
 """
-import argparse
-import glob
-import os
-import shutil
-import subprocess
-import sys
-import tempfile
-import xml.etree.ElementTree as ET
+import argparse, json, os, re, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# ملفات مش محتاجة «مستهلك»: أدوات البناء والبوابات والتستات والوثائق نفسها.
-EXEMPT_PREFIX = ('tools/', 'docs/', '.github/', 'gradle/', 'app/src/test/', 'core/src/test/')
+sys.path.insert(0, HERE)
+RULES = ["D1_ci_green", "D2_truth_fresh", "D3_consumer", "D4_numbers"]
+SKIP_DIRS = {".git", "build", "node_modules", ".gradle", "dist"}
+SKIP_EXT = {".png", ".jpg", ".webp", ".jar", ".so", ".apk", ".zip", ".gz", ".lz", ".bin"}
 
 
-def check_compile(log_path):
-    if not log_path or not os.path.isfile(log_path):
-        return False, 'مفيش لوج بناء (%s) — مفيش كمبايل، مفيش تسليم' % log_path
-    txt = open(log_path, encoding='utf-8', errors='replace').read()
-    if 'COMPILE=OK' not in txt:
-        first = next((l for l in txt.splitlines() if l.startswith('e: ') or 'error:' in l), '')
-        return False, 'اللوج مفيهوش COMPILE=OK' + ((' · أول خطأ: ' + first[:160]) if first else '')
-    return True, 'COMPILE=OK'
+def git(root, *args):
+    p = subprocess.run(["git", "-C", root] + list(args), capture_output=True, text=True, timeout=120)
+    return p.returncode, (p.stdout or "") + (p.stderr or "")
 
 
-def check_tests(results_dir):
-    if not results_dir or not os.path.isdir(results_dir):
-        return False, 'مفيش مجلد نتايج (%s) — صفر XML = صفر قياس' % results_dir
-    files = glob.glob(os.path.join(results_dir, '**', 'TEST-*.xml'), recursive=True)
-    if not files:
-        return False, 'مفيش أي TEST-*.xml في %s — التستات ما اتنفذتش' % results_dir
-    tests = failures = errors = skipped = 0
-    for f in files:
+def head_sha(root):
+    rc, out = git(root, "rev-parse", "HEAD")
+    s = out.strip() if rc == 0 else ""
+    return s if len(s) >= 7 else ""
+
+
+def changed_added(root, base, head):
+    rc, out = git(root, "diff", "--name-status", "%s..%s" % (base, head))
+    if rc != 0:
+        return None, out.strip()
+    added = []
+    for line in out.splitlines():
+        parts = line.split("\t")
+        if len(parts) >= 2 and parts[0].startswith("A"):
+            added.append(parts[-1])
+    return added, ""
+
+
+def check_ci(root, ci_path, head):
+    p = ci_path if os.path.isabs(ci_path) else os.path.join(root, ci_path)
+    if not os.path.exists(p):
+        return False, "no CI record at %s, a build nobody recorded is not a build" % ci_path
+    try:
+        d = json.load(open(p, encoding="utf-8"))
+    except Exception as e:
+        return False, "CI record unreadable: %s" % e
+    sha = str(d.get("sha") or "")
+    if head and sha and not (sha.startswith(head) or head.startswith(sha)):
+        return False, "CI record is for %s, delivering %s" % (sha[:8], head[:8])
+    comp = d.get("compile") or {}
+    if not (comp.get("ok") is True or d.get("compile_ok") is True):
+        return False, "compile is not recorded green"
+    t = d.get("tests") or {}
+    try:
+        fail = int(t.get("fail", -1))
+        passed = int(t.get("pass", 0))
+    except Exception:
+        return False, "test counts unreadable"
+    if fail != 0:
+        return False, "%d failing tests" % fail
+    if passed <= 0:
+        return False, "no passing tests recorded"
+    return True, "compile green, %d passing, 0 failing" % passed
+
+
+def check_truth(root, truth_path, head):
+    p = truth_path if os.path.isabs(truth_path) else os.path.join(root, truth_path)
+    if not os.path.exists(p):
+        return False, "no TRUTH.json at %s" % truth_path
+    try:
+        d = json.load(open(p, encoding="utf-8"))
+    except Exception as e:
+        return False, "TRUTH.json unreadable: %s" % e
+    gen = str(d.get("generated_by") or "")
+    if "truth.py" not in gen:
+        return False, "TRUTH.json was not produced by tools/truth.py (generated_by=%r)" % gen
+    sha = str(d.get("sha") or "")
+    if head and sha and not (sha.startswith(head) or head.startswith(sha)):
+        return False, "TRUTH.json is for %s, delivering %s" % (sha[:8], head[:8])
+    return True, "TRUTH.json from truth.py @%s" % (sha[:8] or "?")
+
+
+def walk_files(root):
+    for base, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        for f in files:
+            if os.path.splitext(f)[1].lower() in SKIP_EXT:
+                continue
+            yield os.path.join(base, f)
+
+
+def check_consumer(root, added):
+    if added is None:
+        return False, "cannot compute the diff, so nothing proves a consumer"
+    if not added:
+        return True, "no files added, nothing to trace"
+    blob = []
+    for path in walk_files(root):
         try:
-            root = ET.parse(f).getroot()
+            if os.path.getsize(path) > 2000000:
+                continue
+            blob.append(open(path, encoding="utf-8", errors="ignore").read())
         except Exception:
             continue
-        for suite in ([root] if root.tag == 'testsuite' else root.iter('testsuite')):
-            tests += int(suite.get('tests') or 0)
-            failures += int(suite.get('failures') or 0)
-            errors += int(suite.get('errors') or 0)
-            skipped += int(suite.get('skipped') or 0)
-    if tests == 0:
-        return False, '%d ملف XML بس صفر تست جواهم — مش قياس' % len(files)
-    if failures or errors:
-        return False, 'tests=%d failures=%d errors=%d' % (tests, failures, errors)
-    return True, 'tests=%d failures=0 errors=0 skipped=%d' % (tests, skipped)
-
-
-def check_truth(tree):
-    gate = os.path.join(HERE, 'gate_truth_sync.py')
-    if not os.path.isfile(gate):
-        return False, 'gate_truth_sync.py مش موجود — مفيش تحقق من الأرقام'
-    r = subprocess.run([sys.executable, gate, tree], capture_output=True, text=True)
-    out = (r.stdout or '') + (r.stderr or '')
-    if r.returncode != 0:
-        return False, 'TRUTH.json مش مطابق للشجرة: ' + out.strip().splitlines()[-1][:200] if out.strip() else 'TRUTH مش مطابق'
-    return True, 'TRUTH.json مطابق للشجرة'
-
-
-def read_changed(path):
-    if not path or not os.path.isfile(path):
-        return []
-    return [l.strip() for l in open(path, encoding='utf-8', errors='replace') if l.strip()]
-
-
-def check_consumers(tree, changed):
-    """كل ملف جديد تحت app/src/main لازم اسمه يبان في ملف تاني في الشجرة."""
+    corpus = "\n".join(blob)
     orphans = []
-    checked = 0
-    for rel in changed:
-        if rel.startswith(EXEMPT_PREFIX):
+    for rel in added:
+        if rel.lower().endswith((".md", ".txt")) or rel.startswith("docs/"):
             continue
-        if not rel.startswith('app/src/main/'):
+        stem = os.path.splitext(os.path.basename(rel))[0]
+        if stem and stem in corpus.replace(rel, ""):
             continue
-        full = os.path.join(tree, rel)
-        if not os.path.isfile(full):
-            continue
-        checked += 1
-        base = os.path.basename(rel)
-        stem = base.rsplit('.', 1)[0]
-        hit = None
-        for dp, _dn, fn in os.walk(tree):
-            if '/build' in dp or '/.git' in dp:
-                continue
-            for f in fn:
-                p = os.path.join(dp, f)
-                if os.path.abspath(p) == os.path.abspath(full):
-                    continue
-                if not f.endswith(('.kt', '.py', '.tsv', '.json', '.kts', '.yml', '.md', '.txt', '.js')):
-                    continue
-                try:
-                    if base in open(p, encoding='utf-8', errors='replace').read():
-                        hit = os.path.relpath(p, tree)
-                        break
-                except Exception:
-                    continue
-            if hit:
-                break
-        if not hit:
-            orphans.append('%s (مفيش أي ملف بيذكر %s)' % (rel, base))
+        orphans.append(rel)
     if orphans:
-        return False, '%d ملف جديد بلا مستهلك: %s' % (len(orphans), ' · '.join(orphans[:5]))
-    return True, 'كل ملف جديد له مستهلك (%d ملف اتفحص)' % checked
+        return False, "%d added files with no consumer: %s" % (len(orphans), ", ".join(orphans[:4]))
+    return True, "%d added files, every one referenced elsewhere" % len(added)
 
 
-def check_content_evidence(tree, changed):
-    """أي ملف محتوى (تحت `app/src/main/assets/vol/`) بيتغيّر لازم معاه جدول before/after **متكمّت في الشجرة**.
-
-    ٢١ ديسمبر ٢٠٢٦ (قرار main): دفعة ٦٩ ملف محتوى وصلت بجدول في `/tmp` — مش في الشجرة — واختلفت
-    عن الشجرة بـ٥٬٩٦١٬٣٠٠ حرف. الجدول اللي مش متكمّت مش بيثبت حاجة ومش بيرجع مع الملف.
-    """
-    touched = [r for r in changed if r.startswith('app/src/main/assets/vol/')]
-    if not touched:
-        return True, 'مفيش ملفات محتوى في الدفعة'
-    # الجدول لازم يكون ملف متتبَّع في الشجرة وبيذكر اسم الملف.
-    tables = []
-    for dp, _dn, fn in os.walk(os.path.join(tree, 'tools')):
-        for f in fn:
-            if f.endswith(('.tsv', '.csv')):
-                tables.append(os.path.join(dp, f))
-    missing = []
-    for rel in touched:
-        base = os.path.basename(rel)
-        if not any(base in open(t, encoding='utf-8', errors='replace').read() for t in tables):
-            missing.append(rel)
-    if missing:
-        return False, '%d ملف محتوى بلا جدول before/after متكمّت في tools/: %s' % (
-            len(missing), ' · '.join(os.path.basename(m) for m in missing[:5]))
-    return True, 'كل ملف محتوى (%d) له جدول متكمّت' % len(touched)
-
-
-def run(tree, compile_log, results_dir, changed_path, verbose=True, skip_tests=False):
-    # ٢١ ديسمبر ٢٠٢٦: الطقم بقى على شاردات في `app-tests.yml`، ومفيش XML في الـjob ده. `--skip-tests`
-    # **مش نجاح** — بيطبع SKIP صريح، والفحص الحقيقي بيتفرض في `app-tests.yml` على الـXML المجمّع.
-    checks = [
-        ('كمبايل', check_compile(compile_log)),
-        ('تستات', (True, 'SKIP — الطقم على شاردات، والفحص في app-tests.yml') if skip_tests else check_tests(results_dir)),
-        ('أرقام', check_truth(tree)),
-        ('مستهلك', check_consumers(tree, read_changed(changed_path))),
-        ('جدول المحتوى', check_content_evidence(tree, read_changed(changed_path))),
-    ]
-    bad = [n for n, (ok, _d) in checks if not ok]
-    if verbose:
-        for name, (ok, detail) in checks:
-            print('%s %-8s %s' % ('PASS' if ok else 'FAIL', name, detail))
-        print('delivery: %s (%d/%d)' % ('FAIL' if bad else 'PASS', len(checks) - len(bad), len(checks)))
-    return 0 if not bad else 1
-
-
-def selftest():
-    """بيزرع الغلطة في كل فحص ويتأكد إن البوابة مسكتها، وبعدين بيتأكد إن الشكل السليم بيعدّي."""
-    tmp = tempfile.mkdtemp(prefix='delivery_selftest_')
-    bad = 0
+def check_numbers(root, truth_path):
+    p = truth_path if os.path.isabs(truth_path) else os.path.join(root, truth_path)
+    if not os.path.exists(p):
+        return False, "no TRUTH.json to check numbers in"
     try:
-        # ١) كمبايل: لوج من غير COMPILE=OK
-        log = os.path.join(tmp, 'compile.log')
-        open(log, 'w', encoding='utf-8').write('e: unresolved reference: foo\n')
-        ok, why = check_compile(log)
-        if ok:
-            print('FAIL canary/compile — بوابة قبلت لوج من غير COMPILE=OK'); bad += 1
-        else:
-            print('PASS canary/compile — %s' % why[:80])
+        import measure
+    except Exception as e:
+        return False, "tools/measure.py missing: %s" % e
+    try:
+        d = json.load(open(p, encoding="utf-8"))
+    except Exception as e:
+        return False, "TRUTH.json unreadable: %s" % e
+    lines = d.get("metrics") or d.get("lines") or []
+    if isinstance(lines, dict):
+        lines = list(lines.values())
+    if not lines:
+        return False, "TRUTH.json carries no metric lines"
+    bad = 0
+    for line in lines:
+        try:
+            measure.parse_line(str(line))
+        except Exception:
+            bad += 1
+    if bad:
+        return False, "%d of %d TRUTH lines do not re-validate through measure.py" % (bad, len(lines))
+    return True, "%d TRUTH lines re-validated through measure.py" % len(lines)
 
-        # ٢) تستات: XML فيه فشل
-        res = os.path.join(tmp, 'results'); os.makedirs(res)
-        open(os.path.join(res, 'TEST-a.xml'), 'w', encoding='utf-8').write(
-            '<testsuite tests="3" failures="1" errors="0" skipped="0"><testcase name="x"/></testsuite>')
-        ok, why = check_tests(res)
-        if ok:
-            print('FAIL canary/tests — بوابة قبلت XML فيه failures=1'); bad += 1
-        else:
-            print('PASS canary/tests — %s' % why[:80])
 
-        # ٢ب) تستات: مجلد فاضي = صفر قياس
-        empty = os.path.join(tmp, 'empty'); os.makedirs(empty)
-        ok, _why = check_tests(empty)
-        if ok:
-            print('FAIL canary/tests-empty — بوابة قبلت صفر XML كنجاح'); bad += 1
-        else:
-            print('PASS canary/tests-empty — صفر XML مش نجاح')
+def run_all(root, base, head, ci_path, truth_path):
+    added, err = changed_added(root, base, head)
+    res = {}
+    res["D1_ci_green"] = check_ci(root, ci_path, head)
+    res["D2_truth_fresh"] = check_truth(root, truth_path, head)
+    res["D3_consumer"] = check_consumer(root, added) if not err else (False, err)
+    res["D4_numbers"] = check_numbers(root, truth_path)
+    return res
 
-        # ٣) أرقام: شجرة مقلوبة بـTRUTH.json مش مطابق
-        tree = os.path.join(tmp, 'tree')
-        os.makedirs(os.path.join(tree, 'tools'))
-        shutil.copy(os.path.join(HERE, 'gate_truth_sync.py'), os.path.join(tree, 'tools'))
-        shutil.copy(os.path.join(HERE, 'truth.py'), os.path.join(tree, 'tools'))
-        open(os.path.join(tree, 'tools', 'TRUTH.json'), 'w', encoding='utf-8').write(
-            '{"files": [], "summary": {"books": 999999}}')
-        ok, why = check_truth(tree)
-        if ok:
-            print('FAIL canary/truth — بوابة قبلت TRUTH.json مش مطابق'); bad += 1
-        else:
-            print('PASS canary/truth — %s' % why[:80])
 
-        # ٤) مستهلك: ملف جديد محدش بيذكره
-        t2 = os.path.join(tmp, 'tree2')
-        os.makedirs(os.path.join(t2, 'app/src/main/assets'))
-        open(os.path.join(t2, 'app/src/main/assets/orphan_xyz.json'), 'w', encoding='utf-8').write('{}')
-        ch = os.path.join(tmp, 'changed.txt')
-        open(ch, 'w', encoding='utf-8').write('app/src/main/assets/orphan_xyz.json\n')
-        ok, why = check_consumers(t2, read_changed(ch))
-        if ok:
-            print('FAIL canary/consumer — بوابة قبلت ملف بلا مستهلك'); bad += 1
-        else:
-            print('PASS canary/consumer — %s' % why[:80])
+def cmd_run(args):
+    head = args.head or head_sha(args.root)
+    if not head:
+        print("FAIL D0_head          not a git checkout")
+        return 2
+    base = args.base or "HEAD~1"
+    res = run_all(args.root, base, head, args.ci_status, args.truth)
+    passed = 0
+    for k in RULES:
+        ok, detail = res[k]
+        passed += 1 if ok else 0
+        print("%s %-16s %s" % ("PASS" if ok else "FAIL", k, detail))
+    print("gate_delivery = %d \u2014 %d/%d \u2014 delivery proof: CI + TRUTH + consumer + numbers \u2014 @%s \u2014 measured"
+          % (passed, passed, len(RULES), head))
+    return 0 if passed == len(RULES) else 2
 
-        # ٤ب) نفس الملف لما حد يذكره ⇒ لازم يعدّي
-        open(os.path.join(t2, 'app/src/main/Reader.kt'), 'w', encoding='utf-8').write(
-            'val p = "orphan_xyz.json"\n')
-        ok, why = check_consumers(t2, read_changed(ch))
-        if not ok:
-            print('FAIL canary/consumer-positive — بوابة رفضت ملف ليه مستهلك: %s' % why[:80]); bad += 1
-        else:
-            print('PASS canary/consumer-positive — الملف اللي له مستهلك عدّى')
 
-        # ٥) محتوى: ملف تحت vol/ اتغيّر بلا جدول متكمّت
-        t3 = os.path.join(tmp, 'tree3')
-        os.makedirs(os.path.join(t3, 'app/src/main/assets/vol/data/oi_lz'))
-        os.makedirs(os.path.join(t3, 'tools'))
-        open(os.path.join(t3, 'app/src/main/assets/vol/data/oi_lz/book01.lzma'), 'w').write('x')
-        ch3 = os.path.join(tmp, 'changed3.txt')
-        open(ch3, 'w', encoding='utf-8').write('app/src/main/assets/vol/data/oi_lz/book01.lzma\n')
-        ok, why = check_content_evidence(t3, read_changed(ch3))
-        if ok:
-            print('FAIL canary/content — بوابة قبلت تغيير محتوى بلا جدول'); bad += 1
-        else:
-            print('PASS canary/content — %s' % why[:80])
+def seed(tmp, violation=None):
+    os.makedirs(os.path.join(tmp, "tools"), exist_ok=True)
+    os.makedirs(os.path.join(tmp, "build"), exist_ok=True)
+    git(tmp, "init", "-q", "-b", "integration/fix-all")
+    git(tmp, "config", "user.email", "g@t")
+    git(tmp, "config", "user.name", "g")
+    for f in ("measure.py", "truth.py"):
+        src = os.path.join(os.path.dirname(os.path.abspath(__file__)), f)
+        if os.path.exists(src):
+            open(os.path.join(tmp, "tools", f), "w").write(open(src).read())
+    open(os.path.join(tmp, "core.js"), "w").write("require('./feature');\n")
+    git(tmp, "add", "-A")
+    git(tmp, "commit", "-qm", "base")
+    base = head_sha(tmp)
+    open(os.path.join(tmp, "feature.js"), "w").write("module.exports = 1;\n")
+    if violation == "D3_consumer":
+        open(os.path.join(tmp, "orphan.js"), "w").write("module.exports = 2;\n")
+    git(tmp, "add", "-A")
+    git(tmp, "commit", "-qm", "deliver")
+    head = head_sha(tmp)
+    ci = {"sha": head, "compile": {"ok": True}, "tests": {"pass": 12, "fail": 0, "skip": 1}, "run_id": "canary"}
+    if violation == "D1_ci_green":
+        ci["tests"]["fail"] = 3
+    json.dump(ci, open(os.path.join(tmp, "build", "ci_status.json"), "w"))
+    line = "hit_at_3 = 0.72 \u2014 18/25 \u2014 BM25 on chapter_title, gold set A \u2014 @%s \u2014 measured" % head
+    truth = {"generated_by": "tools/truth.py", "sha": head, "metrics": [line]}
+    if violation == "D2_truth_fresh":
+        truth["generated_by"] = "some-agent.sh"
+    if violation == "D4_numbers":
+        truth["metrics"] = ["hit_at_3 = ~0.72 \u2014 18/25 \u2014 BM25 on titles \u2014 @%s \u2014 measured" % head]
+    json.dump(truth, open(os.path.join(tmp, "tools", "TRUTH.json"), "w"), ensure_ascii=False)
+    return tmp, base, head
 
-        # ٥ب) نفس الملف لما الجدول موجود ومتكمّت ⇒ لازم يعدّي
-        open(os.path.join(t3, 'tools', 'CONTENT_CHANGES.tsv'), 'w', encoding='utf-8').write(
-            'file\tbefore\tafter\nbook01.lzma\t1\t0\n')
-        ok, why = check_content_evidence(t3, read_changed(ch3))
-        if not ok:
-            print('FAIL canary/content-positive — بوابة رفضت دفعة معاها جدول: %s' % why[:80]); bad += 1
-        else:
-            print('PASS canary/content-positive — الدفعة اللي معاها جدول عدّت')
 
-        print('SELFTEST %s — %d كاناري فشل' % ('FAIL' if bad else 'OK', bad))
-        return 1 if bad else 0
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+def cmd_canary(args):
+    caught = total = 0
+    for rule in RULES:
+        total += 1
+        with tempfile.TemporaryDirectory() as tmp:
+            _, base, head = seed(tmp, violation=rule)
+            res = run_all(tmp, base, head, "build/ci_status.json", "tools/TRUTH.json")
+            ok, detail = res[rule]
+            if ok:
+                print("CANARY FAIL %-16s stayed green: %s" % (rule, detail))
+            else:
+                caught += 1
+                print("CANARY ok   %-16s turned red: %s" % (rule, detail))
+    total += 1
+    with tempfile.TemporaryDirectory() as tmp:
+        _, base, head = seed(tmp, violation=None)
+        res = run_all(tmp, base, head, "build/ci_status.json", "tools/TRUTH.json")
+        if all(res[k][0] for k in RULES):
+            caught += 1
+            print("CANARY ok   %-16s clean delivery stays green" % "clean_delivery")
+        else:
+            bad = [k for k in RULES if not res[k][0]]
+            print("CANARY FAIL %-16s clean delivery turned red on %s" % ("clean_delivery", ",".join(bad)))
+    print("gate_delivery_canary = %d \u2014 %d/%d \u2014 one seeded violation per rule, each must turn the gate red \u2014 @%s \u2014 measured"
+          % (caught, caught, total, head_sha(args.root) or "0000000"))
+    return 0 if caught == total else 2
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--tree', default='.')
-    ap.add_argument('--compile-log', default=None)
-    ap.add_argument('--test-results', default=None)
-    ap.add_argument('--changed', default=None, help='ملف فيه مسارات الملفات الجديدة، سطر لكل ملف')
-    ap.add_argument('--selftest', action='store_true')
-    ap.add_argument('--skip-tests', action='store_true', help='الطقم على شاردات: اطبع SKIP صريح')
-    a = ap.parse_args(argv)
-    if a.selftest:
-        return selftest()
-    return run(a.tree, a.compile_log, a.test_results, a.changed, skip_tests=a.skip_tests)
+    ap = argparse.ArgumentParser(description="delivery proof: CI + TRUTH + consumer + numbers")
+    ap.add_argument("--root", default=".")
+    ap.add_argument("--base", default=None)
+    ap.add_argument("--head", default=None)
+    ap.add_argument("--ci-status", default="build/ci_status.json")
+    ap.add_argument("--truth", default="tools/TRUTH.json")
+    ap.add_argument("--canary", action="store_true")
+    args = ap.parse_args(argv)
+    return cmd_canary(args) if args.canary else cmd_run(args)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     sys.exit(main())

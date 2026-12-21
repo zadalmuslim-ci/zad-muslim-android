@@ -453,5 +453,306 @@ def main(argv=None):
     return 0 if not bad else 1
 
 
-if __name__ == '__main__':
+# ---------------------------------------------------------------------------
+# 2026-12-21 (قرار main): القياس مصدر واحد. الجزء ده **إضافة** للموجود مش بديل —
+# كل دالة فوق بنفس توقيعها عشان `gate_calibrate.py:13` و`gate_hygiene.py:357`
+# (`import measure`) ما يتكسروش. الأوامر الجديدة: emit · check · canary.
+# الصيغة: <metric> = <value> — <numerator>/<denominator> — <method> — @<sha> — measured|estimated
+# ---------------------------------------------------------------------------
+import argparse, json, os, re, subprocess, sys
+
+DASH = " \u2014 "
+NAME_RE = re.compile(r"^[a-z][a-z0-9_]{2,63}$")
+NUM_RE = re.compile(r"^-?\d+(?:\.\d+)?$")
+SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
+LINE_RE = re.compile(
+    r"^(?P<name>[a-z][a-z0-9_]{2,63}) = (?P<value>-?\d+(?:\.\d+)?) \u2014 "
+    r"(?P<num>\d+)/(?P<den>\d+) \u2014 (?P<method>.+?) \u2014 @(?P<sha>[0-9a-f]{7,40}) \u2014 "
+    r"(?P<status>measured|estimated)$"
+)
+BAD_TOKENS = ("~", "\u2248", "\u00b1", "+", "<", ">", "?", "\u2243",
+              "\u062d\u0648\u0627\u0644\u064a", "\u062a\u0642\u0631\u064a\u0628", "about", "circa", "approx")
+PLACEHOLDER_METHODS = {"", "-", "?", "tbd", "todo", "manual", "n/a",
+                       "\u062a\u0642\u062f\u064a\u0631", "\u062d\u0633\u0628 \u0627\u0644\u062e\u0628\u0631\u0629"}
+STATUSES = ("measured", "estimated")
+
+
+class Reject(Exception):
+    def __init__(self, code, msg):
+        super().__init__(msg)
+        self.code = code
+        self.msg = msg
+
+
+def git_sha(root="."):
+    try:
+        out = subprocess.run(["git", "-C", root, "rev-parse", "HEAD"],
+                             capture_output=True, text=True, timeout=20)
+        if out.returncode == 0:
+            return out.stdout.strip()
+    except Exception:
+        pass
+    return None
+
+
+def fmt_value(v):
+    s = str(v).strip()
+    if "." in s:
+        f = float(s)
+        if f == int(f):
+            return str(int(f))
+        return ("%.6f" % f).rstrip("0").rstrip(".")
+    return s
+
+
+def validate(name, value, numerator, denominator, method, sha, status,
+             population=None, why=None, root="."):
+    if not NAME_RE.match(name or ""):
+        raise Reject("E_NAME", "metric name must be snake_case [a-z0-9_], 3-64 chars")
+    raw = str(value if value is not None else "").strip()
+    if not raw:
+        raise Reject("E_VALUE", "value is required")
+    for t in BAD_TOKENS:
+        if t in raw:
+            raise Reject("E_VALUE", "value must be a plain number; found %r in %r" % (t, raw))
+    if not NUM_RE.match(raw):
+        raise Reject("E_VALUE", "value is not a plain decimal number: %r" % raw)
+    v = float(raw)
+    if v < 0:
+        raise Reject("E_VALUE", "value must be >= 0")
+    if denominator is None:
+        raise Reject("E_DENOM", "denominator is required (a number without a base is not a measurement)")
+    try:
+        den = int(str(denominator).strip())
+    except Exception:
+        raise Reject("E_DENOM", "denominator must be an integer: %r" % denominator)
+    if den < 1:
+        raise Reject("E_DENOM", "denominator must be >= 1")
+    if numerator is None:
+        raise Reject("E_NUMERATOR", "numerator is required")
+    try:
+        num = int(str(numerator).strip())
+    except Exception:
+        raise Reject("E_NUMERATOR", "numerator must be an integer: %r" % numerator)
+    if num < 0 or num > den:
+        raise Reject("E_NUMERATOR", "numerator must satisfy 0 <= numerator <= denominator")
+    if population is not None:
+        try:
+            pop = int(str(population).strip())
+        except Exception:
+            raise Reject("E_POPULATION", "--population must be an integer")
+        if den != pop:
+            raise Reject("E_POPULATION",
+                         "denominator %d != declared population %d (a number must cover the set it claims)"
+                         % (den, pop))
+    ratio = num / float(den)
+    if abs(v - ratio) > 0.0051 and abs(v - num) > 1e-9:
+        raise Reject("E_CONSISTENCY",
+                     "value %s matches neither %d/%d=%.4f nor the count %d" % (raw, num, den, ratio, num))
+    if not method or len(method.strip()) < 8:
+        raise Reject("E_METHOD", "method is required and must say how the number was produced")
+    if method.strip().lower() in PLACEHOLDER_METHODS:
+        raise Reject("E_METHOD", "method is a placeholder: %r" % method)
+    if status not in STATUSES:
+        raise Reject("E_STATUS", "status must be measured or estimated")
+    if status == "estimated" and (not why or len(why.strip()) < 10):
+        raise Reject("E_WHY", "estimated numbers need --why explaining the estimate")
+    sha = (sha or "").strip() or git_sha(root)
+    if not sha or not SHA_RE.match(sha):
+        raise Reject("E_SHA", "no commit sha: pass --sha or run inside the git checkout")
+    return dict(name=name, value=fmt_value(raw), numerator=num, denominator=den,
+                method=re.sub(r"\s+", " ", method.strip()), sha=sha, status=status)
+
+
+def render(m):
+    return "%s = %s%s%d/%d%s%s%s@%s%s%s" % (
+        m["name"], m["value"], DASH, m["numerator"], m["denominator"],
+        DASH, m["method"], DASH, m["sha"], DASH, m["status"])
+
+
+def parse_line(line):
+    mt = LINE_RE.match(line.strip())
+    if not mt:
+        raise Reject("E_FORMAT", "line does not match the required shape: %r" % line[:120])
+    d = mt.groupdict()
+    return validate(d["name"], d["value"], d["num"], d["den"], d["method"],
+                    d["sha"], d["status"])
+
+
+def append_out(path, m):
+    rows = []
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as fh:
+            rows = [l.rstrip("\n") for l in fh if l.strip()]
+    for r in rows:
+        try:
+            old = parse_line(r)
+        except Reject:
+            continue
+        if old["name"] == m["name"] and old["value"] != m["value"] and old["sha"] != m["sha"]:
+            raise Reject("E_DUPLICATE",
+                         "%s already recorded as %s @%s; the newest measurement replaces the old one "
+                         "(use --replace)" % (m["name"], old["value"], old["sha"]))
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write(render(m) + "\n")
+
+
+CANARY_CASES = [
+    ("tilde_value", dict(name="hit_at_3", value="~0.72", numerator=18, denominator=25,
+                         method="BM25 on titles, gold set A", status="measured"), "E_VALUE"),
+    ("plus_value", dict(name="hit_at_3", value="0.72+", numerator=18, denominator=25,
+                        method="BM25 on titles, gold set A", status="measured"), "E_VALUE"),
+    ("no_denominator", dict(name="hit_at_3", value="0.72", numerator=18, denominator=None,
+                            method="BM25 on titles, gold set A", status="measured"), "E_DENOM"),
+    ("denominator_below_population", dict(name="hit_at_3", value="0.72", numerator=18, denominator=25,
+                                          population=40, method="BM25 on titles, gold set A",
+                                          status="measured"), "E_POPULATION"),
+    ("no_method", dict(name="hit_at_3", value="0.72", numerator=18, denominator=25, method="",
+                       status="measured"), "E_METHOD"),
+    ("placeholder_method", dict(name="hit_at_3", value="0.72", numerator=18, denominator=25,
+                                method="\u062a\u0642\u062f\u064a\u0631", status="measured"), "E_METHOD"),
+    ("no_sha", dict(name="hit_at_3", value="0.72", numerator=18, denominator=25,
+                    method="BM25 on titles, gold set A", status="measured", sha=""), "E_SHA"),
+    ("value_not_matching_ratio", dict(name="hit_at_3", value="0.9", numerator=10, denominator=15,
+                                      method="BM25 on titles, gold set A", status="measured"), "E_CONSISTENCY"),
+    ("estimated_without_why", dict(name="apk_size_mb", value="142", numerator=142, denominator=142,
+                                   method="aapt dump badging", status="estimated"), "E_WHY"),
+    ("non_integer_denominator", dict(name="hit_at_3", value="0.72", numerator=18, denominator="25.5",
+                                     method="BM25 on titles, gold set A", status="measured"), "E_DENOM"),
+    ("numerator_above_denominator", dict(name="hit_at_3", value="1.2", numerator=30, denominator=25,
+                                         method="BM25 on titles, gold set A", status="measured"), "E_NUMERATOR"),
+]
+
+
+def cmd_canary(args):
+    sha = (args.sha or "").strip() or git_sha(args.root)
+    if not sha:
+        sha = "0000000"
+    ok = 0
+    total = 0
+    for label, kw, expect in CANARY_CASES:
+        total += 1
+        kw = dict(kw)
+        root = args.root
+        pass_sha = sha
+        if "sha" in kw:
+            orig = kw.pop("sha")
+            if not orig:
+                pass_sha = ""
+                root = "/nonexistent-git-checkout"
+        try:
+            validate(sha=pass_sha, root=root, **kw)
+            print("CANARY FAIL %-30s accepted, expected reject %s" % (label, expect))
+        except Reject as e:
+            if e.code == expect:
+                ok += 1
+                print("CANARY ok   %-30s rejected %s" % (label, e.code))
+            else:
+                print("CANARY FAIL %-30s rejected %s, expected %s" % (label, e.code, expect))
+    total += 1
+    good = dict(name="canary_metric", value="3", numerator=3, denominator=3,
+                method="seeded valid metric, 3 of 3 answers correct", status="measured")
+    try:
+        m = validate(sha=sha, root=args.root, **good)
+        ok += 1
+        print("CANARY ok   %-30s accepted" % "valid_metric")
+    except Reject as e:
+        print("CANARY FAIL %-30s rejected %s" % ("valid_metric", e.code))
+    m2 = dict(name="measure_canary", value=str(ok), numerator=ok, denominator=total,
+              method="seeded invalid metrics must be rejected, one valid metric accepted",
+              sha=sha, status="measured")
+    print(render(m2))
+    return 0 if ok == total else 2
+
+
+def cmd_emit(args):
+    try:
+        m = validate(args.name, args.value, args.numerator, args.denominator, args.method,
+                     args.sha, args.status, population=args.population, why=args.why,
+                     root=args.root)
+    except Reject as e:
+        sys.stderr.write("REJECT %s: %s\n" % (e.code, e.msg))
+        return 2
+    if args.out:
+        try:
+            append_out(args.out, m)
+        except Reject as e:
+            sys.stderr.write("REJECT %s: %s\n" % (e.code, e.msg))
+            return 2
+    print(render(m))
+    return 0
+
+
+def cmd_check(args):
+    if not os.path.exists(args.file):
+        sys.stderr.write("REJECT E_FILE: %s not found\n" % args.file)
+        return 2
+    ok = bad = 0
+    with open(args.file, encoding="utf-8") as fh:
+        for i, line in enumerate(fh, 1):
+            if not line.strip():
+                continue
+            try:
+                parse_line(line)
+                ok += 1
+            except Reject as e:
+                bad += 1
+                sys.stderr.write("line %d REJECT %s: %s\n" % (i, e.code, e.msg))
+    sha = (args.sha or "").strip() or git_sha(args.root) or "0000000"
+    print(render(dict(name="measure_check", value=str(ok), numerator=ok,
+                      denominator=ok + bad, method="every line of the metrics file re-validated",
+                      sha=sha, status="measured")))
+    return 0 if bad == 0 else 2
+
+
+def governance_main(argv=None):
+    ap = argparse.ArgumentParser(description="the only measurement harness")
+    ap.add_argument("--root", default=".", help="git checkout to read the sha from")
+    ap.add_argument("--sha", default="", help="commit sha, default: git HEAD of --root")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    e = sub.add_parser("emit", help="validate one metric and print the single line")
+    e.add_argument("--name", required=True)
+    e.add_argument("--value", required=True)
+    e.add_argument("--numerator", required=True)
+    e.add_argument("--denominator", required=True)
+    e.add_argument("--population", default=None)
+    e.add_argument("--method", required=True)
+    e.add_argument("--status", default="measured", choices=list(STATUSES))
+    e.add_argument("--why", default=None)
+    e.add_argument("--out", default=None)
+
+    c = sub.add_parser("check", help="re-validate a metrics file")
+    c.add_argument("--file", required=True)
+
+    sub.add_parser("canary", help="prove the rejections work")
+    args = ap.parse_args(argv)
+    if args.cmd == "emit":
+        return cmd_emit(args)
+    if args.cmd == "check":
+        return cmd_check(args)
+    return cmd_canary(args)
+
+
+
     sys.exit(main())
+
+
+_legacy_main = main
+
+
+def main(argv=None):
+    """موزّع: أوامر القياس الجديدة (emit/check/canary) للجزء الجديد، وأي حاجة تانية للقديم."""
+    import sys as _sys
+    a = list(argv if argv is not None else _sys.argv[1:])
+    # 2026-12-21: gate_governance بينادي `measure.py --root <dir> canary` — الأمر مش أول توكن.
+    if any(t in ('emit', 'check', 'canary') for t in a[:3]):
+        return governance_main(a)
+    return _legacy_main(argv)
+
+
+
+
+if __name__ == "__main__":
+    import sys as _sys
+    _sys.exit(main())

@@ -1,9 +1,9 @@
 metric	value	unit	reads	script_sha	negative	status
-books_total	311	كتاب	app/src/main/assets/oi_books.json	cb88ca44ff831619	caught	ok
-hidden_books	167	كتاب	app/src/main/assets/oi_books.json	cb88ca44ff831619	caught	ok
-hidden_packed_no_reason	142	كتاب	app/src/main/assets/oi_books.json + tools/MANIFEST_ALL.tsv	cb88ca44ff831619	caught	ok
-sources_documented	277	كتاب	app/src/main/assets/oi_books.json (حقل lic)	cb88ca44ff831619	caught	ok
-tests_declared	2181	اختبار	app/src/test	cb88ca44ff831619	caught	ok
-sections_total	474605	قسم	app/src/main/assets/vol/data/oi_lz/*.lzma (المتن — الأصل)	cb88ca44ff831619	caught	FAIL — الفهرس 991294 ≠ المتن 474605
-sections_indexed	991294	قسم	corpus/oi_index.js (DB.oiIdx)	cb88ca44ff831619	MISSING	FAIL — الفهرس 991294 ≠ المتن 474605
-markers_total	205929	علامة	app/src/main/assets/vol/data/oi_lz/*.lzma (MARKERS بلا كومنتات)	cb88ca44ff831619	MISSING	ok
+books_total	1528	كتاب	app/src/main/assets/oi_books.json	6a4197d8569f2a62	caught	ok
+hidden_books	5	كتاب	app/src/main/assets/oi_books.json	6a4197d8569f2a62	caught	ok
+hidden_packed_no_reason	0	كتاب	app/src/main/assets/oi_books.json + tools/MANIFEST_ALL.tsv	6a4197d8569f2a62	caught	ok
+sources_documented	25	كتاب	app/src/main/assets/oi_books.json (حقل lic)	6a4197d8569f2a62	caught	ok
+tests_declared	2421	اختبار	app/src/test	6a4197d8569f2a62	caught	ok
+sections_total	717345	قسم	app/src/main/assets/vol/data/oi_lz/*.lzma (المتن — الأصل)	6a4197d8569f2a62	caught	FAIL — الفهرس 972757 ≠ المتن 717345
+sections_indexed	972757	قسم	corpus/oi_index.js (DB.oiIdx)	6a4197d8569f2a62	MISSING	FAIL — الفهرس 972757 ≠ المتن 717345
+markers_total	621319	علامة	app/src/main/assets/vol/data/oi_lz/*.lzma (MARKERS بلا كومنتات)	6a4197d8569f2a62	MISSING	ok

@@ -1,0 +1,9 @@
+metric	value	unit	reads	script_sha	negative	status
+books_total	MISSING	كتاب	app/src/main/assets/oi_books.json	6a4197d8569f2a62	ERROR:TypeError	FAIL
+hidden_books	MISSING	كتاب	app/src/main/assets/oi_books.json	6a4197d8569f2a62	ERROR:TypeError	FAIL
+hidden_packed_no_reason	MISSING	كتاب	app/src/main/assets/oi_books.json + tools/MANIFEST_ALL.tsv	6a4197d8569f2a62	ERROR:FileNotFoundError	FAIL
+sources_documented	MISSING	كتاب	app/src/main/assets/oi_books.json (حقل lic)	6a4197d8569f2a62	ERROR:TypeError	FAIL
+tests_declared	MISSING	اختبار	app/src/test	6a4197d8569f2a62	NOT-CAUGHT	FAIL
+sections_total	MISSING	قسم	app/src/main/assets/vol/data/oi_lz/*.lzma (المتن — الأصل)	6a4197d8569f2a62	NOT-CAUGHT	FAIL
+sections_indexed	MISSING	قسم	corpus/oi_index.js (DB.oiIdx)	6a4197d8569f2a62	MISSING	FAIL
+markers_total	MISSING	علامة	app/src/main/assets/vol/data/oi_lz/*.lzma (MARKERS بلا كومنتات)	6a4197d8569f2a62	MISSING	FAIL
