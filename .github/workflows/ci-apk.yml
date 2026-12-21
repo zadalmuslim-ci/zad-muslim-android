@@ -22,6 +22,9 @@ jobs:
     timeout-minutes: 90
     env:
       RELEASE_CERT_PIN: e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428
+      # 2026-12-21 (أمر main): جوب Gradle بلا GRADLE_OPTS بياخد الـheap من gradle.properties
+      # وممكن يموت OOM في نص البناء. القيمة جوه المدى المسموح 2g–4g اللي G670 بيقيسه.
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
     steps:
       - uses: actions/checkout@v4
         with:
