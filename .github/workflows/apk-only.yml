@@ -197,12 +197,16 @@ jobs:
         BYTES=$(stat -c%s final_pack/zad_corpus.pack)
         ENTRIES=$(grep -c . final_pack/zad_corpus.manifest || echo 0)
         echo "CORPUS_BYTES=$BYTES CORPUS_SHA256=$GOT PACK_ENTRIES=$ENTRIES VOL_FILES=$WANT"
-        # بوابة العدد: أي فرق يعني حزمة مش مطابقة لـvol، والقارئ هيرجع للأصول من غير ما حد ياخد باله.
-        if [ "$ENTRIES" != "$WANT" ]; then
-          echo "::error::PACK_ENTRIES=$ENTRIES != عدد ملفات vol/data/oi_lz = $WANT — الحزمة مش مطابقة للأصول"
-          echo "== فرق الأسماء (أول 40) =="
-          comm -3 <(sed -n 's/^[0-9a-f]\{64\} //p' final_pack/zad_corpus.manifest | sed 's|^data/oi_lz/||' | sort) \
-                  <(cd "$VOL/data/oi_lz" && ls | sort) | head -40
+        # 2026-12-21 (main): البوابة الصح مش تساوي أعداد — الحزمة فيها مداخل مش من oi_lz
+        # (data/*.js وmaqam_words.tsv.lzma وغيرهم)، فـ1031 مدخل مقابل 1028 ملف صح.
+        # الشرط: كل ملف في vol/data/oi_lz لازم يكون موجود **بالاسم** جوّه الحزمة.
+        sed -n 's/^[0-9a-f]\{64\} //p' final_pack/zad_corpus.manifest | sed 's|^data/oi_lz/||' | sort > /tmp/pack_names.txt
+        (cd "$VOL/data/oi_lz" && ls | sort) > /tmp/vol_names.txt
+        MISSING=$(comm -13 /tmp/pack_names.txt /tmp/vol_names.txt | wc -l)
+        echo "PACK_MISSING_FROM_VOL=$MISSING of $WANT"
+        if [ "$MISSING" != "0" ]; then
+          echo "::error::الحزمة ناقصة $MISSING ملف من vol/data/oi_lz — أول 40 اسم:"
+          comm -13 /tmp/pack_names.txt /tmp/vol_names.txt | head -40
           exit 1
         fi
         sed -i -E 's/EXPECTED_SHA = "[0-9a-f]{64}"/EXPECTED_SHA = "'"$GOT"'"/' \
