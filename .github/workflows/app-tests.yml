@@ -669,14 +669,18 @@ jobs:
         with:
           path: final_pack/zad_corpus.pack
           key: corpus-pack-tree-v1
-      - name: Download the corpus pack from release corpus-v4 (first run only)
+      # 2026-12-21: نفس إصلاح جوب الـcompile — الباك بيتولّد من الشجرة، مش من release مش موجود.
+      - name: Build the corpus pack from the tree (first run only)
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        timeout-minutes: 15
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        timeout-minutes: 20
         run: |
+          set -euo pipefail
           mkdir -p final_pack
-          gh release download corpus-v4 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"
+          VOL=app/src/main/assets/vol
+          python3 tools/build_pack.py --keys-from-tree final_pack/keys_from_tree.txt --src "$VOL"
+          python3 tools/build_pack.py --keys final_pack/keys_from_tree.txt --src "$VOL" \
+            --out final_pack/zad_corpus.pack --manifest-out final_pack/zad_corpus.manifest
+          echo "CORPUS_BYTES=$(stat -c%s final_pack/zad_corpus.pack)"
       # 2026-12-14 (مقاس على 25dd56a · رن 49170558721): جوب الـshard أخد خطوتي الكاش والزرع بتوع
       # جرة Robolectric، وجوب الـsweep لأ — فالتلات تستات وقعت بـ«Failed to fetch maven artifact
       # org.robolectric:android-all-instrumented:14-robolectric-10818077-i6» قبل ما توصل للمحتوى،
