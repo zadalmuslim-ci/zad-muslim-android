@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config
  * ليه قفلته.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class MushafSourceCloseTest {
 
     @get:Rule val rule = createComposeRule()

@@ -20,7 +20,7 @@ import java.io.File
  * الكتالوج نفسه — مش رقم مكتوب هنا.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class ZsiDirectBooksTest {
 
     @Test fun everyDirectBookOpensThroughTheSearchPath() {

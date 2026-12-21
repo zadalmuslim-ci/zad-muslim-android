@@ -11,7 +11,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class StartupTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun on() { Startup.auto = true } }
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()

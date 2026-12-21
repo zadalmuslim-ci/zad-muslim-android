@@ -32,7 +32,7 @@ import org.robolectric.annotation.Config
  * يتطبّق غير في التشغيل الجاي.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class BigClearToggleTest {
 
     @get:Rule val rule = createComposeRule()

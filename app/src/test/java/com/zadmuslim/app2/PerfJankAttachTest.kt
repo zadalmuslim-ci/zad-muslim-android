@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
  * ما بترميش، وبترجّع بأمان. من غير الحارس ده، أي نداء قبل تركيب الديكور بيسقّط النشاط.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class PerfJankAttachTest {
 
     @Test

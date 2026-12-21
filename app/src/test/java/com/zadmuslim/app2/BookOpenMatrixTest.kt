@@ -21,7 +21,7 @@ import java.io.File
  * «موجود» من البصمة، وده اللي ضحّك على شاشة التفسير مع البغوي.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class BookOpenMatrixTest {
 
     private val catalogue = File("src/main/assets/oi_books.json")

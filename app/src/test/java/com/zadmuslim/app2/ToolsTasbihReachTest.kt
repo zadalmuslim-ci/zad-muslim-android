@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
  * في `Registry.extra` فكان بيقيس حقن نفسه.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class ToolsTasbihReachTest {
 
     @get:Rule

@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config
  * أو Intent طلع. وجود الزرار لوحده مش دليل.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class ReaderToolbarSharedControlsTest {
     @get:Rule val rule = createComposeRule()
 

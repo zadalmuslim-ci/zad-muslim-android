@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
  * والأحاديث باسم الكتاب من كتالوج كتب الحديث. مفتاح مش موجود في الكتالوج ⇒ «—»، مش المفتاح.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class TopicScreenBookNameTest {
 
     private fun asset(name: String): String =

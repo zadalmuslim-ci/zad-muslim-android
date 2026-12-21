@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
  * **مفيش `MainActivity` هنا عن قصد:** الـ`Application` هو اللي بيبدأ التحميل، والشاشة بتستهلك.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class DataBootTest {
 
     private fun awaitContent(timeoutMs: Long = 120_000) {

@@ -13,7 +13,7 @@ import org.robolectric.annotation.Config
  * صوت الصلاة المخصص لو موجود ⇒ الاختيار العام ⇒ الافتراضي.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class MuezzinFallbackTest {
 
     @Test

@@ -27,7 +27,7 @@ import org.robolectric.annotation.Config
  * الشاشات اللي هترسم `SnapReader.FALLBACK` — ولازم تبقى صفر.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class GenScreensRegisteredTest {
 
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()

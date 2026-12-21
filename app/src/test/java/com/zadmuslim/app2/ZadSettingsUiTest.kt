@@ -45,7 +45,7 @@ import org.robolectric.annotation.Config
  * بإعادة التركيب — وإلا التست بيفشل بـ«Cannot call setContent twice».
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class ZadSettingsUiTest {
 
     @get:Rule val rule = createComposeRule()

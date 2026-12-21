@@ -16,7 +16,7 @@ import org.robolectric.annotation.Config
  * القياس اللي أثبته: بفرضية ١-based بيطلع ٤١٣ مرجع مستحيل، وبـ٠-based صفر.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class TopicAyahNumberTest {
 
     private fun assetText(): String =

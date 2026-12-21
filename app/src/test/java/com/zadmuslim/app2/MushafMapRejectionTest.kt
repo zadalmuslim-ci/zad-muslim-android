@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
  * تست JVM خالص: `load()` بتاخد نص JSON، مفيش أصول ولا Android.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class MushafMapRejectionTest {
 
     @After fun tearDown() { MushafMap.clear() }

@@ -27,7 +27,7 @@ import org.robolectric.annotation.Config
  * وفيه حاجتين مقصودين: النص التالف **ما بيمسحش** سجلًا سليمًا، والدمج اتحاد مش استبدال.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class MuhasabaStoreTest {
 
     private lateinit var app: Context

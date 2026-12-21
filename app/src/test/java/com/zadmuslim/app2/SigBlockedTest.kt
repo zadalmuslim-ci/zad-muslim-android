@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
  * التست بيحاكي الحالة بـ`SignatureGuard.blockForTest(true)` (مش بإعادة توقيع APK)، وبعدها بيرجّعها.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class SigBlockedTest {
 
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }

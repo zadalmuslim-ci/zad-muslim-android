@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config
  *  unidentified ones must stay out, and the library link must exist for a book that is in the catalogue.
  *  Robolectric: JVM only, not a device. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class FiqhTopicsTest {
     companion object {
         // 2026-12-13: كان بيحل من testdata بس (مجلد مش في الـCI) ⇒ "reference missing under testdata".

@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
  * الأعداد كلها مشتقة من الأصل المشحون، مش مثبّتة: الفهرس بيتولّد من جديد.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class TopicIndexReadableTest {
 
     private fun asset(name: String): String =

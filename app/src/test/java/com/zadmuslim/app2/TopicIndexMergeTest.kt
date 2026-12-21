@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
  * الوحيد المثبّت هو عقد الفهرس: topicCount == 313 (وشكل المرجع: صفر مرجع مستحيل).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class TopicIndexMergeTest {
 
     private fun assetText(): String =

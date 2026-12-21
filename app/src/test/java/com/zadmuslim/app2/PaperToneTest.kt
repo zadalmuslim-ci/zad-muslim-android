@@ -14,7 +14,7 @@ import org.robolectric.annotation.Config
  * التست ده بيثبت إن الضغطة **بتكتب** فعلًا وإن الاختيار بيفضل بعد إعادة القراءة من المخزن.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class PaperToneTest {
 
     @Test fun pressingChangesTheToneAndItSurvivesAReread() {

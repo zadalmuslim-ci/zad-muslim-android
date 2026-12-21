@@ -25,7 +25,7 @@ import java.util.Locale
  * والشاشة بترسم بيانات الأسبوع الحقيقية وحالتها الفاضية. Robolectric: JVM بس، مش جهاز.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class PrayerWeekScreenTest {
 
     @get:Rule

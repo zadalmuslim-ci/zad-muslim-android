@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
  * own `text` field, which is what Theme22Material.scheme hands to onBackground and onSurface.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class Themes22Test {
     /**
      * 2026-12-12: كان بيقيس الكتالوج القديم (٢٢ سمة، صفر اسم مشترك مع اللي الشاشة بتعرضه،

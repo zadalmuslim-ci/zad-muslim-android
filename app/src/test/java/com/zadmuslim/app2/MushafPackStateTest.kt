@@ -26,7 +26,7 @@ import zpk.ZpkReader
  * الحزمة مش في كل شجرة، فالتست بيتسجّل UNMEASURED لو مش موجودة (زي `MushafRealPageTest`).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class MushafPackStateTest {
 
     private fun app() = RuntimeEnvironment.getApplication()

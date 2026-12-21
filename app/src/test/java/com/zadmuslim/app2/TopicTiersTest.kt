@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
  *    والآيات مستثناة من العدّاد لأنها بتتعرض دايمًا بترتيب مصحفي.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class TopicTiersTest {
 
     private fun assetText(): String =

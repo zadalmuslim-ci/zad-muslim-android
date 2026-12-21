@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
 /** Item 35 (dedication line on every screen + the dedication page) and item 43 (changelog).
  *  Robolectric: JVM only, not a device. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class DedicationTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()

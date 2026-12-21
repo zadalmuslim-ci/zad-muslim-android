@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
  * الشهادة الغلط (actualSha != null) ما زالت بتترفض بنفس القواعد، والحكم ده متقاس هنا على نفس الدالة.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class SignatureNotMeasuredTest {
 
     private val ctx get() = RuntimeEnvironment.getApplication()

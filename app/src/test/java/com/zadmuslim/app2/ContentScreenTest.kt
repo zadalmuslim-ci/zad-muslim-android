@@ -24,7 +24,7 @@ import org.robolectric.annotation.Config
  * Robolectric: JVM only, not a device.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class ContentScreenTest {
     @get:Rule val rule = createComposeRule()
 

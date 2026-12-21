@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
  * ظاهر في القايمة. أي ملف جديد بلا مدخل في `adhan/muezzins.json` أو أي مفتاح بلا ملف = أحمر.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class AdhanVoiceFilesTest {
 
     private fun ctx(): Context = RuntimeEnvironment.getApplication()

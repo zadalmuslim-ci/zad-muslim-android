@@ -21,7 +21,7 @@ import zadcore.Khatma
  * الاختيار الفعلي للملف (ACTION_CREATE_DOCUMENT) حوار النظام، مش هنا؛ اللي بيتقاس هو كل اللي الملف بيحمله.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class BackupExportImportTest {
 
     private lateinit var app: Context

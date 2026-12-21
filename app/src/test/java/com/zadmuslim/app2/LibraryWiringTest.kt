@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
 /** Items 20/24: every book that ships in the pack must be reachable from the catalogue, and the
  *  third tafsir (السعدي) must open. Robolectric: JVM only, not a device. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class LibraryWiringTest {
     companion object {
         // 2026-12-13: كان بيحل من testdata بس (مجلد مش في الـCI) ⇒ "reference missing under testdata".

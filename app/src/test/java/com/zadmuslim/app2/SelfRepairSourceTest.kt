@@ -36,7 +36,7 @@ import org.robolectric.annotation.Config
  * `AssetManager` هي «الأصل موجود بس غير قابل للقراءة»، ومكتوبة تحت كـTODO صريح بدل ما تتظاهر.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class SelfRepairSourceTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
 

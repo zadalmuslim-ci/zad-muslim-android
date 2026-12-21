@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
  * بتشغّل فحص ٣٠ دورة في الخلفية).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class SelfCheckPacksTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
 

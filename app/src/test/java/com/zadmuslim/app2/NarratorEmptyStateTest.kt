@@ -16,7 +16,7 @@ import org.robolectric.annotation.Config
  * القايمة الفاضية لسبب معلن لازم تعلن السبب على الشاشة، مش تسيبه في السجل.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class NarratorEmptyStateTest {
 
     @get:Rule val rule = createComposeRule()

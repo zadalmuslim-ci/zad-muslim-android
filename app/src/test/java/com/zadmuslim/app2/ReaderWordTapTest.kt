@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
  * والدوسة الحقيقية على فقرة في القارئ بتفتح **نفس** الحوار.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class ReaderWordTapTest {
     @get:Rule val rule = createComposeRule()
 

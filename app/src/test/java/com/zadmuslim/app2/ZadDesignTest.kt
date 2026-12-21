@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
  * (قرار المالك)؛ الجدول القديم (٢٢ سمة بخلفية لون واحد لكل سمة) اتشال ٢٠٢٦-١٢-١٢ — الكتالوج الوحيد `Themes41.all()`.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class ZadDesignTest {
 
     /** كل شاشة مكتوبة بالإيد لها أيقونة من المجموعة الواحدة — صفر شريحة بحرف.

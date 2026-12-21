@@ -16,7 +16,7 @@ import java.io.File
  * التست بيطبع الأرقام في اللوج (سطور `PARITY_MEASURED …`) عشان حد يقدر يقراها من الـCI.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class ParitySizeTest {
 
     @Test fun paritySizeAndCoverageAreMeasured() {

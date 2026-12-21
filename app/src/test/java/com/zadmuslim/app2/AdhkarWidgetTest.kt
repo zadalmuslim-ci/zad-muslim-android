@@ -18,7 +18,7 @@ import java.time.LocalDate
 /** ودجت الأذكار: معلن ومحمي، صفر إعادة رسم دورية، صفر صلاحية جديدة، والنص من الأصل المشحون.
  *  Robolectric: JVM only, not a device. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class AdhkarWidgetTest {
     private val manifest = File("src/main/AndroidManifest.xml").readText()
     private val info = File("src/main/res/xml/widget_adhkar_info.xml").readText()

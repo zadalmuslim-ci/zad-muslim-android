@@ -25,7 +25,7 @@ import org.robolectric.annotation.Config
  * Robolectric: JVM بس، مش جهاز.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class NavShapeRenderTest {
 
     @get:Rule

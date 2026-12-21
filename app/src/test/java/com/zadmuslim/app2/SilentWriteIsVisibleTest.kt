@@ -15,7 +15,7 @@ import org.robolectric.annotation.Config
  * وشاشة القارئ كانت بتطبع «حُفظت العلامة» بعدها — تأكيد لحفظ مش موجود.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class SilentWriteIsVisibleTest {
 
     @After fun clean() {

@@ -30,7 +30,7 @@ import org.robolectric.annotation.Config
  * الشاشة بتقرا منه.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class TafsirListScreenTest {
 
     @get:Rule val rule = createComposeRule()

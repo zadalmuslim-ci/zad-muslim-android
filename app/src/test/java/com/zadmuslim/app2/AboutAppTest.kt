@@ -15,7 +15,7 @@ import org.robolectric.annotation.Config
 /** Item 42: صفحة «عن التطبيق» بتعرض الإصدار والإهداء والمصادر وسجل التغييرات، وكل مدخل بيفتح شاشته.
  *  Robolectric: JVM فقط، مش جهاز. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class AboutAppTest {
     @get:Rule val rule = createComposeRule()
 

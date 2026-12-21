@@ -344,33 +344,17 @@ jobs:
       # 2026-12-11: تستات الجهاز ما بتترجمش في :app:testDebugUnitTest، فخطأ فيها كان بيوقّف
       # المصفوفة عند البناء بعد ٣ دقايق من غير ما حد يشوف السطر. الخطوة دي بتصرّفها وبتطبع e: بالحرف.
       # 2026-12-21 (قرار main): فهرس البحث كان بيتشحن من رن الساندبوكس، ومفيش خطوة في CI بتبنيه —
-      # فـ`gate_answer_guard.py` مكنش له مدخل (محتاج `build/oi_search.idx` + `docs.tsv` + `offsets.tsv`)،
-      # و`oi_search.idx.gz` مش في الشجرة أصلًا. الخطوة دي بتبنيه من الشجرة نفسها قبل التستات.
-      # الباني والهارنس Kotlin، فبننزّل المترجم هنا صراحة بدل ما نفترض إنه على الـrunner.
-      - name: Install the Kotlin compiler (the index builder and the answer bench are Kotlin)
-        timeout-minutes: 10
-        run: |
-          curl -fsSL -o /tmp/kotlin.zip https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip
-          unzip -q /tmp/kotlin.zip -d /opt
-          echo "KOTLINC=/opt/kotlinc/bin/kotlinc" >> "$GITHUB_ENV"
-          /opt/kotlinc/bin/kotlinc -version
+      # فـ`gate_answer_guard.py` مكنش له مدخل (`build/oi_search.idx` + `docs.tsv` + `offsets.tsv`)،
+      # و`oi_search.idx.gz` مش في الشجرة أصلًا. المترجم بييجي من Gradle نفسه (kotlin-compiler-embeddable
+      # الموجود في الكاش) — مفيش تنزيل ٨٠ ميجا كل رن. `answerGuard` بيعتمد على `searchIndex` اللي بيعتمد
+      # على `kotlincFromGradle`، فالترتيب مضمون من Gradle مش من ترتيب الخطوات هنا.
+      - name: Build the search index from this tree, then run the answer guard
+        timeout-minutes: 40
+        run: gradle answerGuard --no-daemon --stacktrace
 
-      - name: Build the search index from this tree (oi_search.idx · docs.tsv · offsets.tsv)
-        timeout-minutes: 25
-        run: |
-          python3 tools/search_index_build.py --tree . --work build/search_index --kotlinc "$KOTLINC"
-          ls -l build/search_index
-
-      # الحماية الأهم: التطبيق ما يجبش على سؤال مش في المكتبة. البوابة بتشغّل `tools/AnswerBench.kt`
-      # على `zadcore.AnswerEngine` — نفس المحرك اللي `AnswerScreen` بتنادي عليه.
-      - name: Gate — the app answers only from the shipped library (answer guard)
-        timeout-minutes: 20
-        run: |
-          python3 tools/gate_answer_guard.py \
-            --index build/search_index/oi_search.idx \
-            --docs build/search_index/docs.tsv \
-            --offsets build/search_index/offsets.tsv \
-            --kotlinc "$KOTLINC"
+      # البوابة بتقارن اللي الباني كتبه دلوقتي من الشجرة (build/index_meta.tsv) — مش رقم مكتوب بالإيد هنا.
+      - name: Gate — the search index covers the current corpus (index freshness)
+        run: python3 tools/gate_index_fresh.py --meta build/index_meta.tsv
 
       - name: Gate — the TRUTH numbers are generated from this tree
         run: python3 tools/gate_truth_sync.py .
@@ -419,7 +403,12 @@ jobs:
         # 2026-12-12: السقف كان ٢٠ دقيقة، ولما الخطوة بتتقتل بالوقت التستات اللي ما بدأتش مالهاش نتيجة
         # والرن كان بيقفل بصمت. بقى ٦٠ دقيقة، وأي تست ما بدأش بيتحسب أحمر في ci_summary (NEVER_STARTED).
         timeout-minutes: 60
-        run: gradle :app:testDebugUnitTest --no-daemon --stacktrace --max-workers=2
+        # 2026-12-21 (قرار main، مقاس): ٢٤٢٩ `@Test` في ٤٨٨ كلاس، و`maxParallelForks=4` في
+        # `build.gradle.kts:812` كان بيقابله `--max-workers=2` هنا — يعني ٢ JVM بس، ٠٫٩٤ ثانية/تست.
+        # بقى ٤ workers مع heap ١٠٠٠م (٤×١٠٠٠ ≈ ٤ جيجا على runner بـ٧) بدل ٢×١٦٠٠.
+        # لو حصل OOM: ارجع لـ`--max-workers=2 -PtestHeap=1400m`.
+        # وكمان ١١٨ كلاس كان `@Config(sdk=[33,34])` — كل واحد بيقلع الساندبوكس مرتين؛ بقوا ٣٤ لوحدهم.
+        run: gradle :app:testDebugUnitTest --no-daemon --stacktrace --max-workers=4 -PtestHeap=1000m
 
       - name: Summarize the run (counts + first 10 failures)
         if: always() && steps.assets.outputs.present == 'true'

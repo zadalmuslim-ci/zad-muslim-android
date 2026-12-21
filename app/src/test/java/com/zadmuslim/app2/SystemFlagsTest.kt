@@ -25,7 +25,7 @@ import org.robolectric.annotation.Config
  * لأغلب المستخدمين أول مرة.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class SystemFlagsTest {
 
     private fun manifest(): String = File("src/main/AndroidManifest.xml").readText()

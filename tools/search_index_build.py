@@ -282,6 +282,9 @@ def main():
     ap.add_argument('--extra-docs', action='append', default=[],
                     help='ملفات صفوف تتضاف لـdocs.tsv قبل البناء (يتكرر)')
     ap.add_argument('--docs-only', action='store_true')
+    # 2026-12-21 (قرار main): `tools/index_meta.tsv` كان مكتوب بالإيد، فـ`gate_index_fresh` كان بيقارن
+    # رقم مكتوب بالإيد برقم مكتوب بالإيد. الباني هو اللي بيعرف عدد الأقسام — بقى هو اللي يكتب الصف.
+    ap.add_argument('--write-meta', default=None, help='اكتب صف tools/index_meta.tsv من الأرقام المقاسة في البناء ده')
     ap.add_argument('--verify-source', action='store_true', help='check JVM source projection and every ZSI1 row')
     ap.add_argument('--check', action='store_true', help='قارن بالبصمة المثبّتة في tools/oi_search.idx.md5')
     ap.add_argument('--text', default='title', choices=['title', 'body', 'both'])
@@ -363,7 +366,8 @@ def main():
     kotlinc = find_kotlinc(a.kotlinc)
     cp = compile_builder(tree, kotlinc, work)
     raw = os.path.join(work, 'oi_search.idx')
-    print(run_builder(cp, docs, raw, os.path.join(work, 'tmp'), a.text, not a.no_store_title, a.title_cap))
+    build_out = run_builder(cp, docs, raw, os.path.join(work, 'tmp'), a.text, not a.no_store_title, a.title_cap)
+    print(build_out)
     if pairs:
         gate = [os.path.join(tree, 'tools', 'ZsiSourceParity.kt'),
                 os.path.join(tree, 'core/src/main/kotlin/zadcore/ZsiDocs.kt')]
@@ -385,6 +389,27 @@ def main():
     print('INDEX raw=%d bytes raw_md5=%s' % (os.path.getsize(raw), md5(raw)))
     print('INDEX gz=%d bytes gz_md5=%s' % (os.path.getsize(gz), md5(gz)))
     print('INDEX xz=%d bytes xz_md5=%s' % (os.path.getsize(xz), md5(xz)))
+
+    if a.write_meta:
+        import hashlib as _h, re as _re
+        m = _re.search(r'BUILD docs=(\d+) terms=(\d+) pairs=(\d+) bytes=(\d+)', build_out)
+        if not m:
+            print('META_FAIL مش لاقي سطر BUILD في مخرج الباني — مش هكتب صف بأرقام مخمّنة')
+            return 1
+        gz_sha = _h.sha256(open(gz, 'rb').read()).hexdigest()
+        row = [
+            '# أرقام فهرس البحث المشحون — بيتحقق منها tools/gate_index_fresh.py (sections(index) >= sections(corpus))',
+            '# المصدر: tools/search_index_build.py --write-meta · القياس: من البناء نفسه، مفيش رقم مكتوب بالإيد',
+            '\t'.join(['corpus_sha', 'sections_corpus', 'sections_index', 'terms', 'pairs', 'bytes_raw',
+                       'bytes_gzip', 'sha256_index', 'built_by', 'config']),
+            '\t'.join([md5(docs), str(st['docs']), m.group(1), m.group(2), m.group(3),
+                       str(os.path.getsize(raw)), str(os.path.getsize(gz)), gz_sha,
+                       'SearchIndexBuildKt', '--text %s --store-title %s --title-cap %d'
+                       % (a.text, str(not a.no_store_title).lower(), a.title_cap)]),
+        ]
+        with open(a.write_meta, 'w', encoding='utf-8') as f:
+            f.write('\n'.join(row) + '\n')
+        print('META wrote=%s sections_corpus=%s sections_index=%s' % (a.write_meta, st['docs'], m.group(1)))
 
     pin_path = os.path.join(tree, 'tools/oi_search.idx.md5')
     if a.check:

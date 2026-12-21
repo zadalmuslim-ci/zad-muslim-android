@@ -31,7 +31,7 @@ import org.robolectric.shadows.ShadowPowerManager
  * تقرير المسحة. لما مالك طبقة v2 يوصّل الفرع، الحالتين دول يتحوّلوا لـGlassV2 في سطرين.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33, 34])
+@Config(sdk = [34])
 class GlassV2Test {
 
     @get:Rule
