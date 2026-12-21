@@ -100,11 +100,11 @@ class PowerBudgetTest {
             .filter { !it.groupValues[2].contains("tools:node=\"remove\"") }
             .map { it.groupValues[1] }.toList()
 
-    /** الصلاحيتان المسموحتان لخدمة الأذان الأمامية — قرار المالك 2026-12-11. */
+    /** الصلاحيتان المسموحتان لخدمة الأذان الأمامية — قرار الوكيل 2026-12-11. */
     private val allowedServicePerms = setOf("FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK")
 
     /**
-     * 2026-12-11 (قرار المالك): خدمة أمامية **واحدة** لتشغيل الأذان مسموحة، ونوعها mediaPlayback، ومحمد عايز
+     * 2026-12-11 (قرار الوكيل): خدمة أمامية **واحدة** لتشغيل الأذان مسموحة، ونوعها mediaPlayback، والوكيل قرر
      * الأذان يضرب في الصامت. قبل كده التست ده كان بيمنع أي خدمة أصلًا — كانت سياسة أقدم من `AdhanService`.
      * اللي فضل ممنوع زي ما هو: قفل WakeLock، وأي خدمة تانية، وأي تشغيل لخدمة من بره `AdhanService`.
      */
@@ -246,7 +246,7 @@ class PowerBudgetTest {
             Regex("\\b" + k + "\\s*=\\s*(\\d+)").find(gradle)?.groupValues?.get(1)?.toInt() ?: -1
         assertEquals("compileSdk لازم يبقى ٣٦ — سقف AGP 8.5.2 المقيس", 36, value("compileSdk"))
         assertEquals("targetSdk لازم يبقى ٣٦ — نفس المستوى، والفرق مقيس في البوابة G77", 36, value("targetSdk"))
-        assertEquals("minSdk 33 — أرضية أندرويد ١٣ (قرار المالك 2026-12-11)", 33, value("minSdk"))
+        assertEquals("minSdk 33 — أرضية أندرويد ١٣ (قرار الوكيل 2026-12-11)", 33, value("minSdk"))
         val props = File("../gradle.properties").readText()
         assertTrue("تحذير AGP عن compileSdk لازم يبقى مكتوم بالاسم والسبب في gradle.properties",
             props.contains("android.suppressUnsupportedCompileSdk=36"))

@@ -44,7 +44,7 @@ object Parity {
         if (!src.isFile || src.length() <= 0) return false
         return try {
             val size = src.length()
-            // 2026-12-12 (قرار المالك): الشريحة = min(CHUNK, size). قبل كده ملف ٧٣ بايت كان
+            // 2026-12-12 (قرار الوكيل): الشريحة = min(CHUNK, size). قبل كده ملف ٧٣ بايت كان
             // بيدفع شريحة ٢٥٦ كيلو كاملة (basmala.txt: ٢٦٢,١٤٤ بايت تكافؤ بدل ١٠٦).
             // الصيغة ما اتغيّرتش: <chunk> مكتوب في رأس الملف، والقارئ بيقراه.
             val chunk = minOf(CHUNK.toLong(), size).toInt().coerceAtLeast(1)

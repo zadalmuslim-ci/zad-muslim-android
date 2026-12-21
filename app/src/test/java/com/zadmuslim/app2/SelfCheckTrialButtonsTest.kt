@@ -89,7 +89,7 @@ class SelfCheckTrialButtonsTest {
             dev.contains("const val TRIAL"))
         assertTrue("مفتاح التجريب مش مربوط بالـBuildConfig المولّد",
             dev.contains("val TRIAL: Boolean get() = BuildConfig.TRIAL"))
-        assertTrue("الشاشة نفسها اتفتحت للشحن — قرار المالك ٥ ديسمبر",
+        assertTrue("الشاشة نفسها اتفتحت للشحن — قرار الوكيل ٥ ديسمبر",
             dev.contains("get() = BuildConfig.DEBUG"))
         val gradle = File("build.gradle.kts").readText()
         assertTrue("TRIAL مش معرّف كـbuildConfigField افتراضي false (release/ciTest/ship)",

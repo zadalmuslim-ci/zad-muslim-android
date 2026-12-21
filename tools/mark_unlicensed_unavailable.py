@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """يعلّم كتب بلا رخصة موثّقة كـ`unavailable` — تفضل في الكتالوج، وتخرج من الشحنة.
 
-قرار المالك 2026-12-13: أي كتاب بلا مصدر مرخّص **يتشال من الشحنة** لحد ما تثبت رخصة تسمح
+قرار الوكيل 2026-12-13: أي كتاب بلا مصدر مرخّص **يتشال من الشحنة** لحد ما تثبت رخصة تسمح
 بإعادة التوزيع. **مش بيتحذف**: الصف يفضل في `oi_books.json` بـ`unavailable: true` وسطر في
 `note` بيقول السبب — فأول ما الرخصة تثبت يرجع بضربة واحدة.
 
@@ -22,7 +22,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('root', nargs='?', default='.')
     ap.add_argument('--keys', required=True)
-    ap.add_argument('--why', default='بلا مصدر مرخّص — خارج الشحنة لحد ما الرخصة تثبت (قرار المالك 2026-12-13)')
+    ap.add_argument('--why', default='بلا مصدر مرخّص — خارج الشحنة لحد ما الرخصة تثبت (قرار الوكيل 2026-12-13)')
     ap.add_argument('--write', action='store_true')
     ap.add_argument('--restore', action='store_true',
                     help='يرجّع الكتب للشحنة (يشيل unavailable) بعد ما الرخصة تتوثق')

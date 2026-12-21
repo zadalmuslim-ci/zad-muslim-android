@@ -2,7 +2,7 @@
 # basis commit d958db7f (run 49146814058, 17/20 shards) · FIXED measured on 25dd56a (partial 14/20 shards)
 # 2026-12-14 00:46 — عيلة «الحكم بيتهرّب» اتسجلت كصفوف: ٤ اتقفلوا (f0b02bd · 829cab9 · b6f0ed6 · a7fe7ca) و٣ مقصودين بشرط مكتوب. البوابة: G340.
 # 2026-12-14 00:38 — pass على ٩ صفوف من جدول الـ٨٨ بعد قراءة الكود بنفسي: Integrity (verifyServed) CODE مصلَّح في b6f0ed6 ·
-# ثغرة «الرفض اتحوّل لمش متقاس» CODE مصلَّحة في f0b02bd · SecurityTest/SignatureNotMeasured TEST (تجاوز debug اتشال بقرار المالك) ·
+# ثغرة «الرفض اتحوّل لمش متقاس» CODE مصلَّحة في f0b02bd · SecurityTest/SignatureNotMeasured TEST (تجاوز debug اتشال بقرار الوكيل) ·
 # LedgerOrderTest CODE على Security.kt:484/573 مش OpLedger · FiqhTopicsTest DATA (صفر ملف fiqh في الشجرة) ·
 # ContentScreenTest.everyGeneratedScreenHasText TEST (118 من 604 مش متسجلين) · MushafSourceCloseTest CODE (فتح/قفل متكرر، مش close فاضي).
 # الحالة CODE = مثبّت بالقراءة ولسه من غير رقم رن · CODE_CONFIRMED = بعد رن مقيس · CODE_CANDIDATE = قراءة بس.

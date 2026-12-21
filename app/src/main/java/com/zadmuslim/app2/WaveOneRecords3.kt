@@ -173,7 +173,7 @@ private fun PlansScreen() {
     var tick by remember(id) { mutableIntStateOf(0) }
     var fail by remember(id) { mutableStateOf<String?>(null) }
     val rows = remember(id, tick) { UserData.rows(id) }
-    // 2026-12-20 (قرار المالك): «قوالب» معناها قوالب جاهزة. الأرقام من المصحف المشحون
+    // 2026-12-20 (قرار الوكيل): «قوالب» معناها قوالب جاهزة. الأرقام من المصحف المشحون
     // (`Data.pages` — ٦٠٤ صفحة)، مش رقم مكتوب بإيد: أي تغيير في المصحف بيغيّر القوالب معاه.
     val pages = remember { Data.pages.size }
     val templates = remember(pages) {

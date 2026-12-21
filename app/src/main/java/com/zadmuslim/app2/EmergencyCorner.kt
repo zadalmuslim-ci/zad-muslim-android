@@ -26,7 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
  */
 object EmergencyCorner {
     class Row(val entity: String, val number: String, val kind: String, val scope: String, val source: String, val flagged: Boolean, val email: String = "", val verifiedHow: String = "", val dialSafe: Boolean = false,
-              /** 2026-12-21 (قرار المالك): رقم مصدره صورة/دليل مطبوع أو حالته «يحتاج تأكيد» — **مش رقم رسمي**. */
+              /** 2026-12-21 (قرار الوكيل): رقم مصدره صورة/دليل مطبوع أو حالته «يحتاج تأكيد» — **مش رقم رسمي**. */
               val unverified: Boolean = false)
     class EmailRow(val entity: String, val email: String, val section: String, val source: String)
     class Section(val id: String, val title: String, val level: String, val rows: List<Row>)
@@ -165,7 +165,7 @@ fun EmergencyCornerScreen() {
                     style = MaterialTheme.typography.bodySmall)
             }
         }
-        // 2026-12-21 (قرار المالك): رقم بلا مصدر رسمي ما يظهرش كرقم رسمي. الصفوف اللي مصدرها
+        // 2026-12-21 (قرار الوكيل): رقم بلا مصدر رسمي ما يظهرش كرقم رسمي. الصفوف اللي مصدرها
         // صورة/دليل مطبوع أو حالتها «يحتاج تأكيد» بتخرج من الأقسام وتتحط في بلوك لوحده موسوم، وبلا اتصال.
         val official = model.sections.map { s -> s to s.rows.filter { !it.unverified } }
         val printed = model.sections.flatMap { s -> s.rows.filter { it.unverified }.map { s.title to it } }

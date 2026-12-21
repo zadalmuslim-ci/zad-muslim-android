@@ -132,7 +132,7 @@ private fun CountdownScreen() {
     val badDates = countdownBadDateCount(rows)
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("countdown_root")) {
         Text("المناسبات الهجرية", style = MaterialTheme.typography.titleLarge)
-        // 2026-12-20 (قرار المالك): الشاشة اسمها «هجرية» وكانت بتاخد ميلادي بس. المناسبات الثابتة
+        // 2026-12-20 (قرار الوكيل): الشاشة اسمها «هجرية» وكانت بتاخد ميلادي بس. المناسبات الثابتة
         // بقت محسوبة من جدول أم القرى المشحون، والمستخدم مش مطالب يكتبها بإيده.
         val hijriTable = remember { Data.hijOrNull() }
         val upcoming = remember(hijriTable) {

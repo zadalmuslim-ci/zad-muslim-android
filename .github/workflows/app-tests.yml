@@ -457,7 +457,7 @@ jobs:
           # (maxParallelForks = testForks) · ومراقب jstack بياخد ستاك العمال كل ٣٠ ثانية عشان
           # الكلاس اللي بيضرب السقف يطلع **بالاسم** مش «الرن قعد كتير».
           NPROC=$(nproc); echo "NPROC=$NPROC"
-          # 2026-12-13 (قرار محمد): 429 من Maven Central على org.jacoco:org.jacoco.agent وقّف شارد 16 كامل
+          # 2026-12-13 (قرار الوكيل): 429 من Maven Central على org.jacoco:org.jacoco.agent وقّف شارد 16 كامل
           # و٢١ كلاس طلعوا بلا XML. الـretry هنا على **فشل شبكة بس** — مش على تست فاشل.
           for a in 1 2 3; do
             if gradle :app:dependencies --configuration debugUnitTestRuntimeClasspath --no-daemon -q > /dev/null 2> prewarm.log; then break; fi
@@ -719,7 +719,7 @@ jobs:
           if [ "${#shard_csvs[@]}" -gt 0 ]; then
             python3 tools/ci/merge_sweep_shards.py . || echo "::warning::دمج شاردات الـsweep رجّع خطأ"
           fi
-          # 2026-12-13 (قرار محمد): الملف مش موجود = FAIL · موجود وفاضي = FAIL · فيه صفوف = PASS بالعدد.
+          # 2026-12-13 (قرار الوكيل): الملف مش موجود = FAIL · موجود وفاضي = FAIL · فيه صفوف = PASS بالعدد.
           # 2026-12-13: الـCSV بيتكتب في `test-out/screens/` والخطوة كانت بتدوّر عليه في `test-out/` —
           # فكانت بتحمر على فحص شغال، وكانت كمان بتشترط PNG وRobolectric مش بيرسم. الاتنين اتشالوا.
           # 2026-12-14: مع الشاردات الملف اسمه buttons_jvm.shardK.csv — والاتنين مقبولين.

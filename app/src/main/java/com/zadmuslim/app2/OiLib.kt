@@ -282,7 +282,7 @@ object Oi {
         val resolved = sectionsRaw(book, volId)
             ?.mapIndexed { i, s -> Markers.resolve(Footnotes.cut(book.key, volId, i, s)) }
             ?: return null
-        // 2026-12-13 (قرار المالك): ضم وقت العرض — سلسلة عناوين بتتضم لمتنها، وعنوان طويل بيتعرض
+        // 2026-12-13 (قرار الوكيل): ضم وقت العرض — سلسلة عناوين بتتضم لمتنها، وعنوان طويل بيتعرض
         // كنص. صفر حرف من المحتوى بيتغيّر؛ عدد الحواشي بيتجمع، و`full` بياخد آخر جزء (متن القسم).
         val joined = OiSectionJoin.join(resolved.map { it.title to it.text })
         return joined.map { j ->
@@ -457,7 +457,7 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
     // والوضع الغامق/الفاتح بيتقرا من السمة النشطة: الغلاف هو هو في الاتنين، الأرضية والحبر بس بيتقلبوا.
     val darkMode = Theme22Material.active().mode == "dark"
     val coverArt = remember(lib) { BookCoverArt.assign(lib.books) }
-    // تبويبات المكتبة (قرار المالك 2026-12-10): التصنيفات · الكتب · بحث النص. الاختيار محفوظ،
+    // تبويبات المكتبة (قرار الوكيل 2026-12-10): التصنيفات · الكتب · بحث النص. الاختيار محفوظ،
     // وكل تبويب بموضع تمرير مستقل عشان التبديل ما يرجّعش القايمة لأولها.
     var tab by remember { mutableIntStateOf(if (startBook == null) LibTabs.read() else 0) }
     val catsScroll = rememberLazyListState()

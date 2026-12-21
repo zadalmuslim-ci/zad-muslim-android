@@ -67,7 +67,7 @@ private fun RecordsScreen(spec: UDSpec) {
     }
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("ud_root_${spec.id}")) {
         Text(spec.title, style = MaterialTheme.typography.titleLarge)
-        // 2026-12-20 (قرار المالك): دفتر المناسبات بيفتح على المناسبات الهجرية المحسوبة من الجدول المشحون،
+        // 2026-12-20 (قرار الوكيل): دفتر المناسبات بيفتح على المناسبات الهجرية المحسوبة من الجدول المشحون،
         // وبرنامجك اليومي بيفتح على بنود من الأذكار المشحونة — الاتنين من المشحون، مش من إدخال المستخدم.
         if (spec.id == "dates") {
             val tbl = remember { Data.hijOrNull() }

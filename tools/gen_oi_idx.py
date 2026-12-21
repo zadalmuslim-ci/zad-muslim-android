@@ -12,7 +12,7 @@ def build(key,parts):
         # 2026-12-14: العنوان بيروح لفهرس الأقسام `DB.oiIdx` **من غير ما يمرّ على فلتر العرض**
         # (`DisplayText.of`)، فعلامة الصفحة `ms###` كانت بتظهر للمستخدم عنوانًا في الفهرس
         # («… داء الا ms2078 خلق …» — مقيس: olf13). بتتشال هنا، في العنوان بس: المتن مش بيتلمس
-        # (قرار محمد: متشيلش حاجة من المحتوى)، والباني مش بيتلمس، وكاناري الباني ما بيتأثرش.
+        # (قرار الوكيل: متشيلش حاجة من المحتوى)، والباني مش بيتلمس، وكاناري الباني ما بيتأثرش.
         vols.append({'id':n,'secs':[re.sub(r'\s?ms\d+','',x[0] or '').strip() for x in arr]})
     head='window.DB=window.DB||{};DB.oiIdx=DB.oiIdx||{};DB.oiIdx["%s"]='%key
     return lzma.compress((head+json.dumps(vols,ensure_ascii=False)+';').encode('utf-8'),format=lzma.FORMAT_ALONE,filters=FILTERS)

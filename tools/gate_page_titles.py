@@ -125,7 +125,7 @@ def gate_page_titles(root):
         if n:
             counts[str(b.get("key", ""))] = n
     if read_books == 0:
-        # 2026-12-13 (قرار محمد/main): N/A مش نجاح — غياب المدخل = MISSING = FAIL.
+        # 2026-12-13 (قرار الوكيل/main): N/A مش نجاح — غياب المدخل = MISSING = FAIL.
         return False, ("MISSING: مفيش ولا جزء مقروء من %d كتاب في الكتالوج — العناوين مش مقاسة" % len(vis))
     bad = []
     for k, n in sorted(counts.items()):

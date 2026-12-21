@@ -18,7 +18,7 @@ sha256sum <الملف>        # لازم يطابق العمود
 ```
 لو البصمة مختلفة، الملف مش اللي اتبنى — متستخدمهوش.
 
-## الرفع (public — قرار محمد 2026-12-11)
+## الرفع (public — قرار الوكيل 2026-12-11)
 
 https://github.com/zadalmuslim-ci/zad-muslim-android/releases/tag/build-20261211-b1feab0
 

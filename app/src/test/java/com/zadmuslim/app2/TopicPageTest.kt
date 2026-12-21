@@ -205,7 +205,7 @@ class TopicPageTest {
     /** سطرا البطاقة: المعاينة اقتباس مقصوص من **أول** النص، والقاطع على حدّ كلمة. */
     @Test fun theCardShowsTheWholeAyahAndOnlyTheTafsirIsClipped() {
         for (s in listOf(1, 2, 18, 25, 36, 108, 114)) for (b in page(s).branches) {
-            // الآية كاملة في البطاقة: مفيش قصّ لنص قرآني (قرار المالك 2026-12-12).
+            // الآية كاملة في البطاقة: مفيش قصّ لنص قرآني (قرار الوكيل 2026-12-12).
             assertFalse("سورة $s: نص الآية مقصوص", b.ayah.text.endsWith("…"))
             val pv = b.tafsirPreview
             val full = b.tafsir

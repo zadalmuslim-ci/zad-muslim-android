@@ -144,7 +144,7 @@ fun ZadKnowledgeMap(
     var dy by view::dy
     var picked by remember { mutableStateOf<KCountry?>(null) }
     var pickedPlace by remember { mutableStateOf<KPlace?>(null) }
-    // 2026-12-12 (قرار المالك): **شاشة واحدة بلا زرار طبقات** — كل الأماكن ظاهرة من أول فتحة.
+    // 2026-12-12 (قرار الوكيل): **شاشة واحدة بلا زرار طبقات** — كل الأماكن ظاهرة من أول فتحة.
     // الأسماء اللي جوّه مكان (`parent`) بترث إحداثي الأب واسمه، فبتترسم معاه علامة واحدة.
     // `pins()` بتحل الأسماء اللي جوّه مكان لأبيهم؛ `regions()` بتشيل أي منطقة بلا إحداثي (مستحيل تترسم).
     val mapPlaces = remember { KPlaces.pins() + KPlaces.regions() }
@@ -364,7 +364,7 @@ fun ZadKnowledgeMap(
                 modifier = Modifier.align(Alignment.BottomEnd).padding(dpx(ZadIdentity.space(3))).testTag("kmap_zoom"),
             )
         }
-        // 2026-12-12 (قرار المالك): المفتاح **تحت الخريطة، بره الـCanvas** — عشان يفضل ظاهر وهو بيكبّر.
+        // 2026-12-12 (قرار الوكيل): المفتاح **تحت الخريطة، بره الـCanvas** — عشان يفضل ظاهر وهو بيكبّر.
         KMapLegend()
     }
 }
@@ -864,7 +864,7 @@ object KClusters {
         minPx: Float,
     ): List<KCluster> {
         // **١) نفس النقطة بالظبط = مكان واحد بأسماء كتير — وقبل فصل الطبقات.**
-        // القدس قرآني والأقصى سيرة وعلى نفس الإحداثي بالظبط: قرار المالك ٢٠٢٦-١٢-١٢ إنهم **علامة واحدة
+        // القدس قرآني والأقصى سيرة وعلى نفس الإحداثي بالظبط: قرار الوكيل ٢٠٢٦-١٢-١٢ إنهم **علامة واحدة
         // بتبان «٢»** والدوس بيفتح الاتنين بأساسهم المختلف — مش دبوسين فوق بعض يبان منهم واحد.
         val buckets = places.groupBy { sameKey(it.lat, it.lon) }.values
         val pointGroups = buckets.filter { it.size > 1 }.map { KCluster(it) }

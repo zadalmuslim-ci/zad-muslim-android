@@ -105,7 +105,7 @@
          أو فتح التطبيق. صفر صلاحية جديدة (محمي بـBIND_APPWIDGET زي ودجت الصلاة). -->
     <receiver android:name=".AdhkarWidget" android:exported="true" android:permission="android.permission.BIND_APPWIDGET"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_adhkar_info"/></receiver>
     <!-- BATTERY-OK: أحداث نظام (BOOT/TIMEZONE/TIME_SET) — إعادة تسليح المنبّهات، صفر إيقاظ في الخمول
-         2026-12-11 (قرار المالك): اتضاف عليهم حدثين لازمين عشان الأذان ما يقفش بصمت:
+         2026-12-11 (قرار الوكيل): اتضاف عليهم حدثين لازمين عشان الأذان ما يقفش بصمت:
          · MY_PACKAGE_REPLACED — كل تحديث/إعادة تثبيت بيلغي منبّهات التطبيق، وماكانش فيه حاجة بترجّعها.
          · SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED — المستند بيطلب صراحة مستقبل يعيد التسليح زي
            BOOT_COMPLETED لما المستخدم يمنح إذن المنبّه الدقيق (البث ده بيوصل للمستقبلات المعلنة كمان). -->

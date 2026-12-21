@@ -180,7 +180,7 @@ class ZadIdentityTest {
     }
 
     @Test fun theQuranStepIsPinnedToTheRowHeightDecision() {
-        // قرار المالك: صف الآية ٢٨dp. دور القرآن مثبّت على ١٨/٢٨ في كل الاتجاهات، فمفيش اتجاه بيكسر القرار.
+        // قرار الوكيل: صف الآية ٢٨dp. دور القرآن مثبّت على ١٨/٢٨ في كل الاتجاهات، فمفيش اتجاه بيكسر القرار.
         for (d in directions) {
             val q = d.type.of(ZadIdentity.Role.QURAN)
             assertEquals("حجم نص القرآن في " + d.id, 18f, q.size, 0.001f)

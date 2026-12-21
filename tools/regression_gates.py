@@ -455,7 +455,7 @@ def R18(f):
 def R19(f):
     """إلغاء تلقائي مسموح للتستات، ممنوع على أي بناء بينتج artifact يتسلّم.
 
-    2026-12-11 (قرار المالك): `cancel-in-progress: true` على job تستات **صح** — ٦ رنات اتزامنوا
+    2026-12-11 (قرار الوكيل): `cancel-in-progress: true` على job تستات **صح** — ٦ رنات اتزامنوا
     على نفس الـrunners وبقوا بيتنافسوا. اللي غلط: إلغاء بناء بينتج artifact، لأن الـAPK اللي
     بيتسلّم لازم يكون من كوميت معروف ومكتمل. البوابة بتفشل على التاني بس.
     """
@@ -552,7 +552,7 @@ CANARY = {
     "R17": ("tools/reach_map.py", "def gate(root):", "def gate(root):\n    return True, \"ok\"\n\ndef _dead_gate(root):"),
     "R18": (".github/workflows/verify.yml", "    steps:", "    steps:\n      - run: ./gradlew assembleRelease || true"),
     # 2026-12-11: الكاناري القديم كان بيقلب `cancel-in-progress` في ci.yml — والموضع ده بقى job
-    # تستات ومسموح بقرار المالك، فالبوابة كانت بتعدّيه (كاناري بايت). الجديد بيلزق job **بيبني
+    # تستات ومسموح بقرار الوكيل، فالبوابة كانت بتعدّيه (كاناري بايت). الجديد بيلزق job **بيبني
     # APK** بإلغاء شغّال، والبوابة لازم تفشل عليه.
     "R19": (".github/workflows/ci.yml", "__APPEND__",
             "\n  canary-apk-build:\n    name: canary build\n    concurrency:\n"

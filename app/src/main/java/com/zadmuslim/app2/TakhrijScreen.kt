@@ -115,7 +115,7 @@ fun TakhrijScreen() {
                         h.snippet, color = p.inkMuted, fontSize = Type.caption,
                         modifier = Modifier.testTag("takhrij_hit_text_$i"),
                     )
-                    // 2026-12-11 (قرار المالك): ملف أحكام الترمذي المشحون كان مصدره غير موثّق ومحتواه عمل
+                    // 2026-12-11 (قرار الوكيل): ملف أحكام الترمذي المشحون كان مصدره غير موثّق ومحتواه عمل
                     // محققين معاصرين مش داخل رخصة CC BY 4.0 — اتشال هو وقارئه. السطر بيفضل بيقول الحقيقة
                     // بدل ما يسكت: «غير متوفرة». الدين مسجّل في tools/CONTENT_BACKLOG.tsv.
                     if (h.book.contains("الترمذي")) {

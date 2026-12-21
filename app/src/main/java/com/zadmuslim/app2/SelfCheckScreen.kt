@@ -162,7 +162,7 @@ fun SelfCheckScreen() {
                 Spacer(Modifier.width(Pad.s8))
                 ZadOutlinedButton(onClick = { open.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }, Modifier.testTag("import_settings")) { Text("استيراد الإعدادات") }
             }
-            // قرار المالك 2026-12-12 (پاتش ١٨): الملف يفضل نص صريح، والمقابل إن المستخدم يعرف إن جوّه سجل عبادته.
+            // قرار الوكيل 2026-12-12 (پاتش ١٨): الملف يفضل نص صريح، والمقابل إن المستخدم يعرف إن جوّه سجل عبادته.
             Text(
                 "الملف فيه سجل عبادتك — خليه لنفسك",
                 Modifier.testTag("backup_plain_warning"),

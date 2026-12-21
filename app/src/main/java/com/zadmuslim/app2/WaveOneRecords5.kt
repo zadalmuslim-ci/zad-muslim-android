@@ -53,7 +53,7 @@ private fun FontArchiveScreen() {
     var fail by remember(id) { mutableStateOf<String?>(null) }
     val rows = remember(id, tick) { UserData.rows(id) }
     val ctx = LocalContext.current
-    // 2026-12-20 (قرار المالك): الأرشيف المشحون يتقرأ من الـassets — المستخدم مش بيكتب اسم الخط وحجمه.
+    // 2026-12-20 (قرار الوكيل): الأرشيف المشحون يتقرأ من الـassets — المستخدم مش بيكتب اسم الخط وحجمه.
     val shipped = remember { ShippedArchive.fonts(ctx) }
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("fontarch_root")) {
         Text("أرشيف الخطوط", style = MaterialTheme.typography.titleLarge)
@@ -96,7 +96,7 @@ private fun ImageIndexScreen() {
     var fail by remember(id) { mutableStateOf<String?>(null) }
     val rows = remember(id, tick) { UserData.rows(id) }
     val ctx = LocalContext.current
-    // 2026-12-20 (قرار المالك): الفهرس يتولّد من المشحون (drawable + مشاهد المصحف) بدل ما المستخدم يكتبه.
+    // 2026-12-20 (قرار الوكيل): الفهرس يتولّد من المشحون (drawable + مشاهد المصحف) بدل ما المستخدم يكتبه.
     val shipped = remember { ShippedArchive.images(ctx) }
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("imgindex144_root")) {
         Text("فهرس الصور الداخلية", style = MaterialTheme.typography.titleLarge)

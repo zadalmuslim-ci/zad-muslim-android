@@ -147,7 +147,7 @@ fun ZadCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = zadShape(d, radiusDp)
-    // قرار المالك 2026-12-11: الزجاج في كل حاجة. الكارت بياخد مستواه من الشاشة (LocalGlassLevel):
+    // قرار الوكيل 2026-12-11: الزجاج في كل حاجة. الكارت بياخد مستواه من الشاشة (LocalGlassLevel):
     // قارئ = blurDp 0 وصبغة أعلى، غير قارئ = المستوى الأول. مفيش RenderEffect هنا — الطبقة المميّعة
     // هي الـbackdrop اللي ورا الشاشة، فالكارت بيضيف صبغة + إطار + لمعة بس.
     val glassLevel = LocalGlassLevel.current ?: DesignTokens.GLASS.getOrNull(1) ?: DesignTokens.GLASS[0]

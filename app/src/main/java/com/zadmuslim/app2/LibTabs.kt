@@ -18,7 +18,7 @@ import androidx.compose.ui.platform.testTag
 import com.zadmuslim.app2.ui.Pad
 
 /**
- * تبويبات المكتبة الثلاثة (قرار المالك 2026-12-10): التصنيفات · الكتب · بحث النص.
+ * تبويبات المكتبة الثلاثة (قرار الوكيل 2026-12-10): التصنيفات · الكتب · بحث النص.
  *
  * التبويب بيبدّل الجذر المعروض بس، والتنقّل جوه المكتبة (تصنيف ← كتاب ← جزء ← فصل ← نص) زي ما هو.
  * الاختيار بيتحفظ بمفتاح [KEY] في نفس المخزن المشفّر بتاع باقي الإعدادات، والكتابة على خيط منفصل
@@ -61,7 +61,7 @@ object LibTabs {
 fun LibTabBar(tab: Int, onPick: (Int) -> Unit, tag: String) {
     val accent = zadPalette().primary
     val ink = zadPalette().ink
-    // قرار المالك 2026-12-11: الزجاج في كل حاجة — شريط التبويبات بقى سطح زجاج واحد، والخط تحت
+    // قرار الوكيل 2026-12-11: الزجاج في كل حاجة — شريط التبويبات بقى سطح زجاج واحد، والخط تحت
     // التبويب المختار فضل زي ما هو (هو اللي بيقول مين المختار).
     val glassLevel = LocalGlassLevel.current ?: DesignTokens.GLASS.getOrNull(1) ?: DesignTokens.GLASS[0]
     Row(

@@ -255,7 +255,7 @@ def facts(root):
     # startForegroundService بسبب مكتوب: خدمة أذان أمامية — إشعار دائم فيه زرار إيقاف، مطلوبة من أندرويد ١٤.
     # أي ملف تاني فيه النداءين دول = ممنوع زي الأول.
     FOREGROUND_CALLS = ("startForeground(", "startForegroundService(")
-    # 2026-12-11 (قرار المالك): `postDelayed` في AdhanService هو سقف أمان ٨ دقايق بيقفل الخدمة
+    # 2026-12-11 (قرار الوكيل): `postDelayed` في AdhanService هو سقف أمان ٨ دقايق بيقفل الخدمة
     # لو المشغّل ما بلّغش بالانتهاء — مؤقت واحد مرة واحدة، مش polling ولا إيقاظ دوري.
     # الاستثناء للملف ده بس، وأي ملف تاني فيه postDelayed يفضل مرفوض.
     TIMER_CALLS = ("postDelayed(", "sendMessageDelayed(", "sendMessageAtTime(", "postAtTime(", "HandlerThread")
@@ -352,7 +352,7 @@ def audit(root):
                 % (f["modern_count"], f["modern_above"], f["modern_unguarded"][:3] or "لا شيء")))
     out.append(("compat_sdk_levels", f["compile_sdk"] == 36 and f["target_sdk"] == 36 and f["min_sdk"] == 33,
                 "compileSdk=%d targetSdk=%d minSdk=%d" % (f["compile_sdk"], f["target_sdk"], f["min_sdk"])))
-    # 2026-12-11 (قرار المالك: أرضية أندرويد ١٣): minSdk مش رقم يتنقل لوحده — لازم يغطي أعلى API
+    # 2026-12-11 (قرار الوكيل: أرضية أندرويد ١٣): minSdk مش رقم يتنقل لوحده — لازم يغطي أعلى API
     # مستعمل في الكود فعلًا. قبل البند ده كان minSdk=24 وjava.time (26) شغالة في ٢٠ ملف، ومفيش حاجة شافتها.
     out.append(("compat_min_sdk_covers_apis", f["api_floor"] > 0 and f["min_sdk"] >= f["api_floor"],
                 "minSdk=%d · أعلى API مستعمل=%d · %s" % (f["min_sdk"], f["api_floor"],

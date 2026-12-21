@@ -33,7 +33,7 @@ import androidx.compose.ui.semantics.Role
 object ZadButtonSpec {
     const val PRESS_DP = 2
     const val PRESS_MS = ZadMotion.DUR_FAST_MS
-    /** احتياطى لو السمة رجّعت صفر. قيمة مسموحة (DesignSpec.RADIUS_ALLOWED) — قرار المالك 2026-12-07. */
+    /** احتياطى لو السمة رجّعت صفر. قيمة مسموحة (DesignSpec.RADIUS_ALLOWED) — قرار الوكيل 2026-12-07. */
     const val RADIUS_DP = 16
 
     fun sink(pressed: Boolean): Float = if (pressed) PRESS_DP.toFloat() else 0f
@@ -74,7 +74,7 @@ fun ZadButtonSurface(
     val theme = Theme22Material.active()
     val radius = theme.cardRadiusDp.takeIf { it in DesignTokens.RADIUS_ALLOWED } ?: ZadButtonSpec.RADIUS_DP
     val shape = RoundedCornerShape(dpx(radius.toFloat()))
-    // 2026-12-12 (قرار المالك): `buttonStyle` بقى بيتنفّذ. قبل كده `Shape22.buttonStyle` كان بيتحسب
+    // 2026-12-12 (قرار الوكيل): `buttonStyle` بقى بيتنفّذ. قبل كده `Shape22.buttonStyle` كان بيتحسب
     // من `t.buttonShape` وصفر قارئ ليه — كل الـ٣٧ ثيم كانوا بيرسموا نفس الزرار الممتلئ.
     // outlined = أرضية السطح + إطار باللون الأساسي · flat/raised = تعبئة كاملة زي ما كان.
     val buttonStyle = Themes22.shapeFor(theme).buttonStyle
@@ -95,7 +95,7 @@ fun ZadButtonSurface(
         modifier
             .offsetY(sink)
             .shadow(dpx(ZadButtonSpec.elevation(pressed && enabled).toFloat()), shape, ambientColor = c.primary, spotColor = c.primary)
-            // قرار المالك 2026-12-11: الزجاج في كل حاجة. الزر بياخد لمعة + إطار الزجاج من التوكن،
+            // قرار الوكيل 2026-12-11: الزجاج في كل حاجة. الزر بياخد لمعة + إطار الزجاج من التوكن،
             // والتعبئة بتفضل كاملة فتباين onPrimary ما بيتغيّرش (زجاج مش شفافية).
             .zadGlassFill(
                 LocalGlassLevel.current ?: DesignTokens.GLASS.getOrNull(1) ?: DesignTokens.GLASS[0],

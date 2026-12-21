@@ -24,7 +24,7 @@ class StartupTest {
         // has no sealed keys and cannot meet a phone-speed threshold. They fail here by construction and pass on a
         // signed release device. Every other check must be green: any new failure is a content or logic defect and
         // this assertion names it.
-        // 2026-12-11 (قرار المالك): perm_declared اتشالت من القائمة — الفحص بقى بيشتق من AppPermissions.kt
+        // 2026-12-11 (قرار الوكيل): perm_declared اتشالت من القائمة — الفحص بقى بيشتق من AppPermissions.kt
         // وبقى بيعدّي، وكان وجوده هنا هو اللي بيخفي إنه كان بيفشل على صلاحية صحيحة (٤ في المانيفست و٣ متوقعة).
         val env = setOf("signature", "sec_signature_scheme", "sec_keys_sealed", "pack_key", "sec_debuggable",
             "sec_exported", "sec_allow_backup", "sec_storage_clean", "speed_open_small")

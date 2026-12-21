@@ -4,7 +4,7 @@ name: Verify (full tests + assembleDebug + gates)
 #   1) :app:assembleDebug + حجم الـAPK (التستات في ci.yml، مرة واحدة)
 #   2) :app:assembleDebug + حجم الـAPK بالبايت
 #   3) python3 tools/gates.py . بالملخص
-# ملاحظة أمانة: مفتاح الإصدار الحقيقي مش بيدخل أي رَنَر (قرار محمد). فـassembleDebug هنا بيتوقّع بمفتاح
+# ملاحظة أمانة: مفتاح الإصدار الحقيقي مش بيدخل أي رَنَر (قرار الوكيل). فـassembleDebug هنا بيتوقّع بمفتاح
 # مؤقت بيتولد في الـjob، وkeys.bin بيتعاد لفّه للنسخة دي بس. كود البناء والبايتات الناتجة هي هي.
 
 on:
@@ -16,7 +16,7 @@ on:
         description: 'YES = ابني نسخة التسليم بالكوربس جوّه الـAPK (-Pzad.embedCorpus=YES)'
         required: false
         default: 'NO'
-  # 2026-12-13 (قرار محمد عبر main): الرَنَر واحد، وكل جوب على push بيأخّر الشغل اللي بيتسلّم.
+  # 2026-12-13 (قرار الوكيل عبر main): الرَنَر واحد، وكل جوب على push بيأخّر الشغل اللي بيتسلّم.
   # الملف ده بقى بالطلب بس — مفيش تريجر أوتوماتيك من أي فرع.
 concurrency:
   # 2026-12-11: المجموعة كانت على الـref بس، والإلغاء التلقائي كان مفعّل فبيلغي اللي قبله
@@ -157,7 +157,7 @@ jobs:
           grep -q "$MH" app/src/main/java/com/zadmuslim/app2/Integrity.kt || {
             echo "::error::content_manifest pin did not follow the re-wrap — the shipped APK would report 1 bad content file"; exit 1; }
           echo "CONTENT_MANIFEST_SHA=$MH"
-      # 2026-12-12: التستات اتشالت من هنا بقرار المالك. `:zpk:test` كان بيشتغل مرتين في الدفع الواحد (هنا وفي
+      # 2026-12-12: التستات اتشالت من هنا بقرار الوكيل. `:zpk:test` كان بيشتغل مرتين في الدفع الواحد (هنا وفي
       # `ci.yml`)، و`ci_summary` هنا كان بيقرا نتايج `:app:testDebugUnitTest` اللي **عمرها ما اشتغلت في الـjob ده** —
       # يعني كان بيبلّغ عن مجلد فاضي. `:app:testDebugUnitTest` مكانه `ci.yml` بس؛ هنا بقى build + حجم الـAPK.
       # 2026-12-12 (الأب): البحث ميت في الـAPK اللي بيتشحن. السبب: `oi_search.idx.gz` مش في الشجرة،
@@ -237,7 +237,7 @@ jobs:
           # دخلت في جراف `assembleDebug` وموتت الرن بـ`OutOfMemoryError: Java heap space` **قبل** ما أي APK
           # يطلع — والكود كان سليم (`compileDebugKotlin` عدّى، صفر `e:`). تعبئة تستات مش بناء تطبيق.
           # فبتتشال من الأمر ده بالاسم. **مش رفع سقف رام** — فصل مسؤولية.
-          # 2026-12-13 (قرار محمد عبر main): الباك مش في الشجرة، والفلاج هو اللي بيضمّه.
+          # 2026-12-13 (قرار الوكيل عبر main): الباك مش في الشجرة، والفلاج هو اللي بيضمّه.
           # نسخة التسليم ماتمررش embedCorpus=YES — المدخل بيفضل للقياس، ومش بيتحوّل لفلاج.
           EXTRA=""
           # 2026-12-12 (قياس على f933e0ea): الرن ده شغّل `:app:testDebugUnitTest` جوّه جراف الـassembleDebug،

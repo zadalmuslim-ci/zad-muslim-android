@@ -5,7 +5,7 @@
 
 | الفرع | الـsha | الـtag | آخر كوميت | مدموج في `integ10` |
 |---|---|---|---|---|
-| `ceiling-140` | `fc73f3daf7` | `backup/ceiling-140` | 2026-12-12\|size: سقف الـAPK = ١٤٠ ميجا — قرار محمد ١١ ديسمبر ٢٣:٢٠ (الخيار ٢) | نعم |
+| `ceiling-140` | `fc73f3daf7` | `backup/ceiling-140` | 2026-12-12\|size: سقف الـAPK = ١٤٠ ميجا — قرار الوكيل ١١ ديسمبر ٢٣:٢٠ (الخيار ٢) | نعم |
 | `ci/batch1` | `fac082848b` | `backup/ci-batch1` | 2026-12-13\|قياس التشكيل مرة واحدة قبل التأجيل: ٢٫٨٦٪ مشكَّل في نطاق السكربت · ٢٠٫٤٠٪ في ك | نعم |
 | `ci/canonical3` | `c8937df75c` | `backup/ci-canonical3` | 2026-12-12\|canonical v3 (1876f161) على da170ca — البصمة اتأكدت قبل التطبيق | نعم |
 | `ci/integrated10` | `d6a51b6933` | `backup/ci-integrated10` | 2026-12-12\|integrated10: شيل صف TSV ملزوق في آخر AyahCardPixelsTest.kt (كان بيمنع compile | نعم |

@@ -71,7 +71,7 @@ object DisplayModes {
      *  الفلاش. الكتابة نفسها بتتم عبر `CryptoStore.writeNow` (Security.kt، مالك الإدخال/الإخراج المشفّر)،
      *  والتست `writeIsOnDiskBeforeItReturns` بيقرا القرص بعد الكتابة مباشرة وبيثبت إن القيمة اتخزنت. */
     /**
-     * الكتابة بتحصل على خيط IO، مش على خيط الواجهة: قرار المالك 2026-12-10 — «أى كتابة على الـmain thread
+     * الكتابة بتحصل على خيط IO، مش على خيط الواجهة: قرار الوكيل 2026-12-10 — «أى كتابة على الـmain thread
      * مرفوضة». قبل كده `CryptoStore.writeNow` كان بيتنادى جوه onClick، فكل ضغطة على وضع بتحجز إدخال/إخراج
      * على الخيط اللى بيرسم. الترتيب محفوظ (طابور واحد على خيط واحد)، فآخر اختيار هو اللى بيفضل.
      */
@@ -214,7 +214,7 @@ fun ModeReader(paras: List<String>, tag: String = "reader",
             MotionSpec.motionSpec(reduce, tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING)), label = "reader-fs")
         val lh by animateFloatAsState(DisplayModes.lineHeight(mode).toFloat(), MotionSpec.motionSpec(reduce, tween(ZadMotion.ENTER_MS, easing = ZadMotion.EASING)), label = "reader-lh")
         val size = spx(fs)
-        // قرار المالك 2026-12-10: الفقرة الفاضية جزء من تنسيق النص المنقول، فما بتتشالش من القائمة —
+        // قرار الوكيل 2026-12-10: الفقرة الفاضية جزء من تنسيق النص المنقول، فما بتتشالش من القائمة —
         // بتترسم مسافة. كده فضاء الفهارس واحد في الستة كلهم، و«الموضع يتبعك» بيشتغل بين أى وضعين.
         val body: List<String> = when (mode) {
             DisplayModes.Mode.Page -> DisplayModes.pages(paras)

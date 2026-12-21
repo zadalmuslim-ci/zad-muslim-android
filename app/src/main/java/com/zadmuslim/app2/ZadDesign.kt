@@ -146,7 +146,7 @@ fun Modifier.zadTouchRipple(
 fun Modifier.zadClickable(
     enabled: Boolean = true,
     kind: HapticKind = HapticKind.TAP,
-    /* 2026-12-12 (قرار المالك): الاستثناءات بقت بابًا — أي سطح بيحتاج `interactionSource`/`indication`
+    /* 2026-12-12 (قرار الوكيل): الاستثناءات بقت بابًا — أي سطح بيحتاج `interactionSource`/`indication`
        خاص بيه بياخدهم من هنا بدل ما يكتب `.clickable` خام ويفقد الاهتزاز. الافتراضي `null` =
        السلوك القديم بالحرف: مصدر داخلي وموجة `zadTouchRipple` بتاعتنا. */
     interactionSource: MutableInteractionSource? = null,

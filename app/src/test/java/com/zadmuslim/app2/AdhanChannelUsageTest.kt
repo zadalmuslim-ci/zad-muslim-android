@@ -14,7 +14,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * 2026-12-11 (قرار المالك: «الأذان لازم يضرب في الصامت»): قناة الإشعار والخدمة كانتا
+ * 2026-12-11 (قرار الوكيل: «الأذان لازم يضرب في الصامت»): قناة الإشعار والخدمة كانتا
  * USAGE_NOTIFICATION / USAGE_MEDIA — الاتنين بيتكتموا في الصامت و«عدم الإزعاج»، فالأذان
  * ما كانش بيضرب. السلوك المعلن رجع لـUSAGE_ALARM، والتست ده بيقيس الـusage الفعلي.
  */

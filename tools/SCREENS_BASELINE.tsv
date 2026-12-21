@@ -639,5 +639,5 @@ situation	أنا خايف	ACTIVE	-	-
 tafsirCompare	مقارنة التفاسير	ACTIVE	-	-
 deeds	خزنة الأعمال	ACTIVE	-	-
 talqeen	التلقين	ACTIVE	-	-
-b20Zakat	-	REMOVED	شاشة الزكاة اتشالت بقرار المالك (7913688) — مش وعد بشاشة فاضية	tools/SCREENS_REMOVED.tsv:272
-zakat	-	REMOVED	شاشة الزكاة اتشالت بقرار المالك (7913688) — مش وعد بشاشة فاضية	tools/SCREENS_REMOVED.tsv:10
+b20Zakat	-	REMOVED	شاشة الزكاة اتشالت بقرار الوكيل (7913688) — مش وعد بشاشة فاضية	tools/SCREENS_REMOVED.tsv:272
+zakat	-	REMOVED	شاشة الزكاة اتشالت بقرار الوكيل (7913688) — مش وعد بشاشة فاضية	tools/SCREENS_REMOVED.tsv:10

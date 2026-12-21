@@ -213,7 +213,7 @@ object DataStore {
         // كان بيتنقل لـquarantine كل إقلاع (~٤٠ ميجا نسخ) ويطلع للمستخدم «تعذّر إصلاح N ملف». المجلد المعروف مش غريب.
         val knownTops = files.keys.map { it.substringBefore('/') }.toSet()
         // 2026-12-11 (V124): النزول على كل مجلد مثبّت كل إقلاع بيكلّف وقت بطارية، فالمسح على المستوى الأول بس
-        // (قرار المالك). لكن السكوت مش مقبول: عدد المجلدات اللي اتخطّت بيتسجّل في التقرير زي أي رقم تاني.
+        // (قرار الوكيل). لكن السكوت مش مقبول: عدد المجلدات اللي اتخطّت بيتسجّل في التقرير زي أي رقم تاني.
         val skippedDirs = (dir.listFiles() ?: emptyArray()).filter { it.isDirectory && it.name !in keep && it.name in knownTops }.map { it.name }.sorted()
         for (f in dir.listFiles() ?: emptyArray()) if (f.name !in files && f.name !in keep && !(f.isDirectory && f.name in knownTops)) {
             val sha = Guard.safe("stray", "?") { if (f.isFile) SafeRead.sha256(f) else "dir" }
@@ -229,7 +229,7 @@ object DataStore {
         // built, so startup stays clean and the six sealed names do not show up as unrecoverable on every launch.
         // 2026-12-21: `NOT_IN_APK` برّه الإصلاح كمان — بصمة لأصل مش جوّه الـAPK مالهاش مصدر تالت.
         val shipped = files.filterKeys { it !in Integrity.EXPECTED_MISSING && it !in Integrity.NOT_IN_APK }
-        // 2026-12-06 (قرار المالك): المؤجل = مبصوم ومش متشحن. اللوب بيلف على `shipped` اللي V90 شاله منهم،
+        // 2026-12-06 (قرار الوكيل): المؤجل = مبصوم ومش متشحن. اللوب بيلف على `shipped` اللي V90 شاله منهم،
         // فالفرع بتاع DEFERRED جوه اللوب مش بيوصلهم أبدًا؛ القايمة بتتحسب من `files` مباشرة.
         val deferred = Integrity.EXPECTED_MISSING.filter { it in files }.toList()
         /* 2026-12-11 (fix 4): a .pack is never copied into filesDir any more. Packs.openAsset reads it in place from
@@ -335,7 +335,7 @@ object DataStore {
      * ("data/asbab.js") while the APK stores it under "vol/data/", so a raw assets.open(name)
      * could never restore those files and reported them as damaged on every launch.
      */
-    // 2026-12-11 (قرار المالك): vol أولا - نفس ترتيب مسار القراءة الحقيقي.
+    // 2026-12-11 (قرار الوكيل): vol أولا - نفس ترتيب مسار القراءة الحقيقي.
     private fun assetVariants(name: String): List<String> = AssetPaths.variants(name, preferVol = true)
 
     /** Open the first variant that exists, or null. Never throws: a missing asset is a fact, not a crash. */
@@ -738,7 +738,7 @@ object SelfCheck {
                 chk("perm_declared", Guard.safe("sc:perm_declared", false) {
                     @Suppress("DEPRECATION") val pi = ctx.packageManager.getPackageInfo(ctx.packageName, android.content.pm.PackageManager.GET_PERMISSIONS)
                     val got = (pi.requestedPermissions ?: emptyArray()).map { it.substringAfterLast('.') }.toSet()
-                    // 2026-12-11 (قرار المالك): المقارنة بقت على المصدر الواحد AppPermissions — كانت مجموعة
+                    // 2026-12-11 (قرار الوكيل): المقارنة بقت على المصدر الواحد AppPermissions — كانت مجموعة
                     // مكتوبة بالإيد هنا (٣) والمانيفست بقى ٤ لما USE_EXACT_ALARM اتضافت، فالفحص كان بيفشل
                     // على صلاحية صحيحة. الشرطين دول ما بيوكدّبوش لو النظام شال صلاحية بـmaxSdkVersion
                     // (SCHEDULE_EXACT_ALARM على ١٣+): «مفيش حاجة غير معلنة» + «المهم موجود».

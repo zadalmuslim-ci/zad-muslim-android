@@ -57,7 +57,7 @@ object Registry {
     /**
      * شاشات **مخفية من مداخل الوصول** (الرئيسية والفهرس) ومش محذوفة: `situation` و`ayahNow` كانوا
      * نفس فكرة «قول حالتك» بطريقة الكلمات المفتاحية، واتستبدلوا بـ`feelings` (محتوى بمصدر).
-     * قرار المالك ٢٠٢٦-١٢-١٢: «ما تحذفش حاجة» — الكود بيفضل، والمسار الضعيف بيتشال من الواجهة.
+     * قرار الوكيل ٢٠٢٦-١٢-١٢: «ما تحذفش حاجة» — الكود بيفضل، والمسار الضعيف بيتشال من الواجهة.
      */
     val HOME_HIDDEN: Set<String> = setOf(
         "situation", "ayahNow",
@@ -278,7 +278,7 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             }) { ZadGlassPage { TafsirListScreen() } },
             ScreenDef("tafsirMuyassar", "التفسير الميسر", { "1. ${quranFirst()}" }) { TafsirScreen("muyassar") },
             ScreenDef("tafsirMokhtasar", "المختصر في التفسير", { "1. ${quranFirst()}" }) { TafsirScreen("mokhtasar") },
-            // 2026-12-21 (قرار المالك): «معنى الآية بالعامية» = نص التفسير الميسر نفسه، مش صياغة من عندنا.
+            // 2026-12-21 (قرار الوكيل): «معنى الآية بالعامية» = نص التفسير الميسر نفسه، مش صياغة من عندنا.
             // البروب من النص المشحون (أول آية من سورة الفاتحة)، والشاشة بتعرض الأصل والمعنى جنب بعض.
             // 2026-12-21: خمس أفكار من الـ٦٠٠ كانت ضايعة (صفر أثر) — اتبنت في IdeasBatch.kt.
             // 2026-12-21: آخر أربع أفكار ضايعة — كلها قياس من الجهاز/المشحون، مش تأليف.
@@ -602,7 +602,7 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
                 val s = Data.quran.firstOrNull() ?: throw IllegalStateException("no quran")
                 BlindReaderData.label(s.name, s.verses.size)
             }) { ZadGlassPage { BlindReaderScreen() } },
-            // 2026-12-13 (قرار محمد: «الزرار ده موجود أساسي»): «فحص شامل» بقى مسجّل في **release** كمان،
+            // 2026-12-13 (قرار الوكيل: «الزرار ده موجود أساسي»): «فحص شامل» بقى مسجّل في **release** كمان،
             // مش نسخة المطوّر بس. سبع مداخل (deviceCheck · devicecheck149 · appHealth · packCenter ·
             // qmetrics145 · reports · securityCenter) بتودّي عليه، وكانت بتفتح بابًا مقفولًا في الـAPK الرسمي.
             // الزرار بيشتغل **بالضغط بس**: `Startup.auto = false` (Guard.kt:759) من 2026-12-11، فمفيش
@@ -619,7 +619,7 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
         val skip = hand.map { it.id }.toSet() + "b2Talqin"
         lastSkip = skip
         val gen = genDefs(skip)
-        // 2026-12-11 (قرار المالك): الشاشة اللي مالهاش محتوى متتعرضش — الشاشة اللي بتفتح على
+        // 2026-12-11 (قرار الوكيل): الشاشة اللي مالهاش محتوى متتعرضش — الشاشة اللي بتفتح على
         // «تعذّر التحميل» مش شاشة، دي باب مقفول. مفيش شاشة بتتشال من السجل، بتتخبى من العرض بس.
         lastHidden = gen.filterNot { Showable.yes(it.id, false) }.map { it.id }
         return hand + gen.filter { Showable.yes(it.id, false) }

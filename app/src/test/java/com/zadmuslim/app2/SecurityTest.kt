@@ -26,7 +26,7 @@ class SecurityTest {
         // the decision, on both kinds of build: the release build blocks a wrong certificate, the debug build logs it
         assertTrue(SignatureGuard.decide(false, SignatureGuard.EXPECTED_CERT_SHA256))
         assertFalse(SignatureGuard.decide(false, "ab".repeat(32)))
-        // 2026-12-14: القاعدة المنفّذة (قرار المالك 2026-12-11 في `decide`): مفيش تجاوز وقت التشغيل،
+        // 2026-12-14: القاعدة المنفّذة (قرار الوكيل 2026-12-11 في `decide`): مفيش تجاوز وقت التشغيل،
         // والاستثناء الوحيد علم وقت البناء `ALLOW_DEBUG_CERT` وهو false دايمًا في `build.gradle.kts:460`.
         // البناء الـdebug مش بيفتح الباب لشهادة غلط؛ التست كان بيقيس سلوك قديم اتشال.
         assertFalse(SignatureGuard.decide(true, "ab".repeat(32)))

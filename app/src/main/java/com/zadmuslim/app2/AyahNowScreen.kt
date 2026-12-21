@@ -182,7 +182,7 @@ fun AyahNowScreen() {
                                         .padding(horizontal = v2space(4), vertical = v2space(4))
                                         .testTag("ayah_card")
                                 ) {
-                                    // نص قرآني: الحجم توكن (٢٦)، وارتفاع السطر ٥٢ مستثنى بسببه المكتوب (A2_EXCEPTIONS) — قرار المالك 2026-12-12.
+                                    // نص قرآني: الحجم توكن (٢٦)، وارتفاع السطر ٥٢ مستثنى بسببه المكتوب (A2_EXCEPTIONS) — قرار الوكيل 2026-12-12.
                                     Text(
                                         ayahText,
                                         color = p.ink,

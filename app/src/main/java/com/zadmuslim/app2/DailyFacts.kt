@@ -97,7 +97,7 @@ fun FactsScreen() {
     val facts = remember { DailyFacts.load(ctx) }
     var step by remember { mutableIntStateOf(0) }
     val f = remember(facts, today, step) { DailyFacts.pick(today, step) }
-    // 2026-12-12 (قرار المالك): المصدر بيفتح الكتاب — نفس قاعدة «حدث في اليوم»: مفيش مطابقة ⇒ مفيش زر.
+    // 2026-12-12 (قرار الوكيل): المصدر بيفتح الكتاب — نفس قاعدة «حدث في اليوم»: مفيش مطابقة ⇒ مفيش زر.
     val bookId = remember(f) { f?.let { SourceBook.route(it.source, ZadIndex.titleRoutes()) } }
     // **الفراغ الميت:** نفس شكل «حدث في اليوم» — كارت فوق ومساحة فاضية. الارتفاع الأدنى = الشاشة والتوسيط.
     BoxWithConstraints(Modifier.fillMaxSize().testTag("facts_root")) {

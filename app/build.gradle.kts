@@ -360,7 +360,7 @@ val stagePacks by tasks.registering {
     doLast {
         val script = file("../tools/stage_packs.py")
         if (!script.isFile) throw GradleException("missing " + script.path + " — cannot seal the content packs")
-        // 2026-12-11 (قرار محمد): البناء ما يغيّرش الشجرة. لو الباكات مختومة v3 و--check طلع READY، الختم بيتخطى
+        // 2026-12-11 (قرار الوكيل): البناء ما يغيّرش الشجرة. لو الباكات مختومة v3 و--check طلع READY، الختم بيتخطى
         // — فمفيش مفاتيح جديدة كل بناء، والبصمة المثبَّتة تفضل نقطة مرجع حقيقية. أول بناء على شجرة فيها v2 لسه
         // بيختم عادي، والفحص اللي بعده بيفضل إلزامي.
         val pre = ByteArrayOutputStream()
@@ -525,7 +525,7 @@ android {
     // أي نسخة تتبعت لمحمد لازم تبقى أعلى من اللي على جهازه، وكل بناء بيزيد ١ تلقائيًا.
     val zadBuild = (providers.environmentVariable("ZAD_BUILD").orNull
         ?: providers.gradleProperty("zad.build").orNull)?.toIntOrNull() ?: 0
-    // 2026-12-11 (قرار المالك: أرضية التطبيق أندرويد ١٣). كان minSdk = 24 والكود بيستخدم java.time و
+    // 2026-12-11 (قرار الوكيل: أرضية التطبيق أندرويد ١٣). كان minSdk = 24 والكود بيستخدم java.time و
     // java.nio.file (API 26) و Notification.Builder(ctx, channelId) (26) بلا core-library desugaring،
     // فالتطبيق كان مكسورًا فعليًا تحت API 26 من غير ما حد يعرف. البوابة الجديدة
     // (tools/power_audit.py · compat_min_sdk_covers_apis) بتفشل لو minSdk نزل تحت أعلى API مستعمل في الكود.
@@ -533,7 +533,7 @@ android {
     versionCode = 100 + zadBuild; versionName = "1.0.0"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     // بصمة شهادة الـCI. فاضية في كل build type غير ciTest (الـworkflow بيبني ciTest بـ-Pzad.ciCertSha).
     buildConfigField("String", "CI_CERT_SHA", "\"" + ciCertSha + "\"")
-    // 2026-12-11 (قرار المالك): استثناء بناء التطوير بيبقى وقت البناء، مش وقت التشغيل.
+    // 2026-12-11 (قرار الوكيل): استثناء بناء التطوير بيبقى وقت البناء، مش وقت التشغيل.
     // الافتراضي false، والـCI ما بيولّدوش أبدًا. أي build من غير العلامة دي بيتفحص توقيعه دايمًا.
     buildConfigField("Boolean", "ALLOW_DEBUG_CERT", "false")
     // عتبة Perf.record من tools/perf_limits.json — مصدر واحد للأرقام. الافتراضي ١٦ مللي.

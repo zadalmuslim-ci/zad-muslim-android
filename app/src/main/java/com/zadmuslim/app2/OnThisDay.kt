@@ -151,7 +151,7 @@ fun OnThisDayScreen() {
     val today = remember { AppClock.today() }
     val entries = remember { OnThisDay.load(ctx) }
     val e = remember(entries, today) { OnThisDay.pickFor(today) }
-    // 2026-12-12 (قرار المالك): المصدر بيفتح الكتاب. المسار بيتطابق مع عنوان شاشة مسجّلة؛ ولو مفيش
+    // 2026-12-12 (قرار الوكيل): المصدر بيفتح الكتاب. المسار بيتطابق مع عنوان شاشة مسجّلة؛ ولو مفيش
     // مطابقة الزر ما بيظهرش أصلًا — مفيش رابط ميت ومفيش ضغطة ولا حاجة.
     val bookId = remember(e) { e?.let { SourceBook.route(it.source, ZadIndex.titleRoutes()) } }
     // **الفراغ الميت:** الكارت كان بيلزق فوق ويسيب نص الشاشة فاضي. `heightIn(min = maxHeight)` بيدي

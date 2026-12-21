@@ -110,7 +110,7 @@ private fun HifzCardsScreen() {
     var tick by remember(id) { mutableIntStateOf(0) }
     var fail by remember(id) { mutableStateOf<String?>(null) }
     val rows = remember(id, tick) { UserData.rows(id) }
-    // 2026-12-20 (قرار المالك): «جاهزة» معناها جاهزة فعلًا. البطاقة بتتولّد من المصحف المشحون
+    // 2026-12-20 (قرار الوكيل): «جاهزة» معناها جاهزة فعلًا. البطاقة بتتولّد من المصحف المشحون
     // (`Data.quran` — ١١٤ سورة، `total` = عدد آياتها كما في النص)، والمستخدم بيختار السورة بس.
     // مفيش قايمة أعداد مكتوبة بإيد: أي تحديث للنص المشحون بيوصل للبطاقة لوحده.
     val ready = remember { Data.quran.map { it.name to it.total } }

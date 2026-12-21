@@ -170,7 +170,7 @@ fun SurahScreen() {
                     ) {
                         ZadTextButton({ toast = Store.addBookmark(n) }, Modifier.testTag("bm_btn")) { Text("حفظ علامة") }
                         ZadTextButton({ Nav.go("mushaf", Mushaf.pageOfAyah(Data.quran, Data.pages, n, 1)) }, Modifier.testTag("to_mushaf")) { Text("صفحة المصحف") }
-                        // قرار المالك: الزرار بيختفي في السور اللي معندهاش خريطة — «زرار بيقول مفيش أسوأ من زرار مش موجود».
+                        // قرار الوكيل: الزرار بيختفي في السور اللي معندهاش خريطة — «زرار بيقول مفيش أسوأ من زرار مش موجود».
                         if (SurahMap.has(n)) {
                             ZadTextButton({ Nav.go("surahmap", n) }, Modifier.testTag("to_surahmap")) { Text("خريطة السورة") }
                         }
@@ -248,7 +248,7 @@ fun SurahScreen() {
     val m = menu
     if (m != null) AlertDialog(
         onDismissRequest = { menu = null },
-        // قرار المالك 2026-12-11: الزجاج في كل حاجة — الحوار بياخد نفس زجاج الحقول (بلا blur،
+        // قرار الوكيل 2026-12-11: الزجاج في كل حاجة — الحوار بياخد نفس زجاج الحقول (بلا blur،
         // لأن تحته نص)، والـcontainer شفاف عشان التعبئة تبان من طبقة الزجاج مش من لون Material الافتراضي.
         modifier = Modifier.zadFieldGlass(radiusDp = 22),
         containerColor = androidx.compose.ui.graphics.Color.Transparent,

@@ -35,7 +35,7 @@ SNAP = os.path.join("app", "src", "main", "assets", "screens_snap.json")
 ASSETS = os.path.join("app", "src", "main", "assets")
 MANIFEST_ALL = os.path.join("tools", "MANIFEST_ALL.tsv")
 
-# 2026-12-11 (قرار المالك): المولّدة المسجّلة = اللي ليها نص في snap + اللي ليها مسار في LegacyRoutes.
+# 2026-12-11 (قرار الوكيل): المولّدة المسجّلة = اللي ليها نص في snap + اللي ليها مسار في LegacyRoutes.
 # على 9e845a0: ٣٣٥ GenEntry − ٢٢ مملوكة لشاشة يدوية = ٣١٣، منها ٣٣ بنص (دي اللي البوابة بتقيسها)
 # و٥٠ بمسار في LegacyRoutes ⇒ ٨٣ مولّدة مسجّلة. الـ٢٣٠ الباقية مش بتتسجّل أصلًا فمش داخلة الحساب.
 # الـ٢٣٠ الباقية مش بتتسجّل أصلًا (genDefs) فمفيش «محتاج» بيتسأل عنها هنا.

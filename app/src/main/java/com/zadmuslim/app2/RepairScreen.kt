@@ -75,7 +75,7 @@ object RepairUi {
     fun reviveProgress(index: Int, stepName: String): String =
         "بينعش — الخطوة " + ar(index) + " · " + stepLabel(stepName)
 
-    /** زرار الإنعاش: بعد الإيقاف بيبقى «كمّل الإنعاش». الإيقاف = قف، والإنعاش قرار المستخدم. */
+    /** زرار الإنعاش: بعد الإيقاف بيبقى «كمّل الإنعاش». الإيقاف = قف، والإنعاش قرار الوكيل. */
     fun reviveLabel(repairStopped: Boolean): String = if (repairStopped) "كمّل الإنعاش" else "إنعاش"
 
     /** ملفات المستخدم اللي الإنعاش ممنوع يغيّرها: المخزن المشفّر + لوحة العدّادات. */

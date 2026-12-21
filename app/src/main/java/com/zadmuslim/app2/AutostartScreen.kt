@@ -46,7 +46,7 @@ fun AutostartScreen(d: ZadIdentity.Direction = ZadIdentity.current) {
     val all = remember { quiet("roms", emptyList()) { OemAutostart.roms(ctx) } }
     var outcome by remember { mutableStateOf<OemOutcome?>(null) }
     var openedRom by remember { mutableStateOf<String?>(null) }
-    // 2026-12-11 (قرار المالك): حالة استثناء البطارية الحقيقية من النظام، مش تخمين. بتتقرأ تاني كل مرة
+    // 2026-12-11 (قرار الوكيل): حالة استثناء البطارية الحقيقية من النظام، مش تخمين. بتتقرأ تاني كل مرة
     // الشاشة ترجع للمقدمة، فأول ما المستخدم يرجع من إعدادات النظام الأرقام بتتغير أمامه. قراءة فقط.
     var batteryFree by remember { mutableStateOf(OemAutostart.batteryUnrestricted(ctx)) }
     val owner = ctx as? androidx.lifecycle.LifecycleOwner

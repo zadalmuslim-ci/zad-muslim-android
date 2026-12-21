@@ -60,7 +60,7 @@ def scan_yaml(path, text):
         hits.append("%s: YAML does not parse (%s)" % (path, e))
         return hits
     for jname, job in (doc.get("jobs") or {}).items():
-        # 2026-12-12 (قرار المالك): أي job بيعمل تستات لازم يترجم قبلها. بواباتنا Python، فبوابات خضرا
+        # 2026-12-12 (قرار الوكيل): أي job بيعمل تستات لازم يترجم قبلها. بواباتنا Python، فبوابات خضرا
         # ≠ كود بيترجم — الشجرة قعدت ساعة مش بتترجم وكل التقارير كانت بتطبع أرقام تستات.
         steps = (job or {}).get("steps") or []
         test_at = None

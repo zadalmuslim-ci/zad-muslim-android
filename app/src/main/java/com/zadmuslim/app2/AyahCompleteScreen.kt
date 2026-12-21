@@ -109,7 +109,7 @@ fun AyahCompleteScreen() {
             ) {
                 V2Type(ar("سورة ${h.surahName} · آية ${h.ayah}"), V2.Role.LABEL, p.primary, tag = "complete_src_$i")
                 Spacer(Modifier.height(dpx(V2.Space.S1.toFloat() / 2f)))
-                // نص قرآني: توكنات مسمّاة (١٦/٣٢). كان ١٧/٣٢ مكتوب بالإيد واتقرّب بقرار المالك 2026-12-12.
+                // نص قرآني: توكنات مسمّاة (١٦/٣٢). كان ١٧/٣٢ مكتوب بالإيد واتقرّب بقرار الوكيل 2026-12-12.
                 Text(h.text, color = p.ink, fontSize = spx(DesignTokens.AYAH_SMALL_TEXT_SP), lineHeight = spx(DesignTokens.AYAH_SMALL_LINE_SP))
             }
         }

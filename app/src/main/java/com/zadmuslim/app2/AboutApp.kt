@@ -30,7 +30,7 @@ object AboutApp {
     val changesLine: String
         get() = Changelog.entries.first().let { "آخر ما اتسجل: " + it.version + " — " + it.date }
 
-    // 2026-12-13: الرقم اتشال من الواجهة (قرار المالك: لا بيانات شخصية في الشاشات).
+    // 2026-12-13: الرقم اتشال من الواجهة (قرار الوكيل: لا بيانات شخصية في الشاشات).
     // السطر بقى الإهداء بس — الاسم والتليفون مكانهمش هنا ولا في أي شاشة.
     val dedicationLine: String get() = Dedication.LINE
 

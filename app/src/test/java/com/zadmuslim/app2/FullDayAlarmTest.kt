@@ -190,7 +190,7 @@ class FullDayAlarmTest {
         assertEquals("١٠/١٠ في دقيقتهم", 10, d.inMinute)
         assertEquals("٠ بره الدقيقة", 0, d.outside)
         assertEquals("٠ اتلغوا", emptyList<String>(), d.cancelled)
-        // ولا واحد منها قبل وقته المحسوب — الأذان ما يتقدّمش أبدًا (قرار المالك، LIMITS §10)
+        // ولا واحد منها قبل وقته المحسوب — الأذان ما يتقدّمش أبدًا (قرار الوكيل، LIMITS §10)
         for (shot in d.shots) {
             assertTrue("قبل وقته المحسوب: " + shot.what + " lateMs=" + shot.lateMs, shot.lateMs >= 0)
             if (shot.what.startsWith("iqama:")) {

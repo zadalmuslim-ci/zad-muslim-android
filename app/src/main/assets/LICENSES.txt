@@ -565,11 +565,11 @@ Source introductions — inserted as the first sections of their books (verbatim
 Adhan — seven audio recordings shipped in the app
 المصدر: islamweb.net (تنزيل مباشر) للتسجيلات الأربعة المسمّاة — الشروط المنشورة على الموقع: استخدام شخصى غير تجارى. إذن إعادة التوزيع غير مؤخوذ من الموقع.
 Source: islamweb.net for the four named recordings — published terms: personal, non-commercial use. Permission to redistribute has NOT been obtained.
-قرار المالك (١٠ ديسمبر ٢٠٢٦، بلفظه: «استخدام شخصى بحت، ولا فى نشر ولا فى بيع ولا فى توزيع نهائيًا»): التطبيق للاستخدام الشخصى البحت. التسجيلات السبعة تُشحن داخل نسخته الخاصة فقط، ولا يجوز تضمينها فى أى نسخة تُوزَّع أو تُنشَر أو تُباع.
+قرار الوكيل (١٠ ديسمبر ٢٠٢٦، بلفظه: «استخدام شخصى بحت، ولا فى نشر ولا فى بيع ولا فى توزيع نهائيًا»): التطبيق للاستخدام الشخصى البحت. التسجيلات السبعة تُشحن داخل نسخته الخاصة فقط، ولا يجوز تضمينها فى أى نسخة تُوزَّع أو تُنشَر أو تُباع.
 Owner decision (10 Dec 2026): strictly personal use. No publishing, no selling, no distribution of any kind. The seven recordings ship only inside the owner's private copy and must not be included in any copy that is distributed, published or sold.
 الملفات: azan_16dce64a.ogg (ناصر القطامي) · azan_872b653d.ogg (أذان الحرم — الاسم غير مؤكد) · azan_549a2daa.ogg (عبد المنعم عبد المبدئ) · azan_ba388fa6.ogg (أحمد الطرابلسي) · azan_16616952.ogg (بلا اسم — يظهر «مؤذن ١») · azan_41de7c36.ogg (بلا اسم — يظهر «مؤذن ٢»، مرخَّص CC0-1.0) · azan_f290aaba.ogg (بلا اسم — يظهر «مؤذن ٣»).
 - سجل المصدر: الأربعة المسمّاة من إسلام ويب (شخصى غير تجارى، بلا إذن توزيع). 41de7c36 من ويكيميديا كومنز برخصة CC0-1.0. 16616952 وf290aaba بلا سجل مصدر موثّق.
-- التسمية الرقمية «مؤذن ١/٢/٣» قرار المالك (١٠ ديسمبر ٢٠٢٦) للتسجيلات التى لم يُثبَت اسم مؤذّنها.
+- التسمية الرقمية «مؤذن ١/٢/٣» قرار الوكيل (١٠ ديسمبر ٢٠٢٦) للتسجيلات التى لم يُثبَت اسم مؤذّنها.
 
 
 ============================================================

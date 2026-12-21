@@ -150,7 +150,7 @@ object SignatureGuard {
     /** The decision alone: right certificate, or a debug build (logged, never blocked). No side effects. */
     fun decide(debuggable: Boolean, actualSha: String?, expected: String = EXPECTED_CERT_SHA256): Boolean {
         if (actualSha != null && sameSha(actualSha, expected)) return true
-        // 2026-12-11 (قرار المالك): التجاوز وقت التشغيل اتشال. الاستثناء الوحيد علامة وقت البناء
+        // 2026-12-11 (قرار الوكيل): التجاوز وقت التشغيل اتشال. الاستثناء الوحيد علامة وقت البناء
         // (`ALLOW_DEBUG_CERT`، افتراضيًا false، والـCI ما بيولّدوش) — مش `debuggable` نفسه.
         if (debuggable && BuildConfig.ALLOW_DEBUG_CERT) {
             ErrLog.log("SIGNATURE", "debug build with ALLOW_DEBUG_CERT: certificate differs from the release certificate")
