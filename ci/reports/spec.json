@@ -1,7 +1,7 @@
 {
   "generated_by": "tools/spec_report.py",
-  "sha": "33c79aec2d55e4f31c04bb07b7a05f524b04db6e",
-  "generated_at": "2026-12-21T23:48:36+00:00",
+  "sha": "b9eb196b056ef2ee2083b32dbaed316c36a20ed2",
+  "generated_at": "2026-12-21T23:48:44+00:00",
   "source": "docs/spec-vs-built.csv",
   "total": 91,
   "built": 47,
