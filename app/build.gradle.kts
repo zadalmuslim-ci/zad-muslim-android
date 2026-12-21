@@ -853,12 +853,18 @@ tasks.withType<Test>().configureEach {
 
 // The corpus pack lives in a build dir, not in src/main/assets: unit tests must stay small.
 if (embedCorpus) {
-    android.sourceSets.getByName("ship").assets.srcDir(layout.buildDirectory.dir("generated/corpusAssets"))
+    // 2026-12-21 (قرار main، مقيس): الباك **مش أصل في الـAPK** — اتشال من `ship` و`ciTest`.
+    // السبب: القارئ بيفتح `assets/vol/<path>` بس (AssetPaths preferVol · AssetSource:17 · Guard:339)،
+    // و`corpusReader` بيفضل null دايمًا لأن `openAsset` محتاج `zad_corpus.manifest` من الأصول والملف
+    // مش موجود. فالباك كان بايتات ميّتة: ٦٩٦٬٥٩٣٬٠٣٠ → ٤٤٧٬٦٩٩٬٣٦٤ (−٢٤٨٬٩١٠٬١٤١) بلا فقدان محتوى.
+    // الباك يفضل **مدخل بناء** (verifyCorpusSha · contentPack · screens_snap) — كلهم بيقروا
+    // `corpusSource` من build dir، مش من الأصول. و`vol` ما اتلمسش: ٣٤٧ ملف (٩٨٩٠٧٬٦٢٧ بايت) مش في الباك.
+    // البوابة: tools/gate_single_corpus.py
     // 2026-12-13 (مقاس): الكوربس كان بيتحط في `ship` بس، وإحنا بنبني `ciTest` وبنقيس عليه — فالـAPK
     // اللي بيتسطّب على المحاكي كان **بلا محتوى**، والتطبيق كان بيعرض شاشة الاستيراد بحق (الشرط في
     // CorpusImport.kt:58 هو `Packs.corpusReady`، وهو مش علامة build). الـciTest بياخده كمان عشان
     // الصورة تبقى للرئيسية الحقيقية.
-    android.sourceSets.getByName("ciTest").assets.srcDir(layout.buildDirectory.dir("generated/corpusAssets"))
+
     // 2026-12-13 (تجربة main): تستات الوحدة بتشتغل على variant الـdebug، والكوربس مش في `main/assets`
     // (بيتولّد في build dir). فتجربة «هل بوابة المحتوى هي السبب المشترك في ٣٣٥ فشل؟» محتاجة الكوربس
     // في `debug` كمان، وإلا التجربة بتقيس نفس الحالة القديمة.
