@@ -12,7 +12,7 @@ import os
 import re
 import sys
 
-LOCK = 'tools/corpus.lock'
+LOCK = 'corpus.lock'   # 2026-12-21: الجذر — gate_governance:G2 بيقراه من الجذر وده العقد
 CODE = 'app/src/main/java/com/zadmuslim/app2/CorpusImport.kt'
 WF = '.github/workflows/*.yml'
 
@@ -30,6 +30,7 @@ def read_lock(path=LOCK):
 
 def check(root='.'):
     bad = []
+    root = root or '.'
     lock = read_lock(os.path.join(root, LOCK))
     for k in ('version', 'asset', 'sha256', 'bytes',
               'units.version', 'units.asset', 'units.sha256', 'units.bytes'):
@@ -74,7 +75,10 @@ def main():
             return 0
         print('CANARY FAIL — البوابة عدّت على لوك مخالف')
         return 1
-    bad, lock = check('.')
+    root = '.'
+    if '--root' in sys.argv:
+        root = sys.argv[sys.argv.index('--root') + 1]
+    bad, lock = check(root)
     print('corpus.lock version=%s sha=%s bytes=%s' % (lock.get('version'), lock.get('sha256', '')[:12], lock.get('bytes')))
     if bad:
         for b in bad:

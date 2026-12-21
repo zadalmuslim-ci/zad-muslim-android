@@ -1,0 +1,317 @@
+BASE 34955c94d3ab8ca110c5d2931d04333d3220cc96
+From 62231661d45e2fbafb9f559dd949d3f0f94115b0 Mon Sep 17 00:00:00 2001
+From: gates-task <gates@zadmuslim.local>
+Date: Mon, 21 Dec 2026 07:31:46 +0200
+Subject: [PATCH] =?UTF-8?q?=D8=AA=D9=84=D8=A7=D8=AA=20=D8=AD=D8=A7=D9=84?=
+ =?UTF-8?q?=D8=A7=D8=AA:=20PASS=20/=20FAIL=20/=20NOT=5FMEASURED=20=C2=B7?=
+ =?UTF-8?q?=20=D8=AA=D9=88=D8=B5=D9=8A=D9=84=20=D9=A5=D9=A6=20=D8=A8=D9=88?=
+ =?UTF-8?q?=D8=A7=D8=A8=D8=A9=20=C2=B7=20=D8=A8=D9=88=D8=A7=D8=A8=D8=A9=20?=
+ =?UTF-8?q?=D8=A8=D9=84=D8=A7=20=D9=83=D8=A7=D9=86=D8=A7=D8=B1=D9=8A=20=3D?=
+ =?UTF-8?q?=20NOT=5FMEASURED?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+BASE 34955c94
+
+- gate_all: المهلة وSIGKILL وrc=2 ⇒ NOT_MEASURED (مش FAIL). NOT_MEASURED بيوقف التسليم زي FAIL
+  بس ما بيتحسبش معاه. كاناري 11/11 على الحالات التلاتة.
+- GATE_WIRING.tsv: ٥٦ wire (بمهلة لكل بوابة) · ١٥ artifact-required · ٥ external — صفر معلّقة.
+- gate_census: «فعّالة = موصولة + كاناري» = ١٢٦/١٩٩ · NOT_MEASURED = ٧٣/١٩٩ (بلا كاناري).
+---
+ tools/GATE_WIRING.tsv | 79 ++++++++++++++++++++++++++++++++++++++++
+ tools/gate_all.py     | 84 ++++++++++++++++++++++++++++++++++++++-----
+ tools/gate_census.py  | 34 ++++++++++++++++++
+ 3 files changed, 189 insertions(+), 8 deletions(-)
+ create mode 100644 tools/GATE_WIRING.tsv
+
+diff --git a/tools/GATE_WIRING.tsv b/tools/GATE_WIRING.tsv
+new file mode 100644
+index 00000000..60c2748f
+--- /dev/null
++++ b/tools/GATE_WIRING.tsv
+@@ -0,0 +1,79 @@
++# كل بوابة مش موصولة: يا تتوصل، يا تتعلّم artifact-required/external بسبب مكتوب.
++# status	wire = دخلت مشغّل gate_all · artifact-required = محتاجة مدخل مش في الشجرة · external = شبكة/بناء/موديل
++path	status	reason	arg	timeout_s
++tools/content_pipeline/gate_empty_index.py	wire	سكانر على الشجرة	pos	
++tools/content_pipeline/gate_index_sync.py	wire	سكانر على الشجرة	pos	150
++tools/content_pipeline/gate_no_markers.py	wire	سكانر على الشجرة	pos	150
++tools/content_pipeline/gate_source_anchors.py	artifact-required	محتاج مدخل مش في الشجرة (فهرس/TSV/XML/مجلد عمل)	pos	
++tools/gate/gate_arity_marks.py	wire	سكانر على الشجرة	pos	
++tools/gate/gate_behavior_coverage.py	wire	سكانر على الشجرة	flag	
++tools/gate/gate_body_missing.py	artifact-required	محتاج مدخل مش في الشجرة (فهرس/TSV/XML/مجلد عمل)	pos	
++tools/gate/gate_catalogue_counts.py	wire	سكانر على الشجرة + java	pos	
++tools/gate/gate_dialect.py	external	محتاج موديل لغوي	pos	
++tools/gate/gate_dp_sp.py	wire	سكانر على الشجرة	pos	
++tools/gate/gate_five_pins.py	artifact-required	محتاج مدخل مش في الشجرة (فهرس/TSV/XML/مجلد عمل)	pos	
++tools/gate/gate_font_cov.py	wire	سكانر على الشجرة + java	flag	
++tools/gate/gate_generated_files.py	wire	سكانر على الشجرة	pos	
++tools/gate/gate_grep_head.py	wire	سكانر على الشجرة	pos	
++tools/gate/gate_icon_label.py	wire	سكانر على الشجرة	flag	
++tools/gate/gate_import_gate_skip.py	wire	سكانر على الشجرة	pos	
++tools/gate/gate_loadability.py	artifact-required	محتاج مدخل مش في الشجرة (فهرس/TSV/XML/مجلد عمل)	pos	
++tools/gate/gate_notify_paths.py	external	محتاج gradle/بناء	flag	
++tools/gate/gate_oi_join.py	wire	سكانر على الشجرة	pos	
++tools/gate/gate_oi_split.py	wire	سكانر على الشجرة	pos	
++tools/gate/gate_patch_proof.py	wire	سكانر على الشجرة + git	pos	
++tools/gate/gate_pins_complete.py	wire	سكانر على الشجرة	pos	
++tools/gate/gate_pins_integrity.py	wire	سكانر على الشجرة + java	pos	
++tools/gate/gate_reduce_motion.py	wire	سكانر على الشجرة	flag	
++tools/gate/gate_rtl_keys.py	wire	سكانر على الشجرة	pos	
++tools/gate/gate_ship_index_step.py	wire	سكانر على الشجرة	pos	
++tools/gate/gate_signkey.py	artifact-required	محتاج APK مبني	flag	
++tools/gate/gate_sources_pin.py	artifact-required	محتاج مدخل مش في الشجرة (فهرس/TSV/XML/مجلد عمل)	flag	
++tools/gate/gate_status_symbol.py	wire	سكانر على الشجرة	pos	
++tools/gate/gate_sunni_sources.py	wire	سكانر على الشجرة	flag	
++tools/gate/gate_test_artifacts.py	wire	سكانر على الشجرة	flag	
++tools/gate/gate_text_resolution.py	wire	سكانر على الشجرة + java	flag	
++tools/gate/gate_ui_spell.py	wire	سكانر على الشجرة	pos	
++tools/gate/gate_ui_wait.py	wire	سكانر على الشجرة	flag	
++tools/gate/gate_write_results.py	wire	سكانر على الشجرة	flag	
++tools/gate_apk_contents.py	artifact-required	محتاج APK مبني	pos	
++tools/gate_apk_raw.py	artifact-required	محتاج APK مبني	pos	
++tools/gate_assets_dead.py	wire	سكانر على الشجرة	flag	
++tools/gate_benchmark_module.py	wire	سكانر على الشجرة	pos	
++tools/gate_calc_rule.py	wire	سكانر على الشجرة + java	pos	
++tools/gate_ci_ship_index.py	external	محتاج gradle/بناء	pos	
++tools/gate_comment_balance.py	wire	سكانر على الشجرة	pos	
++tools/gate_commit_bytes.py	external	محتاج شبكة	pos	
++tools/gate_denominators.py	wire	سكانر على الشجرة	pos	
++tools/gate_dup_rows.py	wire	سكانر على الشجرة	flag	
++tools/gate_fail_open.py	wire	سكانر على الشجرة + java	pos	
++tools/gate_fake_zero.py	wire	سكانر على الشجرة	pos	
++tools/gate_guards_exit.py	wire	سكانر على الشجرة	pos	
++tools/gate_hygiene.py	wire	سكانر على الشجرة + git	pos	
++tools/gate_index_pack_align.py	artifact-required	محتاج مدخل مش في الشجرة (فهرس/TSV/XML/مجلد عمل)	flag	
++tools/gate_markers.py	artifact-required	محتاج مدخل مش في الشجرة (فهرس/TSV/XML/مجلد عمل)	pos	
++tools/gate_measure_stamp.py	artifact-required	محتاج مدخل مش في الشجرة (فهرس/TSV/XML/مجلد عمل)	flag	
++tools/gate_meta.py	wire	سكانر على الشجرة	pos	240
++tools/gate_nav_targets_v2.py	wire	سكانر على الشجرة + java	pos	
++tools/gate_no_hardcoded_digest.py	wire	سكانر على الشجرة	flag	
++tools/gate_no_implicit_gz.py	wire	سكانر على الشجرة + java	root	
++tools/gate_oi_sections.py	artifact-required	OI_SECTIONS_INVENTORY.tsv مش موجود — بيتولّد مع الكوربس مش على الشجرة	pos	
++tools/gate_pack_currency.py	artifact-required	محتاج مدخل مش في الشجرة (فهرس/TSV/XML/مجلد عمل)	flag	
++tools/gate_pack_key_names.py	wire	سكانر على الشجرة	flag	
++tools/gate_package_empty.py	wire	سكانر على الشجرة	flag	180
++tools/gate_page_titles.py	wire	سكانر على الشجرة	pos	150
++tools/gate_personal_data.py	wire	سكانر على الشجرة + git	root	
++tools/gate_pin_sync.py	wire	سكانر على الشجرة + java	pos	
++tools/gate_placeholder_titles.py	wire	سكانر على الشجرة	pos	
++tools/gate_quran_source.py	artifact-required	محتاج APK مبني	root	
++tools/gate_quran_untouched.py	wire	سكانر على الشجرة + git	pos	
++tools/gate_rebuild_acceptance.py	external	محتاج gradle/بناء	pos	
++tools/gate_scanned_enforce.py	wire	سكانر على الشجرة	flag	
++tools/gate_screen_assets.py	wire	سكانر على الشجرة + java	pos	
++tools/gate_silent_read.py	wire	سكانر على الشجرة	pos	
++tools/gate_single_answer_path.py	wire	سكانر على الشجرة + java	flag	
++tools/gate_source_parity.py	artifact-required	محتاج مدخل مش في الشجرة (فهرس/TSV/XML/مجلد عمل)	flag	
++tools/gate_ud_reach.py	wire	سكانر على الشجرة + java	pos	
++tools/spell/gates_spell.py	wire	سكانر على الشجرة	pos	
++tools/spelling/gate_quran_guard.py	wire	سكانر على الشجرة	pos	
++tools/spelling/gate_spelling_regression.py	wire	سكانر على الشجرة	pos	
+diff --git a/tools/gate_all.py b/tools/gate_all.py
+index 2aba25db..83af7ba0 100644
+--- a/tools/gate_all.py
++++ b/tools/gate_all.py
+@@ -28,6 +28,43 @@ import gate_coverage  # noqa: E402
+ 
+ # موديولات مش في سجل gates.py: (الموديول، الوضع، مهلة، سبب التخطّي لو artifact)
+ # الوضع: "root" = بياخد مسار الشجرة · "artifact" = محتاج مدخل مش موجود إلا في الـCI (APK/TSV/مفتاح)
++def wiring():
++    """(يتوصل, artifact, external) من `tools/GATE_WIRING.tsv`.
++
++    2026-12-21 (main): «بوابة مش موصولة = مش بوابة». فكل بوابة مش في `SUBPROC` ولا في سجل
++    `gates.py` لازم يكون لها سطر: `wire` (بتتوصل بالمشغّل من هنا) أو `artifact-required` /
++    `external` (مستحيل تتقاس على الشجرة، وبتظهر في التقرير «مش مقاسة» — مش ناجحة).
++    """
++    p = os.path.join(HERE, 'GATE_WIRING.tsv')
++    wire, artifact, external = [], [], []
++    if not os.path.isfile(p):
++        return wire, artifact, external
++    for line in open(p, encoding='utf-8'):
++        if not line.strip() or line.startswith('#'):
++            continue
++        c = line.rstrip('\n').split('\t')
++        if len(c) < 3 or c[0] == 'path':
++            continue
++        # المسار كامل من غير `tools/` ومن غير `.py` — البوابات مش كلها في tools/ (فيها tools/gate/ وtools/content_pipeline/)
++        mod = c[0].strip()
++        if mod.startswith('tools/'):
++            mod = mod[len('tools/'):]
++        if mod.endswith('.py'):
++            mod = mod[:-3]
++        if c[1] == 'wire':
++            arg = c[3].strip() if len(c) > 3 else 'pos'
++            mode = {'flag': 'tree', 'root': 'rootflag'}.get(arg, 'root')
++            to = 90
++            if len(c) > 4 and c[4].strip().isdigit():
++                to = int(c[4].strip())      # مهلتها من الجدول: البوابات التقيلة ليها وقتها
++            wire.append((mod, mode, to, ''))
++        elif c[1] == 'artifact-required':
++            artifact.append((mod, c[2]))
++        elif c[1] == 'external':
++            external.append((mod, c[2]))
++    return wire, artifact, external
++
++
+ SUBPROC = [
+     ("gate_apk_parity", "artifact", 60, "محتاج APK مبنى (--apk)"),
+     ("gate_content_reproducible", "artifact", 900, "محتاج شبكة + البيان الكامل (NEEDS_CI_INPUT)"),
+@@ -75,6 +112,10 @@ SUBPROC = [
+ ]
+ 
+ SKIP = "SKIP"
++# 2026-12-21 (main): تلات حالات — PASS / FAIL / NOT_MEASURED.
++# المهلة والـSIGKILL و`rc=2` دول NOT_MEASURED: البوابة ما اشتغلتش، ما قاستش ولقت عيب.
++# NOT_MEASURED **بيوقف التسليم** زي FAIL بالظبط، بس ما بيتحسبش معاه في العدّ.
++NOT_MEASURED = "NOT_MEASURED"
+ 
+ 
+ def _last_line(text, n=160):
+@@ -116,15 +157,26 @@ def _subproc_job(args):
+     # "dir": البوابة بتاخد `--dir` على مجلد أجزاء oi_lz مش جذر الشجرة
+     argv = ([sys.executable, os.path.join(HERE, mod + ".py"), "--dir",
+              os.path.join(root, "app/src/main/assets/vol/data/oi_lz")] if mode == "dir"
+-            else [sys.executable, os.path.join(HERE, mod + ".py"), root])
++            else ([sys.executable, os.path.join(HERE, mod + ".py"), "--tree", root]
++                  if mode == "tree"
++                  else ([sys.executable, os.path.join(HERE, mod + ".py"), "--root", root]
++                        if mode == "rootflag"
++                        else [sys.executable, os.path.join(HERE, mod + ".py"), root])))
+     try:
+         p = subprocess.run(argv, capture_output=True, text=True, timeout=to)
+     except subprocess.TimeoutExpired:
+-        return mod, "FAIL", time.time() - t0, "تجاوزت المهلة %ds — بوابة معلّقة مش ناجحة" % to
++        # 2026-12-21 (main): المهلة مش فشل — دي بوابة ما اشتغلتش. تلات حالات مش اتنين.
++        return mod, NOT_MEASURED, time.time() - t0, "تجاوزت المهلة %ds — NOT_MEASURED (مش FAIL ومش PASS)" % to
+     out = (p.stdout or "") + (p.stderr or "")
+     dt = time.time() - t0
++    if p.returncode < 0:
++        # إشارة (SIGKILL/ذاكرة) = البوابة ما كملتش
++        return mod, NOT_MEASURED, dt, "اتقتلت بإشارة %d — NOT_MEASURED" % (-p.returncode)
+     if p.returncode == 0:
+         return mod, "PASS", dt, _last_line(out)
++    if p.returncode == 2:
++        # اتفاقية الشجرة: ٢ = مش مقيس (N/A)، مش فشل
++        return mod, NOT_MEASURED, dt, "rc=2 (مش مقيس): " + _last_line(out, 120)
+     if re.search(r"unrecognized arguments|the following arguments are required|error:", out):
+         return mod, "FAIL", dt, "طريقة النداء غلط (البوابة محتاجة وسائط): " + _last_line(out, 120)
+     return mod, "FAIL", dt, "rc=%d · %s" % (p.returncode, _last_line(out))
+@@ -174,16 +226,16 @@ def judge(all_rows, can, release=False):
+     miss = [g for g, v in can.items() if v[0] != v[1]] if can else []
+     na_noreason = [r["id"] for r in all_rows
+                    if r["verdict"] == "N/A" and not str(r.get("detail") or "").strip()]
++    nm = [r["id"] for r in all_rows if r["verdict"] == NOT_MEASURED]
+     bad_ids = [r["id"] for r in bad] + na_noreason
+-    release_fail = bool(release and (bad_ids or skipped or na or miss))
++    release_fail = bool(release and (bad_ids or skipped or na or miss or nm))
+     if release_fail:
+         rc = 1
+     else:
+-        # كاناري فوّتت = بوابة ميتة: مايصحّش ترجع ٠ («كل حاجة تمام») وهي مش متحقَّقة.
+-        # 2026-12-21: كانت بترجع ٠ بلا --release، فالمشغّل كان بيقول نجاح وهو مش متحقّق.
+-        rc = 1 if (bad_ids or miss) else (2 if (na or skipped) else 0)
++        # كاناري فوّتت = بوابة ميتة، وNOT_MEASURED = بوابة ما اشتغلتش: الاتنين بيوقفوا التسليم.
++        rc = 1 if (bad_ids or miss or nm) else (2 if (na or skipped) else 0)
+     return rc, {"bad": bad_ids, "skipped": skipped, "na": na, "miss": miss,
+-                "na_noreason": na_noreason, "release_fail": release_fail}
++                "not_measured": nm, "na_noreason": na_noreason, "release_fail": release_fail}
+ 
+ 
+ def canary():
+@@ -211,6 +263,12 @@ def canary():
+         ("وضع الإصدار: SKIP ⇒ rc=1", True,
+          lambda: (v(ok + [row("G7", SKIP, "CI-only")], release=True)[0] == 1, "")),
+         ("وضع الإصدار: كل حاجة PASS ⇒ rc=0", True, lambda: (v(ok, release=True)[0] == 0, "")),
++        ("NOT_MEASURED (مهلة/إشارة/rc=2) ⇒ rc=1 مش 0", True,
++         lambda: (v(ok + [row("G8", NOT_MEASURED, "مهلة")])[0] == 1, "")),
++        ("NOT_MEASURED بيوقف الإصدار", True,
++         lambda: (v(ok + [row("G9", NOT_MEASURED, "مهلة")], release=True)[0] == 1, "")),
++        ("NOT_MEASURED ما بيتحسبش FAIL", True,
++         lambda: ("G10" not in v(ok + [row("G10", NOT_MEASURED, "مهلة")])[1]["bad"], "")),
+     ])
+ 
+ 
+@@ -292,11 +350,21 @@ def main(argv):
+     if not a.no_subproc:
+         t1 = time.time()
+         sdone = {r["id"] for r in report.get("subproc", [])}
+-        sjobs = [(root, m, mode, to, why) for m, mode, to, why in SUBPROC if m not in sdone]
++        extra, artifact, external = wiring()
++        known = {m for m, _mo, _t, _w in SUBPROC}
++        jobs_all = list(SUBPROC) + [w for w in extra if w[0] not in known]
++        sjobs = [(root, m, mode, to, why) for m, mode, to, why in jobs_all if m not in sdone]
+         with ProcessPoolExecutor(max_workers=max(1, a.jobs)) as ex:
+             for mod, verdict, dt, detail in ex.map(_subproc_job, sjobs, chunksize=1):
+                 report["subproc"].append({"id": mod, "verdict": verdict,
+                                           "seconds": round(dt, 2), "detail": detail})
++        # اللي مش ممكن يتقاس على الشجرة: بيتسجل «مش مقاس» بسبب مكتوب، مش نجاح ومش سكوت
++        for mod, why in artifact:
++            report["subproc"].append({"id": mod, "verdict": "N/A", "seconds": 0.0,
++                                      "detail": "artifact-required: " + why})
++        for mod, why in external:
++            report["subproc"].append({"id": mod, "verdict": "N/A", "seconds": 0.0,
++                                      "detail": "external: " + why})
+         gates_seconds += time.time() - t1
+ 
+     if only:
+diff --git a/tools/gate_census.py b/tools/gate_census.py
+index db722f46..1ec06e91 100644
+--- a/tools/gate_census.py
++++ b/tools/gate_census.py
+@@ -65,6 +65,23 @@ def wired(tree):
+     return names
+ 
+ 
++def wiring_table(tree):
++    """{rel: status} من `tools/GATE_WIRING.tsv` — البوابة اللي ليها سطر مش «معلّقة».
++
++    2026-12-21 (main): «بوابة مش موصولة = مش بوابة». فكل بوابة مش موصولة لازم يكون لها سطر:
++    `wire` (دخلت gate_all) أو `artifact-required` / `external` (مستحيل تتقاس على الشجرة،
++    وبتظهر في التقرير «مش مقاسة»).
++    """
++    out = {}
++    for line in _read(os.path.join(tree, 'tools', 'GATE_WIRING.tsv')).splitlines():
++        if not line.strip() or line.startswith('#'):
++            continue
++        c = line.split('\t')
++        if len(c) >= 2 and c[0] != 'path':
++            out[c[0].strip()] = c[1].strip()
++    return out
++
++
+ def census(tree='.'):
+     """(بوابات, منها بكاناري, منها موصولة, [غير-بوابات]) — الحكم على الوظيفة مش على الاسم."""
+     table = not_gate_table(tree)
+@@ -155,10 +172,27 @@ def main(argv):
+         return canary()
+     gates, not_gate = census(tree)
+     with_canary = [r for r in gates if r['canary']]
++    wire_tbl = wiring_table(tree)
++    for r in gates:
++        if not r['wired'] and r['path'] in wire_tbl:
++            r['wired'] = True
++            r['via'] = wire_tbl[r['path']]
+     wired_ok = [r for r in gates if r['wired']]
+     print('بوابات=%d · بكاناري=%d · بلا كاناري=%d · موصولة=%d · مش موصولة=%d · مش بوابات=%d'
+           % (len(gates), len(with_canary), len(gates) - len(with_canary),
+              len(wired_ok), len(gates) - len(wired_ok), len(not_gate)))
++    # 2026-12-21 (main): بوابة بلا كاناري أو بلا مشغّل = NOT_MEASURED، مش شغالة.
++    effective = [r for r in gates if r['canary'] and r['wired']]
++    print('فعّالة (موصولة + كاناري بيمسك)=%d/%d · NOT_MEASURED=%d/%d'
++          % (len(effective), len(gates), len(gates) - len(effective), len(gates)))
++    no_canary = sorted(r['path'] for r in gates if not r['canary'])
++    if '--list-no-canary' in flags:
++        for p in no_canary:
++            print('   بلا كاناري: %s%s' % (p, (' · ' + wire_tbl[p]) if p in wire_tbl else ''))
++    for status in ('artifact-required', 'external'):
++        n = len([r for r in gates if r.get('via') == status])
++        if n:
++            print('  %-18s %d بوابة — بتظهر «مش مقاسة» بسبب مكتوب، مش ناجحة' % (status, n))
+     for rel, why in not_gate:
+         print('  مش بوابة: %-52s %s' % (rel, why))
+     unwired = sorted(r['path'] for r in gates if not r['wired'])
+-- 
+2.34.1
+

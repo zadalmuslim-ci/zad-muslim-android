@@ -1,0 +1,44 @@
+BASE 34955c94
+diff --git a/app/src/test/java/com/zadmuslim/app2/ContentCycleSuite.kt b/app/src/test/java/com/zadmuslim/app2/ContentCycleSuite.kt
+index 9969b18..21e0402 100644
+--- a/app/src/test/java/com/zadmuslim/app2/ContentCycleSuite.kt
++++ b/app/src/test/java/com/zadmuslim/app2/ContentCycleSuite.kt
+@@ -1046,19 +1046,35 @@ class ContentCycleSuite {
+         report(58, "books_no_replacement_char", ok, fail, "bad=${bad.take(8)}")
+     }
+ 
++    /**
++     * 2026-12-21 (قرار main): `n` في الكتالوج معناها **عدد الأجزاء**، مش عدد الملفات.
++     * الدليل المقيس: `data/qis` عليه `n=2` وملف واحد — يعني جزءين جوّه ملف، ولو `n` كانت عدد ملفات
++     * كان ده خطأ بيانات؛ والتصميم بيقول أجزاء.
++     *
++     * فالقياس بقى: `n` مقابل **مجموع الأجزاء المقروءة** من ملفات الكتاب (`FileStat.parts`).
++     * والتست بيطبع الرقمين لكل صف مخالف — عشان أي قرار بعد كده يبقى على رقم مقيس مش على تخمين.
++     * وصف ملفاته مش موجودة على القرص بيتطبع بالاسم ومش بيتحسب لا صح ولا غلط (مفيش قياس).
++     */
+     @Test
+     fun k059_books_catalogueNMatchesFiles() {
++        val byFile = stats().files.associateBy { it.file }
+         var ok = 0
+         var fail = 0
++        var unmeasured = 0
+         val bad = ArrayList<String>()
+         for (r in asList(books["books"])) {
+             val m = asMap(r)
+-            val files = asList(m["files"])
++            val files = asList(m["files"]).map { it.toString().trim() }.filter { it.isNotEmpty() }
+             if (files.isEmpty()) continue
+             val n = (m["n"] as? Double)?.toInt() ?: -1
+-            if (n == files.size) ok++ else { fail++; if (bad.size < 8) bad.add("${str(m, "key")} n=$n files=${files.size}") }
++            val parts = files.sumOf { f -> byFile[f]?.parts ?: 0 }
++            if (parts == 0) { unmeasured++; println("N_UNMEASURED ${str(m, "key")} n=$n files=${files.size}"); continue }
++            if (n == parts) ok++ else {
++                fail++
++                if (bad.size < 12) bad.add("${str(m, "key")} n=$n parts=$parts files=${files.size}")
++            }
+         }
+-        report(59, "books_catalogue_n_matches_files", ok, fail, "bad=${bad}")
++        report(59, "books_catalogue_n_matches_parts", ok, fail, "unmeasured=$unmeasured bad=$bad")
+     }
+ 
+     /**

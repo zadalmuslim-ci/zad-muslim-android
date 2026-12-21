@@ -1,0 +1,335 @@
+BASE 34955c94
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index ded5e45..78da8ba 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -465,6 +465,16 @@ jobs:
+           python3 tools/gate_no_rej.py --canary
+           python3 tools/gate_no_rej.py .
+ 
++      # 2026-12-21 (وكيل التستات): اسم المقياس هو العقد بين التست والبوابة اللي بتقرا مخرجاته.
++      # `k059` طبع `books_catalogue_n_matches_files` وبعدها بقى `…_parts` — وأي بوابة بتدوّر على
++      # الاسم القديم مش بتلاقي حاجة، بتعدّي بصفر، وتبان خضرا. البوابة دي بتقارن أسماء المقاييس
++      # المطبوعة من ContentCycleSuite بلقطة `tools/CCYCLE_METRICS.txt`، فأي إعادة تسمية لازم تتكتب
++      # في نفس الدفعة. والـcanary بيثبت إنها بتمسك إعادة تسمية مزروعة.
++      - name: Gate — the metric names a gate greps are the ones the tests print
++        run: |
++          python3 tools/gate_metric_names.py --selftest
++          python3 tools/gate_metric_names.py .
++
+       - name: Gate TRUTH-SYNC — the saved numbers match this tree
+         if: always() && steps.assets.outputs.present == 'true'
+         run: python3 tools/gate_truth_sync.py .
+diff --git a/app/src/test/java/com/zadmuslim/app2/ContentCycleSuite.kt b/app/src/test/java/com/zadmuslim/app2/ContentCycleSuite.kt
+index 9969b18..673ff83 100644
+--- a/app/src/test/java/com/zadmuslim/app2/ContentCycleSuite.kt
++++ b/app/src/test/java/com/zadmuslim/app2/ContentCycleSuite.kt
+@@ -1046,19 +1046,35 @@ class ContentCycleSuite {
+         report(58, "books_no_replacement_char", ok, fail, "bad=${bad.take(8)}")
+     }
+ 
++    /**
++     * 2026-12-21 (قرار main): `n` في الكتالوج معناها **عدد الأجزاء**، مش عدد الملفات.
++     * الدليل المقيس: `data/qis` عليه `n=2` وملف واحد — يعني جزءين جوّه ملف، ولو `n` كانت عدد ملفات
++     * كان ده خطأ بيانات؛ والتصميم بيقول أجزاء.
++     *
++     * فالقياس بقى: `n` مقابل **مجموع الأجزاء المقروءة** من ملفات الكتاب (`FileStat.parts`).
++     * والتست بيطبع الرقمين لكل صف مخالف — عشان أي قرار بعد كده يبقى على رقم مقيس مش على تخمين.
++     * وصف ملفاته مش موجودة على القرص بيتطبع بالاسم ومش بيتحسب لا صح ولا غلط (مفيش قياس).
++     */
+     @Test
+     fun k059_books_catalogueNMatchesFiles() {
++        val byFile = stats().files.associateBy { it.file }
+         var ok = 0
+         var fail = 0
++        var unmeasured = 0
+         val bad = ArrayList<String>()
+         for (r in asList(books["books"])) {
+             val m = asMap(r)
+-            val files = asList(m["files"])
++            val files = asList(m["files"]).map { it.toString().trim() }.filter { it.isNotEmpty() }
+             if (files.isEmpty()) continue
+             val n = (m["n"] as? Double)?.toInt() ?: -1
+-            if (n == files.size) ok++ else { fail++; if (bad.size < 8) bad.add("${str(m, "key")} n=$n files=${files.size}") }
++            val parts = files.sumOf { f -> byFile[f]?.parts ?: 0 }
++            if (parts == 0) { unmeasured++; println("N_UNMEASURED ${str(m, "key")} n=$n files=${files.size}"); continue }
++            if (n == parts) ok++ else {
++                fail++
++                if (bad.size < 12) bad.add("${str(m, "key")} n=$n parts=$parts files=${files.size}")
++            }
+         }
+-        report(59, "books_catalogue_n_matches_files", ok, fail, "bad=${bad}")
++        report(59, "books_catalogue_n_matches_parts", ok, fail, "unmeasured=$unmeasured bad=$bad")
+     }
+ 
+     /**
+@@ -1088,13 +1104,13 @@ class ContentCycleSuite {
+     @Test
+     fun k060_books_everyDiskFileCatalogued() {
+         val onDisk = (listAssets("vol/data") + listAssets("data")).map { it.removePrefix("vol/") }.toHashSet()
+-        if (onDisk.isEmpty()) { report(60, "books_disk_file_catalogued", 0, 0, "unmeasured files=0"); return }
++        if (onDisk.isEmpty()) { report(60, "books_disk_file_catalogued_unmeasured", 0, 0, "unmeasured files=0"); return }
+         val inCat = catalogueFiles().toHashSet()
+         val pinned = pinnedPaths()
+         val readers = readerPaths()
+         // مصدر البصمات/القارئ مش مقروء = مفيش قياس. ما ينفعش يعدّي ولا يفشل لسبب تاني غير السبب.
+         if (pinned.isEmpty() || readers.isEmpty()) {
+-            report(60, "books_disk_file_catalogued", 0, 1,
++            report(60, "books_disk_file_catalogued_canary_source", 0, 1,
+                 "unmeasured: Integrity.kt=${pinned.size} TakhrijIndex.kt=${readers.size} — مصدر البصمة أو القارئ مش متقرِّي")
+             return
+         }
+@@ -1103,11 +1119,11 @@ class ContentCycleSuite {
+             inCat.contains(f) || (pinned.contains(f) && (readers.contains(f) || readers.contains(basePart(f))))
+         }
+         if (reachable("data/had_zzz_not_real.js")) {
+-            report(60, "books_disk_file_catalogued", 0, 1, "canary: شرط الوصول بيقبل ملف مش موجود")
++            report(60, "books_disk_file_catalogued_canary_accept", 0, 1, "canary: شرط الوصول بيقبل ملف مش موجود")
+             return
+         }
+         if (pinned.isNotEmpty() && readers.isNotEmpty() && !reachable("data/had_bukhari.js")) {
+-            report(60, "books_disk_file_catalogued", 0, 1, "canary: شرط الوصول بيرفض ملف مبصوم وله قارئ")
++            report(60, "books_disk_file_catalogued_canary_reject", 0, 1, "canary: شرط الوصول بيرفض ملف مبصوم وله قارئ")
+             return
+         }
+         var ok = 0
+diff --git a/tools/CCYCLE_METRICS.txt b/tools/CCYCLE_METRICS.txt
+new file mode 100644
+index 0000000..88f74d3
+--- /dev/null
++++ b/tools/CCYCLE_METRICS.txt
+@@ -0,0 +1,81 @@
++# أسماء المقاييس المطبوعة من ContentCycleSuite — العقد بين التست والبوابات.
++# سطر = <رقم> <الاسم>. أي تغيير هنا لازم يقابله تغيير في المصدر، والعكس.
++1 azkar_parses
++2 azkar_order_matches_cats
++3 azkar_every_cat_non_empty
++4 azkar_field_coverage
++5 azkar_no_duplicate_in_cat
++6 azkar_count_positive
++7 azkar_no_latin
++8 azkar_no_ascii_digits
++9 azkar_no_double_space
++10 azkar_no_edge_spaces
++11 azkar_line_breaks
++12 azkar_no_mark_at_start
++13 azkar_no_double_shadda
++14 azkar_balanced_brackets
++15 content_sections_present
++16 content_item_has_t_b
++17 content_titles_unique
++18 content_no_latin
++19 content_no_ascii_digits
++20 content_no_double_space
++21 content_no_edge_spaces
++22 content_balanced_brackets
++23 occasions_month_1_12
++24 seerah_has_date
++25 content_no_empty_section
++26 content_no_mark_at_start
++27 content_nfc_report
++28 content_per_section_table
++29 content_no_duplicate_body
++30 catalogue_parses
++31 catalogue_row_fields
++32 catalogue_keys_unique
++33 catalogue_cat_exists
++34 catalogue_n_positive
++35 catalogue_names_no_latin
++36 catalogue_names_clean
++37 catalogue_cat_titles
++38 catalogue_every_cat_used
++39 books_files_present
++40 books_parse
++41 books_part_index_matches_name
++42 books_part_indices_consecutive
++43 books_rows_are_pairs
++44 books_titles_non_empty
++45 books_texts_non_empty
++46 books_no_empty_section
++47 books_no_double_or_edge_space
++48 books_no_latin
++49 books_no_ascii_digits
++50 books_no_control_chars
++51 books_balanced_brackets
++52 books_balanced_brackets_per_row
++53 books_no_tatweel
++54 books_no_mark_at_start
++55 books_duplicate_titles
++56 books_duplicate_texts
++57 books_nfc_report
++58 books_no_replacement_char
++59 books_catalogue_n_matches_parts
++60 books_disk_file_catalogued_unmeasured
++60 books_disk_file_catalogued_canary_source
++60 books_disk_file_catalogued_canary_accept
++60 books_disk_file_catalogued_canary_reject
++60 books_disk_file_catalogued
++61 books_file_referenced_once
++62 books_per_book_table
++63 books_openiti_markers
++64 books_totals
++65 index_files_parse
++66 index_files_no_latin
++67 index_files_no_ascii_digits
++68 no_tatweel_in_content
++69 utf8_roundtrip
++70 azkar_order_sequence
++71 azkar_total_items
++72 azkar_text_cross_cat_dups
++73 catalogue_lic_present
++74 no_replacement_char
++75 catalogue_names_no_tatweel
+diff --git a/tools/DECISIONS.tsv b/tools/DECISIONS.tsv
+index d5f51ff..96ccf64 100644
+--- a/tools/DECISIONS.tsv
++++ b/tools/DECISIONS.tsv
+@@ -152,3 +152,4 @@ DEC-2065	tests	سقف الكاستات ٩٩ → ١٣٩ (السقف يمنع زي
+ DEC-2066	licence	سطر الرخصة في أي ملف	rule	ممنوع كتابة رخصة من عندنا. سطر الرخصة منقول من المصدر أو يقول صراحة إن المصدر مفيهوش بيان. الصيغة: «المصدر: <المستودع>@<الالتزام> — <معرّف المصدر> | الرخصة: <نصّ المصدر أو «لا يوجد بيان رخصة في المصدر»>».	مقيس ٢١ ديسمبر ٢٠٢٦: ٢٢ ملف .lzma كان بيدّعي CC BY-NC-SA 4.0 ومصادره مفيهاش أي بيان رخصة (٢٦ ملف مصدر مفحوص). الترويسة كانت مكتوبة عندنا، والملفات اتصححت من المصدر.	كتابة رخصة بالإيد	main	2026-12-21	gate_rights_headers PASS (صفر) · ٨/٨ nasi مطابق في الجسم بايت-ببايت
+ DEC-2067	pins	بصمة أي أصل مشحون	rule	ممنوع أي بصمة أصل تتكتب بالإيد في الكوتلن. البصمة بتتولّد من المولّد الرسمي tools/seal_and_record.py في نفس البناء اللي بيولّد الأصل (--index-work للفهرس)، ومصدرها content_manifest.txt المختوم. أي وركفلو بيبني أصلًا مولّدًا لازم ينادي seal_and_record في نفس الخطوة، وإلا البصمة تفضل على القديم والتطبيق يقول «ملف تالف». البوابات بتقارن: المبني = المانيفست = مخرجات الباني.
+ DEC-2068	build	الكوربس في الـAPK	rule	الكوربس بيتشحن دايماً في الـAPK: مفيش خاصية embedCorpus ولا ZAD_CORPUS كعلم بناء. السبب مقاس: رن 50733062868 @ 6030e04d بنى APK ١٤٢٬٧٦١٬٨٥٢ بايت و`assets/vol/data/oi_lz/` جوّاه صفر ملف من ١٠٢٨ في الشجرة (٣٠٤٬٧٧٠٬١١٢ بايت). والأسوأ: الأرضية الثابتة (200000000) مش بتقول إيه الناقص — APK بـ٢٦٠ ميجا وناقص نص المكتبة كان هيعدّي. بوابة gate_apk_corpus.py بتقارن عدد ملفات وبايتات oi_lz في الـAPK بالشجرة، والاتنين من نفس الرن فمفيش رقم بيتقادم. كاناري: شجرة ناقصة ملف ⇒ تفشل.
++DEC-2069	tests	اسم المقياس عقد، والبوابة تتحرس بلقطة	decided	tools/gate_metric_names.py: أسماء المقاييس المطبوعة من ContentCycleSuite تتسجّل في tools/CCYCLE_METRICS.txt، وأي إضافة/شيل/إعادة تسمية لازم تتكتب في نفس الدفعة. والبوابة بترفض الأسماء المكرّرة والفاضية، وفيها canary بيمزع إعادة تسمية.	k059 كان بيطبع books_catalogue_n_matches_files، وبعد ما القاعدة اتغيّرت بقى …_parts. أي بوابة بتدوّر على الاسم القديم مش بتلاقي حاجة وبتعدّي بصفر — بوابة كذّابة بشكل تاني. والكاناري كشف كمان ٥ إصدارات بنفس اسم books_disk_file_catalogued (canary وunmeasured ونتيجة) فبقى لكل واحدة اسم.	بوابة بتدور على اسم مش موجود وتعدّي	task:tests	2026-12-21	gate_metric_names --selftest OK · 79 مقياس · صفر تكرار
+diff --git a/tools/gate_metric_names.py b/tools/gate_metric_names.py
+new file mode 100644
+index 0000000..3f02e36
+--- /dev/null
++++ b/tools/gate_metric_names.py
+@@ -0,0 +1,138 @@
++#!/usr/bin/env python3
++# -*- coding: utf-8 -*-
++"""G-NAME: أسماء المقاييس المطبوعة من `ContentCycleSuite` — الاسم اللي بيتغيّر بيسكت بوابة بتدوّر عليه.
++
++السبب (2026-12-21، مقاس): `k059` كان بيطبع `books_catalogue_n_matches_files`، وبعد ما القاعدة اتغيّرت
++بقى يطبع `books_catalogue_n_matches_parts`. أي بوابة أو تقرير بيدوّر على الاسم القديم **مش بيلاقي
++حاجة، وبيعدّي بصفر، ويبان أخضر** — وده «البوابة الكذّابة» بشكل تاني. الاسم مش تفصيلة: هو العقد بين
++التست والبوابة اللي بتقرا مخرجاته.
++
++القاعدة: مجموعة أسماء المقاييس متسجّلة في `tools/CCYCLE_METRICS.txt` (سطر = `<رقم> <الاسم>`).
++أي إضافة أو شيل أو إعادة تسمية لازم تتكتب في الملف في **نفس الدفعة**، وإلا البوابة بتحمرّ بالاسم
++القديم والجديد. ومفيش اسمين متكرّرين، ومفيش اسم فاضي.
++
++الاستخدام:
++    python3 tools/gate_metric_names.py .            # يقارن المصدر باللقطة
++    python3 tools/gate_metric_names.py . --update   # يكتب اللقطة من المصدر (عند تغيير مقصود)
++    python3 tools/gate_metric_names.py --selftest   # كاناري: إعادة تسمية لازم تمسك
++"""
++import argparse
++import os
++import re
++import sys
++import tempfile
++
++SUITE = os.path.join('app', 'src', 'test', 'java', 'com', 'zadmuslim', 'app2', 'ContentCycleSuite.kt')
++SNAPSHOT = os.path.join('tools', 'CCYCLE_METRICS.txt')
++REPORT = re.compile(r'report\(\s*(\d+)\s*,\s*"([^"]+)"')
++
++
++def metrics(root):
++    p = os.path.join(root, SUITE)
++    if not os.path.isfile(p):
++        return None
++    out = []
++    for m in REPORT.finditer(open(p, encoding='utf-8', errors='replace').read()):
++        out.append((int(m.group(1)), m.group(2)))
++    return out
++
++
++def load_snapshot(root):
++    p = os.path.join(root, SNAPSHOT)
++    if not os.path.isfile(p):
++        return None
++    out = []
++    for line in open(p, encoding='utf-8'):
++        line = line.strip()
++        if not line or line.startswith('#'):
++            continue
++        n, _, name = line.partition(' ')
++        out.append((int(n), name.strip()))
++    return out
++
++
++def compare(current, saved):
++    """يرجّع (added, removed) — الفرق بين اللي في المصدر واللي في اللقطة."""
++    cur = set(current)
++    old = set(saved)
++    return sorted(cur - old), sorted(old - cur)
++
++
++def check(root):
++    cur = metrics(root)
++    if cur is None:
++        return False, 'مفيش %s — مفيش قياس' % SUITE
++    names = [n for _, n in cur]
++    dups = sorted({n for n in names if names.count(n) > 1})
++    if dups:
++        return False, 'اسم مقياس مكرّر (بوابة هتقرا واحد منهم بس): %s' % dups
++    empty = [k for k, n in cur if not n.strip()]
++    if empty:
++        return False, 'اسم مقياس فاضي في الأرقام: %s' % empty
++    saved = load_snapshot(root)
++    if saved is None:
++        return False, 'مفيش %s — اللقطة غايبة، فمفيش عقد' % SNAPSHOT
++    added, removed = compare(cur, saved)
++    if added or removed:
++        return False, ('أسماء المقاييس اتغيّرت بلا تحديث اللقطة · جديد=%s · مش موجود=%s '
++                       '— حدّث %s في نفس الدفعة' % (added, removed, SNAPSHOT))
++    return True, 'أسماء المقاييس مطابقة للقطة · عددها %d' % len(cur)
++
++
++def update(root):
++    cur = metrics(root) or []
++    with open(os.path.join(root, SNAPSHOT), 'w', encoding='utf-8') as f:
++        f.write('# أسماء المقاييس المطبوعة من ContentCycleSuite — العقد بين التست والبوابات.\n')
++        f.write('# سطر = <رقم> <الاسم>. أي تغيير هنا لازم يقابله تغيير في المصدر، والعكس.\n')
++        for n, name in cur:
++            f.write('%d %s\n' % (n, name))
++    print('WROTE %s (%d metrics)' % (SNAPSHOT, len(cur)))
++    return 0
++
++
++def selftest():
++    ok = True
++    with tempfile.TemporaryDirectory() as d:
++        os.makedirs(os.path.join(d, 'app/src/test/java/com/zadmuslim/app2'))
++        os.makedirs(os.path.join(d, 'tools'))
++        suite = os.path.join(d, SUITE)
++        open(suite, 'w', encoding='utf-8').write(
++            'report(1, "alpha_ok", ok, fail)\nreport(2, "beta_ok", ok, fail)\n')
++        update(d)
++        good, _ = check(d)
++        if not good:
++            print('CANARY FAIL: الشجرة السليمة اتمسكت'); ok = False
++        # إعادة تسمية بلا تحديث اللقطة = FAIL
++        open(suite, 'w', encoding='utf-8').write(
++            'report(1, "alpha_ok", ok, fail)\nreport(2, "beta_renamed", ok, fail)\n')
++        good, msg = check(d)
++        if good or 'beta_renamed' not in msg:
++            print('CANARY FAIL: إعادة التسمية ما اتمسكتش:', msg); ok = False
++        # تكرار اسم = FAIL
++        open(suite, 'w', encoding='utf-8').write(
++            'report(1, "alpha_ok", ok, fail)\nreport(2, "alpha_ok", ok, fail)\n')
++        update(d)
++        good, msg = check(d)
++        if good or 'مكرّر' not in msg:
++            print('CANARY FAIL: التكرار ما اتمسكش:', msg); ok = False
++    print('SELFTEST=' + ('OK' if ok else 'FAIL'))
++    return ok
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument('root', nargs='?', default='.')
++    ap.add_argument('--update', action='store_true')
++    ap.add_argument('--selftest', action='store_true')
++    a = ap.parse_args()
++    if a.selftest:
++        return 0 if selftest() else 1
++    if a.update:
++        return update(a.root)
++    ok, msg = check(a.root)
++    print(('G_NAME=OK ' if ok else 'G_NAME=FAIL ') + msg)
++    return 0 if ok else 1
++
++
++if __name__ == '__main__':
++    sys.exit(main())
