@@ -46,13 +46,20 @@ class CalendarTest {
     }
 
     @Test fun leapBoundaryAndNayrouz() {
-        // The Coptic year before a Julian leap year carries six short-month days: 1 Thout 1744 = 12 September 2027.
-        assertEquals(LocalDate.of(2027, 9, 12), Coptic.toGregorian(1744, 1, 1))
+        // 2026-12-21 (تصحيح مقيس): كان السطر اللي فوق بيثبّت ١ توت ١٧٤٤ = ١٢ سبتمبر ٢٠٢٧ — وده غلط،
+        // ومصدره `Coptic.daysOfYear` اللي كان بيعدّ كبيسة السنة نفسها. ١ توت = ٢٩ أغسطس يولياني
+        // دايماً ⇒ ١١ سبتمبر جريجوري في كل المدى ١٩٠٠–٢١٠٠، و٢٩ كيهك = ٧ يناير. لو ١ توت بقى
+        // ١٢ سبتمبر يبقى عيد الميلاد ٨ يناير، وده ما يحصلش في مصر ولا مرة.
+        assertEquals(LocalDate.of(2027, 9, 11), Coptic.toGregorian(1744, 1, 1))
         assertEquals(LocalDate.of(2026, 9, 11), Coptic.toGregorian(1743, 1, 1))
-        assertEquals(6, (Coptic.toGregorian(1744, 1, 1).toEpochDay() - Coptic.toGregorian(1743, 1, 1).toEpochDay()).toInt() - 360)
-        // Coptic Christmas is 29 Koiak, and the official holiday table puts it on 7 January.
+        // الكبيسة هي ١٧٤٤ (فيها ٢٩ فبراير ٢٠٢٨) — ٣٦٦ يوم؛ واللي قبلها ٣٦٥.
+        assertEquals(365, (Coptic.toGregorian(1744, 1, 1).toEpochDay() - Coptic.toGregorian(1743, 1, 1).toEpochDay()).toInt())
+        assertEquals(366, (Coptic.toGregorian(1745, 1, 1).toEpochDay() - Coptic.toGregorian(1744, 1, 1).toEpochDay()).toInt())
+        // Coptic Christmas is 29 Koiak, and the official holiday table puts it on 7 January —
+        // in the leap Coptic year 1744 too (the case the old formula broke: it gave 8 January).
         assertEquals(LocalDate.of(2027, 1, 7), Coptic.toGregorian(1743, 4, 29))
-        println("NAYROUZ_OK COP_XMAS=1743-04-29 -> 2027-01-07")
+        assertEquals(LocalDate.of(2028, 1, 7), Coptic.toGregorian(1744, 4, 29))
+        println("NAYROUZ_OK COP_XMAS=1743-04-29 -> 2027-01-07 · 1744-04-29 -> 2028-01-07")
     }
 
     @Test fun noDayIsLostOrRepeated() {
