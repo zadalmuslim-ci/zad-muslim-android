@@ -90,10 +90,10 @@ G237	main	تست بيفتح الرئيسية لازم يتخطى بوابة ال
 G238	main	grep | head ممنوع كحكم في سكربتات الأدوات	2026-12-13	registered	نعم	gate_grep_head.py
 G440	agent-01M9QG8JGH2CQRZYNTJHSRRQ5F	كل أيقونة جوه عنصر بيتداس ليها اسم — tools/gate/gate_icon_label.py	2026-12-13		لأ
 G441	agent-01M9QG8JGH2CQRZYNTJHSRRQ5F	مفيش Guard.safe بيرمي نتيجة كتابة — tools/gate/gate_guard_discard.py	2026-12-13		نعم
-G500	agent-01M9PTGM6JE6T1C0PW04S2PHGJ	ASSET-NAMES	2026-12-13	tools/gate_asset_names.py	لأ
-G501	agent-01M9PTGM6JE6T1C0PW04S2PHGJ	XZ-EXT-PARITY	2026-12-13	tools/gate_xz_ext.py	لأ
-G502	agent-01M9PTGM6JE6T1C0PW04S2PHGJ	XZ-COVERAGE	2026-12-13	tools/gate_xz_coverage.py	لأ
-G503	agent-01M9PTGM6JE6T1C0PW04S2PHGJ	OI-INDEX-REASSEMBLED	2026-12-13	tools/oi_index_build.py	لأ
+G500	agent-01M9PTGM6JE6T1C0PW04S2PHGJ	ASSET-NAMES	2026-12-13		لأ	tools/gate_asset_names.py
+G501	agent-01M9PTGM6JE6T1C0PW04S2PHGJ	XZ-EXT-PARITY	2026-12-13		لأ	tools/gate_xz_ext.py
+G502	agent-01M9PTGM6JE6T1C0PW04S2PHGJ	XZ-COVERAGE	2026-12-13		لأ	tools/gate_xz_coverage.py
+G503	agent-01M9PTGM6JE6T1C0PW04S2PHGJ	OI-INDEX-REASSEMBLED	2026-12-13		لأ	tools/oi_index_build.py
 G420	agent-01M9Q0GNS2H16DQ2EDXBFZ3CGA	پينات الأصول: المصدر == القرص	2026-12-13	reserved	لأ
 G421	agent-01M9Q0GNS2H16DQ2EDXBFZ3CGA	پروب المحتوى بيؤكد ready بـassertTrue	2026-12-13	reserved	لأ
 G422	agent-01M9Q0GNS2H16DQ2EDXBFZ3CGA	عدّ التستات بالميثود مش بالرن	2026-12-13	reserved	لأ
