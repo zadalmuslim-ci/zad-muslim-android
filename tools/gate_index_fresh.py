@@ -15,9 +15,8 @@ import argparse, csv, sys
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--meta', default='tools/index_meta.tsv')
-    # 2026-12-21 (قرار main): الرقم بقى من صف الـmeta اللي الباني كتبه، مش مكتوب بالإيد في ci.yml.
-    ap.add_argument('--corpus-sections', type=int, default=None,
-                    help='اختياري: قارن برقم خارجي بدل sections_corpus اللي في صف الـmeta')
+    # ٢١ ديسمبر ٢٠٢٦ (قرار main): الرقم من صف الـmeta اللي الباني كتبه، مش مكتوب بالإيد في ci.yml.
+    ap.add_argument('--corpus-sections', type=int, default=None)
     a = ap.parse_args()
     row = None
     for r in csv.DictReader((l for l in open(a.meta, encoding='utf-8') if not l.startswith('#')), delimiter='\t'):

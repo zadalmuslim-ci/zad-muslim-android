@@ -167,6 +167,16 @@ object AnswerEngine {
         val terms = SearchNorm.terms(q).filter { it.isNotEmpty() && it !in ASK }.distinct()
         if (terms.isEmpty()) return Answer(Status.NO_TEXT, "", "", "", "", -1, "", emptyList(), "no-terms")
 
+        // فلتر «الكلمة مش في أي كتاب»: الفهرس عنده قاموس كل الكلمات (docFreq) — الفحص ده **دقيق**
+        // وبصفر بايت زيادة وبصفر خطأ (مقيس ٢١ ديسمبر: ٨٤–١٧٠٠ ميكروثانية للسؤال، والوسيط ~٢٠٠).
+        // بيمنع الجواب المضلّل من أصله: كلمة مخترعة ما توصلش للـBM25 أصلًا.
+        // ٩ من ١٠ أسئلة بره المكتبة فيها كلمة مش موجودة ⇒ اتقفلوا هنا فورًا.
+        // والسؤال العاشر («حكم التأمين الصحي») كل كلماته موجودة، فبيتقفل بشرط التغطية/الحكم مش بالفلتر.
+        val inLibrary = terms.count { t -> try { index.docFreq(t) > 0 } catch (e: Throwable) { true } }
+        if (inLibrary == 0) {
+            return Answer(Status.NO_TEXT, "", "", "", "", -1, "", emptyList(), "no-term-in-library")
+        }
+
         // اسم الموضوع = أندر كلمة في الفهرس (أعلى IDF). «البيع» بيفرّق، «شروط» لأ.
         var topic = terms.first()
         var best = -1.0

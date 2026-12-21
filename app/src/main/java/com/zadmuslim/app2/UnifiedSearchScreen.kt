@@ -331,7 +331,7 @@ fun UnifiedSearchScreen() {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(r.source, color = p.primary, fontSize = spx(ScreenTokens.SEARCH_RESULT_SP), modifier = Modifier.testTag("unified_src_$g"))
-                        Text("  ·  ${Digits.num(r.total)} نتيجة", color = p.inkMuted, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)))
+                        Text("  ·  ${ar("${r.total}")} نتيجة", color = p.inkMuted, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)))
                         Spacer(Modifier.weight(1f))
                         Text(
                             "افتح القسم",

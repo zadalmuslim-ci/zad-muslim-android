@@ -91,16 +91,6 @@ object CorpusSearchIndex {
     }
 
     /** بيبدأ مرة واحدة، وبيرجع فورًا. [lib] و[oiIndexJs] من شاشة المكتبة. */
-    /**
-     * 2026-12-21: الشاشة كانت بتعرض «أقرب نص» ومبتناديش محرك الجواب أصلًا، والبوابة كانت بتختبر
-     * `zadcore.AnswerEngine` على مسار تاني — نفس عيب «المنطق مكرر مرتين». الدالة دي بتعرض نفس
-     * الفهرس اللي `AnswerEngine.ask` بيدوّر فيه، عشان الشاشة والبوابة يشوفوا نفس الحاجة.
-     */
-    fun searchIndex(): SearchIndex? = zsi
-
-    /** تصنيف الكتاب (`cat`) من الكتالوج المشحون — `AnswerEngine` بيستبعد كتب اللغة من الجواب. */
-    fun catOf(key: String): String? = books.firstOrNull { it.key == key }?.cat
-
     fun ensure(lib: OiLib?, oiIndexJs: String) {
         if (started) return
         synchronized(this) {
