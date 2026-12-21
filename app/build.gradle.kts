@@ -625,7 +625,7 @@ android {
   getByName("release") { ndk { abiFilters.clear(); abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a")) } }
   getByName("ship") { ndk { abiFilters.clear(); abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a")) } }
   }
-  testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = (project.findProperty("testHeap") as String?) ?: "1600m"; it.extensions.configure(org.gradle.testing.jacoco.plugins.JacocoTaskExtension::class.java) { isEnabled = false; isIncludeNoLocationClasses = true; excludes = listOf("jdk.internal.*") }; it.jvmArgs("-XX:MaxMetaspaceSize=300m"); if (project.hasProperty("zad.hprof")) it.jvmArgs("-XX:+HeapDumpOnOutOfMemoryError", "-XX:HeapDumpPath=" + (project.findProperty("zad.hprof") as String));  if (project.hasProperty("openOne")) it.systemProperty("openOne", project.property("openOne") as String); if (project.hasProperty("reviewPasses")) it.systemProperty("reviewPasses", project.property("reviewPasses") as String); if (project.hasProperty("fuzzCycles")) it.systemProperty("fuzzCycles", project.property("fuzzCycles") as String); if (project.hasProperty("fuzzSeed")) it.systemProperty("fuzzSeed", project.property("fuzzSeed") as String); if (project.hasProperty("booksRange")) it.systemProperty("booksRange", project.property("booksRange") as String); if (project.hasProperty("books")) it.systemProperty("books", project.property("books") as String)
+  testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = run { val t = (project.findProperty("testHeap") as String?) ?: "1600m"; val m = Regex("^(\\d+)\\s*m?$").find(t.trim().lowercase())?.groupValues?.get(1)?.toIntOrNull() ?: 1600; (if (m < 1600) 1600 else m).toString() + "m" }; it.extensions.configure(org.gradle.testing.jacoco.plugins.JacocoTaskExtension::class.java) { isEnabled = false; isIncludeNoLocationClasses = true; excludes = listOf("jdk.internal.*") }; it.jvmArgs("-XX:MaxMetaspaceSize=300m"); if (project.hasProperty("zad.hprof")) it.jvmArgs("-XX:+HeapDumpOnOutOfMemoryError", "-XX:HeapDumpPath=" + (project.findProperty("zad.hprof") as String));  if (project.hasProperty("openOne")) it.systemProperty("openOne", project.property("openOne") as String); if (project.hasProperty("reviewPasses")) it.systemProperty("reviewPasses", project.property("reviewPasses") as String); if (project.hasProperty("fuzzCycles")) it.systemProperty("fuzzCycles", project.property("fuzzCycles") as String); if (project.hasProperty("fuzzSeed")) it.systemProperty("fuzzSeed", project.property("fuzzSeed") as String); if (project.hasProperty("booksRange")) it.systemProperty("booksRange", project.property("booksRange") as String); if (project.hasProperty("books")) it.systemProperty("books", project.property("books") as String)
           if (project.hasProperty("openSabotage")) it.systemProperty("openSabotage", "1"); if (project.hasProperty("repairSabotage")) it.systemProperty("repairSabotage", "1")
           // 2026-12-12: مسار الأصول والقوربس بيتظبطوا مرة واحدة للـJVM بتاع التست، بدل ما كل كلاس يبنيه بنفسه.
           // مجلد عمل الـtest JVM هو مجلد الموديول app/، فالمسار النسبي "app/src/main/assets" بيبقى
@@ -725,6 +725,10 @@ dependencies {
   // وminCompileSdk=34 — الاتنين مقروءين من الملف نفسه مش من تخمين.
   implementation("androidx.metrics:metrics-performance:1.0.0-beta01")
   testImplementation("junit:junit:4.13.2")
+  // 2026-12-22 (طلب main): `kotlin.test` على مسار تستات الوحدة، عشان أول ملف بيستورد `kotlin.test.Test`
+  // مايفشلش على الـimport. مقاس النهاردة: صفر ملف في الشجرة بيستورد `kotlin.test` — فالاعتمادية
+  // استباقية مش إصلاح حالى، ومحدودة على `testImplementation` (ما بتوصلش للـAPK).
+  testImplementation(kotlin("test"))
   testImplementation("org.robolectric:robolectric:4.13")
   // Screenshot capture on the JVM. Roborazzi sits on the Robolectric native-graphics path this module already
   // uses (IconMockupTest renders Compose and reads pixels with captureToImage), so the renderer stays the one the
@@ -772,7 +776,14 @@ tasks.withType<Test>().configureEach {
        فالتست المعلّق بيتحدد من رن واحد بدل ما نخمّن. */
     timeout.set(Duration.ofMinutes(
         (project.findProperty("testTimeoutMin") as String?)?.toLong() ?: 45L))
-    testLogging { events("started", "failed", "skipped") }
+    /* 2026-12-22 (شِردات 1 · 11 · 20 طلّعت صفر XML بلا سطر واحد): قبل ما التاسك يبدأ بيطبع هويته —
+       الـheap والفوركات وعدد الفلاتر. لو الشِردة ماتت قبل أول كلاس، السطر ده هو آخر دليل، وهو اللي
+       بيفرّق بين «التاسك ما بدأش» و«التاسك بدأ وضرب». */
+    doFirst {
+        val n = runCatching { filter.includePatterns.size }.getOrDefault(-1)
+        println("TEST_TASK_START maxHeapSize=" + maxHeapSize + " forks=" + maxParallelForks + " forkEvery=" + forkEvery + " filters=" + n)
+    }
+    testLogging { events("started", "failed", "skipped"); showStackTraces = true; exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
     /* 2026-12-12: قبل كده اللوج كان بيطبع «java.lang.AssertionError at Foo.kt:23» — بلا رسالة. رن فيه ١٣٩٣
        فشل مكانش بيتشخّص من اللوج أبدًا (الرسالة اللي بتقول السبب ماكانتش بتتطبع). السطر اللي تحت بيطبع
        رسالة كل فشل، أول سطر منها، مع اسم التست — سطر واحد لكل فشل، مش ستاك كامل. */
