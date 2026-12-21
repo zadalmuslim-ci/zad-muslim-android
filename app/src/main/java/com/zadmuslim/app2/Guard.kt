@@ -130,6 +130,18 @@ object CrashGuard {
     }
 }
 
+/**
+ * أصول بتتقرا **من الـAPK مباشرة**، فمش بتتنسخ لـ`filesDir` — نفس مبدأ الباكات في `DataStore.init`.
+ *
+ * 2026-12-21: قاموس OCR (`ocr/ara.traineddata`، ١٢٬٦٠٣٬٧٢٤ بايت) قارئه `OcrEngine.ensure`
+ * بيفتحه من `ctx.assets` ويكتب نسخته في `filesDir/ocr/tessdata/` بنفسه، فالنسخة اللي كان
+ * `DataStore.init` بيعملها كانت **١٢٫٦ ميجا تخزين مكرر على موبايل المستخدم من غير أي مستهلك**.
+ *
+ * **للي بيشوف فشل في تست الإصلاح:** عدد الملفات المنسوخة نقص ١. لو تست ثابت على رقم،
+ * الرقم الصحيح هو القديم ناقص واحد — اتصلح هنا، مش تدوّر على عيب.
+ */
+val IN_PLACE_FROM_APK: Set<String> = setOf("ocr/ara.traineddata")
+
 object Guard {
     /** Runs f; on any exception logs it and returns the fallback, so the app keeps running. */
     fun <T> safe(tag: String, fallback: T, f: () -> T): T = try { f() } catch (e: Throwable) { ErrLog.log("ERR", "$tag ${e.javaClass.simpleName}: ${(e.message ?: "").take(160)}"); fallback }
@@ -237,7 +249,7 @@ object DataStore {
            checks it against this same pin. The copy made here was up to 95.9 MB of the user's storage and 167 ms of
            the first boot for a file nothing then read from disk. Integrity is not weakened: the container crc and the
            per-entry sha256 manifest are checked where the pack is actually read, on top of the APK signature. */
-        val inPlace = shipped.keys.filterTo(HashSet()) { it.endsWith(".pack") }
+        val inPlace = shipped.keys.filterTo(HashSet()) { it.endsWith(".pack") || it in IN_PLACE_FROM_APK }
         for ((name, exp) in shipped) {
             if (name in inPlace) { inApk.add(name); packHash[name] = exp.first; continue }
             // V89: الباكات بقت على مسار واحد مع القارئ — filesDir/data (Packs.extract بقى يقرا من هنا).
