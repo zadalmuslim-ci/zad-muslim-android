@@ -8,3 +8,8 @@ core/src/main/kotlin/zadcore/SearchEngine.kt	68	اذا	كلمة تطبيع بح�
 core/src/main/kotlin/zadcore/SearchEngine.kt	69	اين	كلمة تطبيع بحث جوّه قايمة STOP — الهمزات مشالة بالتصميم	zadalmuslim-ci	2026-12-12
 core/src/main/kotlin/zadcore/SearchEngine.kt	79	اين	كلمة تطبيع بحث جوّه قايمة STOP — الهمزات مشالة بالتصميم	zadalmuslim-ci	2026-12-12
 app/src/main/java/com/zadmuslim/app2/QuranQuoteDisplay.kt	512	اين	قايمة أدوات نفي/استفهام مطبَّعة (أ→ا · ى→ي) لمطابقة نص الآية — بيانات مطابقة، مش نص ظاهر	zadalmuslim-ci	2026-12-13
+app/src/main/java/com/zad/mawarith/Sources.kt	175	الى	نص مادة قانونية منقولة حرفيًا من مصدرها المنشور — الإملاء من المصدر	zadalmuslim-ci	2026-12-22
+app/src/main/java/com/zad/mawarith/Sources.kt	178	الى	نص مادة قانونية منقولة حرفيًا من مصدرها المنشور — الإملاء من المصدر	zadalmuslim-ci	2026-12-22
+app/src/main/java/com/zad/mawarith/Sources.kt	274	الذى	نص مادة قانونية منقولة حرفيًا من مصدرها المنشور — الإملاء من المصدر	zadalmuslim-ci	2026-12-22
+app/src/main/java/com/zad/mawarith/Sources.kt	342	الى	نص مادة قانونية منقولة حرفيًا من مصدرها المنشور — الإملاء من المصدر	zadalmuslim-ci	2026-12-22
+core/src/main/kotlin/zadcore/AnswerEngine.kt	67	الي	كلمة تطبيع بحث — الهمزات مشالة بالتصميم	zadalmuslim-ci	2026-12-22
