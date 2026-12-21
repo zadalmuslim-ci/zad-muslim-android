@@ -1,3 +1,5 @@
+package com.zadmuslim.app2
+
 import com.zadmuslim.app2.Seal
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
