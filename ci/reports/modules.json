@@ -1,55 +1,25 @@
 {
  "kind": "modules",
- "sha": "79a749c52b746112cc13d28c221006338ca54e14",
- "run_id": "50896639637",
+ "sha": "f177a19e5d8f2ee15f8643406591dc907d1452ca",
+ "run_id": "50905476892",
  "modules": {
   "core": {
    "xml_files": 44,
-   "testcases": 376,
-   "failures": 3,
+   "testcases": 377,
+   "failures": 0,
    "errors": 0,
    "skipped": 0,
    "ran": true,
-   "failure_names": [
-    {
-     "module": "core",
-     "test": "zadcore.CalendarReferenceTest.copticMatchesEveryPublishedReferenceDate",
-     "kind": "failure",
-     "message": "java.lang.AssertionError: صفوف قبطية غلط (التفاصيل فوق) expected:<0> but was:<2>",
-     "file": "TEST-zadcore.CalendarReferenceTest.xml"
-    },
-    {
-     "module": "core",
-     "test": "zadcore.CalendarReferenceTest.copticLeapDaySitsInTheYearThatHoldsTheJulianFebruary29",
-     "kind": "failure",
-     "message": "java.lang.AssertionError: ١ توت ١٧٤٠ expected:<2023-09-11> but was:<2023-09-12>",
-     "file": "TEST-zadcore.CalendarReferenceTest.xml"
-    },
-    {
-     "module": "core",
-     "test": "zadcore.DisplayTextLineMarkTest.keepsHashThatIsPartOfTheText",
-     "kind": "failure",
-     "message": "org.junit.ComparisonFailure: input=[مربع | خط] expected:<مربع [| ]خط> but was:<مربع []خط>",
-     "file": "TEST-zadcore.DisplayTextLineMarkTest.xml"
-    }
-   ]
+   "failure_names": []
   },
   "zpk": {
    "xml_files": 5,
    "testcases": 22,
-   "failures": 1,
+   "failures": 0,
    "errors": 0,
    "skipped": 0,
    "ran": true,
-   "failure_names": [
-    {
-     "module": "zpk",
-     "test": "zpk.ShippedPackOpenTest.shippedCorpusOpensAndCoversEveryByte",
-     "kind": "failure",
-     "message": "java.lang.AssertionError: no *.zpkg in /home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/assets — pass -Dzad.pack to pin the shipped pack",
-     "file": "TEST-zpk.ShippedPackOpenTest.xml"
-    }
-   ]
+   "failure_names": []
   },
   "content": {
    "xml_files": 2,
@@ -61,39 +31,10 @@
    "failure_names": []
   }
  },
- "testcases_total": 409,
- "failures_total": 4,
- "failure_names": [
-  {
-   "module": "core",
-   "test": "zadcore.CalendarReferenceTest.copticMatchesEveryPublishedReferenceDate",
-   "kind": "failure",
-   "message": "java.lang.AssertionError: صفوف قبطية غلط (التفاصيل فوق) expected:<0> but was:<2>",
-   "file": "TEST-zadcore.CalendarReferenceTest.xml"
-  },
-  {
-   "module": "core",
-   "test": "zadcore.CalendarReferenceTest.copticLeapDaySitsInTheYearThatHoldsTheJulianFebruary29",
-   "kind": "failure",
-   "message": "java.lang.AssertionError: ١ توت ١٧٤٠ expected:<2023-09-11> but was:<2023-09-12>",
-   "file": "TEST-zadcore.CalendarReferenceTest.xml"
-  },
-  {
-   "module": "core",
-   "test": "zadcore.DisplayTextLineMarkTest.keepsHashThatIsPartOfTheText",
-   "kind": "failure",
-   "message": "org.junit.ComparisonFailure: input=[مربع | خط] expected:<مربع [| ]خط> but was:<مربع []خط>",
-   "file": "TEST-zadcore.DisplayTextLineMarkTest.xml"
-  },
-  {
-   "module": "zpk",
-   "test": "zpk.ShippedPackOpenTest.shippedCorpusOpensAndCoversEveryByte",
-   "kind": "failure",
-   "message": "java.lang.AssertionError: no *.zpkg in /home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/assets — pass -Dzad.pack to pin the shipped pack",
-   "file": "TEST-zpk.ShippedPackOpenTest.xml"
-  }
- ],
- "failure_names_count": 4,
+ "testcases_total": 410,
+ "failures_total": 0,
+ "failure_names": [],
+ "failure_names_count": 0,
  "parse_errors": [],
  "androidTest": {
   "ran": false,
