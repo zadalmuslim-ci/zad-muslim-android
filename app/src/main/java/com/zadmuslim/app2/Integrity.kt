@@ -19,7 +19,7 @@ object Integrity {
         "LICENSES.txt" to Pair("0073d37d0aebb408d5c732d5af2408286e583768ab259a198eff98e325c0407b", 446951L),
         "MISSING_BOOKS.txt" to Pair("6df72d1938699163da0dc30e9ec01a5b15911884a5870b50740f02b1176e0eb9", 1912L),
         "adhan/muezzins.json" to Pair("d7a79ba74c309177e4384d4f3419e2d3ccd3318a432026d44d2ee561f841c309", 2889L),
-        "adhkar_hisn61.json" to Pair("9067b54ae34f73ecc5f4c92a8ffa62d05b3eb6db6e6f7c0ab2f86f19cd734dbc", 193409L),
+        "adhkar_hisn61.json" to Pair("760dce81c1cc8734d362764a32eb3d6281ed0ea603877ab4d01d4289593aee95", 185779L),
         "answer_topics.tsv" to Pair("f36d9b73967c96872865fa9a08989c4eed4c46aeca2200d41723a8ea9e4f0ec1", 4425L),
         "ar-stems.tsv" to Pair("2f6a66dbbbee86f2db873497463d6e93eb0fddc431b7fd002244d99699fb79ee", 5479578L),
         "asd_index.js" to Pair("a93fc69b146d83f64a6aac3748d479c79b85124c84c6fa1c765522450933162c", 484418L),
@@ -35,7 +35,7 @@ object Integrity {
         "content1.js" to Pair("652a9a6904f69da6d61c31c876b8d343d193bd672792d775af6db53fa4c87428", 82096L),
         "content2.js" to Pair("9f9787b60c4c5b4366b74d15c2fb01c4f1b1a92169c27824859042080364a800", 50625L),
         "content3.js" to Pair("c73e120e766e27d5dd78bbbc4cf763554f0540dae011e5ce84e7a672fbe17e07", 5572943L),
-        "content_manifest.txt" to Pair("76472bb0fcf9ac5443045a8ec9f84448c269014d65ed84b4320a45581aebac0c", 182618L),
+        "content_manifest.txt" to Pair("78049aebe9fb09f56153c3fb168227b8613ec9fd9bcb53bde9a296b896f182d2", 182707L),
         "daily_hadith.json" to Pair("66e71ada33bf589b7657c5828a73ed3b7d2f0d6c6f744d9e9e16dc0f6b73c08b", 143487L),
         "data/HADITH_LICENSE.txt" to Pair("d86686f7718c9fe81ee40111c39dfdeb812aae216143b178071cbe4a4fe9ad9a", 3814L),
         "data/content-lines.json" to Pair("921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1", 6534L),
@@ -94,11 +94,11 @@ object Integrity {
         "places_content.js" to Pair("9101d4ca3a3cbc12b4673519edfd4a3032106e9a2838ed15fb99d57725112009", 27383L),
         "places_hist.js" to Pair("2d3610cc8f5f4bff8390b3aa53ea567270b6f8eb1a59d244b6b07b88048871c5", 7066L),
         "quran.js" to Pair("6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1", 1368557L),
-        "search_aliases.tsv" to Pair("790c5a807eef52f4e55b876ab7e0855816ca512cb68fe186e7efef2f7711a3be", 290L),
         "quran_pages.json" to Pair("3217690225db9acceb1b6ef0eb4350460f4c25ee9d888f1e0512240815aa421f", 156512L),
         "quran_quote_no_brackets.tsv" to Pair("4f135746ce4065b44783cdb910325828557be201502e05f75050d463d040e837", 43103L),
         "riyad.js" to Pair("e9a2e4e9b00d352bbf373a4f4e95597b60bac00c7b8e6a0f1b78866d1568579d", 1500829L),
         "salah_nafl.json" to Pair("3285b898856d500748cdf6c750f3308294b5a29cb48fb7f3bbd84441c2d0b37e", 4486L),
+        "search_aliases.tsv" to Pair("790c5a807eef52f4e55b876ab7e0855816ca512cb68fe186e7efef2f7711a3be", 290L),
         "story_timeline_42.js" to Pair("ff804f89fe332a6ed0b7745934534b7c1d80613367148ab5b1d78db93243971e", 51093L),
         "surah_maps/surah_map_001.json" to Pair("81b7ca83dd95c7bb3c63b096a8a1946f93ea1d462636d72475fb28faf8880f40", 11500L),
         "surah_maps/surah_map_002.json" to Pair("e23a12367bee20331fc7651a417efb422bf4359e7c132f9607d1208fb81981d3", 545476L),
@@ -243,7 +243,7 @@ object Integrity {
         "vol/data/dp/rijal_taqrib_1.js" to Pair("7156a42fc3b5087505e90c0ba443bf210621ba0bfef5bbc902bc88830ccb6bb8", 703324L),
         "vol/data/dp/rijal_taqrib_2.js" to Pair("d5d9acb553cb99d881ef09d05fd046c7ee7490b5b45bccbfe4535ba382766605", 702044L),
         "vol/data/dp/rijal_taqrib_3.js" to Pair("81020b372fa081ee98396c0815e824269a88081a0e1fcb9c989a3a93a2210e5e", 583222L),
-        "vol/data/had_arbaeen.js" to Pair("58b24d94f2ed43174a92a7da6807017d53c19dc811c3db31a323b91e787f6f72", 43654L),
+        "vol/data/had_arbaeen.js" to Pair("e4b6efb55e81ab2011d7d550aa8529798c6989960d013eccdc6c7bed2189347f", 43660L),
         "vol/data/hisn106.js" to Pair("52fc9a32a64a5964041f9ff98c66a71f4fbd960bfe2ea01add78e75ee0647358", 132351L),
         "vol/data/jazariyya.js" to Pair("1af6b255a883c362d5dd55b271e44ad7f9759746e5ceda4cad804a80f36bf8c2", 10844L),
         "vol/data/kalila.js" to Pair("1d16636e219075043dbc7d51a40e3a3cb2a9a70d8d4842e207db769363b848c8", 461206L),
@@ -1377,6 +1377,9 @@ object Integrity {
      * ومش في الشجرة»، والبوابة `gate_pins_complete` بتحمرّ على اسم فيها وموجود في assets.
      */
     val NOT_IN_APK: Set<String> = setOf("oi_index.js", "oi_search.idx.gz")
+    /** ملفات بتشحن في نسخة ship بس؛ غيابها في النسخة الصغيرة (small) مقصود ومتخطّى بدليل BuildConfig.SMALL_BUILD. */
+    val SMALL_ONLY = setOf("oi_index.js", "fatawa_plain.pack", "fatawa_plain.manifest", "oi_new6.pack")
+    fun isSmallOnly(name: String): Boolean = name in SMALL_ONLY
 
     /**
      * Pin of any shipped file, in whichever of the three maps carries it.

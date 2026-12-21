@@ -1,3 +1,12 @@
+import com.android.build.api.artifact.SingleArtifact
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.provider.ListProperty
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.Locale
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
@@ -536,6 +545,7 @@ android {
     // 2026-12-11 (قرار المالك): استثناء بناء التطوير بيبقى وقت البناء، مش وقت التشغيل.
     // الافتراضي false، والـCI ما بيولّدوش أبدًا. أي build من غير العلامة دي بيتفحص توقيعه دايمًا.
     buildConfigField("Boolean", "ALLOW_DEBUG_CERT", "false")
+    buildConfigField("Boolean", "SMALL_BUILD", "false")
     // عتبة Perf.record من tools/perf_limits.json — مصدر واحد للأرقام. الافتراضي ١٦ مللي.
     buildConfigField("long", "SLOW_OP_MS", slowOpMs.toString() + "L")
     // 2026-12-13 (قرار main): زرار «اختبار كامل» في الإعدادات بيتحكم بالـbuild type، مش بفلاج ثابت في الكود.
@@ -614,6 +624,13 @@ android {
     // المانيفست. ما بتتسلّمش ولا بتتبعت كأرتيفاكت.
     create("benchmark") { initWith(getByName("ciTest")) }
     create("ship") { initWith(getByName("release")); signingConfig = signingConfigs.getByName("release"); isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") }
+    // النسخة الصغيرة: نفس إعدادات ship (R8 + نفس التوقيع) + package منفصل + بلا مكتبة الكتب الكبيرة.
+    create("small") {
+      initWith(getByName("ship"))
+      applicationIdSuffix = ".small"
+      versionNameSuffix = "-small"
+      buildConfigField("Boolean", "SMALL_BUILD", "true")
+    }
   }
   testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = (project.findProperty("testHeap") as String?) ?: "1600m"; it.extensions.configure(org.gradle.testing.jacoco.plugins.JacocoTaskExtension::class.java) { isEnabled = false; isIncludeNoLocationClasses = true; excludes = listOf("jdk.internal.*") }; it.jvmArgs("-XX:MaxMetaspaceSize=300m"); if (project.hasProperty("zad.hprof")) it.jvmArgs("-XX:+HeapDumpOnOutOfMemoryError", "-XX:HeapDumpPath=" + (project.findProperty("zad.hprof") as String));  if (project.hasProperty("openOne")) it.systemProperty("openOne", project.property("openOne") as String); if (project.hasProperty("reviewPasses")) it.systemProperty("reviewPasses", project.property("reviewPasses") as String); if (project.hasProperty("fuzzCycles")) it.systemProperty("fuzzCycles", project.property("fuzzCycles") as String); if (project.hasProperty("fuzzSeed")) it.systemProperty("fuzzSeed", project.property("fuzzSeed") as String); if (project.hasProperty("booksRange")) it.systemProperty("booksRange", project.property("booksRange") as String); if (project.hasProperty("books")) it.systemProperty("books", project.property("books") as String)
           if (project.hasProperty("openSabotage")) it.systemProperty("openSabotage", "1"); if (project.hasProperty("repairSabotage")) it.systemProperty("repairSabotage", "1")
@@ -708,6 +725,74 @@ tasks.matching { it.name == "mergeDebugAssets" }.configureEach {
   compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
   kotlinOptions { jvmTarget = "17" }
 }
+
+val noVolInApk = project.hasProperty("zad.noVolInApk")
+
+/** النسخة الصغيرة: فلتر أصول خاص بيها فقط (ship زي ما هو). */
+val smallAssetExcludes = listOf(
+    "vol/**",
+    "data/had_*.js",
+    "oi_index.js",
+    "fatawa_plain.pack",
+    "fatawa_plain.manifest",
+    "oi_new6.pack",
+)
+
+abstract class ZadFilterContentAssets : DefaultTask() {
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val inputDir: DirectoryProperty
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+    @get:Input abstract val patterns: ListProperty<String>
+
+    private fun matches(rel: String, pattern: String): Boolean {
+        val rx = pattern.split("**").joinToString(".*") { part ->
+            part.split("*").joinToString("[^/]*") { Regex.escape(it) }
+        }
+        return Regex("^" + rx + "$").matches(rel)
+    }
+
+    @TaskAction
+    fun run() {
+        val inRoot = inputDir.get().asFile.toPath()
+        val outRoot = outputDir.get().asFile.toPath()
+        if (Files.exists(outRoot)) outRoot.toFile().deleteRecursively()
+        Files.createDirectories(outRoot)
+        val ps = patterns.get()
+        var kept = 0L; var dropped = 0L
+        Files.walk(inRoot).use { st ->
+            st.forEach { p ->
+                val rel = inRoot.relativize(p).toString().replace('\\', '/')
+                if (rel.isEmpty()) return@forEach
+                if (ps.any { matches(rel, it) }) { dropped++; return@forEach }
+                val dst = outRoot.resolve(rel)
+                if (Files.isDirectory(p)) Files.createDirectories(dst)
+                else {
+                    Files.createDirectories(dst.parent)
+                    try { Files.createLink(dst, p) } catch (e: Exception) {
+                        Files.copy(p, dst, StandardCopyOption.REPLACE_EXISTING)
+                    }
+                    kept++
+                }
+            }
+        }
+        logger.lifecycle("ZAD: content filter — kept=$kept dropped=$dropped patterns=" + ps.joinToString(" · "))
+    }
+}
+androidComponents {
+    onVariants { variant ->
+        val dropVol = noVolInApk && (variant.buildType == "ship" || variant.buildType == "release" || variant.buildType == "ciTest")
+        if (variant.buildType == "small" || dropVol) {
+            val t = tasks.register<ZadFilterContentAssets>("filterContentAssets" + variant.name.replaceFirstChar { it.uppercase() }) {
+                patterns.set(if (variant.buildType == "small") smallAssetExcludes else listOf("vol/**"))
+            }
+            variant.artifacts.use(t)
+                .wiredWithDirectories(ZadFilterContentAssets::inputDir, ZadFilterContentAssets::outputDir)
+                .toTransform(SingleArtifact.ASSETS)
+        }
+    }
+}
+
+
 dependencies {
   // 2026-12-13: PerfJank بيستورد androidx.metrics.performance (JankStats/FrameData) والاعتمادية مكانتش
   // معلنة أصلًا ⇒ ١١ خطأ كومبايل. النسخة beta01 مقصودة: AAR metadata بتاع 1.0.0 بيطلب AGP 8.6.0
@@ -967,4 +1052,20 @@ tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Res") }.config
 // يتطبق لوحده. 12.2.4 بتطلب androidx.core 1.16.0 اللي عايز AGP 8.6+.
 dependencies {
   implementation("com.mikepenz:aboutlibraries-compose-m3:11.6.3")
+}
+
+/**
+ * مفتاح واحد لشيل `vol/**` من أصول الـAPK (قرار main 2026-12-21): المحتوى يبقى في الحزمة، والملفات
+ * تفضل في الشجرة (مصدر) — الرجوع سطر واحد: شيل الخاصية من أمر البناء.
+ *   gradle :app:assembleShip -Pzad.noVolInApk
+ * الافتراضي: مفيش شيل. مفيش شيل قبل ما `tools/verify_pack_vs_vol.py` يثبت تغطية 1028/1028.
+ */
+
+
+val syncHadithCardsToVol = tasks.register<Copy>("syncHadithCardsToVol") {
+    from(layout.projectDirectory.file("src/main/assets/had_arbaeen.js"))
+    into(layout.projectDirectory.dir("src/main/assets/vol/data"))
+}
+tasks.matching { it.name == "preBuild" || it.name.startsWith("verifyContentParity") }.configureEach {
+    dependsOn(syncHadithCardsToVol)
 }

@@ -256,7 +256,7 @@ object DataStore {
                 1, 2 -> {
                     // 2026-12-06: بصمة على ملف بييجي في حزمة المحتوى مش في الشجرة = «مؤجل»، مش «تالف».
                     // V90 بيستثنيهم من `shipped` أصلًا؛ الفرع ده شبكة أمان لو اسم اتضاف للـDEFERRED قبل V90.
-                    if (name in ContentBundle.DEFERRED) { ErrLog.log("DEFERRED", "$name ships in the content bundle (" + ContentBundle.DEFERRED.joinToString() + ")") }
+                    if (name in ContentBundle.DEFERRED || (res == 1 && BuildConfig.SMALL_BUILD && Integrity.isSmallOnly(name))) { ErrLog.log("DEFERRED", "$name ships in the content bundle (" + ContentBundle.DEFERRED.joinToString() + ")") }
                     else if (name in ESSENTIAL) {
                         essentialBad.add(name)
                         SafeMode.enter("ESSENTIAL_PIN_MISMATCH " + name)
@@ -659,7 +659,10 @@ object SelfCheck {
             if (!ok) { failed++; failedByName[name] = (failedByName[name] ?: 0) + 1; if (name !in ENV_CHECKS) contentFails++; if (fails.size < 5) fails.add(name) } }
         // The self check measures what this tree ships: the sealed names are pinned but absent here, and counting
         // them would report 12 permanent failures on every run.
-        val shipped = Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING && it !in Integrity.NOT_IN_APK }
+        val shipped = Integrity.FILES.filterKeys {
+            it !in Integrity.EXPECTED_MISSING && it !in Integrity.NOT_IN_APK &&
+                !(BuildConfig.SMALL_BUILD && Integrity.isSmallOnly(it))
+        }
         // 2026-12-12 (عيب مقيس): الحزم (*.pack) بتتقرا من مكانها في الـAPK ومابينسخهاش على الجهاز
         // (قرار 2026-12-11 في DataStore.init، توفير 95.9 ميجا). الفحص كان بيبصمها من filesDir وهي مش
         // موجودة هناك، فتفشل كلها في أول فحص، وبعدها repairOne ينسخ ~56 ميجا في مساحة المستخدم. بقت برّه
