@@ -1,0 +1,27 @@
+# ed2_removed.txt — الحزمة ed2 اللي اتشالت من الشجرة ٢١ ديسمبر ٢٠٢٦ (قرار main).
+# السبب: ٢٢ ملف حجمها 6,308,958 بايت كانت نسخة تانية من ١١ كتاب، ومش موصولة بأي شاشة بعد
+# ما bk110→bk1681 و ms109→ms1727. الشيل اتحقق ببوابة G191: CONTENT_HASH_PARITY=PASS · محرّف 0 · ناقص 0.
+# الشكل: المسار داخل assets/ · البايت · قرار
+vol/data/oi_lz/ed2_admuf01.lzma	126116	removed
+vol/data/oi_lz/ed2_admuf_idx.lzma	10513	removed
+vol/data/oi_lz/ed2_bk11001.lzma	706892	removed
+vol/data/oi_lz/ed2_bk110_idx.lzma	52950	removed
+vol/data/oi_lz/ed2_darm01.lzma	447052	removed
+vol/data/oi_lz/ed2_darm_idx.lzma	17802	removed
+vol/data/oi_lz/ed2_daud01.lzma	541658	removed
+vol/data/oi_lz/ed2_daud_idx.lzma	27338	removed
+vol/data/oi_lz/ed2_khuz01.lzma	526001	removed
+vol/data/oi_lz/ed2_khuz_idx.lzma	44667	removed
+vol/data/oi_lz/ed2_maja01.lzma	361620	removed
+vol/data/oi_lz/ed2_maja_idx.lzma	23590	removed
+vol/data/oi_lz/ed2_ms10901.lzma	631510	removed
+vol/data/oi_lz/ed2_ms109_idx.lzma	31094	removed
+vol/data/oi_lz/ed2_mwt01.lzma	403614	removed
+vol/data/oi_lz/ed2_mwt_idx.lzma	9830	removed
+vol/data/oi_lz/ed2_olf01.lzma	1136513	removed
+vol/data/oi_lz/ed2_olf_idx.lzma	99689	removed
+vol/data/oi_lz/ed2_osndn01.lzma	402227	removed
+vol/data/oi_lz/ed2_osndn_idx.lzma	28491	removed
+vol/data/oi_lz/ed2_tm14001.lzma	500037	removed
+vol/data/oi_lz/ed2_tm140_idx.lzma	179754	removed
+# الإجمالي: 22 ملف · 6308958 بايت

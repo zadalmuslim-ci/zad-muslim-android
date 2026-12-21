@@ -424,10 +424,10 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             ScreenDef("jumua", "تذكير الجمعة", { need("جمعة", Jumua.nextLabel(System.currentTimeMillis()).length) }) { ZadGlassPage { JumuaScreen() } },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("bukhari", "صحيح البخاري", { oiBookProbe("bk110", "صحيح البخاري") }) { OiBookHost("bk110", "صحيح البخاري", "bkh") },
+            ScreenDef("bukhari", "صحيح البخاري", { oiBookProbe("bk1681", "صحيح البخاري") }) { OiBookHost("bk1681", "صحيح البخاري", "bkh") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
-            ScreenDef("muslim", "صحيح مسلم", { oiBookProbe("ms109", "صحيح مسلم") }) { OiBookHost("ms109", "صحيح مسلم", "msl") },
+            ScreenDef("muslim", "صحيح مسلم", { oiBookProbe("ms1727", "صحيح مسلم") }) { OiBookHost("ms1727", "صحيح مسلم", "msl") },
             // 2026-12-11: كانت بتقرا فورمات `window.HAD_X` القديم، وملفاته مش في الشجرة ولا في الحزمة.
             // بقت على قارئ المكتبة بمفتاح الكتاب في الكتالوج، ومعاها كارت «الكتاب مش جاهز» لو الحزمة لسه مااستوردتش.
             ScreenDef("tirmidhi", "سنن الترمذي", { oiBookProbe("tm140", "سنن الترمذي") }) { OiBookHost("tm140", "سنن الترمذي", "trm") },
