@@ -1,15 +1,16 @@
 {
   "generated_by": "tools/spec_report.py",
-  "sha": "17a2577a1774da976b3da4aab5a47eadd6a93754",
-  "generated_at": "2026-12-21T19:12:09+00:00",
+  "sha": "ed5727426c63e234ba542d399b855e7209706b5a",
+  "generated_at": "2026-12-21T20:04:34+00:00",
   "source": "docs/spec-vs-built.csv",
   "total": 91,
-  "built": 43,
+  "built": 47,
   "partial": 29,
-  "missing": 4,
+  "missing": 0,
   "cancelled": 12,
   "delivery": 3,
-  "open": 33,
+  "verified": 0,
+  "open": 29,
   "problems": [],
   "items_open": [
     {
@@ -189,14 +190,6 @@
       "first_seen": "2026-12-21"
     },
     {
-      "name": "حجب الإعلانات/الإباحية",
-      "status": "missing",
-      "evidence": "—",
-      "missing": "مفيش كود؛ القرار: شاشة إعداد Private DNS بالإرشادات بس (لا Accessibility)",
-      "closes_with": "شاشة إعداد Private DNS (AdGuard Family) بالإرشادات، صفر صلاحيات، بلا Accessibility",
-      "first_seen": "2026-12-21"
-    },
-    {
       "name": "دليل الشاشات المولّدة (screens_snap)",
       "status": "partial",
       "evidence": "tools/gen_screens_snap.py + تاسك Gradle في باندل ١",
@@ -210,22 +203,6 @@
       "evidence": "app/src/main/java/com/zadmuslim/app2/SaveNoteUi.kt · app/src/main/java/com/zadmuslim/app2/Footnotes.kt",
       "missing": "حفظ ملاحظة موجود، لكن مفيش شاشة «ملاحظاتي» بقايمة وتحرير وحذف",
       "closes_with": "شاشة «ملاحظاتي» بقايمة وتحرير وحذف + تست",
-      "first_seen": "2026-12-21"
-    },
-    {
-      "name": "جدول المدرسة",
-      "status": "missing",
-      "evidence": "—",
-      "missing": "مفيش أي كود",
-      "closes_with": "بناء الشاشة + محتواها + تست",
-      "first_seen": "2026-12-21"
-    },
-    {
-      "name": "تربية الأبناء",
-      "status": "missing",
-      "evidence": "—",
-      "missing": "مفيش أي كود",
-      "closes_with": "بناء الشاشة + محتواها + تست",
       "first_seen": "2026-12-21"
     },
     {
@@ -250,14 +227,6 @@
       "evidence": "مفاتيح المكتبة",
       "missing": "محتاج تأكيد وجوده كنص كامل",
       "closes_with": "تأكيد وجود النص كامل في الشجرة",
-      "first_seen": "2026-12-21"
-    },
-    {
-      "name": "OCR (قراءة نص من صورة)",
-      "status": "missing",
-      "evidence": "—",
-      "missing": "مفيش أي كود ولا مكتبة",
-      "closes_with": "مكتبة OCR أوفلاين بلا صلاحيات + شاشة + تست على صورة؛ لو مفيش مكتبة مجانية أوفلاين ⇒ cancelled بسبب",
       "first_seen": "2026-12-21"
     },
     {
