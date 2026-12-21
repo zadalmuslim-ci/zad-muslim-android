@@ -154,6 +154,25 @@ jobs:
     # 2026-12-21 (قرار main): الحزمة تتولّد من الشجرة، والمفاتيح بتتولّد من الشجرة كمان.
     # الأداة نفسها بترفض القايمة المكتوبة بالإيد ("Never hand-written") وبترفض أي قايمة ناقصة،
     # فمستحيل تطلع حزمة ناقصة وتعدّي. الـsrc هو نفس مكان الملفات اللي vol بيشيلها.
+    # 2026-12-21: الـcache كان **بعد** خطوة البناء، فكان بيتسيف كل رن وعمره ما رجّع حاجة —
+    # البناء بيشوف الملف مش موجود قبل ما الـcache يرجّعه. الترتيب الصح: مفتاح ← cache ← بناء.
+    # المفتاح hash على محتوى vol/ (CORPUS_TREE_SHA)، فشجرة اتغيّرت = مفتاح جديد = بناء جديد.
+    - name: مفتاح cache الحزمة (hash على محتوى vol/، مش الـcommit)
+      run: |
+        set -euo pipefail
+        VOL=app/src/main/assets/vol
+        CORPUS_TREE_SHA=$(find "$VOL" -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+        echo "CORPUS_TREE_SHA=$CORPUS_TREE_SHA" >> "$GITHUB_ENV"
+        echo "CORPUS_TREE_SHA=$CORPUS_TREE_SHA"
+    - name: Cache the corpus pack (key = content of vol/, not a release name)
+      uses: actions/cache@v4
+      with:
+        # المانيفست لازم يرجع مع الباك: الخطوة اللي بعدها بتقراه (ENTRIES + مطابقة الأسماء)،
+        # ولو رجع الباك لوحده الخطوة بتفشل على ملف مش موجود.
+        path: |
+          final_pack/zad_corpus.pack
+          final_pack/zad_corpus.manifest
+        key: corpus-pack-tree-${{ env.CORPUS_TREE_SHA }}
     - name: Build the corpus pack from the tree
       run: |
         set -euo pipefail
@@ -193,11 +212,6 @@ jobs:
         sed -i -E 's/const val BYTES = [0-9]+L/const val BYTES = '"$BYTES"'L/' \
           app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
         grep -nE 'EXPECTED_SHA|const val BYTES' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | head -3
-    - name: Cache the corpus pack (key = content of vol/, not a release name)
-      uses: actions/cache@v4
-      with:
-        path: final_pack/zad_corpus.pack
-        key: corpus-pack-tree-${{ env.CORPUS_TREE_SHA }}
     # 2026-12-14: البصمة في Integrity.kt كانت بتشاور على حجم فهرس من بناء قديم (10,164,314) والملف
     # اللي بيتشحن 36,731,579 — والعطل ده عدّى خمس رنات لأن محدش قارن الرقم بالملف الناتج. الخطوة دي
     # بتفشل البناء وبتطبع الرقمين جنب بعض.
