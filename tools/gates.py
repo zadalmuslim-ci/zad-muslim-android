@@ -2010,6 +2010,11 @@ def build(base):
     _plant_file(base, ".github/workflows/apk-only.yml",
                 "name: apk-only\njobs:\n  build:\n    steps:\n"
                 "    - name: البصمة في Integrity.kt لازم تطابق فهرس البحث الناتج\n      run: echo ok\n")
+    # 2026-12-21 (نفس القاعدة): G329 بتقرا `tools/gate_quran_source.py` من **جذر الشجرة**؛ من غيره
+    # بترجع MISSING، والكاناري بيدوّر على مصحف والبوابة مش شايفاه ⇒ MISSED وهو ميت. الموديول بيتزرع.
+    _qsrc = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate_quran_source.py")
+    if os.path.isfile(_qsrc):
+        _plant_file(base, "tools/gate_quran_source.py", open(_qsrc, encoding="utf-8").read())
     # 2026-12-21 (أمر main): G1000 كانت N/A لأن الشجرة المصنوعة مفيهاش screensSnapConsumers —
     # فالبوابة بتقيس ملف ناقص، والكاناري بيدوّر على نص مش موجود ويعدّي من غير ما يزرع.
     # السطر ده بيخلي الاتنين قابلين للقياس، والقيمة السليمة هي اللي البوابة بتقبلها.
@@ -2585,6 +2590,16 @@ def selftest():
     planted_ok = 0
     for gid, fname, text in _cases:
         b2 = tempfile.mkdtemp(); build(b2)
+        # 2026-12-21 (قاعدة كاناري بلا هدف): G329 بتفك المصدر الرسمي من `tools/quran_source/`.
+        # من غير الأرشيف بترجع MISSING، والكاناري بيعدّي ⇒ MISSED. الأرشيف بيتنسخ للحالة دي بس
+        # (٨٢٨ كيلو) عشان ميتنسخش ٢٤٥ مرة مع كل حالة.
+        if gid == "G329":
+            import shutil as _shq
+            _zsrc = os.path.join(os.path.dirname(os.path.abspath(__file__)), "quran_source", "hafs-3.0.zip")
+            if os.path.isfile(_zsrc):
+                _zd = os.path.join(b2, "tools", "quran_source")
+                os.makedirs(_zd, exist_ok=True)
+                _shq.copyfile(_zsrc, os.path.join(_zd, "hafs-3.0.zip"))
         try:
             override = None
             if fname == "__topicpages__":
