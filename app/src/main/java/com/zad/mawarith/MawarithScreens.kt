@@ -168,7 +168,10 @@ object MawarithScreens {
         Heir.T3_MAT_M_ABWYN, Heir.T3_MAT_M_AB, Heir.T3_MAT_M_UM,
         Heir.T3_MAT_F_ABWYN, Heir.T3_MAT_F_AB, Heir.T3_MAT_F_UM -> "أرحام · الصنف ٤ · طائفة ٣"
         Heir.T4_PAT_M, Heir.T4_PAT_F, Heir.T4_MAT_M, Heir.T4_MAT_F -> "أرحام · الصنف ٤ · طائفة ٤"
-        Heir.T5_PAT_M, Heir.T5_PAT_F, Heir.T5_MAT_M, Heir.T5_MAT_F -> "أرحام · الصنف ٤ · طائفة ٥"
+        Heir.T5_PAT_M_ABWYN, Heir.T5_PAT_M_AB, Heir.T5_PAT_M_UM,
+        Heir.T5_PAT_F_ABWYN, Heir.T5_PAT_F_AB, Heir.T5_PAT_F_UM,
+        Heir.T5_MAT_M_ABWYN, Heir.T5_MAT_M_AB, Heir.T5_MAT_M_UM,
+        Heir.T5_MAT_F_ABWYN, Heir.T5_MAT_F_AB, Heir.T5_MAT_F_UM -> "أرحام · الصنف ٤ · طائفة ٥"
         Heir.T6_PAT_M, Heir.T6_PAT_F, Heir.T6_MAT_M, Heir.T6_MAT_F -> "أرحام · الصنف ٤ · طائفة ٦"
         Heir.MOLA_MASTER, Heir.MOLA_MASTER_KIN -> "سببية · ولاء العتاقة"
         Heir.KHANTHA -> "الخنثى — غير محدد"
@@ -190,7 +193,10 @@ object MawarithScreens {
         Heir.T3_MAT_M_ABWYN, Heir.T3_MAT_M_AB, Heir.T3_MAT_M_UM,
         Heir.T3_MAT_F_ABWYN, Heir.T3_MAT_F_AB, Heir.T3_MAT_F_UM,
         Heir.T4_PAT_M, Heir.T4_PAT_F, Heir.T4_MAT_M, Heir.T4_MAT_F,
-        Heir.T5_PAT_M, Heir.T5_PAT_F, Heir.T5_MAT_M, Heir.T5_MAT_F,
+        Heir.T5_PAT_M_ABWYN, Heir.T5_PAT_M_AB, Heir.T5_PAT_M_UM,
+        Heir.T5_PAT_F_ABWYN, Heir.T5_PAT_F_AB, Heir.T5_PAT_F_UM,
+        Heir.T5_MAT_M_ABWYN, Heir.T5_MAT_M_AB, Heir.T5_MAT_M_UM,
+        Heir.T5_MAT_F_ABWYN, Heir.T5_MAT_F_AB, Heir.T5_MAT_F_UM,
         Heir.T6_PAT_M, Heir.T6_PAT_F, Heir.T6_MAT_M, Heir.T6_MAT_F,
         Heir.FALSE_GRANDFATHER_PAT, Heir.FALSE_GRANDMOTHER_PAT,
         Heir.FALSE_GRANDFATHER_MAT, Heir.FALSE_GRANDMOTHER_MAT,

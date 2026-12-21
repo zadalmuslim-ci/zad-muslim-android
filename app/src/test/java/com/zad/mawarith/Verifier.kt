@@ -313,33 +313,36 @@ object Verifier {
             for ((h, v) in mat) out[h] = v * up
             return out
         }
-        run {
-            fun team3(rows: List<Triple<Heir, Int, Int>>): Map<Heir, Long> {
-                val present = rows.filter { n(it.first) > 0 }
-                if (present.isEmpty()) return emptyMap()
-                val best = present.minOf { it.second }
-                val out = HashMap<Heir, Long>()
-                for ((h, st, w) in present) if (st == best) out[h] = n(h) * w.toLong()
-                return out
-            }
-            val p3 = team3(listOf(
-                Triple(Heir.T3_PAT_M_ABWYN, 0, 2), Triple(Heir.T3_PAT_M_AB, 1, 2), Triple(Heir.T3_PAT_M_UM, 2, 2),
-                Triple(Heir.T3_PAT_F_ABWYN, 0, 1), Triple(Heir.T3_PAT_F_AB, 1, 1), Triple(Heir.T3_PAT_F_UM, 2, 1)))
-            val m3 = team3(listOf(
-                Triple(Heir.T3_MAT_M_ABWYN, 0, 2), Triple(Heir.T3_MAT_M_AB, 1, 2), Triple(Heir.T3_MAT_M_UM, 2, 2),
-                Triple(Heir.T3_MAT_F_ABWYN, 0, 1), Triple(Heir.T3_MAT_F_AB, 1, 1), Triple(Heir.T3_MAT_F_UM, 2, 1)))
-            if (p3.isNotEmpty() || m3.isNotEmpty()) {
-                if (p3.isEmpty()) return m3
-                if (m3.isEmpty()) return p3
-                val up = p3.values.sum(); val um = m3.values.sum()
-                val out = HashMap<Heir, Long>()
-                for ((h, v) in p3) out[h] = 2L * v * um
-                for ((h, v) in m3) out[h] = v * up
-                return out
-            }
+        fun teamS(rows: List<Triple<Heir, Int, Int>>): Map<Heir, Long> {
+            val present = rows.filter { n(it.first) > 0 }
+            if (present.isEmpty()) return emptyMap()
+            val best = present.minOf { it.second }
+            val out = HashMap<Heir, Long>()
+            for ((h, st, w) in present) if (st == best) out[h] = n(h) * w.toLong()
+            return out
         }
+        fun taifaS(p: List<Triple<Heir, Int, Int>>, m: List<Triple<Heir, Int, Int>>): Map<Heir, Long>? {
+            val p3 = teamS(p); val m3 = teamS(m)
+            if (p3.isEmpty() && m3.isEmpty()) return null
+            if (p3.isEmpty()) return m3
+            if (m3.isEmpty()) return p3
+            val up = p3.values.sum(); val um = m3.values.sum()
+            val out = HashMap<Heir, Long>()
+            for ((h, v) in p3) out[h] = 2L * v * um
+            for ((h, v) in m3) out[h] = v * up
+            return out
+        }
+        taifaS(
+            listOf(Triple(Heir.T3_PAT_M_ABWYN, 0, 2), Triple(Heir.T3_PAT_M_AB, 1, 2), Triple(Heir.T3_PAT_M_UM, 2, 2),
+                   Triple(Heir.T3_PAT_F_ABWYN, 0, 1), Triple(Heir.T3_PAT_F_AB, 1, 1), Triple(Heir.T3_PAT_F_UM, 2, 1)),
+            listOf(Triple(Heir.T3_MAT_M_ABWYN, 0, 2), Triple(Heir.T3_MAT_M_AB, 1, 2), Triple(Heir.T3_MAT_M_UM, 2, 2),
+                   Triple(Heir.T3_MAT_F_ABWYN, 0, 1), Triple(Heir.T3_MAT_F_AB, 1, 1), Triple(Heir.T3_MAT_F_UM, 2, 1)))?.let { return it }
+        taifaS(
+            listOf(Triple(Heir.T5_PAT_M_ABWYN, 0, 2), Triple(Heir.T5_PAT_M_AB, 1, 2), Triple(Heir.T5_PAT_M_UM, 2, 2),
+                   Triple(Heir.T5_PAT_F_ABWYN, 0, 1), Triple(Heir.T5_PAT_F_AB, 1, 1), Triple(Heir.T5_PAT_F_UM, 2, 1)),
+            listOf(Triple(Heir.T5_MAT_M_ABWYN, 0, 2), Triple(Heir.T5_MAT_M_AB, 1, 2), Triple(Heir.T5_MAT_M_UM, 2, 2),
+                   Triple(Heir.T5_MAT_F_ABWYN, 0, 1), Triple(Heir.T5_MAT_F_AB, 1, 1), Triple(Heir.T5_MAT_F_UM, 2, 1)))?.let { return it }
         taifaW(Heir.T4_PAT_M, Heir.T4_PAT_F, Heir.T4_MAT_M, Heir.T4_MAT_F)?.let { return it }
-        taifaW(Heir.T5_PAT_M, Heir.T5_PAT_F, Heir.T5_MAT_M, Heir.T5_MAT_F)?.let { return it }
         taifaW(Heir.T6_PAT_M, Heir.T6_PAT_F, Heir.T6_MAT_M, Heir.T6_MAT_F)?.let { return it }
 
         // الصنف الرابع — الطائفة الثانية (م36): ولد العاصب أولى من ولد ذي الرحم.

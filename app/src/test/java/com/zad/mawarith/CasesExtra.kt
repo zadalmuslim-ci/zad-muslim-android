@@ -211,8 +211,8 @@ object CasesExtra {
             "DERIVED: الثلثان لفريق الأب (وفيه للذكر مثل حظ الأنثيين) والثلث لفريق الأم — م35/م38.")
 
         c("C72", "الطائفة الخامسة قبل السادسة (الترتيب في م31)",
-            mapOf(Heir.T5_MAT_M to 1, Heir.T6_PAT_M to 1),
-            mapOf(Heir.T5_MAT_M to "1", Heir.T6_PAT_M to "0"),
+            mapOf(Heir.T5_MAT_M_ABWYN to 1, Heir.T6_PAT_M to 1),
+            mapOf(Heir.T5_MAT_M_ABWYN to "1", Heir.T6_PAT_M to "0"),
             listOf(Sources.A_31, Sources.A_35),
             "DERIVED: طوائف الصنف الرابع مقدَّم بعضها على بعض بالترتيب — فالخامسة قبل السادسة (م31).")
 
