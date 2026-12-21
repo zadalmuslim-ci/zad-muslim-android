@@ -2581,7 +2581,10 @@ def selftest():
                     fp = os.path.join(b2, rel)
                     cur = open(fp, encoding="utf-8").read() if os.path.isfile(fp) else ""
                     if old not in cur:
-                        print("!! كاناري __edit__ مالقاش النص في " + rel)
+                        # 2026-12-21 (أمر main): كاناري مستهدف نص مش موجود = **كاناري بايت**،
+                        # مش كاناري عدّى. قبل كده كان بيطبع تحذير ويكمّل، فالبوابة بتفضل PASS
+                        # والنتيجة تتقري «فوتت» وكأن البوابة عمياء. دلوقتي ده BROKEN بالاسم.
+                        raise RuntimeError("كاناري __edit__ مستهدف نص مش موجود في %s: %r" % (rel, old[:60]))
                     open(fp, "w", encoding="utf-8").write(cur.replace(old, new, 1))
             elif fname == "__cat__":
                 # كاناري الكتالوج لازم يكتب على مسار الكتالوج الحقيقي، مش في java/pkg
@@ -2815,6 +2818,17 @@ def selftest():
     # 2026-12-12 (الأب: «عدّاد بيكدب بيلغي قيمة السيلفتست»): الفوت المسموح (بوابة بياناتها
     # الحقيقية بس) كان بيتشال من `missed` قبل الطباعة، فالسطر يقول «فوتت=[]» وفوقه سطر
     # بيقول «G77 فوتت». دلوقتي بيتطبع بالاسم في نفس السطر — مش بيتحسب فشل، بس مش بيتخبّى.
+    # 2026-12-21 (أمر main): أربع خانات منفصلة، ومفيش «رقم فشل» مجموع.
+    # MISSED = كاناري اتزرع والبوابة عدّته · BROKEN = كاناري مستهدف نص مش موجود (مش قياس)
+    # فوتت_مسموح = بوابة بياناتها الحقيقية بس · أحمر_دائم = بوابة بترجع غير PASS على شجرة نضيفة.
+    print("SELFTEST_BUCKETS MISSED=%d BROKEN=%d فوتت_مسموح=%d أحمر_دائم=%d"
+          % (len(missed), len(broken), len(allowed_miss), len(clean_bad)))
+    if missed:
+        print("MISSED_LIST=" + " · ".join(missed))
+    if broken:
+        print("BROKEN_LIST=" + " · ".join(broken))
+    if clean_bad:
+        print("دائم_الأحمر=" + " · ".join(sorted(clean_bad))[:400])
     print(f"# SELFTEST {'PASS' if ok else 'FAIL'} (نظيفة_غير_PASS={len(clean_bad)} BROKEN={clean_broken}"
           f" غير_مقيس={len(unmeasured)}"
           f" {unmeasured} اتمسك={caught}/{_exp}"
