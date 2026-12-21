@@ -10,7 +10,7 @@ on:
         default: '*LibTabsPersistenceTest*'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   # 2026-12-12 (قرار main): مفيش concurrency = طابور رَنَرز. المجموعة على الـref، والجديد بيلغي القديم.
@@ -239,3 +239,25 @@ jobs:
         with:
           name: single-test-reports
           path: app/build/reports/tests/testDebugUnitTest
+
+      # 2026-12-21 (أمر main، على ci/ayah-shot2 بس): الـPNG اللي التست بيكتبه كان بيتوه جوه الأرتفاكت،
+      # والأرتفاكت مش بيتحمّل من غير تسجيل دخول. الخطوة دي بتحط الصورة على الفرع نفسه عشان تتقرا
+      # من raw.githubusercontent — صورة تتشاف، مش وصف.
+      - name: Commit the shots to the branch (so the PNG is fetchable)
+        if: always()
+        run: |
+          set -euo pipefail
+          ls -l app/build/test-out/ || echo "NO test-out DIR"
+          if ! ls app/build/test-out/*.png >/dev/null 2>&1; then
+            echo "::warning::NO PNG in app/build/test-out — مفيش صورة تتكمّت"
+            exit 0
+          fi
+          mkdir -p shots
+          cp -v app/build/test-out/*.png shots/
+          git config user.name "zad-shot-bot"
+          git config user.email "shot-bot@users.noreply.github.com"
+          git add shots
+          if git diff --cached --quiet; then echo "NO CHANGE in shots/"; exit 0; fi
+          git commit -m "shots: PNG from run ${GITHUB_RUN_ID} on ${GITHUB_SHA} [skip ci]"
+          git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
+          echo "COMMITTED shots to ${GITHUB_REF_NAME}"
