@@ -163,6 +163,11 @@ val verifyApkSigned by tasks.registering {
                                 "--alias", System.getenv("ZAD_KEY_ALIAS") ?: "zad",
                                 "--tree", rootDir.path, "--apk", apk.path)
         ksList.forEach { cmd.add("--keystore"); cmd.add(it) }
+        // 2026-12-21 (قرار main، مقيس على 50765881833): شرط «مسارين» غرضه إن نسختين من الـAPK الموقّع
+        // موجودين **وقت الشحن**. رن القياس مش بيشحن حاجة، فالشرط فيه بيقيس حاجة مش موجودة ويفشل بناء سليم.
+        // الشحن يفضل مشدّد افتراضيًا؛ القياس بس هو اللي يمرّر --measure، والبوابة تطبع إن الشرط مش مطبّق.
+        val measureMode = System.getenv("ZAD_MEASURE") == "1" || project.findProperty("zad.measure") == "1"
+        if (measureMode) cmd.add("--measure")
         val buf = ByteArrayOutputStream()
         val rc = runTool(cmd, buf)
         val text = buf.toString()

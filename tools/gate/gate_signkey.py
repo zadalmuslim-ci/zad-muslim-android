@@ -230,13 +230,25 @@ def apk_verdict(v1, v2, cert):
     return True, ''
 
 
-def run(keystores, pwfile, alias, tree, apk, injected_cert=None):
+def run(keystores, pwfile, alias, tree, apk, injected_cert=None, ship=True):
+    """ship=True (الافتراضي): شرط المسارين مطبّق — ده مسار الشحن.
+
+    ship=False (رن قياس، `--measure`): شرط المسارين **مش مطبّق**، والسبب إن الغرض من الشرط
+    إن نسختين من الـAPK الموقّع موجودين وقت الشحن؛ رن القياس مش بيشحن حاجة، فشرط مسارين فيه
+    بيقيس حاجة مش موجودة ويفشل بناء سليم. **الشرط مش بيتخطّى في صمت** — بيتطبع صريح.
+    SAME · KEY · PIN · APK شغالين في الحالتين: التطابق والتوقيع والبصمة لازم يكونوا صح دايمًا.
+    2026-12-21 (قرار main، مقيس على 50765881833): copies=1 paths=1 → COPIES=FAIL → البناء وقع.
+    """
     lines, ok_all = [], True
 
     ok, n, missing = check_copies(keystores)
-    lines.append('COPIES: copies=%d paths=%d missing=%d · %s'
-                 % (n['copies'], n['paths'], n['missing'], 'PASS' if ok else 'FAIL'))
-    ok_all &= ok
+    if ship:
+        lines.append('COPIES: copies=%d paths=%d missing=%d · %s'
+                     % (n['copies'], n['paths'], n['missing'], 'PASS' if ok else 'FAIL'))
+        ok_all &= ok
+    else:
+        lines.append('COPIES: copies=%d paths=%d missing=%d · قياس — الشرط مش مطبّق (مسارين لازمة وقت الشحن بس)'
+                     % (n['copies'], n['paths'], n['missing']))
 
     ok2, n2, hs = check_same(keystores)
     lines.append('SAME:   distinct_sha256=%d distinct_size=%d sha256=%s · %s'
@@ -341,7 +353,21 @@ def selftest():
         got = st == expect
         caught += 1 if got else 0
         print('  RAW %-38s expect=%-10s got=%-10s %s' % (name, expect, st, 'ok' if got else 'WRONG'))
-    total = len(cases) + len(apk_cases) + len(raw_cases)
+    # 2026-12-21 (قرار main): وضع القياس لازم يبقى مثبت في الاتجاهين — نسخة واحدة تعدّي في القياس،
+    # وتفشل في الشحن. لو الوضعين اتصرفوا زي بعض، ده عيب في البوابة مش ميزة.
+    mode_cases = [
+        ('قياس: نسخة واحدة ⇒ PASS', [ka], False, True),
+        ('قياس: نسختين ⇒ PASS', [ka, kb], False, True),
+        ('شحن: نسخة واحدة ⇒ FAIL', [ka], True, False),
+        ('شحن: نسختين ⇒ PASS', [ka, kb], True, True),
+    ]
+    for name, ks, ship, expect in mode_cases:
+        ok, _lines = run(ks, None, 'zad', tree, None, injected_cert=good, ship=ship)
+        got = ok == expect
+        caught += 1 if got else 0
+        print('  %-40s expect=%-4s got=%-4s %s' % (name, 'PASS' if expect else 'FAIL',
+                                                   'PASS' if ok else 'FAIL', 'ok' if got else 'WRONG'))
+    total = len(cases) + len(apk_cases) + len(raw_cases) + len(mode_cases)
     shutil.rmtree(root, ignore_errors=True)
     print('SELFTEST: cases=%d · correct=%d · verdict=%s'
           % (total, caught, 'PASS' if caught == total else 'FAIL'))
@@ -356,11 +382,14 @@ def main():
     ap.add_argument('--tree', default=None)
     ap.add_argument('--apk', default=None)
     ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--measure', action='store_true',
+                    help='رن قياس مش شحن: شرط المسارين مش مطبّق (SAME/KEY/PIN/APK شغالين زي ما هم)')
     a = ap.parse_args()
     if a.selftest:
         sys.exit(0 if selftest() else 1)
+    ship = not (a.measure or os.environ.get('ZAD_MEASURE') == '1')
     ks = a.keystore or [os.environ.get('ZAD_STORE_FILE', '/tmp/kt/keys/zad-release.jks')]
-    ok, lines = run(ks, a.pwfile, a.alias, a.tree, a.apk)
+    ok, lines = run(ks, a.pwfile, a.alias, a.tree, a.apk, ship=ship)
     print('\n'.join(lines))
     sys.exit(0 if ok else 1)
 
