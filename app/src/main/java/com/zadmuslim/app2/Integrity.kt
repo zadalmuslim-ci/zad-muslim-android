@@ -86,7 +86,7 @@ object Integrity {
         "oi_index.js" to Pair("bbdd87d962425d9d8e831280ec517edcf544e9174c30bba09a07e7ae0a6ca9bf", 19211805L),
         "oi_new6.manifest" to Pair("4fafc04791496934a17f175142096c88501179a4aff02da4b497c86804cdbb4c", 532L),
         "oi_new6.pack" to Pair("901e7315f3fb5587e874180316fdb1f7f356050dc800cfbd618dc0df23b96dd5", 2542145L),
-        "oi_search.idx.gz" to Pair("104ffd03e143cd840826a1493832a85a4739606af2ec7d22a04ec3f2e84f79d4", 50804509L),
+        "oi_search.idx.gz" to Pair("bb4998b43eeb6307c8f5ebbcd9344dca56321a2719b42d783f2da3f7a1042ba4", 12929650L),
         "oi_search.stamp" to Pair("bc977a7dc74ed893048dab6de8ef03c0652633db7d4036ff0a682885428c4724", 33L),
         "onthisday.json" to Pair("115373e02027d5c17a4c7015d47aa57fb58f7628550630f29809836d3d24bdae", 4061907L),
         "pages.js" to Pair("a0209a165452fd8148e03435c07e1352c4fa1816b89932773b081188caf0d457", 7301L),
