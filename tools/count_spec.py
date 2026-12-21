@@ -195,6 +195,18 @@ def cmd_run(args):
             print("NOT_MEASURED %-24s %s — %s" % (rid, title, res[1]))
             continue
         value, den, method, where = res
+        # 2026-12-21 (أمر main): قاعدة مقامها صفر كانت بتوقّع الأداة كلها بـE_DENOM
+        # من measure.validate، فيضيع الـ--print-matches كله. القاعدة دى مش مقياس:
+        # بتطلع NOT_MEASURED بسببها المكتوب، وباقى القواعد بتتكمل عادى.
+        try:
+            _den = int(den if den is not None else value)
+        except (TypeError, ValueError):
+            _den = 0
+        if _den < 1:
+            not_measured += 1
+            print("NOT_MEASURED %-24s %s — مقام صفر (القيمة %s): %s"
+                  % (rid, title, value, method))
+            continue
         measured += 1
         target = (rule.get("target") or "").strip()
         extra = ""
