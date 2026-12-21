@@ -69,6 +69,32 @@ def gather(part, arr=None, after=0):
             j += 1
     return ' '.join(out)[:MAXC]
 
+
+def section_chapters(key, byk, D):
+    """خريطة رقم القسم → chapter_id لنفس المفتاح. **دي الدالة الوحيدة اللي بتشتق الباب.**
+    أي أداة تانية (gold_map مثلاً) بتستوردها بدل ما تعيد اشتقاق المنطق — مصدر واحد.
+    """
+    arr = []
+    volof = []
+    for f in sorted(byk.get(key, [])):
+        a = jsn(dec(os.path.join(D, f)).decode('utf-8', 'replace'))
+        if not a:
+            continue
+        arr.extend(a)
+        volof.extend([f[:-5]] * len(a))
+    idp = os.path.join(D, key + '_idx.lzma')
+    idx = jsn(dec(idp).decode('utf-8', 'replace')) if os.path.exists(idp) else None
+    s2c = {}
+    if idx:
+        off = 0
+        for u in idx:
+            secs = u.get('secs') or []
+            cid = '%s:%s' % (key, u.get('id', off))
+            for j in range(off, min(off + len(secs), len(arr))):
+                s2c[j] = cid
+            off += len(secs)
+    return arr, volof, s2c
+
 names = {}
 bj = json.load(open(os.path.join(ASSETS, 'oi_books.json'), encoding='utf-8'))
 names = {b['key']: b.get('name', '') for b in bj['books']}

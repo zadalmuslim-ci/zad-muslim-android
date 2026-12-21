@@ -17,7 +17,10 @@ import sys
 import tempfile
 
 DIA = re.compile(r'[\u064B-\u0652\u0670\u0640]')
-STOP = {'باب', 'كتاب', 'فصل', 'في', 'من', 'على', 'عن', 'ما', 'كان', 'الذي', 'هذا', 'وهو', 'قال'}
+# 2026-12-21 (أمر main): «باب فرض الجمعة» عدّى مقابل «باب فرض صدقة الفطر» لأن المشترك كان
+# «باب» و«فرض». الكلمات دي هيكلية (بتتكرر في آلاف العناوين) فمش دالة على موضوع.
+STOP = {'باب', 'كتاب', 'فصل', 'مسألة', 'حديث', 'ذكر', 'ما', 'جاء', 'في', 'من', 'على', 'عن',
+        'كان', 'الذي', 'هذا', 'وهو', 'قال', 'فرض', 'وقال', 'عنه', 'عنها', 'عليه', 'بين'}
 
 
 def norm(s):
@@ -56,7 +59,7 @@ def check(path, tree):
         if tree and not (os.path.exists(os.path.join(tree, key + '_idx.lzma'))):
             bad.append('%s: chapter_id=%s — المفتاح مش في الشجرة' % (qid, cid))
         # ٣) عنوان الباب بيشترك في كلمة مع hint
-        ct = words(r.get('chapter_title', ''))
+        ct = words(r.get('section_title') or r.get('chapter_title', ''))
         sh = words(r.get('section_hint', ''))
         if ct and sh and not (ct & sh):
             bad.append('%s: chapter_title مش بيشترك في كلمة مع section_hint' % qid)
@@ -73,12 +76,14 @@ def main():
         fd, p = tempfile.mkstemp(suffix='.tsv')
         with os.fdopen(fd, 'w', encoding='utf-8') as f:
             w = csv.writer(f, delimiter='\t')
-            w.writerow(['qid', 'book_id', 'chapter_id', 'chapter_title', 'section_hint', 'keys_resolved'])
-            w.writerow(['H01', 'bidaya01', 'bidaya:1', 'مقدمة', 'باب زكاة الفطر', 'bk1681'])
-            w.writerow(['H01', 'bidaya01', 'bidaya:1', 'مقدمة', 'باب زكاة الفطر', 'bk1681'])
+            w.writerow(['qid', 'book_id', 'chapter_id', 'chapter_title', 'section_title', 'section_hint', 'keys_resolved'])
+            w.writerow(['H01', 'bidaya01', 'bidaya:1', 'مقدمة', 'مقدمة', 'باب زكاة الفطر', 'bk1681'])
+            w.writerow(['H01', 'bidaya01', 'bidaya:1', 'مقدمة', 'مقدمة', 'باب زكاة الفطر', 'bk1681'])
+            # الحالة اللي main طلبها: عنوانين بيتشاركوا في «باب» و«فرض» بس
+            w.writerow(['H02', 'bk168101', 'bk1681:2', 'باب فرض الجمعة', 'باب فرض الجمعة', 'باب فرض صدقة الفطر', 'bk1681'])
         bad, _ = check(p, None)
         os.unlink(p)
-        if len(bad) >= 3:
+        if len(bad) >= 4:
             print('CANARY PASS — %d عيب متمسك: %s' % (len(bad), bad[0]))
             return 0
         print('CANARY FAIL — البوابة عدّت على خريطة غلط')
