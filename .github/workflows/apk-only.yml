@@ -113,7 +113,9 @@ jobs:
         path: |
           app/src/main/assets/oi_search.idx.gz
           app/src/main/assets/zsi_keys.tsv
-        key: oi-search-v2-${{ steps.srchash.outputs.hash }}
+        # 2026-12-21 (main): v2 ← v3 عشان رنّ cache MISS واحد يطلّع الأرقام التلاتة
+        # (المشحون · الخام · docs.tsv) في index_pin.json. على HIT مفيش build/search_index خالص.
+        key: oi-search-v3-${{ steps.srchash.outputs.hash }}
         # بلا restore-keys عن قصد: استرجاع بمفتاح قديم = فهرس محتوى تاني جوّه الـAPK.
 
     # 2026-12-21 (main، مقيس): cache HIT بيقفّل الخطوة دى، والبوابة بتقرا zsi_keys.tsv
