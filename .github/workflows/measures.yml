@@ -93,6 +93,40 @@ jobs:
             /tmp/snapout/screens_snap.json
             /tmp/snapout/SCREENS_SNAP_REPORT.tsv
 
+  # 2026-12-21 (main): البوابة والرقم مابيتعارضوش لو فصلناهم.
+  # جوب التقرير فوق بيولّد بـ`--allow-unresolved` عشان التصنيف يطلع (وهو diagnostic، مايفشّلش حد).
+  # الجوب ده بيقرا نفس التقرير من الأرتيفاكت ويقول الحكم: أي صف مش «مقيس» = أحمر.
+  # من غير إعادة تشغيل للكوربوس، ومن غير `continue-on-error`.
+  screens-snap-gate:
+    name: "بوابة الشاشات — كل شاشة مبنية (بلا استثناء)"
+    needs: screens-snap
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: screens-snap
+          path: snapout
+      - name: كل صف لازم يكون «مقيس»
+        run: |
+          set -euo pipefail
+          R=$(find snapout -name SCREENS_SNAP_REPORT.tsv | head -1)
+          if [ -z "$R" ]; then
+            echo "::error::مفيش تقرير شاشات في الأرتيفاكت — مفيش إثبات، وده أحمر مش أصفر."
+            exit 1
+          fi
+          echo "تقرير: $R"
+          awk -F'\t' 'NR>1{c[$2]++} END{for (k in c) printf "%-10s %d\n", k, c[k]}' "$R" | sort
+          BAD=$(awk -F'\t' 'NR>1 && $2!="مقيس"' "$R" | wc -l)
+          echo "مش_مبني=$BAD"
+          if [ "$BAD" -ne 0 ]; then
+            echo "::error::$BAD شاشة مش مبنية — البوابة حمرا. الأسباب:"
+            awk -F'\t' 'NR>1 && $2!="مقيس"{split($3,a,":"); c[a[1]]++} END{for (k in c) printf "%-22s %d\n", k, c[k]}' "$R" | sort -k2 -nr | head -30
+            awk -F'\t' 'NR>1 && $2!="مقيس"{print "  " $1 " · " $2 " · " $3}' "$R" | head -20
+            exit 1
+          fi
+          echo "بوابة الشاشات: كل الصفوف مبنية"
+
   spell-pin:
     name: "G84 spell pin"
     runs-on: ubuntu-latest
