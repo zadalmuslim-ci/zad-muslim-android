@@ -44,11 +44,34 @@ class AdhkarWidgetTest {
     }
 
     @Test fun layoutHasEveryIdAndNoHardcodedText() {
-        for (id in listOf("widget_adhkar_root", "widget_adhkar_title", "widget_adhkar_text", "widget_adhkar_source"))
+        for (id in listOf("widget_adhkar_root", "widget_adhkar_title", "widget_adhkar_text",
+            "widget_adhkar_ayah", "widget_adhkar_source"))
             assertTrue("layout missing @+id/$id", layout.contains("@+id/$id"))
         assertFalse("text must come from code, not from the layout",
             Regex("android:text=\"(?!@string/)").containsMatchIn(layout))
-        println("ADHKAR_WIDGET_IDS=4 HARDCODED_TEXT=0")
+        println("ADHKAR_WIDGET_IDS=5 HARDCODED_TEXT=0")
+    }
+
+    /**
+     * آية اليوم (٢٠٢٦-١٢-٢٢): محمد طلب «أذكار/آية اليوم» — الآية بتاخد نفس قاعدة الذكر
+     * (`epochDay % عدد الآيات`) والنص بيتعرض بالحرف من `quran.js` المشحون، مش من قايمة بإيد.
+     */
+    @Test fun ayahOfDayIsStableAndComesFromTheShippedSource() {
+        val ctx = org.robolectric.RuntimeEnvironment.getApplication()
+        val day = LocalDate.of(2026, 12, 22)
+        val a = AdhkarWidget.ayahOfDay(ctx, day)
+        val b = AdhkarWidget.ayahOfDay(ctx, day)
+        val c = AdhkarWidget.ayahOfDay(ctx, day.plusDays(1))
+        assertNotNull("مفيش آية اتقرت من الأصل", a)
+        assertTrue("نص الآية مش فاضي", a!!.text.length > 5)
+        assertTrue("رقم الآية لازم يكون ≥ ١", a.number >= 1)
+        assertTrue("اسم السورة مش فاضي", a.surah.isNotBlank())
+        assertEquals("نفس اليوم ⇒ نفس الآية", a.text, b!!.text)
+        assertNotEquals("اليوم اللي بعده ⇒ آية مختلفة", a.text, c!!.text)
+        // النص لازم يكون حرفيًا جوّه الأصل المشحون — مش مولّد ولا معدّل.
+        val shipped = File("src/main/assets/quran.js").readText()
+        assertTrue("نص الآية مش موجود في quran.js", shipped.contains(a.text))
+        println("AYAH_OF_DAY surah=" + a.surah + " n=" + a.number + " len=" + a.text.length)
     }
 
     /**
@@ -79,9 +102,11 @@ class AdhkarWidgetTest {
         val v = r.views.apply(ctx, FrameLayout(ctx))
         val text = v.findViewById<TextView>(R.id.widget_adhkar_text).text.toString()
         val source = v.findViewById<TextView>(R.id.widget_adhkar_source).text.toString()
-        println("ADHKAR_TEXT_LEN=" + text.length + " SOURCE=" + source)
+        val ayah = v.findViewById<TextView>(R.id.widget_adhkar_ayah).text.toString()
+        println("ADHKAR_TEXT_LEN=" + text.length + " AYAH_LEN=" + ayah.length + " SOURCE=" + source)
         assertTrue("نص الذكر مش فاضي", text.length > 20)
         assertTrue("سطر المصدر مش فاضي", source.isNotBlank())
+        assertTrue("سطر آية اليوم مش فاضي", ayah.length > 5)
         // النص اللي على الودجت هو نفسه اللي في الأصل المشحون.
         val shipped = AdhkarWidget.pick(ctx, AppClock.gregorianToday(ctx))
         assertNotNull("مفيش ذكر اتقرا من الأصل", shipped)

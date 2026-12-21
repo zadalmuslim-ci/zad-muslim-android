@@ -62,12 +62,20 @@
 
 ## ٧) الصلاحيات وسطح الهجوم
 
-**مقيس من `app/src/main/AndroidManifest.xml` (٢٠٢٦-١٢-١٠):** ٣ صلاحيات فقط:
-`POST_NOTIFICATIONS` · `SCHEDULE_EXACT_ALARM` · `RECEIVE_BOOT_COMPLETED`.
-مفيش `WAKE_LOCK` · مفيش `WRITE_EXTERNAL_STORAGE`/`READ_EXTERNAL_STORAGE` · مفيش `MANAGE_EXTERNAL_STORAGE` · مفيش `<service>`.
+**مقيس من `app/src/main/AndroidManifest.xml` (٢٠٢٦-١٢-٢٢ · @f177a19e):** ٨ صلاحيات:
+`POST_NOTIFICATIONS` · `USE_EXACT_ALARM` · `SCHEDULE_EXACT_ALARM` (maxSdk 32) · `RECEIVE_BOOT_COMPLETED` ·
+`ACCESS_NOTIFICATION_POLICY` · `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` · `FOREGROUND_SERVICE` · `FOREGROUND_SERVICE_MEDIA_PLAYBACK`.
+مفيش `WAKE_LOCK` · مفيش `WRITE_EXTERNAL_STORAGE`/`READ_EXTERNAL_STORAGE` · مفيش `MANAGE_EXTERNAL_STORAGE`.
+الخدمة الوحيدة `AdhanService` (`exported="false"` · `foregroundServiceType="mediaPlayback"`).
 
-**المكوّنات المصدَّرة = ٢:** `MainActivity` (المشغّل) و`ZadWidget` (الودجت، محمي بـ`BIND_APPWIDGET`).
-`AlarmReceiver` و`BootReceiver` **`exported="false"` عن قصد**: `BOOT_COMPLETED` و`TIME_SET` برودكاست محمي بيوصل للـreceiver غير المصدَّر، وتوسيعه يوسّع سطح الهجوم بلا داعي. **ممنوع تحويلهما إلى `true`.**
+> **تصحيح ٢٠٢٦-١٢-٢٢ (وكيل المهمة):** السطر القديم كان «٣ صلاحيات فقط» و«مفيش `<service>`» — ده كان مقيس
+> ١٠ ديسمبر، قبل صلاحيتَي ١٣ ديسمبر (اختياريتين لمفتاحَي الصمت/البطارية) وقبل خدمة الأذان. الرقم اتحدّث من
+> المانيفست نفسه: `grep -c 'uses-permission' app/src/main/AndroidManifest.xml` = ٨. **مفيش صلاحية اتضافت
+> للودجتات** — التلاتة بيقروا من الأصول المشحونة، صفر شبكة وصفر منبّه جديد.
+
+**المكوّنات المصدَّرة = ٣ (+ ١١ `activity-alias`):** `MainActivity` (هدف الـaliases) · `ZadWidget` · `AdhkarWidget` —
+الودجتان محميين بـ`BIND_APPWIDGET`. `SecurityAuditShippedTest` بيقيس الرقم ده من الـAPK نفسه ويقبل ٣ أو ٣+aliases.
+`RamadanWidget` و`AlarmReceiver` و`BootReceiver` و`AdhanService` **`exported="false"` عن قصد**: `BOOT_COMPLETED` و`TIME_SET` برودكاست محمي بيوصل للـreceiver غير المصدَّر، وتوسيعه يوسّع سطح الهجوم بلا داعي. **ممنوع تحويلهما إلى `true`.**
 
 **الحد:** التطبيق بيقرا الملفات اللي المستخدم بيستوردها (حزمة الكوربس) من مجلده الخاص، مش من التخزين العام — فمفيش صلاحية تخزين أصلًا.
 

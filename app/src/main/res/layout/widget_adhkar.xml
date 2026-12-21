@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ودجت الأذكار: عنوان الباب، نص الذكر من الأصل، وسطر المصدر.
+<!-- ودجت الأذكار: عنوان الباب، نص الذكر من الأصل، آية اليوم، وسطر المصدر.
      كل النصوص بتتحدد من AdhkarWidget.render — مفيش android:text مكتوب هنا (بوابة G35). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_adhkar_root"
@@ -22,6 +22,14 @@
         android:layout_height="wrap_content"
         android:textSize="15sp"
         android:maxLines="5"
+        android:ellipsize="end"
+        android:textColor="#FF141A18" />
+    <TextView
+        android:id="@+id/widget_adhkar_ayah"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="14sp"
+        android:maxLines="4"
         android:ellipsize="end"
         android:textColor="#FF141A18" />
     <TextView
