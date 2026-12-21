@@ -229,6 +229,20 @@ object CasesExtra {
             listOf(Sources.A_31, Sources.A_33),
             "DERIVED: اختلف الحيز → الثلثان لقرابة الأب والثلث لقرابة الأم — م33.")
 
+        // م31 (تعريف الطائفة الرابعة) + م36 (حكمها): أولاد الطائفة الثالثة وبنات أعمام الأب.
+        c("C76", "الطائفة الرابعة: ذكر وأنثى من فريق الأب (م31/م36)",
+            mapOf(Heir.T4_PAT_M to 1, Heir.T4_PAT_F to 1),
+            mapOf(Heir.T4_PAT_M to "2/3", Heir.T4_PAT_F to "1/3"),
+            listOf(Sources.A_31, Sources.A_36, Sources.A_38),
+            "DERIVED: الصنف الرابع — الطائفة الرابعة (م31)، وحكمها كالطائفة الثانية (م36): فريق الأب وحده، وداخل الفريق للذكر مثل حظ الأنثيين (م38) ⇒ ٢:١.")
+
+        // م39/م40: العصبة السببية بالولاء — بعد العصبة بالنسب وقبل الرد.
+        c("C77", "بنت + معتِق (العصبة السببية — م39/م40)",
+            mapOf(Heir.DAUGHTER to 1, Heir.MOLA_MASTER to 1),
+            mapOf(Heir.DAUGHTER to "1/2", Heir.MOLA_MASTER to "1/2"),
+            listOf(Sources.A_39, Sources.A_40, Sources.A_12),
+            "DERIVED: البنت النصف فرضاً (م12)، والباقي للمعتِق تعصيباً بالولاء (م39/م40).")
+
         c("C75", "الطائفة الثانية بجهتين (الثلثان للأب والثلث للأم)",
             mapOf(Heir.T2_PAT_M to 1, Heir.T2_MAT_F to 1),
             mapOf(Heir.T2_PAT_M to "2/3", Heir.T2_MAT_F to "1/3"),

@@ -188,6 +188,12 @@ object Verifier {
             val sixth = asl0 / 6L
             if (sixth * 6L == asl0) { s[Heir.GRANDFATHER] = sixth; asl = s.values.sum() }
         }
+        // العصبة السببية (م39/م40) قبل الرد: المعتِق ثم عصبة المعتق
+        if (rest > 0 && (n(Heir.MOLA_MASTER) > 0 || n(Heir.MOLA_MASTER_KIN) > 0)) {
+            val mh = if (n(Heir.MOLA_MASTER) > 0) Heir.MOLA_MASTER else Heir.MOLA_MASTER_KIN
+            s[mh] = (s[mh] ?: 0L) + rest
+            rest = 0
+        }
         if (rest > 0) {
             val nasab = s.filter { it.key != Heir.HUSBAND && it.key != Heir.WIFE && it.value > 0 }
             if (nasab.isNotEmpty()) {
@@ -308,6 +314,7 @@ object Verifier {
             return out
         }
         taifaW(Heir.T3_PAT_M, Heir.T3_PAT_F, Heir.T3_MAT_M, Heir.T3_MAT_F)?.let { return it }
+        taifaW(Heir.T4_PAT_M, Heir.T4_PAT_F, Heir.T4_MAT_M, Heir.T4_MAT_F)?.let { return it }
         taifaW(Heir.T5_PAT_M, Heir.T5_PAT_F, Heir.T5_MAT_M, Heir.T5_MAT_F)?.let { return it }
         taifaW(Heir.T6_PAT_M, Heir.T6_PAT_F, Heir.T6_MAT_M, Heir.T6_MAT_F)?.let { return it }
 

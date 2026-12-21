@@ -373,6 +373,23 @@ class MawarithEngine {
             residue = Frac.ONE - sumOf(f)
         }
 
+        // ============ العصبة السببية (م39/م40): بالولاء، بعد العصبة بالنسب وقبل الرد ============
+        // م40: «يرث المولى ذكراً كان أو أنثى معتقه… وعند عدمه يقوم مقامه عصبته بالنفس».
+        // ترتيب السراجية: الفروض ← العصبة بالنسب ← العصبة بالسبب ← الرد ← ذوو الأرحام.
+        if (residue.isPositive()) {
+            if (n(counts, Heir.MOLA_MASTER) > 0) {
+                f[Heir.MOLA_MASTER] = (f[Heir.MOLA_MASTER] ?: Frac.ZERO) + residue
+                basis[Heir.MOLA_MASTER] = Basis.ASABA
+                d.notes.add("العصبة السببية: المعتِق يرث بالولاء — م39/م40.")
+                residue = Frac.ZERO
+            } else if (n(counts, Heir.MOLA_MASTER_KIN) > 0) {
+                f[Heir.MOLA_MASTER_KIN] = (f[Heir.MOLA_MASTER_KIN] ?: Frac.ZERO) + residue
+                basis[Heir.MOLA_MASTER_KIN] = Basis.ASABA
+                d.notes.add("العصبة السببية: عصبة المعتق تقوم مقامه — م40.")
+                residue = Frac.ZERO
+            }
+        }
+
         // ================= الرد (م30) =================
         if (residue.isPositive()) {
             val nasabiyya = f.keys.filter { it != Heir.HUSBAND && it != Heir.WIFE && f[it]!!.isPositive() }
@@ -709,7 +726,7 @@ class MawarithEngine {
                     d.notes.add("ذوو الأرحام — الصنف الرابع، الطائفة الأولى (فريق الأم وحده) — م31/م35.")
                 }
             }
-            d.notes.add("تنبيه: تمييز القوة (لأبوين/لأب/لأم) داخل الفريق يحتاج جهةً لكل وارث — غير ممثَّل، فيُقسم ٢:١ (م38).")
+            d.notes.add("فيه تمييز قوة داخل الفريق مش محسوب — راجع عالم (لأبوين/لأب/لأم مش ممثَّل في المدخلات، والقسمة ٢:١ على م38).")
             d.arham = true
             return true
         }
@@ -789,12 +806,13 @@ class MawarithEngine {
                     d.notes.add("ذوو الأرحام — " + name + " (فريق الأم وحده) — م31/م35.")
                 }
             }
-            d.notes.add("تنبيه: تمييز القوة (لأبوين/لأب/لأم) داخل الفريق يحتاج جهةً لكل وارث — غير ممثَّل، فيُقسم ٢:١ (م38).")
+            d.notes.add("فيه تمييز قوة داخل الفريق مش محسوب — راجع عالم (لأبوين/لأب/لأم مش ممثَّل في المدخلات، والقسمة ٢:١ على م38).")
             d.arham = true
             return true
         }
 
         if (taifa("الصنف الرابع — الطائفة الثالثة", Heir.T3_PAT_M, Heir.T3_PAT_F, Heir.T3_MAT_M, Heir.T3_MAT_F)) return true
+        if (taifa("الصنف الرابع — الطائفة الرابعة", Heir.T4_PAT_M, Heir.T4_PAT_F, Heir.T4_MAT_M, Heir.T4_MAT_F)) return true
         if (taifa("الصنف الرابع — الطائفة الخامسة", Heir.T5_PAT_M, Heir.T5_PAT_F, Heir.T5_MAT_M, Heir.T5_MAT_F)) return true
         if (taifa("الصنف الرابع — الطائفة السادسة", Heir.T6_PAT_M, Heir.T6_PAT_F, Heir.T6_MAT_M, Heir.T6_MAT_F)) return true
 

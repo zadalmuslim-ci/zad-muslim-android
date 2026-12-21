@@ -23,7 +23,7 @@ class MawarithCasesTest {
     @Test fun thereAreAtLeastFiftyReferenceCases() {
         val n = allCases().size + WasiyyaCases.all().size + MunasakhatCases.all().size + GharqaCases.all().size
         assertTrue("عدد المسائل المرجعية لازم ٥٠ على الأقل، والموجود " + n, n >= 50)
-        assertEquals("عدد حالات المحرك الأساسية", 75, allCases().size)
+        assertEquals("عدد حالات المحرك الأساسية", 77, allCases().size)
     }
 
     @Test fun everyCaseMatchesItsExpectedShares() {
@@ -85,10 +85,10 @@ class MawarithCasesTest {
 
     @Test fun theSourceRegistryIsSeventyOneTexts() {
         val all = Sources.all()
-        assertEquals("إجمالي المصادر", 71, all.size)
+        assertEquals("إجمالي المصادر", 73, all.size)
         assertEquals("آيات", 5, Sources.countByKind(SrcKind.AYAH))
         assertEquals("أحاديث", 5, Sources.countByKind(SrcKind.HADITH))
-        assertEquals("مواد القانون", 45, Sources.countByKind(SrcKind.ARTICLE))
+        assertEquals("مواد القانون", 47, Sources.countByKind(SrcKind.ARTICLE))
         assertEquals("نصوص حنفية (السراجية والرحبية والشنشورية)", 16, Sources.countByKind(SrcKind.HANAFI))
         assertTrue("مصدر بلا عنوان أو بلا نص", all.all { it.title.isNotBlank() && it.text.isNotBlank() })
     }
@@ -188,6 +188,23 @@ class MawarithCasesTest {
             }
         }
         assertTrue("أخطاء عقد الربط:\n" + errors.joinToString("\n"), errors.isEmpty())
+    }
+
+    @Test fun everyRowCarriesItsGenerationColumn() {
+        // خانة «جيل»: كل وارث لازم يطلع بجهته ودرجته، والدرجة مبنية على م٣٢–م٣٤.
+        for (c in allCases()) {
+            val st = MawarithScreens.b20(engine.solve(c))
+            for (r in st.rows) assertTrue("خانة «جيل» فاضية: " + c.id + " / " + r.heirName, r.generationText.isNotBlank())
+        }
+        assertEquals("فرع · درجة ١", MawarithScreens.generationOf(Heir.SON))
+        assertEquals("فرع · درجة ٢", MawarithScreens.generationOf(Heir.SON_SON))
+        assertEquals("أصل · درجة ١", MawarithScreens.generationOf(Heir.MOTHER))
+        assertEquals("أصل · درجة ٢", MawarithScreens.generationOf(Heir.GRANDMOTHER_PAT))
+        assertEquals("حاشية · درجة ١", MawarithScreens.generationOf(Heir.FULL_BROTHER))
+        assertEquals("حاشية · درجة ٢", MawarithScreens.generationOf(Heir.FULL_UNCLE))
+        assertEquals("حاشية · درجة ٣", MawarithScreens.generationOf(Heir.FULL_COUSIN))
+        assertEquals("أرحام · الصنف ٤ · طائفة ٤", MawarithScreens.generationOf(Heir.T4_PAT_M))
+        assertEquals("الزوجية — لا درجة", MawarithScreens.generationOf(Heir.WIFE))
     }
 
     @Test fun reviewCasesDoNotInventANumber() {

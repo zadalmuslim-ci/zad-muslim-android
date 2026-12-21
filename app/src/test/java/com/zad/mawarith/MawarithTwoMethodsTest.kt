@@ -29,7 +29,7 @@ class MawarithTwoMethodsTest {
             if (d.isEmpty()) agree++ else diffs.add(c.id + " (" + c.title + "): " + d.joinToString(" ; "))
         }
         assertTrue("اختلاف بين الطريقتين:\n" + diffs.joinToString("\n"), diffs.isEmpty())
-        assertEquals("الحالات التي عدّت الطريقتين", 74, agree)
+        assertEquals("الحالات التي عدّت الطريقتين", 76, agree)
         assertEquals("حالات بلا رقم (تحتاج مراجعة)", 1, skipped)
     }
 
