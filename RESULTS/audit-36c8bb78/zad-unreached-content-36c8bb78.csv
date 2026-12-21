@@ -1,0 +1,448 @@
+﻿#,المجموعة,المسار,النوع,عدد الملفات,البايت,مربوط بأي كود (ملف:سطر),الحالة,التفصيل
+1,A,vol/data/oi_lz/ansabNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,1099545,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ansab01.lzma · ansab_idx.lzma
+2,A,vol/data/oi_lz/arb_idx.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,1411,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=0 · arb_idx.lzma
+3,A,vol/data/oi_lz/arbasharhNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,48023,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · arbasharh01.lzma · arbasharh_idx.lzma
+4,A,vol/data/oi_lz/asbahanNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,338174,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · asbahan01.lzma · asbahan_idx.lzma
+5,A,vol/data/oi_lz/bayanNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,365879,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · bayan01.lzma · bayan_idx.lzma
+6,A,vol/data/oi_lz/bk_idx.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,144816,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=0 · bk_idx.lzma
+7,A,vol/data/oi_lz/buldNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,6,3379981,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=5 · buld01.lzma · buld02.lzma · buld03.lzma … (+3)
+8,A,vol/data/oi_lz/dalil_idx.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,9181,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=0 · dalil_idx.lzma
+9,A,vol/data/oi_lz/data:الأدب المفردNN.lzma,كتب — متن تحت مسار مكسور (اسم عربي/بادئة dp: بدل مفتاح),2,136629,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · data:الأدب المفرد01.lzma · data:الأدب المفرد_idx.lzma
+10,A,vol/data/oi_lz/data:سنن أبي داودNN.lzma,كتب — متن تحت مسار مكسور (اسم عربي/بادئة dp: بدل مفتاح),2,568996,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · data:سنن أبي داود01.lzma · data:سنن أبي داود_idx.lzma
+11,A,vol/data/oi_lz/data:سنن ابن ماجهNN.lzma,كتب — متن تحت مسار مكسور (اسم عربي/بادئة dp: بدل مفتاح),2,385210,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · data:سنن ابن ماجه01.lzma · data:سنن ابن ماجه_idx.lzma
+12,A,vol/data/oi_lz/data:سنن الترمذيNN.lzma,كتب — متن تحت مسار مكسور (اسم عربي/بادئة dp: بدل مفتاح),2,679791,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · data:سنن الترمذي01.lzma · data:سنن الترمذي_idx.lzma
+13,A,vol/data/oi_lz/data:سنن الدارميNN.lzma,كتب — متن تحت مسار مكسور (اسم عربي/بادئة dp: بدل مفتاح),2,464854,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · data:سنن الدارمي01.lzma · data:سنن الدارمي_idx.lzma
+14,A,vol/data/oi_lz/data:سنن النسائيNN.lzma,كتب — متن تحت مسار مكسور (اسم عربي/بادئة dp: بدل مفتاح),2,430718,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · data:سنن النسائي01.lzma · data:سنن النسائي_idx.lzma
+15,A,vol/data/oi_lz/data:صحيح ابن حبانNN.lzma,كتب — متن تحت مسار مكسور (اسم عربي/بادئة dp: بدل مفتاح),2,1236202,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · data:صحيح ابن حبان01.lzma · data:صحيح ابن حبان_idx.lzma
+16,A,vol/data/oi_lz/data:صحيح ابن خزيمةNN.lzma,كتب — متن تحت مسار مكسور (اسم عربي/بادئة dp: بدل مفتاح),2,570668,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · data:صحيح ابن خزيمة01.lzma · data:صحيح ابن خزيمة_idx.lzma
+17,A,vol/data/oi_lz/data:صحيح البخاريNN.lzma,كتب — متن تحت مسار مكسور (اسم عربي/بادئة dp: بدل مفتاح),2,759842,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · data:صحيح البخاري01.lzma · data:صحيح البخاري_idx.lzma
+18,A,vol/data/oi_lz/data:صحيح مسلمNN.lzma,كتب — متن تحت مسار مكسور (اسم عربي/بادئة dp: بدل مفتاح),2,662604,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · data:صحيح مسلم01.lzma · data:صحيح مسلم_idx.lzma
+19,A,vol/data/oi_lz/data:موطأ مالكNN.lzma,كتب — متن تحت مسار مكسور (اسم عربي/بادئة dp: بدل مفتاح),2,413444,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · data:موطأ مالك01.lzma · data:موطأ مالك_idx.lzma
+20,A,vol/data/oi_lz/dimashqNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,3,9806691,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=2 · dimashq01.lzma · dimashq02.lzma · dimashq_idx.lzma
+21,A,vol/data/oi_lz/dshfNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,25534,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · dshf01.lzma · dshf_idx.lzma
+22,A,vol/data/oi_lz/dthwNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,65950,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · dthw01.lzma · dthw_idx.lzma
+23,A,vol/data/oi_lz/fb_idx.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,46195,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=0 · fb_idx.lzma
+24,A,vol/data/oi_lz/fbariNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,5092176,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · fbari01.lzma · fbari_idx.lzma
+25,A,vol/data/oi_lz/fbmqNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,421138,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · fbmq01.lzma · fbmq_idx.lzma
+26,A,vol/data/oi_lz/fitanNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,173841,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · fitan01.lzma · fitan_idx.lzma
+27,A,vol/data/oi_lz/frqNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,151107,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · frq01.lzma · frq_idx.lzma
+28,A,vol/data/oi_lz/ghrbNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,148121,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ghrb01.lzma · ghrb_idx.lzma
+29,A,vol/data/oi_lz/hmsaNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,715920,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · hmsa01.lzma · hmsa_idx.lzma
+30,A,vol/data/oi_lz/ibnqydawaNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,144424,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ibnqydawa01.lzma · ibnqydawa_idx.lzma
+31,A,vol/data/oi_lz/ibnqyfawhadNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,26153,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ibnqyfawhad01.lzma · ibnqyfawhad_idx.lzma
+32,A,vol/data/oi_lz/ibnqyhashiyaNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,290037,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ibnqyhashiya01.lzma · ibnqyhashiya_idx.lzma
+33,A,vol/data/oi_lz/ibnqywabilNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,87041,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ibnqywabil01.lzma · ibnqywabil_idx.lzma
+34,A,vol/data/oi_lz/ikmalNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,2078340,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ikmal01.lzma · ikmal_idx.lzma
+35,A,vol/data/oi_lz/iqdNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,1164879,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · iqd01.lzma · iqd_idx.lzma
+36,A,vol/data/oi_lz/ishaaNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,174265,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ishaa01.lzma · ishaa_idx.lzma
+37,A,vol/data/oi_lz/ishqNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,87783,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ishq01.lzma · ishq_idx.lzma
+38,A,vol/data/oi_lz/jarhNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,979095,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · jarh01.lzma · jarh_idx.lzma
+39,A,vol/data/oi_lz/kamlNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,417588,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · kaml01.lzma · kaml_idx.lzma
+40,A,vol/data/oi_lz/kashNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,348016,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · kash01.lzma · kash_idx.lzma
+41,A,vol/data/oi_lz/khtbNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,22777,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · khtb01.lzma · khtb_idx.lzma
+42,A,vol/data/oi_lz/kitsunnaNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,169318,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · kitsunna01.lzma · kitsunna_idx.lzma
+43,A,vol/data/oi_lz/lisanNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,6113153,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · lisan01.lzma · lisan_idx.lzma
+44,A,vol/data/oi_lz/miraatNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,23,9279554,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=22 · miraat01.lzma · miraat02.lzma · miraat03.lzma … (+20)
+45,A,vol/data/oi_lz/mqysNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,779909,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · mqys01.lzma · mqys_idx.lzma
+46,A,vol/data/oi_lz/ms_idx.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,167801,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=0 · ms_idx.lzma
+47,A,vol/data/oi_lz/mtahNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,9513,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · mtah01.lzma · mtah_idx.lzma
+48,A,vol/data/oi_lz/mtbNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,520560,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · mtb01.lzma · mtb_idx.lzma
+49,A,vol/data/oi_lz/mufhimNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,1697294,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · mufhim01.lzma · mufhim_idx.lzma
+50,A,vol/data/oi_lz/muntazamNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,2394579,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · muntazam01.lzma · muntazam_idx.lzma
+51,A,vol/data/oi_lz/nihayaNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,263428,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · nihaya01.lzma · nihaya_idx.lzma
+52,A,vol/data/oi_lz/nuryaqNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,148764,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · nuryaq01.lzma · nuryaq_idx.lzma
+53,A,vol/data/oi_lz/oib_idx.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,80257,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=0 · oib_idx.lzma
+54,A,vol/data/oi_lz/oihNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,469516,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · oih01.lzma · oih_idx.lzma
+55,A,vol/data/oi_lz/oimNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,135276,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · oim01.lzma · oim_idx.lzma
+56,A,vol/data/oi_lz/oiqNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,323492,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · oiq01.lzma · oiq_idx.lzma
+57,A,vol/data/oi_lz/oiuNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,63505,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · oiu01.lzma · oiu_idx.lzma
+58,A,vol/data/oi_lz/ojbNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,1162297,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ojb01.lzma · ojb_idx.lzma
+59,A,vol/data/oi_lz/ojdNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,1057640,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ojd01.lzma · ojd_idx.lzma
+60,A,vol/data/oi_lz/ojeNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,213965,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · oje01.lzma · oje_idx.lzma
+61,A,vol/data/oi_lz/ojfNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,2400079,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ojf01.lzma · ojf_idx.lzma
+62,A,vol/data/oi_lz/ojhNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,2464252,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ojh01.lzma · ojh_idx.lzma
+63,A,vol/data/oi_lz/ojiNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,395485,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · oji01.lzma · oji_idx.lzma
+64,A,vol/data/oi_lz/ojjNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,388643,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ojj01.lzma · ojj_idx.lzma
+65,A,vol/data/oi_lz/ojmNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,81360,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ojm01.lzma · ojm_idx.lzma
+66,A,vol/data/oi_lz/ojnNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,161811,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ojn01.lzma · ojn_idx.lzma
+67,A,vol/data/oi_lz/ojoNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,136622,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ojo01.lzma · ojo_idx.lzma
+68,A,vol/data/oi_lz/ojpNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,159424,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ojp01.lzma · ojp_idx.lzma
+69,A,vol/data/oi_lz/ojqNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,130728,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ojq01.lzma · ojq_idx.lzma
+70,A,vol/data/oi_lz/ojrNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,64917,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ojr01.lzma · ojr_idx.lzma
+71,A,vol/data/oi_lz/ojsNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,155173,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ojs01.lzma · ojs_idx.lzma
+72,A,vol/data/oi_lz/ojyNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,11723,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ojy01.lzma · ojy_idx.lzma
+73,A,vol/data/oi_lz/ojzNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,9692,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ojz01.lzma · ojz_idx.lzma
+74,A,vol/data/oi_lz/okaNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,660799,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · oka01.lzma · oka_idx.lzma
+75,A,vol/data/oi_lz/okbNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,282182,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · okb01.lzma · okb_idx.lzma
+76,A,vol/data/oi_lz/okcNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,203986,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · okc01.lzma · okc_idx.lzma
+77,A,vol/data/oi_lz/okdNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,1911530,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · okd01.lzma · okd_idx.lzma
+78,A,vol/data/oi_lz/okeNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,223320,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · oke01.lzma · oke_idx.lzma
+79,A,vol/data/oi_lz/okfNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,117554,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · okf01.lzma · okf_idx.lzma
+80,A,vol/data/oi_lz/olbNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,2298958,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · olb01.lzma · olb_idx.lzma
+81,A,vol/data/oi_lz/olcNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,964806,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · olc01.lzma · olc_idx.lzma
+82,A,vol/data/oi_lz/oldNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,1174859,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · old01.lzma · old_idx.lzma
+83,A,vol/data/oi_lz/olhNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,226544,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · olh01.lzma · olh_idx.lzma
+84,A,vol/data/oi_lz/oliNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,117616,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · oli01.lzma · oli_idx.lzma
+85,A,vol/data/oi_lz/oljNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,104209,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · olj01.lzma · olj_idx.lzma
+86,A,vol/data/oi_lz/olkNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,684001,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · olk01.lzma · olk_idx.lzma
+87,A,vol/data/oi_lz/ollNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,348529,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · oll01.lzma · oll_idx.lzma
+88,A,vol/data/oi_lz/olpNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,366326,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · olp01.lzma · olp_idx.lzma
+89,A,vol/data/oi_lz/olsNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,1382411,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · ols01.lzma · ols_idx.lzma
+90,A,vol/data/oi_lz/oltNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,1825142,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · olt01.lzma · olt_idx.lzma
+91,A,vol/data/oi_lz/olvNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,306381,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · olv01.lzma · olv_idx.lzma
+92,A,vol/data/oi_lz/olwNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,52658,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · olw01.lzma · olw_idx.lzma
+93,A,vol/data/oi_lz/olxNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,343796,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · olx01.lzma · olx_idx.lzma
+94,A,vol/data/oi_lz/olyNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,771870,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · oly01.lzma · oly_idx.lzma
+95,A,vol/data/oi_lz/olzNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,191560,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · olz01.lzma · olz_idx.lzma
+96,A,vol/data/oi_lz/omaNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,589370,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · oma01.lzma · oma_idx.lzma
+97,A,vol/data/oi_lz/ombNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,61515,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · omb01.lzma · omb_idx.lzma
+98,A,vol/data/oi_lz/omcNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,700715,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · omc01.lzma · omc_idx.lzma
+99,A,vol/data/oi_lz/omfNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,658285,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · omf01.lzma · omf_idx.lzma
+100,A,vol/data/oi_lz/omgNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,884273,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · omg01.lzma · omg_idx.lzma
+101,A,vol/data/oi_lz/omjsnNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,755730,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · omjsn01.lzma · omjsn_idx.lzma
+102,A,vol/data/oi_lz/omkNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,3526286,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · omk01.lzma · omk_idx.lzma
+103,A,vol/data/oi_lz/omlNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,4457220,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · oml01.lzma · oml_idx.lzma
+104,A,vol/data/oi_lz/omnNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,1808687,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · omn01.lzma · omn_idx.lzma
+105,A,vol/data/oi_lz/omoNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,820469,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · omo01.lzma · omo_idx.lzma
+106,A,vol/data/oi_lz/ompNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,139060,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · omp01.lzma · omp_idx.lzma
+107,A,vol/data/oi_lz/omqNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,36,6185729,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=35 · omq01.lzma · omq02.lzma · omq03.lzma … (+33)
+108,A,vol/data/oi_lz/omrNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,99354,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · omr01.lzma · omr_idx.lzma
+109,A,vol/data/oi_lz/onawNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,1283649,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · onaw01.lzma · onaw_idx.lzma
+110,A,vol/data/oi_lz/otuhfNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,2143707,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · otuhf01.lzma · otuhf_idx.lzma
+111,A,vol/data/oi_lz/riyadNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,254066,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · riyad01.lzma · riyad_idx.lzma
+112,A,vol/data/oi_lz/shamNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,49181,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · sham01.lzma · sham_idx.lzma
+113,A,vol/data/oi_lz/tabaqat_huffazNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,132512,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · tabaqat_huffaz01.lzma · tabaqat_huffaz_idx.lzma
+114,A,vol/data/oi_lz/tadhkiraNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,415186,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · tadhkira01.lzma · tadhkira_idx.lzma
+115,A,vol/data/oi_lz/tadhkiratNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,520103,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · tadhkirat01.lzma · tadhkirat_idx.lzma
+116,A,vol/data/oi_lz/tirm_idx.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,46549,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=0 · tirm_idx.lzma
+117,A,vol/data/oi_lz/tm_idx.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,29976,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=0 · tm_idx.lzma
+118,A,vol/data/oi_lz/umdatNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,7035524,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · umdat01.lzma · umdat_idx.lzma
+119,A,vol/data/oi_lz/ummNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,1736689,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · umm01.lzma · umm_idx.lzma
+120,A,vol/data/oi_lz/usdg_idx.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,39193,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=0 · usdg_idx.lzma
+121,A,vol/data/oi_lz/uyunNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,386115,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · uyun01.lzma · uyun_idx.lzma
+122,A,vol/data/oi_lz/wqdyNN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,432561,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · wqdy01.lzma · wqdy_idx.lzma
+123,A,vol/data/oi_lz/x_idx.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,715930,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=0 · x_idx.lzma
+124,A,vol/data/oi_lz/x0NN.lzma,كتب — متن مشحون بلا صف في الكتالوج,37,561185,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=0 · x014_idx.lzma · x016_idx.lzma · x017_idx.lzma … (+34)
+125,A,vol/data/oi_lz/x01401.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,621609,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x01401.lzma
+126,A,vol/data/oi_lz/x01601.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,1702390,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x01601.lzma
+127,A,vol/data/oi_lz/x01701.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,3067759,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x01701.lzma
+128,A,vol/data/oi_lz/x01801.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,2441052,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x01801.lzma
+129,A,vol/data/oi_lz/x02001.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,1260874,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x02001.lzma
+130,A,vol/data/oi_lz/x02501.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,1305801,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x02501.lzma
+131,A,vol/data/oi_lz/x02601.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,2429049,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x02601.lzma
+132,A,vol/data/oi_lz/x02701.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,6210175,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x02701.lzma
+133,A,vol/data/oi_lz/x02801.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,4862670,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x02801.lzma
+134,A,vol/data/oi_lz/x02901.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,3781123,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x02901.lzma
+135,A,vol/data/oi_lz/x03001.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,1061783,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x03001.lzma
+136,A,vol/data/oi_lz/x03101.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,1045881,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x03101.lzma
+137,A,vol/data/oi_lz/x03201.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,1911142,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x03201.lzma
+138,A,vol/data/oi_lz/x03301.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,920059,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x03301.lzma
+139,A,vol/data/oi_lz/x03401.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,2624772,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x03401.lzma
+140,A,vol/data/oi_lz/x03501.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,1507917,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x03501.lzma
+141,A,vol/data/oi_lz/x04901.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,4029573,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x04901.lzma
+142,A,vol/data/oi_lz/x05201.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,347237,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x05201.lzma
+143,A,vol/data/oi_lz/x05301.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,192865,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x05301.lzma
+144,A,vol/data/oi_lz/x05401.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,4649529,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x05401.lzma
+145,A,vol/data/oi_lz/x06301.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,4383,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x06301.lzma
+146,A,vol/data/oi_lz/x06401.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,1105604,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x06401.lzma
+147,A,vol/data/oi_lz/x06601.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,245811,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x06601.lzma
+148,A,vol/data/oi_lz/x07301.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,1503164,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x07301.lzma
+149,A,vol/data/oi_lz/x07401.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,630405,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x07401.lzma
+150,A,vol/data/oi_lz/x08601.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,192061,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x08601.lzma
+151,A,vol/data/oi_lz/x08701.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,386302,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x08701.lzma
+152,A,vol/data/oi_lz/x09001.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,880444,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x09001.lzma
+153,A,vol/data/oi_lz/x09101.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,219082,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x09101.lzma
+154,A,vol/data/oi_lz/x09201.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,645354,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x09201.lzma
+155,A,vol/data/oi_lz/x09301.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,1165128,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x09301.lzma
+156,A,vol/data/oi_lz/x09401.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,1361551,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x09401.lzma
+157,A,vol/data/oi_lz/x09501.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,8021236,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x09501.lzma
+158,A,vol/data/oi_lz/x09601.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,2678377,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x09601.lzma
+159,A,vol/data/oi_lz/x09701.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,1003190,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x09701.lzma
+160,A,vol/data/oi_lz/x09801.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,4446,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x09801.lzma
+161,A,vol/data/oi_lz/x09901.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,190607,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x09901.lzma
+162,A,vol/data/oi_lz/x1NN.lzma,كتب — متن مشحون بلا صف في الكتالوج,9,9483,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=0 · x100_idx.lzma · x101_idx.lzma · x102_idx.lzma … (+6)
+163,A,vol/data/oi_lz/x10001.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,11177,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x10001.lzma
+164,A,vol/data/oi_lz/x10101.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,297626,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x10101.lzma
+165,A,vol/data/oi_lz/x10201.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,10060,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x10201.lzma
+166,A,vol/data/oi_lz/x10301.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,238323,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x10301.lzma
+167,A,vol/data/oi_lz/x10801.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,2200,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x10801.lzma
+168,A,vol/data/oi_lz/x10901.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,3534,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x10901.lzma
+169,A,vol/data/oi_lz/x11001.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,38918,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x11001.lzma
+170,A,vol/data/oi_lz/x11101.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,30462,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x11101.lzma
+171,A,vol/data/oi_lz/x11301.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,1350,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · x11301.lzma
+172,A,vol/data/oi_lz/z_idx.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,251022,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=0 · z_idx.lzma
+173,A,vol/data/oi_lz/z0NN.lzma,كتب — متن مشحون بلا صف في الكتالوج,2,1525,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=0 · z043_idx.lzma · z077_idx.lzma
+174,A,vol/data/oi_lz/z04301.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,64774,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · z04301.lzma
+175,A,vol/data/oi_lz/z07701.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,1160307,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · z07701.lzma
+176,A,vol/data/oi_lz/z1NN.lzma,كتب — متن مشحون بلا صف في الكتالوج,10,50724,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=0 · z105_idx.lzma · z143_idx.lzma · z144_idx.lzma … (+7)
+177,A,vol/data/oi_lz/z10501.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,22975,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · z10501.lzma
+178,A,vol/data/oi_lz/z14301.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,302902,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · z14301.lzma
+179,A,vol/data/oi_lz/z14401.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,74874,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · z14401.lzma
+180,A,vol/data/oi_lz/z14501.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,102087,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · z14501.lzma
+181,A,vol/data/oi_lz/z14601.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,36266,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · z14601.lzma
+182,A,vol/data/oi_lz/z14701.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,38910,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · z14701.lzma
+183,A,vol/data/oi_lz/z14801.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,99254,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · z14801.lzma
+184,A,vol/data/oi_lz/z14901.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,35984,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · z14901.lzma
+185,A,vol/data/oi_lz/z15101.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,178060,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · z15101.lzma
+186,A,vol/data/oi_lz/z15201.lzma,كتب — متن مشحون بلا صف في الكتالوج,1,92380,app/src/main/java/com/zadmuslim/app2/OiLib.kt:74 (Oi.load بيقرا مفاتيح oi_books.json بس),صفر مستهلك,مجلدات=1 · z15201.lzma
+187,B,oi_books.json key=ry12014,كتالوج — صف ظاهر ومفيش متن على القرص,1,0,app/src/main/assets/oi_books.json · OiLib.kt:74,مستهلك بيعلن كتاب فاضي,رياض الصالحين
+188,C,ScreenDef id=hadithCards,شاشة — تعريف بلا مسار تنقّل,1,0,تعريف واحد بس في الشجرة، مفيش Route ولا هدف تنقّل,صفر مستهلك,occurrences=1
+189,C,ScreenDef id=tawafCounter,شاشة — تعريف بلا مسار تنقّل,1,0,تعريف واحد بس في الشجرة، مفيش Route ولا هدف تنقّل,صفر مستهلك,occurrences=1
+190,C,ScreenDef id=rakatCounter,شاشة — تعريف بلا مسار تنقّل,1,0,تعريف واحد بس في الشجرة، مفيش Route ولا هدف تنقّل,صفر مستهلك,occurrences=1
+191,C,ScreenDef id=breathingDhikr,شاشة — تعريف بلا مسار تنقّل,1,0,تعريف واحد بس في الشجرة، مفيش Route ولا هدف تنقّل,صفر مستهلك,occurrences=1
+192,C,ScreenDef id=maanaAyat,شاشة — تعريف بلا مسار تنقّل,1,0,تعريف واحد بس في الشجرة، مفيش Route ولا هدف تنقّل,صفر مستهلك,occurrences=1
+193,D,tools/CapExp2.kt,أداة مطوّر — كود بلا أي إشارة,1,3899,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+194,D,tools/CombinedGold.kt,أداة مطوّر — كود بلا أي إشارة,1,3222,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+195,D,tools/MeasureGold2.kt,أداة مطوّر — كود بلا أي إشارة,1,2670,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+196,D,tools/MeasureRead.kt,أداة مطوّر — كود بلا أي إشارة,1,1890,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+197,D,tools/Miss5.kt,أداة مطوّر — كود بلا أي إشارة,1,1790,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+198,D,tools/MissWhy.kt,أداة مطوّر — كود بلا أي إشارة,1,1728,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+199,D,tools/ResolveCost.kt,أداة مطوّر — كود بلا أي إشارة,1,2156,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+200,D,tools/SearchProof.kt,أداة مطوّر — كود بلا أي إشارة,1,3257,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+201,D,tools/SweepWeights.kt,أداة مطوّر — كود بلا أي إشارة,1,2831,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+202,D,tools/add_sira_books.py,أداة مطوّر — كود بلا أي إشارة,1,2756,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+203,D,tools/adhan_check.py,أداة مطوّر — كود بلا أي إشارة,1,3354,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+204,D,tools/apk_audit/apkcheck_code.py,أداة مطوّر — كود بلا أي إشارة,1,25095,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+205,D,tools/apk_audit/arsc.py,أداة مطوّر — كود بلا أي إشارة,1,5672,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+206,D,tools/apk_audit/axml.py,أداة مطوّر — كود بلا أي إشارة,1,14661,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+207,D,tools/apk_audit/dexscan.py,أداة مطوّر — كود بلا أي إشارة,1,6546,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+208,D,tools/apk_audit/purecrypto.py,أداة مطوّر — كود بلا أي إشارة,1,11092,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+209,D,tools/apk_manifest_gate.py,أداة مطوّر — كود بلا أي إشارة,1,15037,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+210,D,tools/apk_sign_attacks.py,أداة مطوّر — كود بلا أي إشارة,1,7349,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+211,D,tools/apk_sign_gate.py,أداة مطوّر — كود بلا أي إشارة,1,1322,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+212,D,tools/apk_size_report.py,أداة مطوّر — كود بلا أي إشارة,1,4065,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+213,D,tools/apply_surah_titles.py,أداة مطوّر — كود بلا أي إشارة,1,2654,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+214,D,tools/askcalc_wire.py,أداة مطوّر — كود بلا أي إشارة,1,5258,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+215,D,tools/assume_count.py,أداة مطوّر — كود بلا أي إشارة,1,6895,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+216,D,tools/atomic_write.py,أداة مطوّر — كود بلا أي إشارة,1,932,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+217,D,tools/attack_rules.py,أداة مطوّر — كود بلا أي إشارة,1,11100,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+218,D,tools/axes170.py,أداة مطوّر — كود بلا أي إشارة,1,22501,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+219,D,tools/bench/run_models.sh,أداة مطوّر — كود بلا أي إشارة,1,2062,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+220,D,tools/book_export.py,أداة مطوّر — كود بلا أي إشارة,1,3323,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+221,D,tools/book_fingerprint.py,أداة مطوّر — كود بلا أي إشارة,1,3936,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+222,D,tools/book_licenses_build.py,أداة مطوّر — كود بلا أي إشارة,1,14341,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+223,D,tools/book_patterns.py,أداة مطوّر — كود بلا أي إشارة,1,3793,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+224,D,tools/book_source_check.py,أداة مطوّر — كود بلا أي إشارة,1,6253,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+225,D,tools/build_licenses.py,أداة مطوّر — كود بلا أي إشارة,1,6041,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+226,D,tools/canary_g329_source.py,أداة مطوّر — كود بلا أي إشارة,1,4248,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+227,D,tools/canary_gate_asset_pack_parity.py,أداة مطوّر — كود بلا أي إشارة,1,2233,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+228,D,tools/carousel/render.py,أداة مطوّر — كود بلا أي إشارة,1,6346,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+229,D,tools/carousel/variants.py,أداة مطوّر — كود بلا أي إشارة,1,6900,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+230,D,tools/check_surah_titles.py,أداة مطوّر — كود بلا أي إشارة,1,4639,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+231,D,tools/check_topics_index.py,أداة مطوّر — كود بلا أي إشارة,1,5220,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+232,D,tools/clean_markers.py,أداة مطوّر — كود بلا أي إشارة,1,7982,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+233,D,tools/clean_markup.py,أداة مطوّر — كود بلا أي إشارة,1,4699,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+234,D,tools/close_stage.sh,أداة مطوّر — كود بلا أي إشارة,1,2277,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+235,D,tools/contain.py,أداة مطوّر — كود بلا أي إشارة,1,3367,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+236,D,tools/contain3.py,أداة مطوّر — كود بلا أي إشارة,1,3751,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+237,D,tools/content_pipeline/strip_page_titles.py,أداة مطوّر — كود بلا أي إشارة,1,2732,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+238,D,tools/corpus_audit.py,أداة مطوّر — كود بلا أي إشارة,1,11794,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+239,D,tools/corpus_src_v1.py,أداة مطوّر — كود بلا أي إشارة,1,8654,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+240,D,tools/defects/apply_ref_editions.py,أداة مطوّر — كود بلا أي إشارة,1,3199,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+241,D,tools/defects/check_ref_editions.py,أداة مطوّر — كود بلا أي إشارة,1,1380,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+242,D,tools/defects/compare_pack_hashes.py,أداة مطوّر — كود بلا أي إشارة,1,2764,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+243,D,tools/design_v2_gate.py,أداة مطوّر — كود بلا أي إشارة,1,19503,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+244,D,tools/detect_footnotes.py,أداة مطوّر — كود بلا أي إشارة,1,5235,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+245,D,tools/diffdir.py,أداة مطوّر — كود بلا أي إشارة,1,8584,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+246,D,tools/direct_export.py,أداة مطوّر — كود بلا أي إشارة,1,2764,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+247,D,tools/direct_probe.py,أداة مطوّر — كود بلا أي إشارة,1,1663,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+248,D,tools/direct_shape.py,أداة مطوّر — كود بلا أي إشارة,1,2454,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+249,D,tools/direct_shape2.py,أداة مطوّر — كود بلا أي إشارة,1,1947,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+250,D,tools/disambiguate_names.py,أداة مطوّر — كود بلا أي إشارة,1,2980,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+251,D,tools/drop_phantom_books.py,أداة مطوّر — كود بلا أي إشارة,1,6124,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+252,D,tools/dupcheck.py,أداة مطوّر — كود بلا أي إشارة,1,2444,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+253,D,tools/evidence_gate.py,أداة مطوّر — كود بلا أي إشارة,1,12059,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+254,D,tools/export2.py,أداة مطوّر — كود بلا أي إشارة,1,1854,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+255,D,tools/extract_first.py,أداة مطوّر — كود بلا أي إشارة,1,969,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+256,D,tools/feature_gates.py,أداة مطوّر — كود بلا أي إشارة,1,4337,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+257,D,tools/fill_source_urls.py,أداة مطوّر — كود بلا أي إشارة,1,14064,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+258,D,tools/fingerprints.py,أداة مطوّر — كود بلا أي إشارة,1,3106,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+259,D,tools/fiqh_books.py,أداة مطوّر — كود بلا أي إشارة,1,4582,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+260,D,tools/fire_drill.py,أداة مطوّر — كود بلا أي إشارة,1,9169,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+261,D,tools/fix_book_licenses.py,أداة مطوّر — كود بلا أي إشارة,1,13681,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+262,D,tools/fix_qis_allah.py,أداة مطوّر — كود بلا أي إشارة,1,3246,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+263,D,tools/fix_quran_nbsp.py,أداة مطوّر — كود بلا أي إشارة,1,3330,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+264,D,tools/font_cov_quran.py,أداة مطوّر — كود بلا أي إشارة,1,4970,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+265,D,tools/free_ai_router/router.py,أداة مطوّر — كود بلا أي إشارة,1,67942,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+266,D,tools/g54_diag.py,أداة مطوّر — كود بلا أي إشارة,1,5838,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+267,D,tools/gate/delivery_mode.py,أداة مطوّر — كود بلا أي إشارة,1,3365,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+268,D,tools/gate/gate_asset_pin_name.py,أداة مطوّر — كود بلا أي إشارة,1,17603,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+269,D,tools/gate/gate_b64_seam.py,أداة مطوّر — كود بلا أي إشارة,1,3733,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+270,D,tools/gate/gate_body_missing.py,أداة مطوّر — كود بلا أي إشارة,1,10606,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+271,D,tools/gate/gate_catalogue_counts.py,أداة مطوّر — كود بلا أي إشارة,1,4028,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+272,D,tools/gate/gate_content_numbers.py,أداة مطوّر — كود بلا أي إشارة,1,9510,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+273,D,tools/gate/gate_dialect.py,أداة مطوّر — كود بلا أي إشارة,1,3583,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+274,D,tools/gate/gate_gradle_heap.py,أداة مطوّر — كود بلا أي إشارة,1,5398,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+275,D,tools/gate/gate_guard_discard.py,أداة مطوّر — كود بلا أي إشارة,1,7643,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+276,D,tools/gate/gate_harness_called.py,أداة مطوّر — كود بلا أي إشارة,1,5478,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+277,D,tools/gate/gate_optional_bang.py,أداة مطوّر — كود بلا أي إشارة,1,5692,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+278,D,tools/gate/gate_py_compile.py,أداة مطوّر — كود بلا أي إشارة,1,3218,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+279,D,tools/gate/gate_regex_alt_order.py,أداة مطوّر — كود بلا أي إشارة,1,7114,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+280,D,tools/gate/gate_signkey_selftest.py,أداة مطوّر — كود بلا أي إشارة,1,4754,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+281,D,tools/gate/gate_sources_pin.py,أداة مطوّر — كود بلا أي إشارة,1,8068,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+282,D,tools/gate/gate_swallowed_write.py,أداة مطوّر — كود بلا أي إشارة,1,9369,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+283,D,tools/gate/gate_test_tag_exists.py,أداة مطوّر — كود بلا أي إشارة,1,15752,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+284,D,tools/gate/gate_text_markers.py,أداة مطوّر — كود بلا أي إشارة,1,5709,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+285,D,tools/gate/gate_titles.py,أداة مطوّر — كود بلا أي إشارة,1,2115,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+286,D,tools/gate/gate_unit_report.py,أداة مطوّر — كود بلا أي إشارة,1,3292,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+287,D,tools/gate/gate_volumes.py,أداة مطوّر — كود بلا أي إشارة,1,4739,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+288,D,tools/gate/verify_apk_gates.py,أداة مطوّر — كود بلا أي إشارة,1,2135,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+289,D,tools/gate_apk_contents.py,أداة مطوّر — كود بلا أي إشارة,1,3449,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+290,D,tools/gate_apk_parity.py,أداة مطوّر — كود بلا أي إشارة,1,5409,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+291,D,tools/gate_arabic_digits3.py,أداة مطوّر — كود بلا أي إشارة,1,4078,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+292,D,tools/gate_assets_tracked.py,أداة مطوّر — كود بلا أي إشارة,1,5871,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+293,D,tools/gate_basmala.py,أداة مطوّر — كود بلا أي إشارة,1,6529,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+294,D,tools/gate_book_has_file.py,أداة مطوّر — كود بلا أي إشارة,1,3435,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+295,D,tools/gate_book_key.py,أداة مطوّر — كود بلا أي إشارة,1,12632,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+296,D,tools/gate_calibrate.py,أداة مطوّر — كود بلا أي إشارة,1,5005,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+297,D,tools/gate_canary_ledger.py,أداة مطوّر — كود بلا أي إشارة,1,6950,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+298,D,tools/gate_cancelled.py,أداة مطوّر — كود بلا أي إشارة,1,4047,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+299,D,tools/gate_ci_exit.py,أداة مطوّر — كود بلا أي إشارة,1,5571,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+300,D,tools/gate_cities.py,أداة مطوّر — كود بلا أي إشارة,1,2754,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+301,D,tools/gate_common.py,أداة مطوّر — كود بلا أي إشارة,1,2022,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+302,D,tools/gate_content_counts.py,أداة مطوّر — كود بلا أي إشارة,1,2418,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+303,D,tools/gate_content_reproducible.py,أداة مطوّر — كود بلا أي إشارة,1,13895,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+304,D,tools/gate_cover_distinct.py,أداة مطوّر — كود بلا أي إشارة,1,7128,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+305,D,tools/gate_coverage.py,أداة مطوّر — كود بلا أي إشارة,1,10029,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+306,D,tools/gate_defect_guards.py,أداة مطوّر — كود بلا أي إشارة,1,3939,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+307,D,tools/gate_digit_states.py,أداة مطوّر — كود بلا أي إشارة,1,4953,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+308,D,tools/gate_display_markers.py,أداة مطوّر — كود بلا أي إشارة,1,9871,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+309,D,tools/gate_display_numbers.py,أداة مطوّر — كود بلا أي إشارة,1,2852,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+310,D,tools/gate_dup_rows.py,أداة مطوّر — كود بلا أي إشارة,1,6714,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+311,D,tools/gate_footnote_spans.py,أداة مطوّر — كود بلا أي إشارة,1,3802,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+312,D,tools/gate_gate_hygiene.py,أداة مطوّر — كود بلا أي إشارة,1,10603,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+313,D,tools/gate_icons.py,أداة مطوّر — كود بلا أي إشارة,1,2188,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+314,D,tools/gate_index_map.py,أداة مطوّر — كود بلا أي إشارة,1,3948,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+315,D,tools/gate_index_pack_align.py,أداة مطوّر — كود بلا أي إشارة,1,9454,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+316,D,tools/gate_lic_shape.py,أداة مطوّر — كود بلا أي إشارة,1,3746,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+317,D,tools/gate_manifest_all.py,أداة مطوّر — كود بلا أي إشارة,1,4026,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+318,D,tools/gate_manifest_shadow.py,أداة مطوّر — كود بلا أي إشارة,1,9188,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+319,D,tools/gate_min_heights.py,أداة مطوّر — كود بلا أي إشارة,1,10791,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+320,D,tools/gate_mushaf_manifest.py,أداة مطوّر — كود بلا أي إشارة,1,3070,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+321,D,tools/gate_names.py,أداة مطوّر — كود بلا أي إشارة,1,2377,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+322,D,tools/gate_no_empty.py,أداة مطوّر — كود بلا أي إشارة,1,5489,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+323,D,tools/gate_pack_key_names.py,أداة مطوّر — كود بلا أي إشارة,1,6639,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+324,D,tools/gate_package_empty.py,أداة مطوّر — كود بلا أي إشارة,1,5156,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+325,D,tools/gate_page_map.py,أداة مطوّر — كود بلا أي إشارة,1,4767,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+326,D,tools/gate_page_titles.py,أداة مطوّر — كود بلا أي إشارة,1,7148,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+327,D,tools/gate_pass_counters.py,أداة مطوّر — كود بلا أي إشارة,1,5447,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+328,D,tools/gate_pin_sync.py,أداة مطوّر — كود بلا أي إشارة,1,4216,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+329,D,tools/gate_placeholder_titles.py,أداة مطوّر — كود بلا أي إشارة,1,3333,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+330,D,tools/gate_provenance.py,أداة مطوّر — كود بلا أي إشارة,1,8952,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+331,D,tools/gate_rebuild_acceptance.py,أداة مطوّر — كود بلا أي إشارة,1,12611,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+332,D,tools/gate_release_needs_verify.py,أداة مطوّر — كود بلا أي إشارة,1,11101,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+333,D,tools/gate_removed.py,أداة مطوّر — كود بلا أي إشارة,1,14753,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+334,D,tools/gate_screen_assets.py,أداة مطوّر — كود بلا أي إشارة,1,4825,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+335,D,tools/gate_silent_read.py,أداة مطوّر — كود بلا أي إشارة,1,5509,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+336,D,tools/gate_source_parity.py,أداة مطوّر — كود بلا أي إشارة,1,7196,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+337,D,tools/gate_title_tokens.py,أداة مطوّر — كود بلا أي إشارة,1,2090,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+338,D,tools/gate_topic_pages.py,أداة مطوّر — كود بلا أي إشارة,1,15584,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+339,D,tools/gate_work_paths.py,أداة مطوّر — كود بلا أي إشارة,1,6011,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+340,D,tools/gen_catalogue.py,أداة مطوّر — كود بلا أي إشارة,1,5559,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+341,D,tools/gen_catalogue_volumes.py,أداة مطوّر — كود بلا أي إشارة,1,6043,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+342,D,tools/gen_daily_hadith.py,أداة مطوّر — كود بلا أي إشارة,1,7067,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+343,D,tools/gen_footnote_spans.py,أداة مطوّر — كود بلا أي إشارة,1,6979,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+344,D,tools/gen_hidden.py,أداة مطوّر — كود بلا أي إشارة,1,6612,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+345,D,tools/gen_key_names.py,أداة مطوّر — كود بلا أي إشارة,1,5046,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+346,D,tools/gen_oi_idx.py,أداة مطوّر — كود بلا أي إشارة,1,3915,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+347,D,tools/gen_pack_keys.py,أداة مطوّر — كود بلا أي إشارة,1,3945,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+348,D,tools/gen_screens_removed.py,أداة مطوّر — كود بلا أي إشارة,1,3958,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+349,D,tools/gen_topic_index_pins.py,أداة مطوّر — كود بلا أي إشارة,1,2736,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+350,D,tools/gen_v7_names.py,أداة مطوّر — كود بلا أي إشارة,1,9303,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+351,D,tools/gofile_roundtrip.py,أداة مطوّر — كود بلا أي إشارة,1,2834,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+352,D,tools/hadith_apply.py,أداة مطوّر — كود بلا أي إشارة,1,7392,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+353,D,tools/hadith_audit.py,أداة مطوّر — كود بلا أي إشارة,1,8256,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+354,D,tools/harden.py,أداة مطوّر — كود بلا أي إشارة,1,6560,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+355,D,tools/harmony_ledger_check.py,أداة مطوّر — كود بلا أي إشارة,1,4621,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+356,D,tools/harmony_modules.py,أداة مطوّر — كود بلا أي إشارة,1,9195,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+357,D,tools/jvm_tests_v.sh,أداة مطوّر — كود بلا أي إشارة,1,1644,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+358,D,tools/k1_chunks.py,أداة مطوّر — كود بلا أي إشارة,1,1301,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+359,D,tools/k1_probe.py,أداة مطوّر — كود بلا أي إشارة,1,2985,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+360,D,tools/k1_tradeoff.py,أداة مطوّر — كود بلا أي إشارة,1,2072,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+361,D,tools/kotlin170c.py,أداة مطوّر — كود بلا أي إشارة,1,6586,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+362,D,tools/kotlinsyn.py,أداة مطوّر — كود بلا أي إشارة,1,16230,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+363,D,tools/lib/strip_comments.py,أداة مطوّر — كود بلا أي إشارة,1,5767,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+364,D,tools/licenses_check.py,أداة مطوّر — كود بلا أي إشارة,1,2210,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+365,D,tools/licenses_check_v2.py,أداة مطوّر — كود بلا أي إشارة,1,3589,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+366,D,tools/make_apk_parity.py,أداة مطوّر — كود بلا أي إشارة,1,6034,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+367,D,tools/make_attestation.py,أداة مطوّر — كود بلا أي إشارة,1,7396,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+368,D,tools/make_baseline.py,أداة مطوّر — كود بلا أي إشارة,1,1089,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+369,D,tools/manifests_audit.py,أداة مطوّر — كود بلا أي إشارة,1,2239,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+370,D,tools/mark_unlicensed_unavailable.py,أداة مطوّر — كود بلا أي إشارة,1,2790,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+371,D,tools/marker_scan.py,أداة مطوّر — كود بلا أي إشارة,1,3237,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+372,D,tools/marker_scan_fast.py,أداة مطوّر — كود بلا أي إشارة,1,3686,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+373,D,tools/master_defects.py,أداة مطوّر — كود بلا أي إشارة,1,8087,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+374,D,tools/measure/measure_log.py,أداة مطوّر — كود بلا أي إشارة,1,4067,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+375,D,tools/measure/summary2.py,أداة مطوّر — كود بلا أي إشارة,1,4666,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+376,D,tools/measure_apk.sh,أداة مطوّر — كود بلا أي إشارة,1,2187,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+377,D,tools/merge_spell.sh,أداة مطوّر — كود بلا أي إشارة,1,1055,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+378,D,tools/mutammim_audit.py,أداة مطوّر — كود بلا أي إشارة,1,4760,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+379,D,tools/mutammim_plan_alerts.py,أداة مطوّر — كود بلا أي إشارة,1,7283,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+380,D,tools/mutation_check.py,أداة مطوّر — كود بلا أي إشارة,1,4775,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+381,D,tools/next_id.py,أداة مطوّر — كود بلا أي إشارة,1,3991,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+382,D,tools/norm_parity_measure.py,أداة مطوّر — كود بلا أي إشارة,1,12970,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+383,D,tools/oi_catalogue_inventory.py,أداة مطوّر — كود بلا أي إشارة,1,2815,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+384,D,tools/oi_index_patch.py,أداة مطوّر — كود بلا أي إشارة,1,4308,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+385,D,tools/oi_inventory.py,أداة مطوّر — كود بلا أي إشارة,1,5168,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+386,D,tools/oi_title_sync.py,أداة مطوّر — كود بلا أي إشارة,1,6313,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+387,D,tools/pack_keys_audit.py,أداة مطوّر — كود بلا أي إشارة,1,6910,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+388,D,tools/pin_pack_check.py,أداة مطوّر — كود بلا أي إشارة,1,1244,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+389,D,tools/pngdiff.py,أداة مطوّر — كود بلا أي إشارة,1,5987,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+390,D,tools/prefix_check.py,أداة مطوّر — كود بلا أي إشارة,1,5902,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+391,D,tools/preview/Themes22Stub.kt,أداة مطوّر — كود بلا أي إشارة,1,1165,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+392,D,tools/prune_index.py,أداة مطوّر — كود بلا أي إشارة,1,1812,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+393,D,tools/quran_brackets.py,أداة مطوّر — كود بلا أي إشارة,1,14641,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+394,D,tools/rebuild_content.py,أداة مطوّر — كود بلا أي إشارة,1,47572,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+395,D,tools/rebuild_corpus.py,أداة مطوّر — كود بلا أي إشارة,1,15210,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+396,D,tools/regen.sh,أداة مطوّر — كود بلا أي إشارة,1,2343,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+397,D,tools/render_themes.py,أداة مطوّر — كود بلا أي إشارة,1,12347,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+398,D,tools/repin.py,أداة مطوّر — كود بلا أي إشارة,1,5932,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+399,D,tools/restore_missing_sections.py,أداة مطوّر — كود بلا أي إشارة,1,14244,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+400,D,tools/restore_mustalah.py,أداة مطوّر — كود بلا أي إشارة,1,3269,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+401,D,tools/review_new_code.py,أداة مطوّر — كود بلا أي إشارة,1,4829,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+402,D,tools/samples.py,أداة مطوّر — كود بلا أي إشارة,1,3607,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+403,D,tools/search_bench.sh,أداة مطوّر — كود بلا أي إشارة,1,838,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+404,D,tools/silent_reads.py,أداة مطوّر — كود بلا أي إشارة,1,7529,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+405,D,tools/snap_oi_scan.py,أداة مطوّر — كود بلا أي إشارة,1,7105,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+406,D,tools/source_identity.py,أداة مطوّر — كود بلا أي إشارة,1,5868,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+407,D,tools/space_gate.sh,أداة مطوّر — كود بلا أي إشارة,1,1462,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+408,D,tools/spec_scan.py,أداة مطوّر — كود بلا أي إشارة,1,18290,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+409,D,tools/spell/gates_spell.py,أداة مطوّر — كود بلا أي إشارة,1,5444,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+410,D,tools/spell/gen_misspellings.py,أداة مطوّر — كود بلا أي إشارة,1,2163,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+411,D,tools/spell_apply.py,أداة مطوّر — كود بلا أي إشارة,1,21454,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+412,D,tools/spell_batch.py,أداة مطوّر — كود بلا أي إشارة,1,11782,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+413,D,tools/spelling/adjudicate_words.py,أداة مطوّر — كود بلا أي إشارة,1,5883,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+414,D,tools/spelling/canary_quran_literal.py,أداة مطوّر — كود بلا أي إشارة,1,1703,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+415,D,tools/spelling/emit.py,أداة مطوّر — كود بلا أي إشارة,1,3610,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+416,D,tools/spelling/extract_titles.py,أداة مطوّر — كود بلا أي إشارة,1,4053,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+417,D,tools/spelling/gate_quran_guard.py,أداة مطوّر — كود بلا أي إشارة,1,5469,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+418,D,tools/spelling/gen_candidates.py,أداة مطوّر — كود بلا أي إشارة,1,8833,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+419,D,tools/spelling/index_apply.py,أداة مطوّر — كود بلا أي إشارة,1,1576,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+420,D,tools/spelling/llm.py,أداة مطوّر — كود بلا أي إشارة,1,4746,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+421,D,tools/spelling/rule_corrector.py,أداة مطوّر — كود بلا أي إشارة,1,8709,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+422,D,tools/strip_preface.py,أداة مطوّر — كود بلا أي إشارة,1,7980,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+423,D,tools/strip_title_tokens.py,أداة مطوّر — كود بلا أي إشارة,1,6789,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+424,D,tools/structbrackets.py,أداة مطوّر — كود بلا أي إشارة,1,5710,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+425,D,tools/subset_fonts.py,أداة مطوّر — كود بلا أي إشارة,1,3909,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+426,D,tools/sweep2.py,أداة مطوّر — كود بلا أي إشارة,1,3800,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+427,D,tools/sweep_report.py,أداة مطوّر — كود بلا أي إشارة,1,2720,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+428,D,tools/sync_cert.py,أداة مطوّر — كود بلا أي إشارة,1,1418,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+429,D,tools/sync_hidden_reasons.py,أداة مطوّر — كود بلا أي إشارة,1,3298,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+430,D,tools/tashkeel_audit.py,أداة مطوّر — كود بلا أي إشارة,1,2764,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+431,D,tools/tashkeel_batch.py,أداة مطوّر — كود بلا أي إشارة,1,1389,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+432,D,tools/test_perf_tools.py,أداة مطوّر — كود بلا أي إشارة,1,16224,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+433,D,tools/test_search_index_keys.py,أداة مطوّر — كود بلا أي إشارة,1,3845,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+434,D,tools/text_audit.py,أداة مطوّر — كود بلا أي إشارة,1,4200,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+435,D,tools/tokens_gate.py,أداة مطوّر — كود بلا أي إشارة,1,2761,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+436,D,tools/unref_analyse.py,أداة مطوّر — كود بلا أي إشارة,1,4034,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+437,D,tools/unref_integrity.py,أداة مطوّر — كود بلا أي إشارة,1,2260,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+438,D,tools/v17_pack_noregress.py,أداة مطوّر — كود بلا أي إشارة,1,9619,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+439,D,tools/verify_everything.sh,أداة مطوّر — كود بلا أي إشارة,1,2945,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+440,D,tools/verify_patch.sh,أداة مطوّر — كود بلا أي إشارة,1,2457,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+441,D,tools/verse_span_audit.py,أداة مطوّر — كود بلا أي إشارة,1,5521,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+442,D,tools/visual_heal.py,أداة مطوّر — كود بلا أي إشارة,1,4995,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+443,D,tools/wc_exact.py,أداة مطوّر — كود بلا أي إشارة,1,2580,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+444,D,tools/wiki_expand.py,أداة مطوّر — كود بلا أي إشارة,1,6145,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+445,D,tools/wire_verify.py,أداة مطوّر — كود بلا أي إشارة,1,6521,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+446,D,tools/zad_perm_gate.py,أداة مطوّر — كود بلا أي إشارة,1,2197,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
+447,D,tools/zpk_index.py,أداة مطوّر — كود بلا أي إشارة,1,2680,لا وركفلو ولا gradle ولا سكربت بيذكره,صفر مستهلك (المستهلك إنسان),
