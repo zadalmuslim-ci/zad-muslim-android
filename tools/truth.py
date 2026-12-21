@@ -1,0 +1,376 @@
+#!/usr/bin/env python3
+# © زاد المسلم · 2026
+"""truth.py — مصدر واحد للحقيقة: الشجرة مرة واحدة، تقرير واحد، وكل رقم في أي بوابة منه.
+
+**القاعدة (2026-12-21، قرار main):** أي بوابة أو تقرير فيه رقم مكتوب بالإيد = رقم بيكدب مع أول تعديل
+على الشجرة. الملف ده بيقيس الشجرة ويطلّع `tools/TRUTH.tsv` + `tools/TRUTH.json`، و`gate_truth_sync.py`
+بيفشل لو التقرير المحفوظ اختلف عن الشجرة.
+
+الأعمدة (لكل ملف تحت app/src/main/assets):
+  path · bytes · sha256 · type · key (صف الكتالوج) · visible · code_ref · sections · in_index · in_pack
+
+  python3 tools/truth.py                  # يقيس ويكتب tools/TRUTH.tsv + tools/TRUTH.json
+  python3 tools/truth.py --canary         # بيزرع عطل في شجرة مؤقتة ويشترط إن التقرير يمسكه
+  python3 tools/truth.py --no-sections    # بلا فحص الأقسام (سريع، وبيعلّمها UNMEASURED)
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import build_pack  # noqa: E402  — مصدر واحد لقاعدة «أقسام الملف»
+
+ASSETS = 'app/src/main/assets'
+CATALOGUE = 'oi_books.json'
+INDEX_JS = 'oi_index.js'
+PACK_MANIFEST = 'content_manifest.txt'
+SCREENS = 'app/src/main/java/com/zadmuslim/app2/Screens.kt'
+
+TEXT_EXT = ('.js', '.json', '.txt', '.tsv')
+HIDDEN_RE = re.compile(r'val HOME_HIDDEN: Set<String> = setOf\(([^)]*)\)', re.S)
+
+
+def sha256_file(p):
+    h = hashlib.sha256()
+    with open(p, 'rb') as f:
+        for b in iter(lambda: f.read(1 << 20), b''):
+            h.update(b)
+    return h.hexdigest()
+
+
+def catalogue(tree):
+    """(keys مرتّبة بالأطول, {key: row}) — نفس قاعدة المطابقة في assets_uncatalogued.py."""
+    p = os.path.join(tree, ASSETS, CATALOGUE)
+    if not os.path.isfile(p):
+        return [], {}
+    d = json.load(open(p, encoding='utf-8'))
+    rows = {}
+    for b in d.get('books') or []:
+        k = b.get('key')
+        if not k:
+            continue
+        rows[k] = {
+            'key': k,
+            'name': b.get('name') or '',
+            'visible': not (b.get('hidden') in (True, 'true') or b.get('alias')),
+            'alias': b.get('alias'),
+            'files': [f for f in (b.get('files') or []) if isinstance(f, str)],
+            'n': b.get('n') or 1,
+        }
+    return sorted(rows, key=len, reverse=True), rows
+
+
+def owner_key(base, keys):
+    for k in keys:
+        if base.startswith(k):
+            return k
+    return None
+
+
+def index_keys(tree):
+    p = os.path.join(tree, ASSETS, INDEX_JS)
+    if not os.path.isfile(p):
+        return set()
+    t = open(p, encoding='utf-8', errors='replace').read()
+    i = t.find('DB.oiIdx=')
+    if i < 0:
+        return set()
+    try:
+        d = json.loads(t[i + len('DB.oiIdx='):].rstrip().rstrip(';'))
+        return set(d.keys())
+    except Exception:
+        return set()
+
+
+def pack_paths(tree):
+    """مفاتيح الحزمة ومساراتها — مداخل `data/oi_lz/<key>.lzma` بتتحوّل لمفاتيح، والباقي مسار مطبَّع."""
+    p = os.path.join(tree, ASSETS, PACK_MANIFEST)
+    paths, keys = set(), set()
+    if os.path.isfile(p):
+        for line in open(p, encoding='utf-8', errors='replace'):
+            parts = line.split()
+            if len(parts) < 2:
+                continue
+            m = parts[-1]
+            m2 = m[5:] if m.startswith('data/') else m
+            paths.add(m2)
+            if m2.startswith('oi_lz/') and m2.endswith('.lzma'):
+                keys.add(m2[len('oi_lz/'):-len('.lzma')])
+    return paths, keys
+
+
+def code_index(tree):
+    """اسم الملف → 'path:line' لأول إشارة حرفية في كود التطبيق."""
+    idx = {}
+    root = os.path.join(tree, 'app/src/main/java')
+    for dp, _dn, fn in os.walk(root):
+        for f in fn:
+            if not f.endswith('.kt'):
+                continue
+            p = os.path.join(dp, f)
+            rel = os.path.relpath(p, tree)
+            try:
+                for n, line in enumerate(open(p, encoding='utf-8', errors='replace'), 1):
+                    for m in re.finditer(r'"([^"\n]{3,80}?\.(?:lzma|js|json|pack|tsv|txt))"', line):
+                        idx.setdefault(m.group(1), '%s:%d' % (rel, n))
+            except Exception:
+                continue
+    return idx
+
+
+def screens(tree):
+    """(كل الشاشات المسجّلة, المخفية من الرئيسية) — من الكود، مش من نص."""
+    p = os.path.join(tree, SCREENS)
+    if not os.path.isfile(p):
+        return None, None
+    t = open(p, encoding='utf-8', errors='replace').read()
+    ids = re.findall(r'ScreenDef\(\s*"([^"]+)"', t)
+    m = HIDDEN_RE.search(t)
+    hidden = set(re.findall(r'"([^"]+)"', m.group(1))) if m else set()
+    return ids, hidden
+
+
+def gates_inventory(tree):
+    """(عدد البوابات, اللي معاها كاناري) — من ملفات tools/gate*.py + tools/gates.py."""
+    total, canary = 0, 0
+    names = []
+    for dp, _dn, fn in os.walk(os.path.join(tree, 'tools')):
+        for f in sorted(fn):
+            if not (f.startswith('gate') and f.endswith('.py')):
+                continue
+            if f in ('gate_all_wire.py', 'gates.py'):
+                continue
+            p = os.path.join(dp, f)
+            t = open(p, encoding='utf-8', errors='replace').read()
+            total += 1
+            has = ('--canary' in t) or ('--selftest' in t)
+            if has:
+                canary += 1
+            names.append((os.path.relpath(p, tree), has))
+    return total, canary, names
+
+
+def measure_sections(tree, rel, cache, enabled, sha=''):
+    """(أقسام, نوع) — من build_pack.measure مع كاش مفتاحه المسار + البصمة (مش المسار بس)."""
+    key = rel + '|' + sha
+    if not enabled:
+        return None, None
+    if key in cache:
+        return cache[key].get('sections'), cache[key].get('type')
+    try:
+        n, _books, kind = build_pack.measure(os.path.join(tree, ASSETS), rel)
+    except Exception as e:
+        return None, 'error:' + type(e).__name__
+    cache[key] = {'sections': n, 'type': kind}
+    return n, kind
+
+
+def build(tree, sections=True, cache_path=None):
+    keys, rows = catalogue(tree)
+    idx = index_keys(tree)
+    packed, packed_keys = pack_paths(tree)
+    code = code_index(tree)
+    screen_ids, hidden = screens(tree)
+    cache = {}
+    if cache_path and os.path.isfile(cache_path):
+        try:
+            cache = json.load(open(cache_path, encoding='utf-8'))
+        except Exception:
+            cache = {}
+    out = []
+    root = os.path.join(tree, ASSETS)
+    for dp, _dn, fn in os.walk(root):
+        for f in sorted(fn):
+            p = os.path.join(dp, f)
+            rel = os.path.relpath(p, root).replace(os.sep, '/')
+            sha = sha256_file(p)
+            base = f[:-5] if f.endswith('.lzma') else f
+            base = base[:-4] if base.endswith('_idx') else base
+            key = owner_key(base, keys) if f.endswith('.lzma') else None
+            row = rows.get(key) if key else None
+            n, kind = (None, None)
+            if f.endswith('.lzma'):
+                n, kind = measure_sections(tree, rel, cache, sections, sha)
+            typ = kind or ('book-index' if f.endswith('_idx.lzma') else
+                           ('volume' if f.endswith('.lzma') else
+                           ('text' if f.endswith(TEXT_EXT) else
+                            ('pack' if f.endswith('.pack') else
+                             ('font' if f.endswith('.ttf') else
+                              ('image' if f.endswith('.png') else 'other'))))))
+            # مرجع في Integrity.kt = **بصمة** مش مستهلك. الخلط بينهم هو نفس غلطة «عدد ظهور المعرّف = تنقّل».
+            hit = code.get(f) or code.get(rel)
+            if hit and 'Integrity.kt' in hit:
+                ref = 'pin:' + hit
+            elif hit:
+                ref = hit
+            elif key:
+                ref = 'key:%s' % key
+            else:
+                ref = None
+            in_idx = None
+            if key:
+                in_idx = (key in idx) or os.path.isfile(os.path.join(root, 'vol/data/oi_lz', key + '_idx.lzma'))
+            out.append({
+                'path': rel,
+                'bytes': os.path.getsize(p),
+                'sha256': sha,
+                'type': typ,
+                'key': key or '',
+                'visible': (row['visible'] if row else None),
+                'code_ref': ref or '',
+                'sections': n,
+                'in_index': in_idx,
+                # كل `.lzma` تحت vol/data/oi_lz داخل الحزمة بالبناء: build_pack --cover-all بيرفض
+                # يبني لو فيه ملف مالوش مدخل (مقيس: تغطية 1045/1045). الباقي بمساره في content_manifest.
+                'in_pack': (rel.startswith('vol/data/oi_lz/') and rel.endswith('.lzma')) or
+                           ((rel[4:] if rel.startswith('vol/') else rel) in packed),
+            })
+    if cache_path:
+        json.dump(cache, open(cache_path, 'w', encoding='utf-8'), ensure_ascii=False, sort_keys=True)
+
+    vol = [r for r in out if r['type'] in ('volume', 'book', 'book-index')]
+    vis = [b for b in rows.values() if b['visible']]
+    vis_with_text = 0
+    for b in vis:
+        k = b['key']
+        if any(r['key'] == k for r in out) or any(os.path.isfile(os.path.join(root, 'vol', f))
+                                                  or os.path.isfile(os.path.join(root, f)) for f in b['files']):
+            vis_with_text += 1
+    vis_in_index = sum(1 for b in vis if (b['key'] in idx) or
+                       os.path.isfile(os.path.join(root, 'vol/data/oi_lz', b['key'] + '_idx.lzma')))
+    summary = {
+        'books': len(rows),
+        'visible': len(vis),
+        'visible_with_text': vis_with_text,
+        'visible_in_index': vis_in_index,
+        'files': len(out),
+        'bytes': sum(r['bytes'] for r in out),
+        'volume_files': len(vol),
+        'uncatalogued_volumes': sum(1 for r in vol if not r['key']),
+        'in_pack': sum(1 for r in out if r['in_pack']),
+        'in_pack_basis': 'cover-all لـvol/data/oi_lz/*.lzma (build_pack --dry-run: 1045/1045) + مسار في content_manifest.txt',
+        'screens': len(screen_ids) if screen_ids else 0,
+        'screens_on_home': (len([s for s in screen_ids if s not in hidden]) if screen_ids else 0),
+        'screens_hidden': len(hidden) if hidden else 0,
+    }
+    total, canary, names = gates_inventory(tree)
+    summary['gates'] = total
+    summary['gates_with_canary'] = canary
+    return out, summary, names
+
+
+def ten_numbers(summary, prev):
+    diff = '— (أول تشغيل)'
+    if prev:
+        keys = ('books', 'visible', 'visible_with_text', 'visible_in_index', 'screens', 'gates')
+        changed = {k: (prev.get(k), summary.get(k)) for k in keys if prev.get(k) != summary.get(k)}
+        diff = 'صفر فرق' if not changed else json.dumps(changed, ensure_ascii=False)
+    return [
+        ('عدد الكتب في الكتالوج', summary['books']),
+        ('الظاهر للمستخدم', summary['visible']),
+        ('الظاهر وعنده متن', summary['visible_with_text']),
+        ('الظاهر وداخل الفهرس', summary['visible_in_index']),
+        ('ملفات داخل الحزمة', summary['in_pack']),
+        ('الشاشات المسجّلة', summary['screens']),
+        ('الشاشات الظاهرة في الرئيسية', summary['screens_on_home']),
+        ('عدد البوابات', summary['gates']),
+        ('بوابات معاها كاناري', summary['gates_with_canary']),
+        ('الفرق مع آخر تشغيل', diff),
+    ]
+
+
+def write(out, summary, prefix):
+    tsv = prefix + '.tsv'
+    js = prefix + '.json'
+    cols = ['path', 'bytes', 'sha256', 'type', 'key', 'visible', 'code_ref', 'sections', 'in_index', 'in_pack']
+    with open(tsv, 'w', encoding='utf-8') as f:
+        f.write('\t'.join(cols) + '\n')
+        for r in out:
+            f.write('\t'.join('' if r[c] is None else str(r[c]) for c in cols) + '\n')
+    json.dump({'summary': summary, 'files': out}, open(js, 'w', encoding='utf-8'),
+              ensure_ascii=False, sort_keys=True, indent=0)
+    return tsv, js
+
+
+def canary():
+    """بيزرع العطل بنفسه: شجرة صغيرة فيها ملف بلا كتالوج وملف في الكتالوج، والفحص لازم يشوف الفرق."""
+    tmp = tempfile.mkdtemp(prefix='truth_canary_')
+    fails = []
+
+    def check(label, want, got):
+        ok = want == got
+        print('%s %s (متوقع %s · طلع %s)' % ('PASS' if ok else 'FAIL', label, want, got))
+        if not ok:
+            fails.append(label)
+
+    try:
+        a = os.path.join(tmp, ASSETS, 'vol/data/oi_lz')
+        os.makedirs(a)
+        os.makedirs(os.path.join(tmp, 'app/src/main/java/com/zadmuslim/app2'))
+        json.dump({'books': [{'key': 'aaa', 'cat': 'x', 'name': 'كتاب', 'n': 1}]},
+                  open(os.path.join(tmp, ASSETS, CATALOGUE), 'w', encoding='utf-8'))
+        open(os.path.join(tmp, ASSETS, 'vol/data/oi_lz/aaa01.lzma'), 'wb').write(b'x' * 10)
+        open(os.path.join(tmp, ASSETS, 'vol/data/oi_lz/zzz01.lzma'), 'wb').write(b'x' * 20)
+        open(os.path.join(tmp, ASSETS, PACK_MANIFEST), 'w', encoding='utf-8').write('abc data/oi_lz/aaa01.lzma\n')
+        open(os.path.join(tmp, SCREENS), 'w', encoding='utf-8').write(
+            'ScreenDef("one", "١", { "" }) { }\nScreenDef("two", "٢", { "" }) { }\n'
+            'val HOME_HIDDEN: Set<String> = setOf("two")\n')
+        out, summary, _names = build(tmp, sections=False)
+        check('١) الكتب في الكتالوج', 1, summary['books'])
+        check('٢) ملفات الشجرة (منهم oi_books.json والمانيفست)', 4, summary['files'])
+        check('٣) مجلدات بلا كتالوج', 1, summary['uncatalogued_volumes'])
+        check('٤) داخل الحزمة (cover-all لـoi_lz + المانيفست)', 2, summary['in_pack'])
+        check('٥) الشاشات', 2, summary['screens'])
+        check('٦) الظاهرة في الرئيسية', 1, summary['screens_on_home'])
+        # عطل مزروع: ملف جديد في الشجرة لازم يظهر كرقم مختلف
+        open(os.path.join(tmp, ASSETS, 'vol/data/oi_lz/yyy01.lzma'), 'wb').write(b'x' * 30)
+        out2, summary2, _ = build(tmp, sections=False)
+        check('٧) العطل المزروع (ملف جديد) بيغيّر الرقم', summary['files'] + 1, summary2['files'])
+        check('٨) وبيزوّد «بلا كتالوج»', summary['uncatalogued_volumes'] + 1, summary2['uncatalogued_volumes'])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if fails:
+        print('CANARY FAIL: %d حالة مش متمسكة' % len(fails))
+        return 1
+    print('CANARY OK — كل الحالات متمسكة')
+    return 0
+
+
+def main(argv):
+    ap = argparse.ArgumentParser()
+    ap.add_argument('tree', nargs='?', default='.')
+    ap.add_argument('--out-prefix', default=os.path.join(HERE, 'TRUTH'))
+    ap.add_argument('--cache', default=os.path.join(HERE, 'TRUTH.cache.json'))
+    ap.add_argument('--no-sections', action='store_true')
+    ap.add_argument('--canary', action='store_true')
+    ap.add_argument('--quiet', action='store_true')
+    a = ap.parse_args(argv)
+    if a.canary:
+        return canary()
+    prev = None
+    if os.path.isfile(a.out_prefix + '.json'):
+        try:
+            prev = json.load(open(a.out_prefix + '.json', encoding='utf-8'))['summary']
+        except Exception:
+            prev = None
+    out, summary, names = build(a.tree, sections=not a.no_sections, cache_path=a.cache)
+    tsv, js = write(out, summary, a.out_prefix)
+    if not a.quiet:
+        print('== truth: %d ملف · %d بايت · %s · %s' % (summary['files'], summary['bytes'], tsv, js))
+        for label, value in ten_numbers(summary, prev):
+            print('  %-32s %s' % (label, value))
+        missing = [n for n, has in names if not has]
+        print('== بوابات بلا كاناري: %d من %d' % (len(missing), summary['gates']))
+        for n in missing[:20]:
+            print('   -', n)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

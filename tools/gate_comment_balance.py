@@ -115,7 +115,46 @@ def check(root):
     return True, head + " · كل تعليق كتلة اتقفل"
 
 
+def canary():
+    """بتزرع التعليق المكسور — وبتتأكد كمان إن `*/` جوّه سلسلة مش بيولّد بلاغ كاذب."""
+    import shutil, tempfile
+    tmp = tempfile.mkdtemp(prefix='cmt_canary_')
+    fails = []
+
+    def check(label, want, got):
+        ok = want == got
+        print('%s %s (متوقع %s · طلع %s)' % ('PASS' if ok else 'FAIL', label, want, got))
+        if not ok:
+            fails.append(label)
+
+    def write(text):
+        d = os.path.join(tmp, 'app/src/main/java/x')
+        os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, 'A.kt'), 'w', encoding='utf-8').write(text)
+
+    try:
+        write('/* مفتوح بلا قفل\nval x = 1\n')
+        check('١) تعليق مش مقفول', 1, main(['x', tmp]))
+        write('/* مقفول */\nval x = 1\n')
+        check('٢) تعليق سليم', 0, main(['x', tmp]))
+        write('val r = Regex("*/")\nval s = "/*"\nval x = 1\n')
+        check('٣) علامات جوّه سلاسل (مش عطل)', 0, main(['x', tmp]))
+        write('val x = 1\n*/\n')
+        check('٤) قفل زيادة', 1, main(['x', tmp]))
+        os.unlink(os.path.join(tmp, 'app/src/main/java/x/A.kt'))
+        check('٥) صفر ملف .kt (فحص أعمى)', 1, main(['x', tmp]))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if fails:
+        print('CANARY FAIL: %d حالة مش متمسكة' % len(fails))
+        return 1
+    print('CANARY OK — كل الحالات متمسكة')
+    return 0
+
+
 def main(argv):
+    if len(argv) > 1 and argv[1] == '--canary':
+        return canary()
     root = argv[1] if len(argv) > 1 else "."
     ok, msg = check(root)
     print(("PASS " if ok else "FAIL ") + msg)

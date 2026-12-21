@@ -33,7 +33,52 @@ FORBIDDEN_PREFIX = [
 FORBIDDEN_WORDS = ("test", "testdata", "mock")
 
 
+def canary():
+    import os
+    """تبني APK وهمي: سليم، وناقص فهرس البحث، وفيه oi_index.js — والبوابة لازم تفرّق التلاتة."""
+    import tempfile
+    fails = []
+
+    def check(label, want, got):
+        ok = want == got
+        print('%s %s (متوقع %s · طلع %s)' % ('PASS' if ok else 'FAIL', label, want, got))
+        if not ok:
+            fails.append(label)
+
+    def mk(entries):
+        fd, path = tempfile.mkstemp(suffix='.apk')
+        os.close(fd)
+        with zipfile.ZipFile(path, 'w') as z:
+            for n in entries:
+                z.writestr(n, b'x' * 10)
+        return path
+
+    good = [w + '.xz' if w.endswith('idx') else w for w, _ in REQUIRED]
+    try:
+        p = mk(good)
+        check('١) APK سليم', 0, main(['x', p]))
+        os.unlink(p)
+        p = mk([g for g in good if not g.startswith('assets/oi_search.idx')])
+        check('٢) فهرس البحث ناقص', 1, main(['x', p]))
+        os.unlink(p)
+        p = mk(good + [FORBIDDEN_PREFIX[0][0]])
+        check('٣) oi_index.js جوّه الحزمة', 1, main(['x', p]))
+        os.unlink(p)
+        p = mk(good + ['assets/mock_data.json'])
+        check('٤) أصل تست جوّه الحزمة', 1, main(['x', p]))
+        os.unlink(p)
+    finally:
+        pass
+    if fails:
+        print('CANARY FAIL: %d حالة مش متمسكة' % len(fails))
+        return 1
+    print('CANARY OK — كل الحالات متمسكة')
+    return 0
+
+
 def main(argv):
+    if len(argv) > 1 and argv[1] == '--canary':
+        return canary()
     if len(argv) != 2:
         print("usage: gate_apk_contents.py <apk>", file=sys.stderr)
         return 2

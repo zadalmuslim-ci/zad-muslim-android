@@ -78,11 +78,56 @@ def names_from_file(path, first_field=None):
     return out
 
 
+def canary():
+    """ملف مش مقروء = FAIL، ولما الكود يشاور عليه = PASS. الاتجاهين."""
+    import shutil, tempfile
+    tmp = tempfile.mkdtemp(prefix='dead_canary_')
+    fails = []
+
+    def check(label, want, got):
+        ok = want == got
+        print('%s %s (متوقع %s · طلع %s)' % ('PASS' if ok else 'FAIL', label, want, got))
+        if not ok:
+            fails.append(label)
+
+    def run(tree):
+        old = sys.argv
+        sys.argv = ['gate_assets_dead.py', '--tree', tree]
+        try:
+            return main()
+        finally:
+            sys.argv = old
+
+    try:
+        a = os.path.join(tmp, ASSETS)
+        kt = os.path.join(tmp, 'app/src/main/java/com/zadmuslim/app2')
+        os.makedirs(a)
+        os.makedirs(kt)
+        open(os.path.join(a, 'alive.bin'), 'wb').write(b'x' * 10)
+        open(os.path.join(a, 'dead.bin'), 'wb').write(b'x' * 20)
+        open(os.path.join(kt, 'Reader.kt'), 'w', encoding='utf-8').write('val p = "alive.bin"\n')
+        check('١) ملف ميت في الشجرة', 1, run(tmp))
+        open(os.path.join(kt, 'Reader2.kt'), 'w', encoding='utf-8').write('val p = "dead.bin"\n')
+        check('٢) الكود بيشاور على الاتنين', 0, run(tmp))
+        open(os.path.join(a, 'orphan.pack'), 'wb').write(b'x' * 30)
+        check('٣) ملف تالت محدش بيقراه', 1, run(tmp))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if fails:
+        print('CANARY FAIL: %d حالة مش متمسكة' % len(fails))
+        return 1
+    print('CANARY OK — كل الحالات متمسكة')
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--tree', default='.')
+    ap.add_argument('--canary', action='store_true')
     ap.add_argument('--list', action='store_true')
     a = ap.parse_args()
+    if a.canary:
+        return canary()
     tree = a.tree
     assets = os.path.join(tree, ASSETS)
     if not os.path.isdir(assets):

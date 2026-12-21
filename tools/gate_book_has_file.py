@@ -47,11 +47,56 @@ def wanted(book):
     return out
 
 
+def canary():
+    """كتاب في الكتالوج بلا ملف = FAIL، ولما الملف يتحط = PASS. الاتجاهين لازم يتحققوا."""
+    import shutil, tempfile
+    tmp = tempfile.mkdtemp(prefix='bhf_canary_')
+    fails = []
+
+    def check(label, want, got):
+        ok = want == got
+        print('%s %s (متوقع %s · طلع %s)' % ('PASS' if ok else 'FAIL', label, want, got))
+        if not ok:
+            fails.append(label)
+
+    def run(tree):
+        old = sys.argv
+        sys.argv = ['gate_book_has_file.py', '--tree', tree]
+        try:
+            return main()
+        finally:
+            sys.argv = old
+
+    try:
+        a = os.path.join(tmp, 'app/src/main/assets')
+        lz = os.path.join(a, 'vol/data/oi_lz')
+        os.makedirs(lz)
+        json.dump({'books': [{'key': 'aaa', 'cat': 'x', 'name': 'كتاب', 'n': 1}]},
+                  open(os.path.join(a, 'oi_books.json'), 'w', encoding='utf-8'))
+        check('١) كتاب بلا ملف', 1, run(tmp))
+        open(os.path.join(lz, 'aaa01.lzma'), 'wb').write(b'x' * 10)
+        check('٢) الملف موجود', 0, run(tmp))
+        json.dump({'books': [{'key': 'aaa', 'cat': 'x', 'name': 'كتاب', 'n': 1},
+                             {'key': 'bbb', 'cat': 'x', 'name': 'تاني', 'n': 1}]},
+                  open(os.path.join(a, 'oi_books.json'), 'w', encoding='utf-8'))
+        check('٣) كتاب تاني بلا ملف', 1, run(tmp))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if fails:
+        print('CANARY FAIL: %d حالة مش متمسكة' % len(fails))
+        return 1
+    print('CANARY OK — كل الحالات متمسكة')
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--tree', default='.')
     ap.add_argument('--pack', default='')
+    ap.add_argument('--canary', action='store_true')
     a = ap.parse_args()
+    if a.canary:
+        return canary()
     cat = json.load(open(os.path.join(a.tree, 'app/src/main/assets/oi_books.json'), encoding='utf-8'))
     adir = os.path.join(a.tree, 'app/src/main/assets/vol/data/oi_lz')
     assets = set(os.listdir(adir)) if os.path.isdir(adir) else set()

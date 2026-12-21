@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""تحقّق حرفي: ذكر «لا إله إلا الله العظيم الحليم…» في باب «الرقية الشرعية من السنة» = لفظ البخاري ٦٣٤٦ ومسلم ٢٧٣٠.
+"""تحقّق حرفي لذكرين: «لا إله إلا الله العظيم الحليم…» (٣٢٥) و«سبحان الله وبحمده…» (٢٩٢).
+
+الأول: في باب «الرقية الشرعية من السنة» = لفظ البخاري ٦٣٤٦ ومسلم ٢٧٣٠.
 
 الاستخدام من جذر الشجرة:  python3 tools/verify_hadith_324.py
 المقارنة مُطبَّعة (بلا تشكيل ولا علامات ترقيم) عشان اختلاف الرسم ما يخفّيش فرقًا في اللفظ،
@@ -60,10 +62,25 @@ def check(label, texts):
     return False
 
 
+def check292(label, texts):
+    """«حطت خطاياه وإن كانت مثل زبد البحر» — البخاري ٦٤٠٥ · مسلم ٢٦٩١."""
+    want = norm('حطت خطاياه وإن كانت مثل زبد البحر')
+    bad = norm('حطت خطاياه ولو كانت')
+    hits = [t for t in texts if want in norm(t)]
+    wrong = [t for t in texts if bad in norm(t)]
+    if len(hits) == 1 and not wrong:
+        print('%s (٢٩٢): PASS — «وإن كانت» موجودة و«ولو كانت» مش موجودة' % label)
+        return True
+    print('%s (٢٩٢): FAIL — مطابقات %d · بقايا «ولو كانت» %d' % (label, len(hits), len(wrong)))
+    return False
+
+
 ok = True
 d = json.load(open(JP, encoding='utf-8'))
 ok &= check('adhkar_hisn61.json', [x['text'] for x in d if x['chapter_index'] == CHAPTER])
 jd = load_js(JS)
 ok &= check('hisn106.js', [it['text'] for it in jd['chapters'][CHAPTER]['items']])
-print('VERIFY_HADITH_324', 'PASS' if ok else 'FAIL')
+ok &= check292('adhkar_hisn61.json', [x['text'] for x in d if x['chapter_index'] == 128])
+ok &= check292('hisn106.js', [it['text'] for it in jd['chapters'][128]['items']])
+print('VERIFY_HADITH', 'PASS' if ok else 'FAIL')
 sys.exit(0 if ok else 1)

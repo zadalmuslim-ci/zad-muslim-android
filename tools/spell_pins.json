@@ -162,7 +162,8 @@
   "app/src/main/assets/vol/data/qis.js": "55578aa71e3256957713ab4e3a437d2b8d06481883a4e7d2132e09df39704785",
   "app/src/main/assets/vol/data/tafsir_jalalayn.js": "f3e1c164aed184f04f145ec92850a2a281b72e53439131927e7dd42ad3851669",
   "app/src/main/assets/vol/data/tafsir_mokhtasar.js": "bf31414d8b0ad2109d0391e660b10d786d84a5358c05e3d45547ef52d00b5c52",
-  "app/src/main/assets/vol/data/tafsir_muyassar.js": "98bf5df3b3bd304113fecf0993c2cfbc241100ccddc5a67840bd564505053883"
+  "app/src/main/assets/vol/data/tafsir_muyassar.js": "98bf5df3b3bd304113fecf0993c2cfbc241100ccddc5a67840bd564505053883",
+  "app/src/main/assets/vol/data/kalila.js": "1d16636e219075043dbc7d51a40e3a3cb2a9a70d8d4842e207db769363b848c8"
  },
  "packs": {
   "app/src/main/assets/fatawa_plain.pack": "a6fc42b4d9d1ab983742dd38105a9a59f0407f8ac5c1265b95e849b24a29f89e",

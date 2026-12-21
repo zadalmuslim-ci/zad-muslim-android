@@ -415,9 +415,48 @@ def books_dir(root):
     return p if os.path.isdir(p) else None
 
 
+EXC_REL = os.path.join('tools', 'SPELLING_EXCEPTIONS.tsv')
+
+
+def load_exceptions(root):
+    """استثناءات موثّقة من الفحص الإملائي — أعمدة: path · reason · date · owner · ends_when.
+
+    سطر بلا سبب مكتوب = مش استثناء، وبيتجاهل. الاستثناء بيتكتب بشرط انتهائه،
+    عشان يبقى قرارًا قابلًا للمراجعة مش إسكاتًا دائمًا.
+    """
+    p = os.path.join(root, EXC_REL)
+    if not os.path.isfile(p):
+        return []
+    rows = []
+    with open(p, encoding='utf-8') as f:
+        for i, l in enumerate(f):
+            if i == 0 or not l.strip():
+                continue
+            parts = [x.strip() for x in l.rstrip('\n').split('\t')]
+            if len(parts) >= 2 and parts[0] and parts[1]:
+                rows.append(parts)
+    return rows
+
+
+def _exc_for(rel, rows):
+    """أول استثناء يطابق المسار (نمط glob). بيقبل مسار الشجرة أو مسار الكوربس الداخلي."""
+    import fnmatch
+    rel = rel.replace(os.sep, '/')
+    cands = {rel}
+    if '/oi_lz/' in rel:
+        cands.add('data/oi_lz/' + rel.rsplit('/', 1)[-1])
+    for parts in rows:
+        pat = parts[0].replace('\\', '/')
+        for c in cands:
+            if fnmatch.fnmatchcase(c, pat):
+                return parts
+    return None
+
+
 def tree_files(root):
     """ملفات نصوص الكتب على الشجرة (js) + مدخلات oi_lz لو موجودة."""
     out, skipped = [], []
+    excs = load_exceptions(root)
     base = books_dir(root)
     if base:
         for dirpath, dirnames, filenames in os.walk(base):
@@ -448,7 +487,12 @@ def tree_files(root):
                         skipped.append({'file': os.path.relpath(os.path.join(dirpath, fn), root),
                                         'why': 'فهرس مداخل مش نص'})
                         continue
-                    out.append(os.path.relpath(os.path.join(dirpath, fn), root))
+                    _rel = os.path.relpath(os.path.join(dirpath, fn), root)
+                    _exc = _exc_for(_rel, excs)
+                    if _exc:
+                        skipped.append({'file': _rel, 'why': 'استثناء موثّق: ' + _exc[1]})
+                        continue
+                    out.append(_rel)
     return sorted(set(out)), skipped
 
 
@@ -1315,7 +1359,10 @@ def G84(root):
         return False, f'{len(unpinned)} ملف نصي جديد بلا تثبيت إملائي: ' + '، '.join(unpinned[:3])
     if bad:
         return False, 'رجوع أخطاء إملائية: ' + ' · '.join(bad[:3])
-    return True, f'{changed} ملف متغيّر مفصول · {len(pins.get("files", {}))} ملف مثبَّت · صفر خطأ إملائي'
+    _ex = [s for s in _sk if str(s.get('why', '')).startswith('استثناء موثّق')]
+    _exmsg = (' · %d ملف مستثنى بسببه (%s)' % (len(_ex), _ex[0]['why'][:40])) if _ex else ''
+    return True, (f'{changed} ملف متغيّر مفصول · {len(pins.get("files", {}))} ملف مثبَّت · '
+                  f'صفر خطأ إملائي{_exmsg}')
 
 
 _SRC_CACHE = {}
