@@ -43,6 +43,16 @@ jobs:
             echo "::warning::فرع ci/reports لسه مش موجود"
           fi
 
+      # 2026-12-21 (أمر main): TRUTH.json كان بايت — بيتكتب بإيد وبيوصف كوميت قديم.
+      # دلوقتى بيتولّد من الشجرة اللى بيتسلّم منها، قبل البوابات، عشان D2/D4 يقيسوا الحاضر.
+      - name: ولّد TRUTH.json من الشجرة الحالية
+        if: always()
+        run: |
+          set +e
+          python3 tools/truth.py --no-sections 2>&1 | tail -3
+          echo "TRUTH sha: $(python3 -c 'import json;print(json.load(open("tools/TRUTH.json"))["summary"].get("tree_sha","?"))' 2>/dev/null)"
+          exit 0
+
       - name: شغّل البوابات التلاتة (كل مخرج وexite بتاعه)
         run: |
           # 2026-12-21 (أمر main): جوب التقارير مايقدرش يفشل بسبب تقرير. الجوب بيشتغل بـ`bash -e`،

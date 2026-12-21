@@ -16,6 +16,10 @@ jobs:
     name: assembleDebug + upload
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    # 2026-12-21: نشر ci/reports محتاج كتابة. بدونه git push بيفشل و«سجّل سبب الفشل»
+    # كانت تطلع success وfailure.log مايوصلش — القناة الوحيدة بلا توكن كانت بتكدب.
+    permissions:
+      contents: write
     env:
       RELEASE_CERT_PIN: 96b3e0aa7fe0a2378832533440106476b2b16da9252904899b17f1a2ab199444
       APK_FLOOR_BYTES: '200000000'
@@ -133,6 +137,23 @@ jobs:
       run: "set -euo pipefail\ntest -s app/src/main/assets/oi_search.idx.gz || {\n  echo \"::error::assets/oi_search.idx.gz مش موجود — البحث هيموت في الـAPK\"; exit 1; }\n"
     # 2026-12-21 (main): الفهرس المشحون لازم يطلع artifact. القياس على فهرس مبني محليًا من شجرة
     # ناقصة (94,175 قسم) مش قياس الشحنة — والأرتيفاكت هو الطريق الوحيد لقياس المحرك على الفهرس الكامل.
+    # 2026-12-21 (أمر main): تقرير للقراية بس — مش مصدر للبوابة. البوابة بتقارن بالبصمة
+    # المكتوبة في الريبو، والملف ده بيخلّي الرقم الحقيقي مقروء بلا توكن بدل ما نطلب من حد ينزّل أرتفاكت.
+    - name: انشر بصمة فهرس البحث على ci/reports (تقرير للقراية، مش مصدر بوابة)
+      if: always()
+      run: |
+        set +e
+        F=app/src/main/assets/oi_search.idx.gz
+        if [ -f "$F" ]; then
+          S=$(stat -c%s "$F"); H=$(sha256sum "$F" | cut -d' ' -f1)
+          mkdir -p ci/reports
+          printf '{\n "kind": "index_pin",\n "file": "app/src/main/assets/oi_search.idx.gz",\n "size": %s,\n "sha256": "%s",\n "run_id": "%s",\n "sha": "%s",\n "workflow": "apk-only"\n}\n' "$S" "$H" "${GITHUB_RUN_ID}" "${GITHUB_SHA}" > ci/reports/index_pin.json
+          cat ci/reports/index_pin.json
+          python3 tools/ci_publish_report.py --src ci/reports/index_pin.json --label "index-pin"
+        else
+          echo "::error::الفهرس مش موجود — مفيش بصمة تتنشر"
+        fi
+        exit 0
     - name: Upload the shipped search index (the only way to measure the real engine)
       uses: actions/upload-artifact@v4
       with:
@@ -304,27 +325,18 @@ jobs:
         python3 tools/gate_apk_corpus.py "$APK"
     # 2026-12-21 (أمر main): الفشل لازم يتقري بلا توكن. الجوب ده بيكتب build.log،
     # فالخطوة دي بتاخد آخر ٥٠ سطر وتنشرهم على ci/reports. مايقدرش تفشّل الجوب.
+    # 2026-12-21: النشر بقى في tools/ci_publish_report.py (clone مؤقت + retry + خطأ ظاهر).
+    # النسخة القديمة كانت بتدفع بلا صلاحية كتابة وتبلع الفشل، فـfailure.log عمره ما وصل.
     - name: سجّل سبب الفشل على ci/reports (يتقري بلا توكن)
       if: failure()
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         set +e
+        mkdir -p ci/reports
         python3 tools/ci_failure_log.py --log build.log --out ci/reports/failure.log --label "assembleDebug"
-        git config user.name "ci-reports"
-        git config user.email "ci-reports@users.noreply.github.com"
-        mkdir -p /tmp/rep && cp ci/reports/failure.log /tmp/rep/ 2>/dev/null
-        rm -rf ci/reports
-        if git fetch origin ci/reports --depth=1 2>/dev/null; then
-          git checkout -B ci/reports origin/ci/reports
-        else
-          git checkout --orphan ci/reports
-          git rm -rf . --quiet || true
-        fi
-        mkdir -p ci/reports && cp /tmp/rep/failure.log ci/reports/ 2>/dev/null
-        git add ci/reports
-        git commit -m "failure log ${GITHUB_SHA}" || echo "مفيش تغيير"
-        git push origin ci/reports || echo "::warning::دفع failure.log فشل"
+        ls -l ci/reports/failure.log || echo "::error::failure.log ما اتكتبش"
+        python3 tools/ci_publish_report.py --src ci/reports/failure.log --label "failure-log"
         exit 0
 
     - name: Upload the APK (the only output of this workflow)

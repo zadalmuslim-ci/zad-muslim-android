@@ -23,13 +23,22 @@ def _git(*a):
         return ""
 
 
+def _utc_now():
+    """2026-12-21 (أمر main): written_at كان بيطلع فاضى، والبوابات بقت ترفض تقرير بلا وقت."""
+    try:
+        import datetime
+        return datetime.datetime.now(datetime.timezone.utc).isoformat()
+    except Exception:
+        return ""
+
+
 def collect(kind):
     sha = os.environ.get("GITHUB_SHA") or _git("rev-parse", "HEAD")
     run_id = os.environ.get("GITHUB_RUN_ID", "")
     d = {"kind": kind, "sha": sha, "run_id": run_id,
          "workflow": os.environ.get("GITHUB_WORKFLOW", ""),
          "job": os.environ.get("GITHUB_JOB", ""),
-         "written_at": os.environ.get("REPORT_AT", "")}
+         "written_at": os.environ.get("REPORT_AT") or _utc_now()}
     for f in ("selftest-shard-1.log", "selftest-merge.log", "app-tests-summary.txt", "index.log"):
         p = os.path.join(os.environ.get("GITHUB_WORKSPACE", "."), f)
         if not os.path.isfile(p):

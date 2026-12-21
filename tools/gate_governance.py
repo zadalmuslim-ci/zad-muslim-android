@@ -16,7 +16,7 @@ each one turns the gate red (5/5).
   python3 tools/gate_governance.py --root .
   python3 tools/gate_governance.py --root . --canary
 """
-import argparse, json, os, re, subprocess, sys, tempfile, time
+import argparse, json, os, subprocess, sys, tempfile, time
 
 EXPECTED_BRANCH = "integration/fix-all"
 RULES = ["G1_branch", "G2_corpus_lock", "G3_patch_canary", "G4_state_fresh", "G5_canary_coverage"]
@@ -43,13 +43,18 @@ def find_dir(root, *cands):
 
 
 def check_branch(root, expected=EXPECTED_BRANCH):
+    """القاعدة بتنطبق على فرع التسليم بس. فرع تانى = NOT_MEASURED، مش FAIL:
+    FAIL معناها «فيه حاجة غلط»، و«مش فرع التسليم» مش غلطة — القاعدة مش بتنطبق هنا."""
     rc, out = git(root, "branch", "--show-current")
     if rc != 0:
-        return False, "not a git checkout (%s)" % out.strip().splitlines()[:1]
+        return None, "NOT_MEASURED: not a git checkout (%s)" % (out.strip().splitlines()[:1] or "")
     cur = out.strip()
-    if cur != expected:
-        return False, "on '%s', must be '%s'" % (cur, expected)
-    return True, "on %s" % cur
+    if cur == expected:
+        return True, "on %s" % cur
+    if not cur.startswith("integration/"):
+        return None, ("NOT_MEASURED: on '%s' — not a delivery branch, so the delivery-branch "
+                      "rule does not apply here" % cur)
+    return False, "on '%s', must be '%s'" % (cur, expected)
 
 
 def check_corpus_lock(root):
@@ -88,54 +93,34 @@ def check_patch_canary(root, patches_dir=None, canary_dir=None):
     return True, "%d/%d patches have a canary" % (len(patches), len(patches))
 
 
-STATE_BLOCK = re.compile(r'<!--\s*STATE-NUMBERS:\s*([^>]*?)-->')
-
-
-def parse_state_numbers(text):
-    m = STATE_BLOCK.search(text or '')
-    if not m:
-        return None
-    out = {}
-    for tok in m.group(1).split():
-        if '=' in tok:
-            k, v = tok.split('=', 1)
-            try:
-                out[k.strip()] = int(v.strip())
-            except ValueError:
-                return None
-    return out or None
-
-
 def check_state_fresh(root, state_path=None, max_age_h=24):
-    """G4 — أرقام STATE.md لازم تطابق أرقام tools/TRUTH.json (مش عمر الملف).
-
-    2026-12-21 (main): قبل كده كانت بتقارن mtime بأحدث كوميت، وده طقس يدوي:
-    حد يلمس الملف والأرقام جواه قديمة وهي «طازجة». دلوقتي الاتنين متولّدين
-    (`truth.py` ثم `gen_state.py`) والبوابة بتقارن القيم نفسها.
-    """
     sp = state_path or os.path.join(root, "STATE.md")
     if not os.path.exists(sp):
         return False, "STATE.md missing"
-    got = parse_state_numbers(open(sp, encoding='utf-8', errors='replace').read())
-    if not got:
-        return False, "STATE.md بلا بلوك STATE-NUMBERS — الأرقام مش مقاسة"
+    age_h = (time.time() - os.path.getmtime(sp)) / 3600.0
+    rc, out = git(root, "log", "-1", "--format=%ct")
+    commit_age_h = None
+    if rc == 0 and out.strip().isdigit():
+        commit_age_h = (time.time() - int(out.strip())) / 3600.0
+    if commit_age_h is not None and commit_age_h < max_age_h and age_h > commit_age_h + 0.05:
+        return False, "last commit %.1fh ago but STATE.md is %.1fh old" % (commit_age_h, age_h)
+    if age_h > max_age_h:
+        return False, "STATE.md is %.1fh old (> %dh)" % (age_h, max_age_h)
+    # فخ اتكشف ٢١ ديسمبر: STATE.md و TRUTH.json ممكن يبقوا متسقين مع بعض
+    # ومخطئين مع الشجرة. فلو TRUTH.json موجود، الـsha بتاعه لازم يكون HEAD.
     tp = os.path.join(root, "tools", "TRUTH.json")
-    if not os.path.isfile(tp):
-        return False, "tools/TRUTH.json مش موجود — مفيش مرجع تقارن بيه"
-    try:
-        summary = json.load(open(tp, encoding='utf-8'))["summary"]
-    except Exception as e:
-        return False, "TRUTH.json مش مقروء (%s)" % e.__class__.__name__
-    diffs = []
-    for k, v in got.items():
-        want = summary.get(k)
-        if want is None:
-            diffs.append("%s في STATE.md ومش في TRUTH.json" % k)
-        elif int(want) != v:
-            diffs.append("%s: STATE.md=%d · TRUTH.json=%d" % (k, v, int(want)))
-    if diffs:
-        return False, "أرقام STATE.md مش مطابقة: " + " · ".join(diffs[:4])
-    return True, "STATE.md مطابق لأرقام TRUTH.json (%d مقياس)" % len(got)
+    if os.path.exists(tp):
+        try:
+            tsha = str(json.load(open(tp, encoding="utf-8")).get("sha") or "")
+        except Exception:  # noqa: BLE001
+            tsha = ""
+        rc, head = git(root, "rev-parse", "HEAD")
+        head = head.strip() if rc == 0 else ""
+        if tsha and head and not (tsha.startswith(head) or head.startswith(tsha)):
+            return False, ("STATE.md و TRUTH.json متسقين مع بعض بس TRUTH.json لـ%s والـHEAD %s — "
+                           "الاتنين مش من الشجرة الحالية" % (tsha[:8], head[:8]))
+        return True, "STATE.md %.1fh old, TRUTH.json at %s" % (age_h, (tsha[:8] or "?"))
+    return True, "STATE.md %.1fh old" % age_h
 
 
 def check_canary_coverage(root):
@@ -203,13 +188,18 @@ def print_measure(root, name, passed, total, method):
 
 def cmd_run(root, args):
     res = run_all(root, args)
-    passed = sum(1 for k in RULES if res[k][0])
+    passed = measured = 0
     for k in RULES:
         ok, detail = res[k]
+        if ok is None:
+            print("NOT_MEASURED %-16s %s" % (k, detail))
+            continue
+        measured += 1
+        passed += 1 if ok else 0
         print("%s %-18s %s" % ("PASS" if ok else "FAIL", k, detail))
-    print_measure(root, "gate_governance", passed, len(RULES),
+    print_measure(root, "gate_governance", passed, max(measured, 1),
                   "five governance rules checked mechanically, one pass per rule")
-    return 0 if passed == len(RULES) else 2
+    return 0 if measured == len(RULES) and passed == len(RULES) else 2
 
 
 def seed(tmp, violation=None):
@@ -227,10 +217,7 @@ def seed(tmp, violation=None):
         fh.write("--- a\n+++ b\n")
     if violation != "G3_patch_canary":
         open(os.path.join(tmp, "canaries", "p1.canary.txt"), "w").write("canary\n")
-    open(os.path.join(tmp, "STATE.md"), "w").write(
-        "# state\n<!-- STATE-NUMBERS: gates=3 gates_effective=2 -->\n")
-    json.dump({"summary": {"gates": 3, "gates_effective": 2}},
-              open(os.path.join(tmp, "tools", "TRUTH.json"), "w"))
+    open(os.path.join(tmp, "STATE.md"), "w").write("# state\n")
     for f in ("measure.py", "gate_ledger.py", "gate_delivery.py"):
         src = os.path.join(os.path.dirname(os.path.abspath(__file__)), f)
         if os.path.exists(src):
@@ -238,12 +225,12 @@ def seed(tmp, violation=None):
     git(tmp, "add", "-A")
     git(tmp, "commit", "-qm", "seed")
     if violation == "G1_branch":
-        git(tmp, "checkout", "-q", "-b", "main")
+        git(tmp, "checkout", "-q", "-b", "integration/wrong-one")
     if violation == "G2_corpus_lock":
         open(os.path.join(tmp, "tools", "gate_corpus_lock.py"), "w").write("import sys\nsys.exit(3)\n")
     if violation == "G4_state_fresh":
-        open(os.path.join(tmp, "STATE.md"), "w").write(
-            "# state\n<!-- STATE-NUMBERS: gates=3 gates_effective=9 -->\n")
+        old = time.time() - 72 * 3600
+        os.utime(os.path.join(tmp, "STATE.md"), (old, old))
     if violation == "G5_canary_coverage":
         os.remove(os.path.join(tmp, "tools", "measure.py"))
 

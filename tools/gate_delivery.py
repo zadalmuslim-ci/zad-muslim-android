@@ -46,16 +46,63 @@ def changed_added(root, base, head):
     return added, ""
 
 
+def read_ci_record(p):
+    """يقرا سجل الـCI بأي شكل معقول: JSON، أو NDJSON (كائن لكل سطر)، أو كائن
+    ملفوف في لوج. يرجّع (dict, None) أو (None, سبب بالحرف + عيّنة من الملف)."""
+    raw = open(p, encoding="utf-8", errors="replace").read()
+    head = raw.lstrip("\ufeff \t\r\n")
+    if not head.strip():
+        return None, "CI record at %s is empty (0 bytes)" % p
+    try:
+        return json.loads(head), None
+    except Exception:  # noqa: BLE001
+        pass
+    # NDJSON: خُد آخر كائن سليم
+    last = None
+    for line in head.splitlines():
+        line = line.strip().rstrip(",")
+        if not line.startswith("{"):
+            continue
+        try:
+            last = json.loads(line)
+        except Exception:  # noqa: BLE001
+            continue
+    if last is not None:
+        return last, None
+    # كائن ملفوف في نص: خُد آخر بلوك متوازن
+    depth = 0
+    start = None
+    best = None
+    for i, ch in enumerate(head):
+        if ch == "{":
+            if depth == 0:
+                start = i
+            depth += 1
+        elif ch == "}" and depth:
+            depth -= 1
+            if depth == 0 and start is not None:
+                try:
+                    best = json.loads(head[start:i + 1])
+                except Exception:  # noqa: BLE001
+                    pass
+    if best is not None:
+        return best, None
+    sample = head[:160].replace("\n", " ")
+    return None, ("CI record at %s is not JSON (%d bytes) — first 160 chars: %r"
+                  % (p, len(raw), sample))
+
+
 def check_ci(root, ci_path, head):
     p = ci_path if os.path.isabs(ci_path) else os.path.join(root, ci_path)
-    # 2026-12-21 (أمر main): غياب السجل مش فشل تسليم — ده قياس مش موجود.
-    # البوابة كانت بترجع FAIL لأن app-tests لسه ما نشرش، فكانت بتحمر على شجرة سليمة.
     if not os.path.exists(p):
-        return None, "no CI record at %s — مش مقيس، البوابة مش بتحكم" % ci_path
-    try:
-        d = json.load(open(p, encoding="utf-8"))
-    except Exception as e:
-        return None, "CI record unreadable (%s) — مش مقيس" % e.__class__.__name__
+        return False, "no CI record at %s, a build nobody recorded is not a build" % ci_path
+    d, why = read_ci_record(p)
+    if d is None:
+        return None, "NOT_MEASURED: " + why
+    # تقرير منشور بـwritten_at فاضي = تقرير مش مكتوب، حتى لو الـJSON سليم
+    if "written_at" in d and not str(d.get("written_at") or "").strip():
+        return None, ("NOT_MEASURED: CI record at %s has written_at present but empty — "
+                      "the publisher did not stamp the run" % ci_path)
     sha = str(d.get("sha") or "")
     if head and sha and not (sha.startswith(head) or head.startswith(sha)):
         return False, "CI record is for %s, delivering %s" % (sha[:8], head[:8])
@@ -86,6 +133,10 @@ def check_truth(root, truth_path, head):
     gen = str(d.get("generated_by") or "")
     if "truth.py" not in gen:
         return False, "TRUTH.json was not produced by tools/truth.py (generated_by=%r)" % gen
+    # تقرير منشور بـwritten_at فاضي = تقرير مش مكتوب، حتى لو الـJSON سليم
+    if "written_at" in d and not str(d.get("written_at") or "").strip():
+        return None, ("NOT_MEASURED: CI record at %s has written_at present but empty — "
+                      "the publisher did not stamp the run" % ci_path)
     sha = str(d.get("sha") or "")
     if head and sha and not (sha.startswith(head) or head.startswith(sha)):
         return False, "TRUTH.json is for %s, delivering %s" % (sha[:8], head[:8])
@@ -173,22 +224,18 @@ def cmd_run(args):
         return 2
     base = args.base or "HEAD~1"
     res = run_all(args.root, base, head, args.ci_status, args.truth)
-    passed = failed = 0
+    passed = measured = 0
     for k in RULES:
         ok, detail = res[k]
         if ok is None:
-            print("%-13s %-16s %s" % ("NOT_MEASURED", k, detail))
+            print("NOT_MEASURED %-14s %s" % (k, detail))
             continue
-        if ok:
-            passed += 1
-        else:
-            failed += 1
+        measured += 1
+        passed += 1 if ok else 0
         print("%s %-16s %s" % ("PASS" if ok else "FAIL", k, detail))
-    measured = passed + failed
-    print("gate_delivery = %d \u2014 %d/%d \u2014 delivery proof: CI + TRUTH + consumer + numbers \u2014 @%s \u2014 %s"
-          % (passed, passed, measured, head,
-             "measured" if measured else "NOT_MEASURED"))
-    return 0 if failed == 0 else 2
+    print("gate_delivery = %d \u2014 %d/%d \u2014 delivery proof: CI + TRUTH + consumer + numbers \u2014 @%s \u2014 measured"
+          % (passed, passed, measured, head))
+    return 0 if measured == len(RULES) and passed == len(RULES) else 2
 
 
 def seed(tmp, violation=None):
@@ -238,6 +285,33 @@ def cmd_canary(args):
             else:
                 caught += 1
                 print("CANARY ok   %-16s turned red: %s" % (rule, detail))
+    # D1 على سجل تالف لازم يبقى NOT_MEASURED (None) — مش أخضر ومش أحمر كاذب
+    total += 1
+    with tempfile.TemporaryDirectory() as tmp:
+        _, base, head = seed(tmp, violation=None)
+        with open(os.path.join(tmp, "build", "ci_status.json"), "w", encoding="utf-8") as fh:
+            fh.write("this is a log, not a record <<<\n")
+        res = run_all(tmp, base, head, "build/ci_status.json", "tools/TRUTH.json")
+        if res["D1_ci_green"][0] is None:
+            caught += 1
+            print("CANARY ok   %-16s a broken CI record is NOT_MEASURED: %s"
+                  % ("D1_broken_record", res["D1_ci_green"][1][:90]))
+        else:
+            print("CANARY FAIL %-16s a broken record returned %r" % ("D1_broken_record",
+                                                                    res["D1_ci_green"][0]))
+    total += 1
+    with tempfile.TemporaryDirectory() as tmp:
+        _, base, head = seed(tmp, violation=None)
+        with open(os.path.join(tmp, "build", "ci_status.json"), "w", encoding="utf-8") as fh:
+            fh.write('log line\n{"sha":"%s","compile":{"ok":true},"tests":{"pass":7,"fail":0}}\n' % head)
+        res = run_all(tmp, base, head, "build/ci_status.json", "tools/TRUTH.json")
+        if res["D1_ci_green"][0] is True:
+            caught += 1
+            print("CANARY ok   %-16s a log-prefixed NDJSON record still reads: %s"
+                  % ("D1_ndjson", res["D1_ci_green"][1]))
+        else:
+            print("CANARY FAIL %-16s NDJSON record returned %r: %s"
+                  % ("D1_ndjson", res["D1_ci_green"][0], res["D1_ci_green"][1]))
     total += 1
     with tempfile.TemporaryDirectory() as tmp:
         _, base, head = seed(tmp, violation=None)
