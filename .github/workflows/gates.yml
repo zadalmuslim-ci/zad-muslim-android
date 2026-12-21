@@ -13,7 +13,10 @@ on:
     # الرَنّات اللي بتهمنا. الفروع التانية تتشغّل بـworkflow_dispatch لما حد يحتاجها.
     # 2026-12-14 (بند عيب): الفرع اللي بنسلّم منه (`integ10`) وفروع الإصلاح (`fix/**`) كانوا بره الـtrigger،
     # فكانوا الوحيدين اللي بيتبنوا وبلا أي بوابة تلقائية — وكل «PASS» كان من dispatch يدوي.
-    branches: [main, 'ci/**', 'merge/**', 'integ10', 'fix/**']
+    # 2026-12-21 (مقاس): الفرع اللي بنسلّم منه `integration/fix-all` مش في القايمة، فالبوابات
+    # عمرها ما اشتغلت عليه. الدليل: آخر رن لـgates.yml وverify.yml كان 2026-12-20 23:29Z على
+    # a977b47a (dispatch يدوي)، وكل دفعات النهاردة عدّت بلا بوابة واحدة.
+    branches: [main, 'ci/**', 'merge/**', 'integ10', 'fix/**', 'integration/**']
     paths:
       - 'tools/**'
       - 'app/**'
@@ -103,6 +106,23 @@ jobs:
           python3 tools/gates.py . 2>&1 | tee "$RUNNER_TEMP/gates.log"
           rc=${PIPESTATUS[0]}
           echo "GATES_EXIT=$rc" | tee -a "$RUNNER_TEMP/gates.log"
+          exit $rc
+
+      # 2026-12-21 (مقاس): ٥٨ بوابة موصولة في `tools/GATE_WIRING.tsv` (status=wire) وبيشغّلها
+      # `gate_all.py` بس — و`gate_all` كان في verify.yml اللي مالهاش تريجر (dispatch يدوي).
+      # يعني الـ٥٨ دول مكتوبين «موصولين» وهم مش بيشتغلوا على أي دفع. السطر ده بيشغّلهم هنا.
+      - name: gate_all — الـ٥٨ بوابة الموصولة من GATE_WIRING.tsv (fail-closed)
+        env:
+          ZAD_CI: "1"
+        run: |
+          set +e
+          python3 tools/gate_all.py . --jobs 4 --out "$RUNNER_TEMP/gate_all.json" 2>&1 \
+            | tee "$RUNNER_TEMP/gate_all.log" | tail -60
+          # كود gate_all الخام مش هو الحكم: الحكم في gate_all_wire — بيقيس الأحمر بالاسم
+          # وبيفصل «مش مقاسة» عن «فشلت».
+          python3 tools/gate_all_wire.py "$RUNNER_TEMP/gate_all.json" --prune
+          rc=$?
+          echo "GATE_ALL_WIRE_EXIT=$rc"
           exit $rc
 
       - name: Tree fingerprint after the gates (writes = FAIL)
