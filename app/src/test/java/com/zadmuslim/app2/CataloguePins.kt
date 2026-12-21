@@ -8,7 +8,7 @@ package com.zadmuslim.app2
  * السبب: رقم مكتوب بالإيد فضل 321 والملف بقى 1528، والتست والبوابة اتحمّروا بعدها.
  */
 object CataloguePins {
-    const val ROWS = 1528
-    const val ALIAS_ROWS = 2
+    const val ROWS = 939
+    const val ALIAS_ROWS = 3
     const val HIDDEN_ROWS = 5
 }

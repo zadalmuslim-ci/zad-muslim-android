@@ -1,6 +1,7 @@
 # جدول الشاشات المجمّد يوم ٢٠٢٦-١٢-١٠ على ffa958b: 634 id من GEN_ENTRIES. الاسم	الـprobe
 # أعمدة 2026-12-12: الاسم	الـprobe	الحالة (ACTIVE|REMOVED)	سبب الإزالة	سطر السبب — السطور ما بتتشالش، بتتعلّم. التوليد: tools/gen_screens_baseline.py
-home	السلام عليكم ورحمة الله وبركاته	ACTIVE	-	-
+# اللقطة دي من ebd9c3f يوم 2026-12-21 — أي معرّف اتضاف بعد كده مش هنا
+home	السلام عليكم ورحمة الله وبركاته	REMOVED	اتشال من GEN_ENTRIES بقرار ٢٠٢٦-١٢-١٣ (DEC-083): هو الرئيسية نفسها مش مدخل — ومفتاح لقطته اتشال كمان (DEC-2043). ref: tools/DECISIONS.tsv:94,118	tools/SCREENS_REMOVED.tsv:454
 quran	متابعة القراءة	ACTIVE	-	-
 surah	سورة الفاتحة	ACTIVE	-	-
 bookmarks	علاماتي في المصحف	ACTIVE	-	-
@@ -59,7 +60,7 @@ qstory	موسى والخضر	ACTIVE	-	-
 dalil	دليل حياة المسلم	ACTIVE	-	-
 dalilStage	الطفولة والتنشئة	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:18
 guideDetail	كيفية الوضوء	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:310
-bidaya	شاشة ميتة اتشالت 2026-12-12: ملفها bid_index.js مش موجود ولا data/bid/ · ابن كثير موجود بصفّه bidayan	REMOVED	-	-
+bidaya	معرّف الشاشة القديمة اتشال 2026-12-12 (bid_index.js وdata/bid/) — الكتاب نفسه شغّال ومبصوم كـbidaya01.lzma	REMOVED	معرّف الشاشة القديمة: bid_index.js وdata/bid/ اتشالوا ٢٠٢٦-١٢-١٢ — والكتاب نفسه شغّال ومبصوم كـbidaya01.lzma + bidaya_idx.lzma. ref: tools/REMOVED_PATHS.tsv:397 · app/src/main/java/com/zadmuslim/app2/Integrity.kt:268-269	tools/SCREENS_REMOVED.tsv:457
 mirath	حاسبة الميراث	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:19
 traveler	حكم المسافر	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:20
 spiritDash	لوحتي الروحية	ACTIVE	-	-
@@ -67,7 +68,7 @@ lifeChart	لوحة الحياة الإيمانية	ACTIVE	-	-
 textStats	إحصاءات عددية من النص	ACTIVE	-	-
 quranQuiz	اختبار القرآن	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:21
 placeItem	المدينة المنورة (يثرب)	ACTIVE	-	-
-places	خريطة الأماكن — في القرآن والسيرة	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:22
+places	خريطة الأماكن — في القرآن والسيرة	ACTIVE	-	-
 hquiz	اختبر نفسك — إتمام الحديث	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:23
 qsday	سؤال اليوم	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:24
 travel	وضع السفر	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:25
@@ -82,7 +83,7 @@ hajjSeg	من شرح العمدة — كتاب الحج	REMOVED	مفيش مصدر
 honest	الخلاصة الصادقة	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:31
 budget	الميزانية والزكاة	ACTIVE	-	-
 budgetPlan	الادخار وصندوق الطوارئ	ACTIVE	-	-
-tarbiya	تربية الأولاد	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:32
+tarbiya	تربية الأبناء	ACTIVE	-	-
 tarbiyaItem	الصلاة: التدرج لا الإكراه	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:33
 storage141	حجم الذاكرة الحيّ	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:34
 imgindex144	فهرس الصور الداخلية	ACTIVE	-	-
@@ -217,7 +218,7 @@ bznList	نور على الدرب (ابن باز)	ACTIVE	-	-
 bzdList	فتاوى الدروس (ابن باز)	ACTIVE	-	-
 oiAbout	إسناد نصوص OpenITI	ACTIVE	-	-
 pdfReader	قارئ PDF	ACTIVE	-	-
-imam169	خروج	ACTIVE	-	-
+imam169	خروج	REMOVED	اتشال من GEN_ENTRIES بقرار ٢٠٢٦-١٢-١٣ (DEC-083): صفر مصدر محتوى — ومفتاح لقطته اتشال كمان (DEC-2043). ref: tools/DECISIONS.tsv:94,118	tools/SCREENS_REMOVED.tsv:455
 wavecmp	مدرّب التجويد البصري	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:87
 fadlCal	تقويم الأيام الفاضلة	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:324
 wirdAdv	مستشار الورد	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:88
@@ -468,7 +469,7 @@ kbQuiz	اختبار بنك المعرفة	REMOVED	مدخل كتالوج بلا �
 highs	مظلَّلاتي	ACTIVE	-	-
 srs	بطاقات الحفظ	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:210
 fayda	فائدة الآن	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:211
-mnq	من القائل؟	ACTIVE	-	-
+mnq	من القائل؟	REMOVED	اتشال من GEN_ENTRIES بقرار ٢٠٢٦-١٢-١٣ (DEC-083): صفر مصدر محتوى — ومفتاح لقطته اتشال كمان (DEC-2043). ref: tools/DECISIONS.tsv:94,118	tools/SCREENS_REMOVED.tsv:456
 mawsem	موسم الطاعات: جمادى الآخرة	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:212
 authline	خط زمني للمؤلفين	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:407
 alim	بطاقة عالم	REMOVED	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)	tools/SCREENS_REMOVED.tsv:408
@@ -601,7 +602,7 @@ b20Countdown	المناسبات الهجرية	ACTIVE	-	-
 b20Sadaqa	بطاقة صدقة جارية	ACTIVE	-	-
 b20Guides	أدوات المناسك	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:273
 b20Health	حاسبات الصحة	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:274
-b20Mashaeri	هذه الميزة تعمل عبر «مصحف يراعي حالتك» (	ACTIVE	-	-
+b20Mashaeri	هذه الميزة تعمل عبر «مصحف يراعي حالتك» (	REMOVED	بند إحالة مش شاشة بيانات — اتشال من UserDataSpecs في ٢٠٢٦-١٢-١٣. ref: app/src/test/java/com/zadmuslim/app2/UserDataTest.kt:29	tools/SCREENS_REMOVED.tsv:458
 b20History	حدث في مثل هذا اليوم	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:275
 b20Hub	أدوات إضافية	REMOVED	مفيش مصدر كتاب ولا وظيفة ولا إشارة تنقّل في الكود — انتقل لـtools/CONTENT_BACKLOG.tsv	tools/SCREENS_REMOVED.tsv:276
 b20Mutash	المتشابهات	ACTIVE	-	-

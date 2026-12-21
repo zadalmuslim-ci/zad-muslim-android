@@ -31,6 +31,22 @@ HEADER_NOTE = ("# أعمدة 2026-12-12: الاسم\tالـprobe\tالحالة (
                "السطور ما بتتشالش، بتتعلّم. التوليد: tools/gen_screens_baseline.py")
 
 
+def stamp(root):
+    """سطر الختم: من أي كوميت اتولّدت اللقطة، وأي معرّف اتضاف بعدها مش هنا.
+
+    السبب (main، ٢١ ديسمبر ٢٠٢٦): السجل اتقرا كأنه الحاضر، و`tarbiya` فضل `REMOVED` وهو شغّال —
+    لقطة بلا تاريخ بتدّي انطباع كاذب. الختم بيخلّي حدود الوثيقة مقروءة.
+    """
+    import subprocess, datetime
+    try:
+        sha = subprocess.check_output(["git", "-C", root, "rev-parse", "--short", "HEAD"],
+                                      stderr=subprocess.DEVNULL).decode().strip()
+    except Exception:
+        sha = "unknown"
+    day = datetime.date.today().isoformat()
+    return "# اللقطة دي من %s يوم %s — أي معرّف اتضاف بعد كده مش هنا" % (sha, day)
+
+
 def read_base(root):
     p = os.path.join(root, BASE)
     head, rows = [], []
@@ -84,7 +100,7 @@ def main(argv):
             rows.append((i, "-"))
             added += 1
 
-    out = [l for l in head if not l.startswith("# أعمدة 2026-12-12")] + [HEADER_NOTE]
+    out = [l for l in head if not l.startswith("# أعمدة 2026-12-12") and not l.startswith("# اللقطة دي من")] + [HEADER_NOTE, stamp(root)]
     active = 0
     unmarked = []
     for i, probe in rows:

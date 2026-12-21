@@ -451,3 +451,8 @@ b11plist	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار �
 b11follow	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)
 g_ayamem	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)
 screenIndex	مدخل كتالوج بلا شاشة ولا مصدر ولا مسار — اتشال من GEN_ENTRIES في b8eb58d (مسحة 2026-12-11)
+home	اتشال من GEN_ENTRIES بقرار ٢٠٢٦-١٢-١٣ (DEC-083): هو الرئيسية نفسها مش مدخل — ومفتاح لقطته اتشال كمان (DEC-2043). ref: tools/DECISIONS.tsv:94,118
+imam169	اتشال من GEN_ENTRIES بقرار ٢٠٢٦-١٢-١٣ (DEC-083): صفر مصدر محتوى — ومفتاح لقطته اتشال كمان (DEC-2043). ref: tools/DECISIONS.tsv:94,118
+mnq	اتشال من GEN_ENTRIES بقرار ٢٠٢٦-١٢-١٣ (DEC-083): صفر مصدر محتوى — ومفتاح لقطته اتشال كمان (DEC-2043). ref: tools/DECISIONS.tsv:94,118
+bidaya	معرّف الشاشة القديمة: bid_index.js وdata/bid/ اتشالوا ٢٠٢٦-١٢-١٢ — والكتاب نفسه شغّال ومبصوم كـbidaya01.lzma + bidaya_idx.lzma. ref: tools/REMOVED_PATHS.tsv:397 · app/src/main/java/com/zadmuslim/app2/Integrity.kt:268-269
+b20Mashaeri	بند إحالة مش شاشة بيانات — اتشال من UserDataSpecs في ٢٠٢٦-١٢-١٣. ref: app/src/test/java/com/zadmuslim/app2/UserDataTest.kt:29
