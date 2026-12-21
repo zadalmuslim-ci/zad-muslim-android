@@ -1427,10 +1427,15 @@ class UiTest {
     // ده بالظبط اللي سقف BASELINE_MAX موجود عشانه: تست حقيقي مايختفيش عشان رقم يبان أخضر.
     @Test fun adhkarHisnOpensItsListWithRealItems() {
         openHomeScreen("adhkarHisn")
+        // 2026-12-21: الشاشة بقت قايمة أبواب (١٣٥ بابًا × weight(1f) = أقل من ٣ بكسل للتبويب).
+        // التست بقى بيثبت المسار كامل: قايمة أبواب فيها صفوف ⇒ ضغطة على باب ⇒ أذكاره.
+        rule.onNodeWithTag("adhkar_chapters").assertExists()
+        val chapters = rule.onNodeWithTag("adhkar_chapters").onChildren().fetchSemanticsNodes()
+        assertTrue("قايمة الأبواب فاضية — مفيش باب مرسوم", chapters.isNotEmpty())
+        rule.onNodeWithTag("adhkar_chapter_0").performClick()
         rule.onNodeWithTag("adhkar_list").assertExists()
         val items = rule.onNodeWithTag("adhkar_list").onChildren().fetchSemanticsNodes()
         assertTrue("قائمة الأذكار فاضية — مفيش صف مرسوم", items.isNotEmpty())
-        rule.onNodeWithTag("adhkar_list").assertExists()
     
         // 2026-12-20 (توصيل): التست بيسمّي المصدر اللي الشاشة بترسم منه ويتأكد إنه مقروء،
         // مش بس إن الشاشة فتحت — ده اللي بيحوّل «unread:» إلى تغطية مقيسة.
