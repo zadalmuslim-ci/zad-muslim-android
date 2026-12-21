@@ -25,11 +25,16 @@ jobs:
         with:
           python-version: '3.11'
 
+      # 2026-12-21 (main، مقيس على 50766727780): الرن كان بيقع على `build/align-before.tsv`
+      # قبل أي بوابة. `mkdir -p build` الأول، و`zsi_index_align.py` بقى بيعمل المجلد بنفسه كمان.
+      - name: مجلد العمل
+        run: mkdir -p build final_pack
+
       - name: بوابة قبل — BOOKS-ALIGNED على الشجرة كما هي
         run: |
           set -euo pipefail
           python3 tools/zsi_index_align.py app/src/main/assets/vol/data/oi_lz --tsv build/align-before.tsv || true
-          cat build/align-before.tsv | head -5
+          head -5 build/align-before.tsv
 
       - name: تسوية كل كتاب (عنوان في موضعه)
         run: |
@@ -64,6 +69,48 @@ jobs:
             --work build/search_index
           cp build/search_index/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz
           python3 tools/seal_and_record.py . --index-work build/search_index
+
+      # 2026-12-21 (قرار main): الحزمة تتولّد من الشجرة **بعد** التسوية، عشان تاخد الفهارس المسوّاة.
+      # نفس خطوة apk-only.yml بالحرف — نفس المصدر ونفس المفاتيح المولّدة من الشجرة.
+      - name: بناء الحزمة من الشجرة (بعد التسوية)
+        run: |
+          set -euo pipefail
+          VOL=app/src/main/assets/vol
+          python3 tools/build_pack.py --keys-from-tree final_pack/keys_from_tree.txt --src "$VOL"
+          python3 tools/build_pack.py --keys final_pack/keys_from_tree.txt --src "$VOL" \
+            --out final_pack/zad_corpus.pack --manifest-out final_pack/zad_corpus.manifest
+          echo "PACK_BYTES=$(stat -c%s final_pack/zad_corpus.pack)"
+          echo "PACK_SHA256=$(sha256sum final_pack/zad_corpus.pack | cut -d' ' -f1)"
+          echo "PACK_ENTRIES=$(grep -c . final_pack/zad_corpus.manifest || echo 0)"
+          echo "VOL_FILES=$(find "$VOL/data/oi_lz" -type f | wc -l)"
+
+      # 2026-12-21 (قرار main): المولّد لازم يبان. بنرفع الفهارس اللي التسوية غيّرتها + بصمة كل واحد،
+      # عشان لو رقم اتحرك نعرف أنهي ملف اتحرك.
+      - name: بصمة كل فهرس مولّد + رفعه كأرتيفاكت
+        run: |
+          set -euo pipefail
+          git status --porcelain app/src/main/assets/vol/data/oi_lz | awk '{print $2}' > build/generated-list.txt
+          echo "GENERATED_FILES=$(wc -l < build/generated-list.txt)"
+          if [ -s build/generated-list.txt ]; then
+            xargs -a build/generated-list.txt sha256sum > build/generated-indexes.sha256
+            echo "GENERATED_SHA256_LINES=$(wc -l < build/generated-indexes.sha256)"
+            head -5 build/generated-indexes.sha256
+          else
+            : > build/generated-indexes.sha256
+            echo "GENERATED_SHA256_LINES=0 — التسوية ماغيّرتش ولا ملف"
+          fi
+
+      - name: الأرتيفاكت
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: index-align
+          path: |
+            build/align-before.tsv
+            build/align-after.tsv
+            build/generated-list.txt
+            build/generated-indexes.sha256
+          if-no-files-found: warn
 
       - name: قياس الـ١٩٨ (بعد إعادة البناء — قبلها الرقمين زي بعض ومش قياس)
         run: |

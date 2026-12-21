@@ -87,6 +87,12 @@ def main():
     for b, t, n, fb, _ in bad[:15]:
         print('   %-14s أقسام=%-6d عنوان-مش-من-قسمه=%-6d أول-انحراف=%-6d' % (b, t, n, fb))
     if out_tsv:
+        # 2026-12-21 (main، مقيس على الرن 50766727780): الأداة كانت بتقع بـFileNotFoundError
+        # على `build/align-before.tsv` لأن مجلد `build/` مش موجود في الشيكأوت. البوابة تفضل
+        # تحكم على الأرقام، لكن غياب مجلد مش سبب فشل.
+        _d = os.path.dirname(out_tsv)
+        if _d:
+            os.makedirs(_d, exist_ok=True)
         with open(out_tsv, 'w', encoding='utf-8') as w:
             w.write('book\tsections\tbad\tfirst_bad\tok\n')
             for r in sorted(rows, key=lambda r: -r[2]):
