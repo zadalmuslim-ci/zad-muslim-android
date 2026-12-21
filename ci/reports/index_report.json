@@ -1,0 +1,9 @@
+{
+ "index_gzip_bytes": 0,
+ "job": "publish-report",
+ "kind": "index",
+ "run_id": "50819856435",
+ "sha": "aeb174cf291b9cf69b662e19f4e4475091e91fca",
+ "workflow": "search-index",
+ "written_at": ""
+}
