@@ -61,7 +61,7 @@ class OcrTest {
         val pinned = Integrity.FILES[OcrEngine.ASSET]
         assertNotNull("القاموس مش في بصمات Integrity — البناء هيفشل في G444", pinned)
         val f = TestPaths.asset(OcrEngine.ASSET)
-        assertEquals("طول الملف مش مطابق للبصمة", pinned!!.second.longValue(), f.length())
+        assertEquals("طول الملف مش مطابق للبصمة", pinned!!.second, f.length())
         assertTrue("القاموس صغير بشكل مش معقول", f.length() > 1_000_000L)
     }
 
@@ -71,7 +71,7 @@ class OcrTest {
         val first = OcrEngine.ensure(ctx)
         assertNotNull("النسخ من الأصول فشل", first)
         val f1: File = first!!
-        val pinned = Integrity.FILES[OcrEngine.ASSET]!!.second.longValue()
+        val pinned = Integrity.FILES[OcrEngine.ASSET]!!.second
         assertEquals(pinned, f1.length())
         val stamp = f1.lastModified()
         val second = OcrEngine.ensure(ctx)
