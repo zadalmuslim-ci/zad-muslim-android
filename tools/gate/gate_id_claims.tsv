@@ -290,3 +290,4 @@ G444	agent-01M9QG8JGH2CQRZYNTJHSRRQ5F	أصل مشحون أو اسم في الك�
 G445	agent-01M9QG8JGH2CQRZYNTJHSRRQ5F	دالة Unit فيها كتابة وفشلها مهضوم — النتيجة مش مستخدمة ومش متحوّلة لرسالة/عدّاد/استثناء — tools/gate/gate_swallowed_write.py	2026-12-14
 G1000	agent-01MA911QX3SQBBY8Y1SR8B5MHS	المولّد (genScreensSnap) ممنوع يدخل مسار التست — قتل أربع رنات (50718475610 · 50721037737 · واثنين قبلهم) وخلّى STARTED=0	2026-12-21	active	نعم	tools/gates.py
 G1001	agent-01MA911QX3SQBBY8Y1SR8B5MHS	ملف متن مشحون بلا صف في الكتالوج — ١٨٦ مفتاح · ٤١٣ ملف · ١٧٧.٥ ميجا متن محدش بيشوفه. القايمة بتنقص بس (ratchet). بلوك G1000–G1009 من مالك السجل.	2026-12-21	active	نعم	tools/gates.py
+G711	agent-01MABJVV9X2M399Y63FHFA9GDF	2026-12-21	بوابة تسليم السلسلة الجديدة
