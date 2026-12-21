@@ -1,8 +1,8 @@
 {
  "job": "publish-report",
  "kind": "selftest",
- "run_id": "50854748989",
- "sha": "4a49a1202757f1af446235045bd35faac5c424d6",
+ "run_id": "50889685408",
+ "sha": "5d8d573756b9c6308a65090ed65278182fc5022d",
  "workflow": "gate-selftest",
- "written_at": ""
+ "written_at": "2026-12-21T20:17:22.600419+00:00"
 }
