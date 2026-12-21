@@ -625,6 +625,8 @@ jobs:
             jstack/
             test.log
             compile.log
+            hs_err_pid*
+            **/hs_err_pid*
           if-no-files-found: warn
 
   # 2026-12-13 (main): هارنس الزراير (Robolectric) تقيل — ٢٨٠ شاشة × لحد ٤٠ ضغطة — وسقف
@@ -883,6 +885,22 @@ jobs:
           python3 tools/ci_publish_report.py --src ci/reports/modules.json --label "modules" || true
           exit 0
 
+      # 2026-12-21 (أمر main): جوب بيموت بلا أثر = فشل أعمى. الملفات دي هي اللي بتشرح
+      # ليه `:core`/`:zpk`/`:content` طلعوا بالرقم ده — XML الخام + لوج gradle + أي hs_err.
+      - name: احتفظ بأثر تستات الوحدات (XML + لوج + hs_err)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trace-modules-${{ github.sha }}
+          path: |
+            core/build/test-results/**
+            zpk/build/test-results/**
+            content/build/test-results/**
+            modules-tests.log
+            hs_err_pid*
+            **/hs_err_pid*
+          if-no-files-found: warn
+          retention-days: 14
 
   # 2026-12-14: دمج شاردات الـsweep في الأسماء القديمة قبل أي خطوة بتقراها.
   sweep-merge:

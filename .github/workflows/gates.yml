@@ -193,6 +193,10 @@ jobs:
     name: "GoldenScreensTest + ZadShotsTest (real renders)"
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    # 2026-12-21 (أمر main): خطوة تست بتموت لازم تسيب أثرها. ولما نلاقي مهلة بنكتب سطر
+    # على ci/reports — والنشر محتاج كتابة على الفرع.
+    permissions:
+      contents: write
     # 2026-12-14 (مقاس · رن 49184701669): الخطوة وقعت في `:app:packageDebugUnitTestForUnitTest`
     # بـ`java.lang.OutOfMemoryError: Java heap space` جوّه `com.android.zipflinger.Compressor.deflate`،
     # فـRENDERED=0 وCOVERAGE_ROWS=0 وصفر صورة. الـheap هنا هو اللي بيحكم على الرندر كله.
@@ -237,6 +241,10 @@ jobs:
           fi
           echo "COMPILE=OK targets=compileDebugKotlin,compileDebugUnitTestKotlin"
       - name: Render the screens
+        # 2026-12-21 (أمر main): `continue-on-error` هنا **مش** تسامح — الحكم اتنقل لخطوة
+        # بعد رفع الأثر، والجوب لسه بيحمر لو الرندر فشل. السبب: الأثر لازم يترفع قبل ما الجوب يتقفل.
+        id: render
+        continue-on-error: true
         run: |
           set +e
           # 2026-12-12 (مواصفة الهارنس): `GoldenScreensTest` **مستحيل يطلّع صورة** — بيركّب الشاشات في
@@ -320,6 +328,58 @@ jobs:
           echo "VISUAL_REACHED=$reached VISUAL_DEFECT=$errored VISUAL_BLANK=$blank"
           if [ "$n" -lt 1 ]; then echo "::error::صفر صورة"; exit 1; fi
           if [ "$reached" -lt 1 ]; then echo "::error::صفر شاشة REACHED — الصور مش دليل"; exit 1; fi
+
+      # 2026-12-21 (أمر main): «الجوب مات ومفيش أثر» = عيب وركفلو مش عيب تست.
+      # الأثر ده بيتاخد **قبل** الحكم وقبل أي بوابة، وبـ`if: always()`.
+      - name: احتفظ بأثر الرندر (لوج + XML + مخرجات + hs_err) قبل الحكم
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trace-render-${{ github.sha }}-${{ steps.render.outcome || 'skipped' }}
+          path: |
+            ${{ runner.temp }}/shots.log
+            compile.log
+            app/build/test-out/**
+            app/build/test-results/**
+            app/build/reports/**
+            hs_err_pid*
+            **/hs_err_pid*
+            shots-out/
+          if-no-files-found: warn
+          retention-days: 14
+
+      # الحكم المنفصل: الخطوة اللي فوق مسامحة، دي اللي بتقرر.
+      - name: احكم على الرندر (بعد ما الأثر اترفع)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          O="${{ steps.render.outcome }}"
+          LOG="$RUNNER_TEMP/shots.log"
+          echo "RENDER_OUTCOME=$O"
+          TL=""
+          if [ -f "$LOG" ]; then
+            TL=$(grep -aE 'TIMEOUT|exceeded the maximum execution time|Timeout waiting|has timed out' "$LOG" | head -2 | tr '\n' ' ')
+          fi
+          if [ -n "$TL" ]; then
+            echo "::error::TIMEOUT في «Render the screens» — $TL"
+            python3 - "$GITHUB_SHA" "$TL" > /tmp/timeouts.json <<'PY'
+          import json, sys
+          print(json.dumps({"kind": "timeouts", "sha": sys.argv[1], "workflow": "gates",
+                            "step": "Render the screens",
+                            "what": "الخطوة عدّت مهلتها — الرقم مش مقيس",
+                            "line": sys.argv[2][:300],
+                            "timeout_min": "30 (gradle -PtestTimeoutMin) / 90 (job)"},
+                           ensure_ascii=False))
+          PY
+            python3 tools/ci_publish_report.py --src /tmp/timeouts.json --label "timeout" || true
+          fi
+          if [ "$O" = "failure" ]; then
+            echo "::error::RENDER=FAIL — الخطوة فشلت. الأثر اترفع في الخطوة اللي فوق قبل السطر ده."
+            exit 1
+          fi
+          echo "RENDER=PASS"
 
       - name: Upload the rendered screens
         if: always()

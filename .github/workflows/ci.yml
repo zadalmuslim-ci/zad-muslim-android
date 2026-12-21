@@ -149,6 +149,22 @@ jobs:
           ZAD_PACK: ${{ github.workspace }}/final_pack/zad_corpus.pack
         run: gradle :core:test :zpk:test :content:test --no-daemon --stacktrace
 
+      # 2026-12-21 (أمر main): الخطوة اللي بتموت لازم تسيب أثرها. `if: always()` مش
+      # `if: success()` — الأثر هو اللي بيفرق لما التست يفشل.
+      - name: احتفظ بأثر التستات (XML + لوج + hs_err)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trace-unit-${{ github.sha }}
+          path: |
+            core/build/test-results/**
+            zpk/build/test-results/**
+            content/build/test-results/**
+            hs_err_pid*
+            **/hs_err_pid*
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Summarize the run (counts + first 10 failures)
         if: always()
         run: |
