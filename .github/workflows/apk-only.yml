@@ -4,7 +4,9 @@
 name: APK only (build, no tests, no gates)
 'on':
   push:
-    branches: [ci/apk-only]
+    # ٢١ ديسمبر ٢٠٢٦ (قرار main): الشجرة اللي بتتشحن تتطبخ في كل دفعة — مفيش مرة اترجم فيها
+    # موديول `app` على الشجرة دي. «مفيش APK» = كلنا بنقيس على ورق.
+    branches: [ci/apk-only, integration/fix-all]
   workflow_dispatch:
     inputs:
       embed_corpus:
@@ -227,8 +229,19 @@ jobs:
         \ فشل.\nexit \"$rc\"\n"
     - name: Upload the APK (the only output of this workflow)
       if: always()
+    - name: Gate — the APK really exists and carries the assets (a build that produced nothing is not a build)
+      run: |
+        set -euo pipefail
+        APK=$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1 || true)
+        if [ -z "$APK" ]; then echo "::error::مفيش APK في app/build/outputs/apk/debug — البناء ما أنتجش حاجة"; exit 1; fi
+        SZ=$(stat -c%s "$APK")
+        echo "APK=$APK bytes=$SZ sha=$GITHUB_SHA"
+        if [ "$SZ" -lt "$APK_FLOOR_BYTES" ]; then echo "::error::APK أصغر من الأرضية: $SZ < $APK_FLOOR_BYTES"; exit 1; fi
+        unzip -l "$APK" | grep -q 'assets/quran.js' || { echo "::error::APK مفيهوش assets/quran.js"; exit 1; }
+        unzip -l "$APK" | grep -q 'classes.dex' || { echo "::error::APK مفيهوش classes.dex"; exit 1; }
+
       uses: actions/upload-artifact@v4
       with:
-        name: zad-apk-only
+        name: zad-apk-${{ github.sha }}
         path: app/build/outputs/apk/debug/*.apk
         if-no-files-found: error
