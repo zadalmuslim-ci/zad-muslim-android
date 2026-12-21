@@ -1064,34 +1064,37 @@ class ContentCycleSuite {
     }
 
     /**
-     * 2026-12-21 (قرار main): `n` في الكتالوج معناها **عدد الأجزاء**، مش عدد الملفات.
-     * الدليل المقيس: `data/qis` عليه `n=2` وملف واحد — يعني جزءين جوّه ملف، ولو `n` كانت عدد ملفات
-     * كان ده خطأ بيانات؛ والتصميم بيقول أجزاء.
+     * 2026-12-21 (قرار main، بعد قياس): `n` = عدد **ملفات المجلدات** `<key><NN>.lzma` الموجودة على القرص.
      *
-     * فالقياس بقى: `n` مقابل **مجموع الأجزاء المقروءة** من ملفات الكتاب (`FileStat.parts`).
-     * والتست بيطبع الرقمين لكل صف مخالف — عشان أي قرار بعد كده يبقى على رقم مقيس مش على تخمين.
-     * وصف ملفاته مش موجودة على القرص بيتطبع بالاسم ومش بيتحسب لا صح ولا غلط (مفيش قياس).
+     * القاعدة القديمة كانت `n` مقابل `len(files)` — و`files` فيها خلط بين ملفات مجلدات وملفات بيانات
+     * مساعدة: `tqrb` عنده ٣ ملفات (`rijal_taqrib_1..3.js`) ومجلد واحد (`tqrb01.lzma`)، و`taht` عنده
+     * ٦ ملفات تهذيب ومجلد واحد. القاعدة القديمة كانت بتطالب `n=3` و`n=6` — أي التطبيق يوعد المستخدم
+     * بست مجلدات ويفتح واحد. والخلط نفسه عيب تصميم مسجّل، مش متصلَّح هنا.
+     *
+     * صف مالوش ملفات مجلدات (كتب `direct` بملف `.js` واحد) بيتطبع `N_UNMEASURED` ومش بيتحسب.
      */
     @Test
     fun k059_books_catalogueNMatchesFiles() {
-        val byFile = stats().files.associateBy { it.file }
+        val volDir = File(assetsDir, "vol/data/oi_lz")
+        val names = volDir.list()?.toSet() ?: emptySet()
         var ok = 0
         var fail = 0
         var unmeasured = 0
         val bad = ArrayList<String>()
         for (r in asList(books["books"])) {
             val m = asMap(r)
-            val files = asList(m["files"]).map { it.toString().trim() }.filter { it.isNotEmpty() }
-            if (files.isEmpty()) continue
+            if (m["volume_of"] != null || m["alias"] != null || m["hidden"] == true) continue
+            val key = str(m, "key")
+            val re = Regex("^" + Regex.escape(key) + "[0-9]{2}\\.lzma$")
+            val vols = names.count { re.matches(it) }
             val n = (m["n"] as? Double)?.toInt() ?: -1
-            val parts = files.sumOf { f -> byFile[f]?.parts ?: 0 }
-            if (parts == 0) { unmeasured++; println("N_UNMEASURED ${str(m, "key")} n=$n files=${files.size}"); continue }
-            if (n == parts) ok++ else {
+            if (vols == 0) { unmeasured++; println("N_UNMEASURED $key n=$n (مفيش ملفات مجلدات)"); continue }
+            if (n == vols) ok++ else {
                 fail++
-                if (bad.size < 12) bad.add("${str(m, "key")} n=$n parts=$parts files=${files.size}")
+                if (bad.size < 12) bad.add("$key n=$n volumeFiles=$vols")
             }
         }
-        report(59, "books_catalogue_n_matches_parts", ok, fail, "unmeasured=$unmeasured bad=$bad")
+        report(59, "books_catalogue_n_matches_volume_files", ok, fail, "unmeasured=$unmeasured bad=$bad")
     }
 
     /**

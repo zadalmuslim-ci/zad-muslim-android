@@ -8,7 +8,7 @@
 
 القواعد (مطابقة للتستات، مش أكتر):
   k035  اسم الكتاب ما فيهوش حرف لاتيني
-  k059  لكل صف له `files`، لازم `n` = عدد الملفات
+  k059  `n` = عدد ملفات المجلدات `<key><NN>.lzma` الموجودة (مش عدد `files`)
   k060  كل ملف .js تحت vol/data و data لازم يكون له صف في الكتالوج
   k061  الملف الواحد ما يتكرّرش في أكتر من صف
   k075  اسم الكتاب ما فيهوش تطويل (U+0640) ولا مسافتين ورا بعض ولا محارف تحكّم
@@ -19,6 +19,7 @@
     python3 tools/catalogue_invariants.py --tree . --fix-names # يصلّح التطويل/المسافات/التحكّم ويكتب الملف
 """
 import argparse
+import glob
 import json
 import os
 import re
@@ -77,9 +78,22 @@ def base_part(f):
     return re.sub(r'__p[0-9]+(\.[a-z]+)$', r'\1', f)
 
 
+
+def volume_files(root):
+    """أسماء ملفات المجلدات الموجودة على القرص: `<key><NN>.lzma` تحت `vol/data/oi_lz`."""
+    return set(os.path.basename(p) for p in
+               glob.glob(os.path.join(root, 'app', 'src', 'main', 'assets', 'vol', 'data', 'oi_lz', '*.lzma')))
+
+
+def volume_count(key, have):
+    pat = re.compile('^' + re.escape(key) + r'[0-9]{2}\.lzma$')
+    return sum(1 for f in have if pat.match(f))
+
+
 def check(doc, root):
     """يرجّع dict: {rule: [offender...]} — فاضي = القاعدة سليمة."""
     out = {'k035': [], 'k059': [], 'k060': [], 'k061': [], 'k075': []}
+    have = volume_files(root)
     refs = {}
     visible_refs = {}
     for r in rows(doc):
@@ -90,10 +104,17 @@ def check(doc, root):
         if '\u0640' in name.replace(HIJRI, '') or '  ' in name or CONTROL.search(name):
             out['k075'].append((key, name))
         files = [str(f).strip() for f in (r.get('files') or []) if str(f).strip()]
-        if files:
-            n = r.get('n')
-            if n != len(files):
-                out['k059'].append((key, n, len(files)))
+        # k059 (٢٠٢٦-١٢-٢١، قرار main): `n` = عدد **ملفات المجلدات** `<key><NN>.lzma` الموجودة على القرص،
+        # مش عدد `files`. السبب المقيس: `files` فيها خلط بين ملفات مجلدات وملفات بيانات مساعدة —
+        # `tqrb` عنده ٣ ملفات رجال ومجلد واحد `tqrb01.lzma`، و`taht` ٦ ملفات تهذيب ومجلد واحد.
+        # لو `n` اتحسب من `files`، التطبيق يوعد المستخدم بست مجلدات ويفتح واحد.
+        # والخلط نفسه عيب تصميم مسجّل، مش متصلَّح هنا.
+        if not (r.get('volume_of') or r.get('alias') or r.get('hidden') in (True, 'true')):
+            vols = volume_count(key, have)
+            if vols:
+                n = r.get('n')
+                if n != vols:
+                    out['k059'].append((key, n, vols))
         hidden = r.get('hidden') in (True, 'true') or bool(r.get('alias'))
         for f in files:
             refs.setdefault(f, []).append(key)
@@ -161,6 +182,10 @@ def selftest():
     with tempfile.TemporaryDirectory() as d:
         os.makedirs(os.path.join(d, 'app', 'src', 'main', 'assets', 'data'))
         open(os.path.join(d, 'app', 'src', 'main', 'assets', 'data', 'x.js'), 'w').close()
+        # k059 بقت تقيس عدد **ملفات المجلدات** على القرص، فالعطل المزروع لازم يكون ملف مجلد واحد
+        # و`n=2` — مش `n` مقابل `files` زي القاعدة القديمة.
+        os.makedirs(os.path.join(d, 'app', 'src', 'main', 'assets', 'vol', 'data', 'oi_lz'))
+        open(os.path.join(d, 'app', 'src', 'main', 'assets', 'vol', 'data', 'oi_lz', 'c01.lzma'), 'w').close()
         res = check(good, d)
         if any(res.values()):
             print('CANARY FAIL: الشجرة السليمة اتمسكت:', res)
@@ -168,7 +193,7 @@ def selftest():
 
         cases = [
             ('k035', {'books': [{'key': 'b', 'name': 'صحيح البخاري — OpenITI', 'n': 1, 'files': ['data/x.js']}]}),
-            ('k059', {'books': [{'key': 'c', 'name': 'كتاب', 'n': 1, 'files': ['data/x.js', 'data/y.js']}]}),
+            ('k059', {'books': [{'key': 'c', 'name': 'كتاب', 'n': 2, 'files': ['data/x.js']}]}),
             ('k061', {'books': [{'key': 'd', 'name': 'كتاب', 'n': 1, 'files': ['data/x.js']},
                                 {'key': 'e', 'name': 'كتاب تاني', 'n': 1, 'files': ['data/x.js']}]}),
             ('k075', {'books': [{'key': 'f', 'name': 'كتاب  مكرر', 'n': 1, 'files': ['data/x.js']}]}),
@@ -212,7 +237,7 @@ def main():
 
     res = check(doc, a.tree)
     report('k035 اسم فيه لاتيني', res['k035'], lambda x: '%s  %s' % x)
-    report('k059 n ≠ عدد الملفات', res['k059'], lambda x: '%s  n=%s files=%s' % x)
+    report('k059 n ≠ عدد ملفات المجلدات', res['k059'], lambda x: '%s  n=%s files=%s' % x)
     report('k060 ملف .js على القرص بلا صف', res['k060'])
     report('k061 ملف في أكتر من صف', res['k061'], lambda x: '%s  ← %s' % x)
     report('k075 اسم فيه تطويل/مسافتين/تحكّم', res['k075'], lambda x: '%s  %r' % x)
