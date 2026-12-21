@@ -11,7 +11,24 @@ object Verifier {
     class R(val shares: Map<Heir, Long>, val asl: Long)
 
     fun solve(c: Case): R {
-        val blocked = c.options.blocked
+        // م47: ولد الزنا واللعان — جهة الأب كلها مسدودة بالنسب
+        val blocked = if (c.options.illegitimate)
+            c.options.blocked + setOf(
+                Heir.FATHER, Heir.GRANDFATHER, Heir.GRANDMOTHER_PAT,
+                Heir.FULL_BROTHER, Heir.FULL_SISTER, Heir.PAT_BROTHER, Heir.PAT_SISTER,
+                Heir.FULL_NEPHEW, Heir.PAT_NEPHEW, Heir.FULL_UNCLE, Heir.PAT_UNCLE,
+                Heir.FULL_COUSIN, Heir.PAT_COUSIN, Heir.PAT_UNCLE_MAT, Heir.PAT_AUNT,
+                Heir.FALSE_GRANDFATHER, Heir.FALSE_GRANDMOTHER,
+                Heir.FALSE_GRANDFATHER_PAT, Heir.FALSE_GRANDMOTHER_PAT,
+                Heir.T2_PAT_M, Heir.T2_PAT_F,
+                Heir.T3_PAT_M_ABWYN, Heir.T3_PAT_M_AB, Heir.T3_PAT_M_UM,
+                Heir.T3_PAT_F_ABWYN, Heir.T3_PAT_F_AB, Heir.T3_PAT_F_UM,
+                Heir.T4_PAT_M_ASB, Heir.T4_PAT_M_RHM, Heir.T4_PAT_F_ASB, Heir.T4_PAT_F_RHM,
+                Heir.T5_PAT_M_ABWYN, Heir.T5_PAT_M_AB, Heir.T5_PAT_M_UM,
+                Heir.T5_PAT_F_ABWYN, Heir.T5_PAT_F_AB, Heir.T5_PAT_F_UM,
+                Heir.T6_PAT_M_ASB, Heir.T6_PAT_M_RHM, Heir.T6_PAT_F_ASB, Heir.T6_PAT_F_RHM,
+                Heir.MOLA_MASTER_KIN)
+        else c.options.blocked
         val counts = HashMap<Heir, Int>()
         for ((h, n) in c.heirs) if (n > 0) counts[h] = n
 
@@ -342,8 +359,16 @@ object Verifier {
                    Triple(Heir.T5_PAT_F_ABWYN, 0, 1), Triple(Heir.T5_PAT_F_AB, 1, 1), Triple(Heir.T5_PAT_F_UM, 2, 1)),
             listOf(Triple(Heir.T5_MAT_M_ABWYN, 0, 2), Triple(Heir.T5_MAT_M_AB, 1, 2), Triple(Heir.T5_MAT_M_UM, 2, 2),
                    Triple(Heir.T5_MAT_F_ABWYN, 0, 1), Triple(Heir.T5_MAT_F_AB, 1, 1), Triple(Heir.T5_MAT_F_UM, 2, 1)))?.let { return it }
-        taifaW(Heir.T4_PAT_M, Heir.T4_PAT_F, Heir.T4_MAT_M, Heir.T4_MAT_F)?.let { return it }
-        taifaW(Heir.T6_PAT_M, Heir.T6_PAT_F, Heir.T6_MAT_M, Heir.T6_MAT_F)?.let { return it }
+        taifaS(
+            listOf(Triple(Heir.T4_PAT_M_ASB, 0, 2), Triple(Heir.T4_PAT_M_RHM, 1, 2),
+                   Triple(Heir.T4_PAT_F_ASB, 0, 1), Triple(Heir.T4_PAT_F_RHM, 1, 1)),
+            listOf(Triple(Heir.T4_MAT_M_ASB, 0, 2), Triple(Heir.T4_MAT_M_RHM, 1, 2),
+                   Triple(Heir.T4_MAT_F_ASB, 0, 1), Triple(Heir.T4_MAT_F_RHM, 1, 1)))?.let { return it }
+        taifaS(
+            listOf(Triple(Heir.T6_PAT_M_ASB, 0, 2), Triple(Heir.T6_PAT_M_RHM, 1, 2),
+                   Triple(Heir.T6_PAT_F_ASB, 0, 1), Triple(Heir.T6_PAT_F_RHM, 1, 1)),
+            listOf(Triple(Heir.T6_MAT_M_ASB, 0, 2), Triple(Heir.T6_MAT_M_RHM, 1, 2),
+                   Triple(Heir.T6_MAT_F_ASB, 0, 1), Triple(Heir.T6_MAT_F_RHM, 1, 1)))?.let { return it }
 
         // الصنف الرابع — الطائفة الثانية (م36): ولد العاصب أولى من ولد ذي الرحم.
         if (n(Heir.PAT_COUSIN_DAUGHTER) > 0) {

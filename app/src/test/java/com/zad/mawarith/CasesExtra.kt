@@ -211,14 +211,14 @@ object CasesExtra {
             "DERIVED: الثلثان لفريق الأب (وفيه للذكر مثل حظ الأنثيين) والثلث لفريق الأم — م35/م38.")
 
         c("C72", "الطائفة الخامسة قبل السادسة (الترتيب في م31)",
-            mapOf(Heir.T5_MAT_M_ABWYN to 1, Heir.T6_PAT_M to 1),
-            mapOf(Heir.T5_MAT_M_ABWYN to "1", Heir.T6_PAT_M to "0"),
+            mapOf(Heir.T5_MAT_M_ABWYN to 1, Heir.T6_PAT_M_ASB to 1),
+            mapOf(Heir.T5_MAT_M_ABWYN to "1", Heir.T6_PAT_M_ASB to "0"),
             listOf(Sources.A_31, Sources.A_35),
             "DERIVED: طوائف الصنف الرابع مقدَّم بعضها على بعض بالترتيب — فالخامسة قبل السادسة (م31).")
 
         c("C73", "الطائفة السادسة: فريق الأب وحده (٢:١)",
-            mapOf(Heir.T6_PAT_M to 1, Heir.T6_PAT_F to 1),
-            mapOf(Heir.T6_PAT_M to "2/3", Heir.T6_PAT_F to "1/3"),
+            mapOf(Heir.T6_PAT_M_ASB to 1, Heir.T6_PAT_F_ASB to 1),
+            mapOf(Heir.T6_PAT_M_ASB to "2/3", Heir.T6_PAT_F_ASB to "1/3"),
             listOf(Sources.A_31, Sources.A_36, Sources.A_38),
             "DERIVED: عند انفراد فريق يأخذ التركة، ويُقسم ٢:١ — م36/م38.")
 
@@ -231,8 +231,8 @@ object CasesExtra {
 
         // م31 (تعريف الطائفة الرابعة) + م36 (حكمها): أولاد الطائفة الثالثة وبنات أعمام الأب.
         c("C76", "الطائفة الرابعة: ذكر وأنثى من فريق الأب (م31/م36)",
-            mapOf(Heir.T4_PAT_M to 1, Heir.T4_PAT_F to 1),
-            mapOf(Heir.T4_PAT_M to "2/3", Heir.T4_PAT_F to "1/3"),
+            mapOf(Heir.T4_PAT_M_ASB to 1, Heir.T4_PAT_F_ASB to 1),
+            mapOf(Heir.T4_PAT_M_ASB to "2/3", Heir.T4_PAT_F_ASB to "1/3"),
             listOf(Sources.A_31, Sources.A_36, Sources.A_38),
             "DERIVED: الصنف الرابع — الطائفة الرابعة (م31)، وحكمها كالطائفة الثانية (م36): فريق الأب وحده، وداخل الفريق للذكر مثل حظ الأنثيين (م38) ⇒ ٢:١.")
 
@@ -249,6 +249,21 @@ object CasesExtra {
             mapOf(Heir.T3_PAT_M_ABWYN to "1"),
             listOf(Sources.A_31, Sources.A_35),
             "DERIVED: م35: لأبوين أولى من لأب ⇒ يأخذ الكل، والآخر محجوب بلا نصيب.")
+
+        // م36: «فإن كانوا مختلفين قدم ولد العاصب على ولد ذي الرحم» — حجب لا مقاسمة.
+        c("C79", "الطائفة الرابعة: ولد عاصب + ولد ذي رحم (م36)",
+            mapOf(Heir.T4_PAT_M_ASB to 1, Heir.T4_PAT_F_RHM to 1),
+            mapOf(Heir.T4_PAT_M_ASB to "1"),
+            listOf(Sources.A_31, Sources.A_36),
+            "DERIVED: م36: ولد العاصب أولى من ولد ذي الرحم ⇒ يأخذ الكل، والآخر محجوب بلا نصيب.")
+
+        // م47: ولد الزنا واللعان يرث من الأم وقرابتها، وجهة الأب لا ترث ولا تحجب.
+        c("C80", "ولد زنا: أم + عم (جهة الأب مسدودة — م47)",
+            mapOf(Heir.MOTHER to 1, Heir.PAT_UNCLE to 1),
+            mapOf(Heir.MOTHER to "1"),
+            listOf(Sources.A_47),
+            "DERIVED: م47 «يرث ولد الزنا وولد اللعان من الأم وقرابتها، وترثهما الأم وقرابتها» ⇒ العم من جهة الأب لا يرث؛ الأم تأخذ فرضها ويردّ إليها الباقي (م30).",
+            opt = Options(illegitimate = true))
 
         c("C75", "الطائفة الثانية بجهتين (الثلثان للأب والثلث للأم)",
             mapOf(Heir.T2_PAT_M to 1, Heir.T2_MAT_F to 1),

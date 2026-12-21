@@ -24,6 +24,23 @@ class MawarithEngine {
 
     // ------------------------- الواجهة -------------------------
 
+    /** جهة الأب في النسب — تُسدّ في ولد الزنا واللعان (م47). */
+    private val PATERNAL_SIDE: Set<Heir> = setOf(
+        Heir.FATHER, Heir.GRANDFATHER, Heir.GRANDMOTHER_PAT,
+        Heir.FULL_BROTHER, Heir.FULL_SISTER, Heir.PAT_BROTHER, Heir.PAT_SISTER,
+        Heir.FULL_NEPHEW, Heir.PAT_NEPHEW, Heir.FULL_UNCLE, Heir.PAT_UNCLE,
+        Heir.FULL_COUSIN, Heir.PAT_COUSIN, Heir.PAT_UNCLE_MAT, Heir.PAT_AUNT,
+        Heir.FALSE_GRANDFATHER, Heir.FALSE_GRANDMOTHER,
+        Heir.FALSE_GRANDFATHER_PAT, Heir.FALSE_GRANDMOTHER_PAT,
+        Heir.T2_PAT_M, Heir.T2_PAT_F, Heir.T3_PAT_M_ABWYN, Heir.T3_PAT_M_AB, Heir.T3_PAT_M_UM,
+        Heir.T3_PAT_F_ABWYN, Heir.T3_PAT_F_AB, Heir.T3_PAT_F_UM,
+        Heir.T4_PAT_M_ASB, Heir.T4_PAT_M_RHM, Heir.T4_PAT_F_ASB, Heir.T4_PAT_F_RHM,
+        Heir.T5_PAT_M_ABWYN, Heir.T5_PAT_M_AB, Heir.T5_PAT_M_UM,
+        Heir.T5_PAT_F_ABWYN, Heir.T5_PAT_F_AB, Heir.T5_PAT_F_UM,
+        Heir.T6_PAT_M_ASB, Heir.T6_PAT_M_RHM, Heir.T6_PAT_F_ASB, Heir.T6_PAT_F_RHM,
+        Heir.MOLA_MASTER_KIN
+    )
+
     fun solve(c: Case): Outcome {
         val o = c.options
         val base = LinkedHashMap<Heir, Int>()
@@ -36,6 +53,13 @@ class MawarithEngine {
 
         val divergences = ArrayList<Divergence>()
         val notes = ArrayList<String>()
+
+        // ---- ولد الزنا وولد اللعان (م47): «يرث من الأم وقرابتها، وترثه الأم وقرابتها» ----
+        // فجهة الأب كلها مسدودة بالنسب: تُخرج من الحساب ويُبيَّن سببها لكل وارث.
+        if (o.illegitimate) {
+            for (h in PATERNAL_SIDE) if (base.containsKey(h)) base.remove(h)
+            notes.add("ولد زنا/لعان: لا نسب من الأب ⇒ جهة الأب كلها لا ترث ولا تحجب — م47.")
+        }
 
         // ---- الخنثى المشكل (م46): أقل النصيبين ----
         if (o.khantha > 0) {
@@ -859,8 +883,16 @@ class MawarithEngine {
                 listOf(Triple(Heir.T5_MAT_M_ABWYN, 0, 2), Triple(Heir.T5_MAT_M_AB, 1, 2), Triple(Heir.T5_MAT_M_UM, 2, 2),
                        Triple(Heir.T5_MAT_F_ABWYN, 0, 1), Triple(Heir.T5_MAT_F_AB, 1, 1), Triple(Heir.T5_MAT_F_UM, 2, 1)))) return true
 
-        if (taifa("الصنف الرابع — الطائفة الرابعة", Heir.T4_PAT_M, Heir.T4_PAT_F, Heir.T4_MAT_M, Heir.T4_MAT_F)) return true
-        if (taifa("الصنف الرابع — الطائفة السادسة", Heir.T6_PAT_M, Heir.T6_PAT_F, Heir.T6_MAT_M, Heir.T6_MAT_F)) return true
+        if (taifaS("الصنف الرابع — الطائفة الرابعة",
+                listOf(Triple(Heir.T4_PAT_M_ASB, 0, 2), Triple(Heir.T4_PAT_M_RHM, 1, 2),
+                       Triple(Heir.T4_PAT_F_ASB, 0, 1), Triple(Heir.T4_PAT_F_RHM, 1, 1)),
+                listOf(Triple(Heir.T4_MAT_M_ASB, 0, 2), Triple(Heir.T4_MAT_M_RHM, 1, 2),
+                       Triple(Heir.T4_MAT_F_ASB, 0, 1), Triple(Heir.T4_MAT_F_RHM, 1, 1)))) return true
+        if (taifaS("الصنف الرابع — الطائفة السادسة",
+                listOf(Triple(Heir.T6_PAT_M_ASB, 0, 2), Triple(Heir.T6_PAT_M_RHM, 1, 2),
+                       Triple(Heir.T6_PAT_F_ASB, 0, 1), Triple(Heir.T6_PAT_F_RHM, 1, 1)),
+                listOf(Triple(Heir.T6_MAT_M_ASB, 0, 2), Triple(Heir.T6_MAT_M_RHM, 1, 2),
+                       Triple(Heir.T6_MAT_F_ASB, 0, 1), Triple(Heir.T6_MAT_F_RHM, 1, 1)))) return true
 
         return false
     }

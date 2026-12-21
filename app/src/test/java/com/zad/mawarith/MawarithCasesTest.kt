@@ -23,7 +23,7 @@ class MawarithCasesTest {
     @Test fun thereAreAtLeastFiftyReferenceCases() {
         val n = allCases().size + WasiyyaCases.all().size + MunasakhatCases.all().size + GharqaCases.all().size
         assertTrue("عدد المسائل المرجعية لازم ٥٠ على الأقل، والموجود " + n, n >= 50)
-        assertEquals("عدد حالات المحرك الأساسية", 78, allCases().size)
+        assertEquals("عدد حالات المحرك الأساسية", 80, allCases().size)
     }
 
     @Test fun everyCaseMatchesItsExpectedShares() {
@@ -203,7 +203,7 @@ class MawarithCasesTest {
         assertEquals("حاشية · درجة ١", MawarithScreens.generationOf(Heir.FULL_BROTHER))
         assertEquals("حاشية · درجة ٢", MawarithScreens.generationOf(Heir.FULL_UNCLE))
         assertEquals("حاشية · درجة ٣", MawarithScreens.generationOf(Heir.FULL_COUSIN))
-        assertEquals("أرحام · الصنف ٤ · طائفة ٤", MawarithScreens.generationOf(Heir.T4_PAT_M))
+        assertEquals("أرحام · الصنف ٤ · طائفة ٤", MawarithScreens.generationOf(Heir.T4_PAT_M_ASB))
         assertEquals("الزوجية — لا درجة", MawarithScreens.generationOf(Heir.WIFE))
     }
 
