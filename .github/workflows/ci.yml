@@ -462,6 +462,8 @@ jobs:
           # 2026-12-21 (DEC-2069): الحزمة ليها مصدر واحد — tools/corpus.lock.
           python3 tools/gate_corpus_lock.py --canary
           python3 tools/gate_corpus_lock.py
+          # 2026-12-21 (DEC-2070): أي دمب وحدات لازم يعدّي الخمسة حقول قبل ما يتبعت لموديل.
+          python3 tools/gate_corpus_fields.py --canary
 
       - name: Gate — no failed-patch leftovers (.rej/.orig)
         run: |
