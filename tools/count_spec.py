@@ -87,6 +87,33 @@ def truth_rows(root):
     return rows
 
 
+BOOK_ROOTS = ("vol/data/oi_lz/", "vol/data/", "vol/", "app/src/main/assets/")
+
+
+def load_books(root):
+    p = os.path.join(root, "app/src/main/assets/oi_books.json")
+    if not os.path.exists(p):
+        return None, "app/src/main/assets/oi_books.json is missing"
+    try:
+        d = json.loads(read_text(p))
+    except Exception as e:  # noqa: BLE001
+        return None, "oi_books.json is not JSON (%s)" % e
+    books = d.get("books") if isinstance(d, dict) else d
+    if not isinstance(books, list):
+        return None, "oi_books.json has no books list"
+    return books, None
+
+
+def book_files_present(root, book):
+    files = [str(f) for f in (book.get("files") or [])]
+    if not files:
+        return None
+    for f in files:
+        if not any(os.path.exists(os.path.join(root, r + f)) for r in BOOK_ROOTS):
+            return False
+    return True
+
+
 def run_rule(root, rule, show=False):
     """يرجّع (value, denominator, method, matches) أو (None, why)."""
     op, _, arg = rule["op"].partition(":")
@@ -135,6 +162,54 @@ def run_rule(root, rule, show=False):
             total += n
             where.append("%s=%d" % (r.get("key") or r.get("path"), n))
         return total, None, "counted: sum of TRUTH.tsv sections for /%s/ (%d files)" % (arg, len(hit)), where
+    if op == "book_present":
+        books, why = load_books(root)
+        if books is None:
+            return None, why
+        rx = re.compile(arg)
+        hit = [b for b in books if rx.search(str(b.get("name") or ""))]
+        if not hit:
+            return None, "no book in oi_books.json has a name matching /%s/" % arg
+        present = [b for b in hit if book_files_present(root, b)]
+        missing = [str(b.get("key")) for b in hit if b not in present]
+        return len(present), len(hit), "counted: books whose name matches /%s/ and whose files all exist (%s)" % (
+            arg, ",".join(BOOK_ROOTS)), ["%s=%s" % (b.get("key"), b.get("name")) for b in hit[:8]] + (
+            ["missing:%s" % ",".join(missing[:6])] if missing else [])
+    if op == "book_sections":
+        books, why = load_books(root)
+        if books is None:
+            return None, why
+        rows = truth_rows(root)
+        if rows is None:
+            return None, "tools/TRUTH.tsv is missing (run tools/truth.py first)"
+        rx = re.compile(arg)
+        hit = [b for b in books if rx.search(str(b.get("name") or ""))]
+        if not hit:
+            return None, "no book in oi_books.json has a name matching /%s/" % arg
+        names = []
+        for b in hit:
+            names.extend([str(f) for f in (b.get("files") or [])])
+        matched = [r for r in rows if any(str(r.get("path", "")).endswith(n) for n in names)]
+        if not matched:
+            return None, "no TRUTH.tsv row path ends with any file of /%s/ (%d files)" % (arg, len(names))
+        total = 0
+        for r in matched:
+            try:
+                total += int(str(r.get("sections") or "0").strip() or 0)
+            except ValueError:
+                pass
+        return total, None, "counted: sum of TRUTH.tsv sections for books named /%s/ joined through their files" % arg, \
+            ["%s" % (r.get("path") or "") for r in matched[:8]]
+    if op == "truth_rows":
+        rows = truth_rows(root)
+        if rows is None:
+            return None, "tools/TRUTH.tsv is missing (run tools/truth.py first)"
+        rx = re.compile(arg, re.I)
+        hit = [r for r in rows if rx.search(r.get("path", "")) or rx.search(r.get("key", ""))]
+        if not hit:
+            return None, "no TRUTH.tsv row matches /%s/" % arg
+        return len(hit), None, "counted: TRUTH.tsv rows matching /%s/" % arg, \
+            ["%s" % (r.get("key") or r.get("path")) for r in hit[:12]]
     if op == "csv_rows":
         p = os.path.join(root, arg)
         if not os.path.exists(p):
@@ -146,10 +221,14 @@ def run_rule(root, rule, show=False):
         p = os.path.join(root, arg)
         if not os.path.exists(p):
             return None, "%s is missing" % arg
+        raw = read_text(p).strip()
+        # ملفات المحتوى بتبدأ بـ`var X =` أو `window.X =` وتنتهي بـ`;`
+        raw = re.sub(r"^\s*(var|let|const|window\.[\w$.]+)\s+[\w$.]+\s*=\s*", "", raw)
+        raw = raw.rstrip().rstrip(";")
         try:
-            d = json.loads(read_text(p))
+            d = json.loads(raw)
         except Exception as e:  # noqa: BLE001
-            return None, "%s is not JSON (%s)" % (arg, e)
+            return None, "%s is not JSON even after stripping a var prefix (%s)" % (arg, e)
         if isinstance(d, dict):
             for k in ("cities", "items", "data", "list"):
                 if isinstance(d.get(k), list):
@@ -240,10 +319,19 @@ def cmd_canary(args):
             os.makedirs(os.path.join(tmp, "app", "src", "main", "assets"), exist_ok=True)
             with open(os.path.join(tmp, "app/src/main/assets/cities.js"), "w", encoding="utf-8") as fh:
                 fh.write('{"cities":[{"n":"فاقوس"},{"n":"الزقازيق"}]}\n')
+            with open(os.path.join(tmp, "app/src/main/assets/had.js"), "w", encoding="utf-8") as fh:
+                fh.write("var HAD = [{\"n\":1},{\"n\":2},{\"n\":3}];\n")
             with open(os.path.join(tmp, "app/src/main/assets/content.js"), "w", encoding="utf-8") as fh:
                 fh.write("السنن\nالصلوات غير المشهورة\nكنوز المعرفة\n")
             with open(os.path.join(tmp, "tools/TRUTH.tsv"), "w", encoding="utf-8") as fh:
-                fh.write("path\tkey\tsections\nassets/bk.js\tbk\t120\nassets/byd.js\tbyd\t80\n")
+                fh.write("path\tkey\tsections\nassets/bk.js\tbk\t120\nassets/byd.js\tbyd\t80\n"
+                         "vol/data/oi_lz/z15001.lzma\tz150\t18\n")
+            os.makedirs(os.path.join(tmp, "vol/data/oi_lz"), exist_ok=True)
+            with open(os.path.join(tmp, "vol/data/oi_lz/z15001.lzma"), "wb") as fh:
+                fh.write(b"x")
+            with open(os.path.join(tmp, "app/src/main/assets/oi_books.json"), "w", encoding="utf-8") as fh:
+                fh.write('{"books":[{"key":"z150","name":"الزهد الكبير","files":["z15001.lzma"],'
+                         '"chapters":18,"cat":"soul"}]}\n')
             mutate(tmp)
             res = run_rule(tmp, rule)
             if (res[0] == expect):
@@ -253,6 +341,7 @@ def cmd_canary(args):
                 print("CANARY FAIL %-22s -> %r (expected %r)" % (label, res[0], expect))
 
     case("json_len", lambda t: None, {"op": "json_len:app/src/main/assets/cities.js"}, 2)
+    case("json_len_var", lambda t: None, {"op": "json_len:app/src/main/assets/had.js"}, 3)
     case("count_matches", lambda t: None,
          {"op": "count_matches:app/src/main/assets/*.js:السنن|كنوز المعرفة"}, 2)
     case("present_found", lambda t: None,
@@ -260,7 +349,10 @@ def cmd_canary(args):
     case("present_missing", lambda t: None,
          {"op": "present:app/src/main/assets/*.js:مش موجود خالص"}, 0)
     case("truth_sections", lambda t: None, {"op": "truth_sections:^bk$"}, 120)
-    case("count_files", lambda t: None, {"op": "count_files:app/src/main/assets/*.js"}, 2)
+    case("count_files", lambda t: None, {"op": "count_files:app/src/main/assets/*.js"}, 3)
+    case("truth_rows", lambda t: None, {"op": "truth_rows:^bk$"}, 1)
+    case("book_present", lambda t: None, {"op": "book_present:الزهد"}, 1)
+    case("book_sections", lambda t: None, {"op": "book_sections:الزهد"}, 18)
     case("missing_input", lambda t: os.remove(os.path.join(t, "tools/TRUTH.tsv")),
          {"op": "truth_sections:^bk$"}, None)
 

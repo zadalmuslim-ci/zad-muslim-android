@@ -25,6 +25,32 @@ jobs:
           set -uo pipefail
           python3 tools/spec_report.py --root . --csv docs/spec-vs-built.csv --json-out ci/reports/spec.json
 
+      # 2026-12-21 (أمر main): البند english_in_ui كان بيدوّر على docs/english-in-ui.csv
+      # ومحدش بيولّده. دلوقتى بيتولّد فى الـCI قبل العدّ. مايفشلش الجوب.
+      - name: مسح الإنجليزى فى الواجهة (scan_english_ui) — مايفشلش الجوب
+        if: always()
+        run: |
+          set +e
+          mkdir -p docs
+          python3 tools/scan_english_ui.py --root . --out docs/english-in-ui.csv 2>&1 | tail -5
+          rc=$?
+          if [ $rc -ne 0 ]; then echo "SCAN_ENGLISH_ERROR rc=$rc"; fi
+          test -f docs/english-in-ui.csv || echo "SCAN_ENGLISH_ERROR: الملف ما اتولّدش" > docs/english-in-ui.csv
+          cp docs/english-in-ui.csv ci/reports/english-in-ui.csv 2>/dev/null
+          exit 0
+
+      # 2026-12-21 (أمر main): مفاتيح الحقيقة من الشجرة — وكيل المواصفة بيخمّن الأسماء
+      # فبيطلع NOT_MEASURED على مفاتيح موجودة. المفاتيح بتتنشر على ci/reports.
+      - name: مفاتيح الحقيقة (truth_keys) — مايفشلش الجوب
+        if: always()
+        run: |
+          set +e
+          mkdir -p build ci/reports
+          cut -f5 tools/TRUTH.tsv | sort -u > build/truth_keys.txt
+          echo "truth_keys=$(grep -c . build/truth_keys.txt)" >> build/truth_keys.txt
+          cp build/truth_keys.txt ci/reports/truth_keys.txt
+          exit 0
+
       # 2026-12-21 (أمر main): العدّ بتاع البنود المفتوحة لازم يتعمل فى الـCI — وكيل المواصفة
       # معاه الأداة بس مش معاه الشجرة. الخطوة دى متقدرش تفشل الجوب: set +e وexit 0.
       - name: عدّ المواصفة (count_spec) — مايفشلش الجوب
