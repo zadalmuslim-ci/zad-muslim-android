@@ -1,4 +1,4 @@
-FAIL D1_ci_green      CI record is for c4077821, delivering bf6906e3
+FAIL D1_ci_green      CI record is for ed572742, delivering bf6906e3
 PASS D2_truth_fresh   TRUTH.json from truth.py @bf6906e3
 PASS D3_consumer      no files added, nothing to trace
 PASS D4_numbers       20 TRUTH lines re-validated through measure.py
