@@ -51,11 +51,26 @@ class AdhkarWidgetTest {
         println("ADHKAR_WIDGET_IDS=4 HARDCODED_TEXT=0")
     }
 
-    /** شرط محمد: «بدون أي صلاحية جديدة». العدد مقروء من المانيفست نفسه، مش مكتوب في التست. */
+    /**
+     * شرط محمد: «بدون أي صلاحية جديدة».
+     *
+     * 2026-12-21: كان فيه رقم ٦ مكتوب بالإيد، والمانيفست فيه ٨ من 2026-12-11 على الأقل — فالرقم كان
+     * قديم والتست بيحمرّ على شجرة سليمة. والعدّ نفسه أضعف من المطلوب: ٦ صلاحيات غلط بتعدّي لو واحدة
+     * اتشالت وواحدة اتزادت. القاعدة بقت **مطابقة مجموعة**: اللي في المانيفست = اللي في
+     * `AppPermissions.declared` (المصدر الواحد)، وكل صلاحية معلنة لها سبب مكتوب للمستخدم.
+     */
     @Test fun addsNoNewPermission() {
-        val n = Regex("<uses-permission\\b").findAll(manifest).count()
-        println("MANIFEST_USES_PERMISSION=$n")
-        assertEquals("الودجت مش بيضيف صلاحية — العدد لازم يفضل زي ما هو", 6, n)
+        val inManifest = Regex("<uses-permission\\s+android:name=\"android\\.permission\\.([A-Z_]+)\"")
+            .findAll(manifest).map { it.groupValues[1] }.toSortedSet()
+        val declared = AppPermissions.declared.map { it.name }.toSortedSet()
+        println("MANIFEST_USES_PERMISSION=${inManifest.size} DECLARED=${declared.size} " +
+            "EXTRA_IN_MANIFEST=${inManifest - declared} MISSING_FROM_MANIFEST=${declared - inManifest}")
+        assertEquals("صلاحية في المانيفست ومش في المصدر الواحد: ${inManifest - declared}", declared, inManifest)
+        val noReason = AppPermissions.declared.filter { it.reason.isBlank() }.map { it.name }
+        assertTrue("صلاحية معلنة بلا سبب للمستخدم: $noReason", noReason.isEmpty())
+        // كاناري: الصلاحية اللي اتضافت فعلًا (USE_EXACT_ALARM) لازم تكون معلنة بسبب — لو المجموعة
+        // اتفرّغت أو المصدر اتقرا غلط، السطر ده بيحمرّ بدل ما يعدّي على قائمة فاضية.
+        assertTrue("المصدر الواحد فاضي أو ناقص", declared.size >= 8 && "USE_EXACT_ALARM" in declared)
     }
 
     @Test fun showsTheShippedDhikrTextNotAnInventedOne() {
