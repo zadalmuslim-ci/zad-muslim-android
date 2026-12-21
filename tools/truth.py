@@ -416,7 +416,8 @@ def canary():
         out, summary, _names = build(tmp, sections=False)
         check('١) الكتب في الكتالوج', 1, summary['books'])
         check('٢) ملفات الشجرة (منهم oi_books.json والمانيفست)', 4, summary['files'])
-        check('٣) مجلدات بلا كتالوج', 1, summary['uncatalogued_volumes'])
+        # 2026-12-21 (main): المفتاح اتسمّى uncatalogued_book_keys والكاناري فضل بينادي الاسم القديم فوقع KeyError.
+        check('٣) مفاتيح كتب بلا كتالوج', 1, summary['uncatalogued_book_keys'])
         check('٤) داخل الحزمة (cover-all لـoi_lz + المانيفست)', 2, summary['in_pack'])
         check('٥) الشاشات', 2, summary['screens'])
         check('٦) الظاهرة في الرئيسية', 1, summary['screens_on_home'])
@@ -424,7 +425,7 @@ def canary():
         open(os.path.join(tmp, ASSETS, 'vol/data/oi_lz/yyy01.lzma'), 'wb').write(b'x' * 30)
         out2, summary2, _ = build(tmp, sections=False)
         check('٧) العطل المزروع (ملف جديد) بيغيّر الرقم', summary['files'] + 1, summary2['files'])
-        check('٨) وبيزوّد «بلا كتالوج»', summary['uncatalogued_volumes'] + 1, summary2['uncatalogued_volumes'])
+        check('٨) وبيزوّد «بلا كتالوج»', summary['uncatalogued_book_keys'] + 1, summary2['uncatalogued_book_keys'])
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     if fails:
