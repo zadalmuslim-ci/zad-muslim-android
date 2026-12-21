@@ -40,10 +40,17 @@ class OiBook(val key: String, val cat: String, val name: String, val note: Strin
 class OiLib(val cats: List<Pair<String, String>>, val catOrder: List<String>, val tibbStrip: String, val books: List<OiBook>,
             /** alias key -> the key of the book that stays in the library. A saved bookmark or a search hit on an old name still lands. */
             val aliases: Map<String, String> = emptyMap()) {
+    /**
+     * ٢١ ديسمبر ٢٠٢٦ (قرار main): مفاتيح المجلدات (`omk1` · `ojl2` · `ibnqysalat1`) بتتحلّ لكتابها.
+     * **خريطة تالتة، مش `aliases` ومش `aliasNames`**: `aliasNames` بتغذّي أسماء البحث، ولو دخلتها
+     * ١٢٥٠ وصلة هيبقى عندنا ١٢٥٠ اسم بحث زبالة. `book()` بس هو اللي بيقراها.
+     */
+    var volumeAliases: Map<String, String> = emptyMap()
     fun book(key: String?): OiBook? {
         if (key == null) return null
         val direct = books.firstOrNull { it.key == key }
         if (direct != null) return direct
+        volumeAliases[key]?.let { v -> books.firstOrNull { it.key == v }?.let { return it } }
         val target = aliases[key] ?: return null
         return books.firstOrNull { it.key == target }
     }
@@ -92,6 +99,7 @@ object Oi {
         val books = ArrayList<OiBook>()
         val aliasTargets = LinkedHashMap<String, String>()
         val aliasNames = LinkedHashMap<String, String>()
+        val volumeTargets = LinkedHashMap<String, String>()
         for (x in bs) {
             if (x !is Map<*, *>) return null
             val key = str(x["key"]); val cat = str(x["cat"]); val name = str(x["name"]); val n = num(x["n"])
@@ -101,6 +109,10 @@ object Oi {
                before it can reach the library, so the user never opens a page with nothing behind it. */
             if (x["hidden"] == true || str(x["hidden"]) == "true") continue
             /* An alias points at the copy that stays in the library; its own licence row keeps the attribution. */
+            /* ٢١ ديسمبر ٢٠٢٦: صف المجلد بيقول لأي كتاب بينتمي (`volume_of`). بيروح لخريطة المجلدات بس —
+               مش لـ`books` (مش كتاب) ومش لـ`aliasNames` (مش اسم بحث). */
+            val volOf = str(x["volume_of"])
+            if (volOf != null) { volumeTargets[key] = volOf; continue }
             val al = str(x["alias"])
             if (al != null) { aliasTargets[key] = al; aliasNames[key] = name; continue }
             val files = zadcore.Jx.strings(x["files"]) ?: emptyList()
@@ -121,7 +133,10 @@ object Oi {
                 }
             }
         }
-        return OiLib(catPairs, catOrder, if (strip is String) strip else "", books, aliasTargets).also { it.aliasNames = aliasNames }
+        return OiLib(catPairs, catOrder, if (strip is String) strip else "", books, aliasTargets).also {
+            it.aliasNames = aliasNames
+            it.volumeAliases = volumeTargets
+        }
     }
 
     /**

@@ -437,6 +437,12 @@ jobs:
       # `seal_and_record` إنه يعدّي — يعني منعت أي تعديل محتوى. البوابة دي بتفشل لو أي واحد رجع.
       # ٢١ ديسمبر ٢٠٢٦ (قرار main): الكتالوج والكوربوس يتغطّوا بعض في الاتجاهين — صف بلا ملف
       # بيوعد المستخدم بكتاب مش موجود، وملف بلا صف كتاب محدش بيوصله. الراتشيت ما يزيدش، والهدف صفر.
+      # ٢١ ديسمبر ٢٠٢٦: مفاتيح المجلدات بتتحلّ لكتابها من خريطة تالتة، وما تدخلش أسماء البحث.
+      - name: Gate — volume keys resolve, and never leak into search names
+        run: |
+          python3 tools/gate_volume_aliases.py --canary
+          python3 tools/gate_volume_aliases.py --tree .
+
       - name: Gate — catalogue and corpus cover each other (both directions)
         run: |
           python3 tools/gate_catalogue_corpus.py --canary

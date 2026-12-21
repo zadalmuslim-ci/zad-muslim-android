@@ -24,7 +24,8 @@ import tempfile
 def load(tree):
     oj = os.path.join(tree, 'app/src/main/assets/oi_books.json')
     d = json.load(open(oj, encoding='utf-8'))
-    books = [b for b in d.get('books', []) if not b.get('alias') and not b.get('hidden')]
+    # صفوف المجلدات (`volume_of`) مش كتب — بتتحسب في بوابة المجلدات، مش هنا.
+    books = [b for b in d.get('books', []) if not b.get('alias') and not b.get('hidden') and not b.get('volume_of')]
     d_oi = os.path.join(tree, 'app/src/main/assets/vol/data/oi_lz')
     files = sorted(f for f in os.listdir(d_oi)
                    if f.endswith('.lzma') and not f.endswith('_idx.lzma')) if os.path.isdir(d_oi) else []
