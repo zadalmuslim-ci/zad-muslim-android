@@ -136,15 +136,33 @@ def screens(tree):
     return ids, hidden
 
 
+# ٢١ ديسمبر ٢٠٢٦ (قرار main): «٢٠٥ بوابة» كان رقم بيكدب — بوابة مش موصولة بأي مشغّل مش بتفشل
+# أي بناء، ومحدش بيشوفها. الأرقام بقت تلاتة ومفصولة: موجودة · موصولة · كاناريها بتمسك.
+_GATE_NOT_A_GATE = {'gate_all.py', 'gate_all_wire.py', 'gates.py', 'gate_run.py', 'gate_selftest.py',
+                    'gate_core.py', 'gate_basmala.py', 'canary_harness.py'}
+
+
 def gates_inventory(tree):
-    """(عدد البوابات, اللي معاها كاناري) — من ملفات tools/gate*.py + tools/gates.py."""
-    total, canary = 0, 0
+    """(موجودة, موصولة, معاها كاناري) — والكاناري اللي «بيمسك فعلًا» بيتقاس بـgate_selftest_report."""
+    total, connected, canary = 0, 0, 0
     names = []
+    # المشغّلات: كل ملفات الـworkflows + سجل البوابات المركزي
+    runners = []
+    wfd = os.path.join(tree, '.github/workflows')
+    if os.path.isdir(wfd):
+        for f in os.listdir(wfd):
+            if f.endswith(('.yml', '.yaml')):
+                runners.append(open(os.path.join(wfd, f), encoding='utf-8', errors='replace').read())
+    for extra in ('tools/gates.py', 'tools/gate_all.py'):
+        p = os.path.join(tree, extra)
+        if os.path.isfile(p):
+            runners.append(open(p, encoding='utf-8', errors='replace').read())
+    runner_text = '\n'.join(runners)
     for dp, _dn, fn in os.walk(os.path.join(tree, 'tools')):
         for f in sorted(fn):
             if not (f.startswith('gate') and f.endswith('.py')):
                 continue
-            if f in ('gate_all_wire.py', 'gates.py'):
+            if f in _GATE_NOT_A_GATE:
                 continue
             p = os.path.join(dp, f)
             t = open(p, encoding='utf-8', errors='replace').read()
@@ -152,8 +170,11 @@ def gates_inventory(tree):
             has = ('--canary' in t) or ('--selftest' in t)
             if has:
                 canary += 1
-            names.append((os.path.relpath(p, tree), has))
-    return total, canary, names
+            is_connected = (f in runner_text) or (os.path.relpath(p, tree) in runner_text)
+            if is_connected:
+                connected += 1
+            names.append((os.path.relpath(p, tree), has, is_connected))
+    return total, connected, canary, names
 
 
 def measure_sections(tree, rel, cache, enabled, sha=''):
@@ -284,8 +305,9 @@ def build(tree, sections=True, cache_path=None, index_path=None):
         'screens_on_home': (len([s for s in screen_ids if s not in hidden]) if screen_ids else 0),
         'screens_hidden': len(hidden) if hidden else 0,
     }
-    total, canary, names = gates_inventory(tree)
+    total, connected, canary, names = gates_inventory(tree)
     summary['gates'] = total
+    summary['gates_connected'] = connected
     summary['gates_with_canary'] = canary
     return out, summary, names
 
@@ -302,6 +324,8 @@ def ten_numbers(summary, prev):
         ('الظاهر وعنده متن', summary['visible_with_text']),
         *([('الظاهر وداخل الفهرس', summary['visible_in_index'])] if 'visible_in_index' in summary else []),
         ('ملفات داخل الحزمة', summary['in_pack']),
+        ('البوابات الموصولة بمشغّل', summary.get('gates_connected')),
+        ('البوابات اللي كاناريها موجود', summary['gates_with_canary']),
         ('الشاشات المسجّلة', summary['screens']),
         ('الشاشات الظاهرة في الرئيسية', summary['screens_on_home']),
         ('عدد البوابات', summary['gates']),
