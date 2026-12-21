@@ -60,12 +60,16 @@ object Verifier {
 
         if (father > 0) { counts[Heir.GRANDFATHER] = 0; counts[Heir.GRANDMOTHER_PAT] = 0 }
         if (mother > 0) { counts[Heir.GRANDMOTHER_MAT] = 0; counts[Heir.GRANDMOTHER_PAT] = 0 }
-        if (n(Heir.GRANDMOTHER_MAT) > 0) counts[Heir.GRANDMOTHER_PAT] = 0
         if (son > 0) { counts[Heir.SON_SON] = 0; counts[Heir.SON_DAUGHTER] = 0 }
         if (son + ss > 0 || father > 0) { counts[Heir.FULL_BROTHER] = 0; counts[Heir.FULL_SISTER] = 0 }
         if (father + son + ss + n(Heir.GRANDFATHER) > 0) { counts[Heir.MAT_BROTHER] = 0; counts[Heir.MAT_SISTER] = 0 }
         if (father + son + ss > 0 || n(Heir.FULL_BROTHER) > 0) { counts[Heir.PAT_BROTHER] = 0; counts[Heir.PAT_SISTER] = 0 }
         if (n(Heir.FULL_SISTER) >= 2 && n(Heir.PAT_BROTHER) == 0) counts[Heir.PAT_SISTER] = 0
+        // م29: الشقيقة عصبة مع الغير (مع البنات) تحجب الأخت لأب
+        if (n(Heir.FULL_SISTER) >= 1 && n(Heir.PAT_BROTHER) == 0 && son == 0 && ss == 0 && (dau > 0 || sd > 0))
+            counts[Heir.PAT_SISTER] = 0
+        // م25: الجد الصحيح يحجب الجدة التي هي أصله
+        if (n(Heir.GRANDFATHER) > 0 && father == 0) counts[Heir.GRANDMOTHER_PAT] = 0
         if (son + ss + father + n(Heir.FULL_BROTHER) + n(Heir.PAT_BROTHER) + n(Heir.FULL_NEPHEW) + n(Heir.PAT_NEPHEW) > 0) {
             counts[Heir.FULL_UNCLE] = 0; counts[Heir.PAT_UNCLE] = 0
             counts[Heir.FULL_COUSIN] = 0; counts[Heir.PAT_COUSIN] = 0
@@ -88,8 +92,12 @@ object Verifier {
         if (n(Heir.HUSBAND) > 0) fr[Heir.HUSBAND] = if (hasFar) Frac.of(1, 4) else Frac.of(1, 2)
         if (n(Heir.WIFE) > 0) fr[Heir.WIFE] = if (hasFar) Frac.of(1, 8) else Frac.of(1, 4)
         if (hasMother) fr[Heir.MOTHER] = if (hasFar || sibAll >= 2) Frac.of(1, 6) else Frac.of(1, 3)
-        if (n(Heir.GRANDMOTHER_MAT) > 0) fr[Heir.GRANDMOTHER_MAT] = Frac.of(1, 6)
-        if (n(Heir.GRANDMOTHER_PAT) > 0) fr[Heir.GRANDMOTHER_PAT] = Frac.of(1, 6)
+        val gmSlots = (if (n(Heir.GRANDMOTHER_MAT) > 0) 1 else 0) + (if (n(Heir.GRANDMOTHER_PAT) > 0) 1 else 0)
+        if (gmSlots > 0) {
+            val each = Frac.of(1, 6L * gmSlots)
+            if (n(Heir.GRANDMOTHER_MAT) > 0) fr[Heir.GRANDMOTHER_MAT] = each
+            if (n(Heir.GRANDMOTHER_PAT) > 0) fr[Heir.GRANDMOTHER_PAT] = each
+        }
         if (hasFather && hasFar) fr[Heir.FATHER] = Frac.of(1, 6)
         if (hasGf && hasFar) fr[Heir.GRANDFATHER] = Frac.of(1, 6)
         if (n(Heir.DAUGHTER) > 0 && n(Heir.SON) == 0)
@@ -136,6 +144,7 @@ object Verifier {
         }
 
         val total = s.values.sum()
+        val asl0 = asl          // الأصل قبل العول — سدس الجد يُحسب عليه (م22)
         if (total > asl) asl = total
 
         var rest = asl - s.values.sum()
@@ -169,18 +178,27 @@ object Verifier {
         }
 
         rest = asl - s.values.sum()
+        // الجد مع الإخوة وقد استغرقت الفروض التركة: له السدس فرضاً على الأصل قبل العول (م22)،
+        // ثم يُعالَج الزائد بالعول — فتكون المسألة الأكدرية 1/2+1/3+1/2+1/6 = 9/6.
+        if (rest == 0L && hasGf && !s.containsKey(Heir.GRANDFATHER) &&
+            (n(Heir.FULL_BROTHER) + n(Heir.FULL_SISTER) + n(Heir.PAT_BROTHER) + n(Heir.PAT_SISTER)) > 0) {
+            val sixth = asl0 / 6L
+            if (sixth * 6L == asl0) { s[Heir.GRANDFATHER] = sixth; asl = s.values.sum() }
+        }
         if (rest > 0) {
             val nasab = s.filter { it.key != Heir.HUSBAND && it.key != Heir.WIFE && it.value > 0 }
             if (nasab.isNotEmpty()) {
                 val t = nasab.values.sum()
                 asl = scale(s, asl, t)
                 for ((h, v) in nasab) s[h] = v * t + rest * v
-            } else if (s.containsKey(Heir.HUSBAND) || s.containsKey(Heir.WIFE)) {
-                val sp = if (s.containsKey(Heir.HUSBAND)) Heir.HUSBAND else Heir.WIFE
-                s[sp] = asl
             } else {
+                // ذوو الأرحام قبل الرد على الزوجين (م30)
                 val w = arhamWeights(counts)
                 if (w != null) asl = addWeights(s, asl, rest, w)
+                else if (s.containsKey(Heir.HUSBAND) || s.containsKey(Heir.WIFE)) {
+                    val sp = if (s.containsKey(Heir.HUSBAND)) Heir.HUSBAND else Heir.WIFE
+                    s[sp] = asl
+                }
             }
         }
 
@@ -221,7 +239,42 @@ object Verifier {
         val c2 = HashMap<Heir, Long>()
         if (n(Heir.FALSE_GRANDFATHER) > 0) c2[Heir.FALSE_GRANDFATHER] = n(Heir.FALSE_GRANDFATHER) * 2L
         if (n(Heir.FALSE_GRANDMOTHER) > 0) c2[Heir.FALSE_GRANDMOTHER] = n(Heir.FALSE_GRANDMOTHER).toLong()
-        return if (c2.isNotEmpty()) c2 else null
+        if (c2.isNotEmpty()) return c2
+        // الصنف الثالث (م34): ولد العاصب أولى من ولد ذي الرحم، ثم الأقوى قرابة، ثم ٢:١ (م38).
+        val c3 = HashMap<Heir, Long>()
+        if (n(Heir.BROTHER_DAUGHTER) > 0) { c3[Heir.BROTHER_DAUGHTER] = n(Heir.BROTHER_DAUGHTER).toLong(); return c3 }
+        val ss3 = n(Heir.SISTER_SON); val sd3 = n(Heir.SISTER_DAUGHTER)
+        if (ss3 + sd3 > 0) {
+            if (ss3 > 0) c3[Heir.SISTER_SON] = ss3 * 2L
+            if (sd3 > 0) c3[Heir.SISTER_DAUGHTER] = sd3.toLong()
+            return c3
+        }
+        if (n(Heir.MAT_NEPHEW) > 0) { c3[Heir.MAT_NEPHEW] = n(Heir.MAT_NEPHEW).toLong(); return c3 }
+        // الصنف الرابع — الطائفة الأولى (م35): الثلثان لفريق الأب والثلث لفريق الأم عند الاجتماع.
+        val pat = HashMap<Heir, Long>()
+        if (n(Heir.PAT_UNCLE_MAT) > 0) pat[Heir.PAT_UNCLE_MAT] = n(Heir.PAT_UNCLE_MAT) * 2L
+        if (n(Heir.PAT_AUNT) > 0) pat[Heir.PAT_AUNT] = n(Heir.PAT_AUNT).toLong()
+        val mat = HashMap<Heir, Long>()
+        if (n(Heir.MAT_UNCLE) > 0) mat[Heir.MAT_UNCLE] = n(Heir.MAT_UNCLE) * 2L
+        if (n(Heir.MAT_AUNT) > 0) mat[Heir.MAT_AUNT] = n(Heir.MAT_AUNT).toLong()
+        if (pat.isNotEmpty() || mat.isNotEmpty()) {
+            val up = pat.values.sum(); val um = mat.values.sum()
+            val c4 = HashMap<Heir, Long>()
+            if (pat.isNotEmpty() && mat.isNotEmpty()) {
+                for ((h, v) in pat) c4[h] = 2L * v * um
+                for ((h, v) in mat) c4[h] = v * up
+            } else if (pat.isNotEmpty()) { c4.putAll(pat) } else { c4.putAll(mat) }
+            return c4
+        }
+        // الصنف الرابع — الطائفة الثانية (م36): ولد العاصب أولى من ولد ذي الرحم.
+        if (n(Heir.PAT_COUSIN_DAUGHTER) > 0) {
+            val c5 = HashMap<Heir, Long>(); c5[Heir.PAT_COUSIN_DAUGHTER] = n(Heir.PAT_COUSIN_DAUGHTER).toLong(); return c5
+        }
+        val c6 = HashMap<Heir, Long>()
+        if (n(Heir.T2_MALE) > 0) c6[Heir.T2_MALE] = n(Heir.T2_MALE) * 2L
+        if (n(Heir.T2_FEMALE) > 0) c6[Heir.T2_FEMALE] = n(Heir.T2_FEMALE).toLong()
+        if (c6.isNotEmpty()) return c6
+        return null
     }
 
     private fun asabaWeights(counts: Map<Heir, Int>, sistersMaa: Boolean): Map<Heir, Long>? {
