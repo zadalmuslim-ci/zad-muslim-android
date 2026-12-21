@@ -1,6 +1,6 @@
-FAIL D1_ci_green      CI record is for 9ad12e94, delivering 97c081ca
-PASS D2_truth_fresh   TRUTH.json from truth.py @97c081ca
+FAIL D1_ci_green      CI record is for 9ad12e94, delivering 17a2577a
+PASS D2_truth_fresh   TRUTH.json from truth.py @17a2577a
 PASS D3_consumer      no files added, nothing to trace
 PASS D4_numbers       20 TRUTH lines re-validated through measure.py
-gate_delivery = 3 — 3/4 — delivery proof: CI + TRUTH + consumer + numbers — @97c081ca536637adae1312c9f3cc65afe367f5b4 — measured
+gate_delivery = 3 — 3/4 — delivery proof: CI + TRUTH + consumer + numbers — @17a2577a1774da976b3da4aab5a47eadd6a93754 — measured
 EXIT=2
