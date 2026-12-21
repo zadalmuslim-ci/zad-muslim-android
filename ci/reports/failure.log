@@ -1,6 +1,6 @@
 # failure.log — آخر 50 سطر من لوج جوب فشل
-sha: cdc1b1daea0c8faf2ddb46a21670f085e2d8a9ad
-run_id: 50871003258
+sha: 17a2577a1774da976b3da4aab5a47eadd6a93754
+run_id: 50877481098
 workflow: APK only (build, no tests, no gates)
 job: apk
 step: assembleDebug
