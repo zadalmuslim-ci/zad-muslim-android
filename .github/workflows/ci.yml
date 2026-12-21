@@ -438,6 +438,13 @@ jobs:
           python3 tools/gate_workflows.py --canary
           python3 tools/gate_workflows.py --tree .
 
+      # ٢١ ديسمبر ٢٠٢٦ (قرار main): «٢٠٥ بوابة» كان رقم بيكدب — ٧٧ بوابة مش موصولة بأي مشغّل،
+      # يعني مش بتفشل أي بناء ومحدش بيشوفها. العدّاد بيفصل: موجودة · موصولة · بكاناري.
+      - name: Gate — every gate is counted by function, not by name
+        run: |
+          python3 tools/gate_census.py --canary
+          python3 tools/gate_census.py
+
       - name: Gate — volume keys resolve, and never leak into search names
         run: |
           python3 tools/gate_volume_aliases.py --canary

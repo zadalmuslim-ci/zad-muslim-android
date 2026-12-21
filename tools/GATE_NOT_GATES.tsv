@@ -1,0 +1,6 @@
+# مش بوابات — بالاسم وبسبب مكتوب. عدّاد gate_census بيشيلهم من رقم البوابات.
+# path	reason
+tools/gate_basmala.py	أداة مساعدة مش بوابة مسجّلة (docstring: «أداة مساعدة (مش بوابة مسجّلة)»)
+tools/gate_pins_match.py	أداة CI بتقارن Integrity.FILES بالقرص (docstring: «أداة CI (مش بوابة)»)
+tools/gate/gate_run.py	مُشغّل بوابتين — بديل gate_all، مش بوابة
+tools/gate_all.py	مُشغّل كل البوابات، مش بوابة

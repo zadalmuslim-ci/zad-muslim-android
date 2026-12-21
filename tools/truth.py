@@ -305,10 +305,33 @@ def build(tree, sections=True, cache_path=None, index_path=None):
         'screens_on_home': (len([s for s in screen_ids if s not in hidden]) if screen_ids else 0),
         'screens_hidden': len(hidden) if hidden else 0,
     }
-    total, connected, canary, names = gates_inventory(tree)
-    summary['gates'] = total
-    summary['gates_connected'] = connected
-    summary['gates_with_canary'] = canary
+    # ٢١ ديسمبر ٢٠٢٦ (قرار main): الأرقام من عدّاد البوابات `gate_census.py` — مصدر واحد —
+    # مش من عدّ على الأسماء. بنقرا سطر الملخّص اللي بيطبعه (تنسيق ثابت ومختبَر بكاناري).
+    names = []
+    import re as _re, subprocess as _sp2, sys as _sys
+    _census = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gate_census.py')
+    _got = None
+    try:
+        _r = _sp2.run([_sys.executable, _census], capture_output=True, text=True, cwd=tree, timeout=120)
+        _m2 = _re.search(r'بوابات=(\d+) · بكاناري=(\d+) · بلا كاناري=(\d+) · موصولة=(\d+) · مش موصولة=(\d+) · مش بوابات=(\d+)', _r.stdout)
+        if _m2:
+            _got = tuple(int(x) for x in _m2.groups())
+    except Exception:
+        _got = None
+    if _got:
+        summary['gates'] = _got[0]
+        summary['gates_with_canary'] = _got[1]
+        summary['gates_without_canary'] = _got[2]
+        summary['gates_connected'] = _got[3]
+        summary['gates_unwired'] = _got[4]
+        summary['gates_not_gates'] = _got[5]
+        summary['gates_basis'] = 'tools/gate_census.py'
+    else:
+        total, connected, canary, names = gates_inventory(tree)
+        summary['gates'] = total
+        summary['gates_connected'] = connected
+        summary['gates_with_canary'] = canary
+        summary['gates_basis'] = 'عدّ أسماء (العدّاد مش متاح)'
     return out, summary, names
 
 
