@@ -184,6 +184,43 @@ def kt_strings(path):
 XML_STR = re.compile(r'<string\b[^>]*>(.*?)</string>', re.S)
 
 
+# ٢٠٢٦-١٢-٢١ (قرار main): قوايم المطابقة بيانات مش نص واجهة — تصحيح تعريف، مش استثناء.
+# المقيس: LexicalSearch.kt:37,39 و AnswerEngine.kt:67 فيهم setOf بكلمات وقف («انا» · «اللى» · «ايضا»).
+# البوابة كانت بتعدّهم نص واجهة لأنها بتقرا كل سترينج لترالي. القاعدة الضيقة: نص بيتخطّى بس لو
+# جوّه setOf/listOf/mapOf والاسم فيه stop|ask|syn|alias|norm|dict|word|token|filler.
+DICT_OPEN = re.compile(
+    r'\b(?:val|var)\s+([A-Za-z_]\w*)\s*(?::[^=\n]+)?=\s*'
+    r'(?:setOf|listOf|mapOf|hashSetOf|linkedSetOf|sortedSetOf)\s*\(')
+DICT_HINT = re.compile(r'(?i)(stop|ask|syn|alias|norm|dict|word|token|filler)')
+
+
+def data_literal_spans(path):
+    """[(أول سطر, آخر سطر)] لكل قاموس مطابقة في الملف — النصوص جوّاه مش نص واجهة."""
+    src = strip_comments(open(path, encoding='utf-8', errors='replace').read())
+    spans = []
+    for m in DICT_OPEN.finditer(src):
+        if not DICT_HINT.search(m.group(1)):
+            continue
+        i = m.end() - 1
+        depth = 0
+        n = len(src)
+        while i < n:
+            c = src[i]
+            if c == '"':
+                i += 1
+                while i < n and src[i] != '"':
+                    i += 2 if src[i] == '\\' else 1
+            elif c == '(':
+                depth += 1
+            elif c == ')':
+                depth -= 1
+                if depth == 0:
+                    break
+            i += 1
+        spans.append((src.count('\n', 0, m.end()) + 1, src.count('\n', 0, i) + 1))
+    return spans
+
+
 def xml_strings(path):
     src = open(path, encoding='utf-8', errors='replace').read()
     for m in XML_STR.finditer(src):
@@ -219,8 +256,11 @@ def scan(root, rules=None, allow=None):
         files += 1
         rel = os.path.relpath(p, root).replace(os.sep, '/')
         it = kt_strings(p) if kind == 'kt' else xml_strings(p)
+        spans = data_literal_spans(p) if kind == 'kt' else []
         for line, text in it:
             strings += 1
+            if any(a <= line <= b for a, b in spans):
+                continue
             for rid, rx, rep, rule, note in rules:
                 for m in rx.finditer(text):
                     if (rel, m.group(0)) in allow:
@@ -353,21 +393,31 @@ def selftest():
         except SystemExit:
             pass
 
-        # ٩) عيب في ملف قوايم تطبيع **مش مسجّل** في الاستثناءات ⇒ FAIL (الاستثناء بالاسم مش بالشكل)
+        # ٩) ٢٠٢٦-١٢-٢١ (قرار main): قايمة المطابقة بيانات مش نص واجهة — الاتجاهين بيتزرعوا.
+        #    (أ) قاموس اسمه STOP فيه الشكل غير المشكول ⇒ PASS، لأن ده شغله بالظبط.
+        #    (ب) نفس الكلمة في نص بيترسم ⇒ FAIL. لو (ب) عدّت، التضييق ضعّف البوابة والباتش يترفض.
         norm = os.path.join(tmp, 'norm')
         _tree(norm, {'app/src/main/java/com/zadmuslim/app2/ZzCanaryNorm.kt':
                      'package com.zadmuslim.app2\n\n'
                      'private val STOP = setOf("اذا", "اكثر", "سوره")\n'})
         v, rep7 = check(norm)
-        if v != 'FAIL':
-            fails.append('قايمة تطبيع مش مسجّلة عدّت: %s' % v)
+        if v != 'PASS':
+            fails.append('قاموس مطابقة اتقفل وهو بيانات: %s' % v)
+        norm_ui = os.path.join(tmp, 'normui')
+        _tree(norm_ui, {'app/src/main/java/com/zadmuslim/app2/ZzCanaryUi.kt':
+                        'package com.zadmuslim.app2\n\n'
+                        'private val STOP = setOf("اذا")\n'
+                        'internal fun t(): String = "اذا كان"\n'})
+        v, rep8 = check(norm_ui)
+        if v != 'FAIL' or not any('اذا' in l for l in rep8):
+            fails.append('نص بيترسم برّه القاموس مامسكش: %s' % v)
 
     if fails:
         print('SELFTEST FAIL')
         for f in fails:
             print('  ' + f)
         return 1
-    print('SELFTEST PASS · %d قاعدة · نظيفة PASS · تعليق PASS · كل قاعدة لوحدها FAIL · XML FAIL · تست PASS · نص جديد مزروع FAIL · نص جديد سليم PASS · استثناء بلا سبب مرفوض · استثناء برّه التطبيع مرفوض · قايمة تطبيع مش مسجّلة FAIL'
+    print('SELFTEST PASS · %d قاعدة · نظيفة PASS · تعليق PASS · كل قاعدة لوحدها FAIL · XML FAIL · تست PASS · نص جديد مزروع FAIL · نص جديد سليم PASS · استثناء بلا سبب مرفوض · استثناء برّه التطبيع مرفوض · قاموس بيانات PASS · نص برّه القاموس FAIL'
           % len(load_rules()))
     return 0
 
