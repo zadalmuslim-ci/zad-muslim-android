@@ -191,19 +191,10 @@ jobs:
         path: app/src/main/assets/oi_search.idx.gz
         if-no-files-found: error
         retention-days: 14
-    # 2026-12-21 (أمر main): البصمة في Integrity.kt بتقيس حاجة بتتولّد في نفس الرن، فمصدرها لازم
-    # يكون المولّد الرسمي — مش رقم مكتوب بالإيد من لوج CI. كل الوركفلوات التانية بتنده
-    # seal_and_record في نفس الخطوة بعد نسخ الفهرس؛ apk-only.yml كان الوحيد الناقص، وده سبب فشل
-    # الخطوة ١٧ في 50732495219 (PIN 12929650 مقابل FILE 12742932).
-    - name: ختم الفهرس — البصمة تتبع الفهرس المولَّد
-      run: |
-        set -euo pipefail
-        if [ -d build/search_index ]; then
-          python3 tools/seal_and_record.py . --index-work build/search_index
-          echo "SEALED index pin follows build/search_index"
-        else
-          echo "الفهرس جه من الـcache — البصمة المثبتة هي اللي اتختمت معاه؛ الخطوة ١٧ بتتحقق منها"
-        fi
+    # 2026-12-21 (قرار main): **الختم اتشال من رنّة البناء.** كان بيكتب بصمة الفهرس في
+    # Integrity.kt جوه الرنر، فالبوابة كانت بتقيس نسخة عدّلتها هي نفسها — أخضر كاذب على cache
+    # miss، وأحمر على cache hit. البصمة بقت حقيقة ثابتة في الريبو، وتغييرها أمر منفصل:
+    # `python3 tools/seal_and_record.py . --index-work build/search_index` ثم كوميت بقرار.
     # 2026-12-21 (قرار main): الكوربس دايماً. كان مشروطًا بـ`embed_corpus == 'YES'`، والرن
     # 50733062868 طلّع APK فيه صفر كتاب من ١٠٢٨ — الترجمة عدّت والبوابة وحدها هي اللي مسكتته.
     # 2026-12-21 (قرار main): الحزمة تتولّد من الشجرة، والمفاتيح بتتولّد من الشجرة كمان.
