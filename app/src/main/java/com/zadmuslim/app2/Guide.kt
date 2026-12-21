@@ -52,9 +52,9 @@ fun GuideScreen(onOpen: (String) -> Unit = {}, tag: String = "guide") {
         items(secs.size, key = { secs[it].id }) { i ->
             val s = secs[i]
             Column(Modifier.padding(horizontal = Pad.s12, vertical = Pad.s6).testTag("${tag}_sec_${s.id}")) {
-                Text(s.title.ifBlank { "قسم ${s.id}" }, fontSize = Type.title, modifier = Modifier.testTag("${tag}_t_${s.id}"))
-                for ((k, line) in s.lines.withIndex()) Text("• $line", fontSize = Type.body, modifier = Modifier.testTag("${tag}_l_${s.id}_$k"))
-                ZadTextButton({ onOpen(s.id) }, Modifier.testTag("${tag}_open_${s.id}")) { Text("افتح الشاشة") }
+                Text(s.title.ifBlank { "قسم ${Digits.num(s.id)}" }, fontSize = Type.title, modifier = Modifier.testTag("${tag}_t_${Digits.num(s.id)}"))
+                for ((k, line) in s.lines.withIndex()) Text("• $line", fontSize = Type.body, modifier = Modifier.testTag("${tag}_l_${Digits.num(s.id)}_$k"))
+                ZadTextButton({ onOpen(s.id) }, Modifier.testTag("${tag}_open_${Digits.num(s.id)}")) { Text("افتح الشاشة") }
             }
         }
     }

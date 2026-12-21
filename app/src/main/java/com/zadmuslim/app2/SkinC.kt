@@ -228,9 +228,6 @@ object SkinC {
             .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
     }
 
-    fun num(n: Int): String = n.toString().map {
-        if (it in '0'..'9') "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"[it - '0'] else it
-    }.joinToString("")
 
     // ============================== مكوّنات مشتركة ==============================
 
@@ -422,7 +419,7 @@ object SkinC {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(wirdTitle, style = style(Role.LABEL, p.ink, fonts), maxLines = 1)
                 Spacer(Modifier.weight(1f))
-                Text(num(wirdDone) + " / " + num(wirdTotal), style = style(Role.CAPTION, p.inkSoft, fonts), maxLines = 1)
+                Text(Digits.num(wirdDone) + " / " + Digits.num(wirdTotal), style = style(Role.CAPTION, p.inkSoft, fonts), maxLines = 1)
             }
             Spacer(Modifier.height(S.g8))
             Box(Modifier.fillMaxWidth().height(dpx(DesignTokens.DIVIDER_DP)).background(p.ink.copy(alpha = DesignTokens.DIVIDER_ALPHA))) {
@@ -571,7 +568,7 @@ object SkinC {
                     )
                 }
                 Spacer(Modifier.width(S.g12))
-                Text(num(pageNo), style = style(Role.LABEL, p.ink, fonts), maxLines = 1)
+                Text(Digits.num(pageNo), style = style(Role.LABEL, p.ink, fonts), maxLines = 1)
             }
             Spacer(Modifier.height(S.g8))
         }

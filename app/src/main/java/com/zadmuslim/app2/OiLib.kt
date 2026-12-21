@@ -615,7 +615,7 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                 }
                 else LazyColumn {
                     items(vols.size, key = { vols[it].id }) { i ->
-                        ListItem(headlineContent = { Text("الجزء ${vols[i].id}") }, supportingContent = { Text("${vols[i].secs.size}") },
+                        ListItem(headlineContent = { Text("الجزء ${Digits.num(vols[i].id)}") }, supportingContent = { Text("${Digits.num(vols[i].secs.size)}") },
                             modifier = Modifier.zadClickable { view = OiView.Sections(cur.cat, cur.books, cur.b, vols[i], null) }.testTag("${tag}_part_${vols[i].id}"))
                     }
                 }

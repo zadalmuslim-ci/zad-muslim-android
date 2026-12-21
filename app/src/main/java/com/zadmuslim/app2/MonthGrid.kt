@@ -32,14 +32,7 @@ import zadcore.Hijri
 import java.time.DayOfWeek
 import java.time.LocalDate
 
-/** أرقام عربية-هندية: كل نص ظاهر في الشاشة عربي، فالأرقام اللاتينية ممنوعة فيه. الوسوم (testTag) بتفضل لاتينية. */
-private fun arDigits(s: String): String {
-    val sb = StringBuilder(s.length)
-    for (ch in s) sb.append(if (ch in '0'..'9') ('\u0660' + (ch - '0')) else ch)
-    return sb.toString()
-}
-
-private fun arNum(n: Int): String = arDigits(n.toString())
+/** الأرقام في الشاشة بتمر كلها من [Digits.num] — مفيش تحويل محلي هنا. الوسوم (testTag) بتفضل لاتينية. */
 
 /** أسماء الشهور الميلادية بالعُرف المصري. */
 private val AR_MONTHS: List<String> = listOf(
@@ -101,9 +94,9 @@ object MonthGridData {
             out.add(
                 Cell(
                     date = date,
-                    hijriDay = if (h != null) arDigits(h[2].toString()) else "",
-                    copticDay = arDigits(c[2].toString()),
-                    egyDay = arDigits(e[2].toString()),
+                    hijriDay = if (h != null) Digits.num(h[2].toString()) else "",
+                    copticDay = Digits.num(c[2].toString()),
+                    egyDay = Digits.num(e[2].toString()),
                     holiday = hol[d],
                     moon = moons[d],
                 )
@@ -144,7 +137,7 @@ fun MonthGrid(
                 modifier = Modifier.testTag(tag + "_prev"),
             ) { Text("›", style = ZadStyle(ZadIdentity.Role.TITLE), maxLines = 1) }
             Text(
-                AR_MONTHS.getOrNull(shownMonth - 1)?.let { it + " " + arNum(shownYear) } ?: arNum(shownYear),
+                AR_MONTHS.getOrNull(shownMonth - 1)?.let { it + " " + Digits.num(shownYear) } ?: Digits.num(shownYear),
                 modifier = Modifier.weight(1f).testTag(tag + "_title"),
                 style = ZadStyle(ZadIdentity.Role.TITLE),
                 textAlign = TextAlign.Center,
@@ -166,11 +159,11 @@ fun MonthGrid(
                 ZadTextButton(
                     onClick = { yearMenu = true },
                     modifier = Modifier.testTag(tag + "_year"),
-                ) { Text(arNum(shownYear), style = ZadStyle(ZadIdentity.Role.LABEL), maxLines = 1) }
+                ) { Text(Digits.num(shownYear), style = ZadStyle(ZadIdentity.Role.LABEL), maxLines = 1) }
                 DropdownMenu(expanded = yearMenu, onDismissRequest = { yearMenu = false }) {
                     for (y in (today.year - 5)..(today.year + 5)) {
                         DropdownMenuItem(
-                            text = { Text(arNum(y), modifier = Modifier.testTag(tag + "_y_" + y)) },
+                            text = { Text(Digits.num(y), modifier = Modifier.testTag(tag + "_y_" + y)) },
                             onClick = { shownYear = y; yearMenu = false },
                         )
                     }
@@ -218,7 +211,7 @@ fun MonthGrid(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        arNum(cell.date.dayOfMonth),
+                                        Digits.num(cell.date.dayOfMonth),
                                         style = ZadStyle(ZadIdentity.Role.LABEL),
                                         maxLines = 1,
                                     )

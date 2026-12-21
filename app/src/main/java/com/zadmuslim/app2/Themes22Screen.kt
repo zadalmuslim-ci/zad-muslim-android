@@ -59,7 +59,7 @@ fun Themes22Screen(tag: String = "themes22") {
             ) {
                 Row {
                     Text(t.name, color = hex(t.text), fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.BODY)), modifier = Modifier.testTag("${tag}_name_$i"))
-                    Text("  ·  ${sh.fontKey} · نصف قطر ${sh.radiusDp} · إطار ${sh.borderDp} · ${sh.buttonStyle} · ${t.mode}",
+                    Text("  ·  ${sh.fontKey} · نصف قطر ${Digits.num(sh.radiusDp)} · إطار ${Digits.num(sh.borderDp)} · ${sh.buttonStyle} · ${t.mode}",
                         color = hex(t.text), fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.CAPTION)), modifier = Modifier.testTag("${tag}_shape_$i"))
                 }
                 Row(Modifier.padding(top = dpx(ZadIdentity.space(2)))) {

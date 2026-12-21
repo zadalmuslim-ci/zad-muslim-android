@@ -28,9 +28,7 @@ import java.time.LocalDate
  */
 
 /** أرقام عربية-هندية: أي رقم في الشاشة يظهر ٠١٢٣٤٥٦٧٨٩ مش 0123456789. */
-private fun arDigits(s: String): String = buildString {
-    for (ch in s) append(if (ch in '0'..'9') ('\u0660' + (ch - '0')) else ch)
-}
+
 
 object Calendars {
     class Holiday(val name: String, val date: LocalDate, val days: Long, val source: String = "")
@@ -255,20 +253,20 @@ fun CalendarsScreen(tag: String = "calendars", today: LocalDate = AppClock.grego
         item(key = "today") {
             Column {
                 Text("اليوم", style = ZadStyle(ZadIdentity.Role.TITLE, d), modifier = Modifier.testTag("${tag}_head"))
-                ListItem(headlineContent = { Text("ميلادي") }, supportingContent = { Text(arDigits("${today.dayOfMonth}/${today.monthValue}/${today.year}")) }, modifier = Modifier.testTag("${tag}_g"))
+                ListItem(headlineContent = { Text("ميلادي") }, supportingContent = { Text(Digits.num("${today.dayOfMonth}/${today.monthValue}/${today.year}")) }, modifier = Modifier.testTag("${tag}_g"))
                 ListItem(headlineContent = { Text("هجري") }, supportingContent = { Text(hij) }, modifier = Modifier.testTag("${tag}_h"))
                 // مصدر التقويم مكتوب صريح، ممنوع يبان كأنه أم القرى لوحده أو كأنه إعلان رسمي.
-                Text("هجري — جدول أم القرى، الإزاحة عن إعلان دار الإفتاء المصرية: ${arDigits(CalSettings.get(ctx).toString())} يوم",
+                Text("هجري — جدول أم القرى، الإزاحة عن إعلان دار الإفتاء المصرية: ${Digits.num(CalSettings.get(ctx).toString())} يوم",
                     style = ZadStyle(ZadIdentity.Role.CAPTION, d),
                     modifier = Modifier.testTag("${tag}_hsrc"))
                 // تعديل يدوي محفوظ (مش تصحيح تلقائي): كل تصحيح على حدة، والفارق الزمني على حدة.
                 Text("تعديل يدوي — الميلادي: ${AppClock.dayLabel(CalSettings.getGregorian(ctx))} · الهجري: ${AppClock.dayLabel(CalSettings.get(ctx))} · الساعة: ${AppClock.label(AppClock.get(ctx))}",
                     style = ZadStyle(ZadIdentity.Role.CAPTION, d),
                     modifier = Modifier.testTag("${tag}_manual"))
-                ListItem(headlineContent = { Text("قبطي") }, supportingContent = { Text(arDigits("${cop[2]} ${Coptic.monthName(cop[1])} ${cop[0]}")) }, modifier = Modifier.testTag("${tag}_c"))
+                ListItem(headlineContent = { Text("قبطي") }, supportingContent = { Text(Digits.num("${cop[2]} ${Coptic.monthName(cop[1])} ${cop[0]}")) }, modifier = Modifier.testTag("${tag}_c"))
                 val egy = zadcore.Egyptian.fromGregorian(today)
                 ListItem(headlineContent = { Text("مصري قديم") },
-                    supportingContent = { Text(arDigits("${zadcore.Egyptian.season(egy[1])} · ${zadcore.Egyptian.monthName(egy[1])} ${egy[2]} · سنة ${egy[0]}")) },
+                    supportingContent = { Text(Digits.num("${zadcore.Egyptian.season(egy[1])} · ${zadcore.Egyptian.monthName(egy[1])} ${egy[2]} · سنة ${egy[0]}")) },
                     modifier = Modifier.testTag("${tag}_e"))
                 // الهيروغليفي: اليوم ثم رقم الشهر ثم السنة بالعلامات (مش أسماء شهور — مفيش تهجئة موثّقة عندنا).
                 // اتجاه النص LTR صريح: العلامات كلها LTR، وسطر عربي RTL كان هيقلب ترتيب الأرقام.
@@ -292,7 +290,7 @@ fun CalendarsScreen(tag: String = "calendars", today: LocalDate = AppClock.grego
                 )
                 ListItem(
                     headlineContent = { Text(occasion.title) },
-                    supportingContent = { Text(arDigits("بعد " + (occasion.day - today.toEpochDay()) + " يوم")) },
+                    supportingContent = { Text(Digits.num("بعد " + (occasion.day - today.toEpochDay()) + " يوم")) },
                     modifier = Modifier.testTag("${tag}_dates_next"),
                 )
             }
@@ -301,7 +299,7 @@ fun CalendarsScreen(tag: String = "calendars", today: LocalDate = AppClock.grego
         item(key = "countdown") {
             val occasions = remember { UserDataDigest.count("b20Countdown") }
             Text(
-                "مناسبات هجرية مسجّلة: " + arDigits(occasions.toString()),
+                "مناسبات هجرية مسجّلة: " + Digits.num(occasions.toString()),
                 style = ZadStyle(ZadIdentity.Role.CAPTION, d),
                 modifier = Modifier.padding(horizontal = dpx(ZadIdentity.space(4)), vertical = dpx(ZadIdentity.space(2)))
                     .testTag("${tag}_countdown"),
@@ -309,7 +307,7 @@ fun CalendarsScreen(tag: String = "calendars", today: LocalDate = AppClock.grego
         }
         item(key = "grid") {
             Column(Modifier.fillMaxWidth().padding(top = dpx(ZadIdentity.space(3)))) {
-                Text(arDigits("شهر ${today.monthValue} / ${today.year}"), style = ZadStyle(ZadIdentity.Role.TITLE, d), modifier = Modifier.testTag("${tag}_gridh"))
+                Text(Digits.num("شهر ${today.monthValue} / ${today.year}"), style = ZadStyle(ZadIdentity.Role.TITLE, d), modifier = Modifier.testTag("${tag}_gridh"))
                 MonthGrid(tag = "${tag}_grid", today = today)
             }
         }
@@ -319,7 +317,7 @@ fun CalendarsScreen(tag: String = "calendars", today: LocalDate = AppClock.grego
         items(hol.size, key = { "h" + hol[it].date + "_" + it }) { i ->
             val x = hol[i]
             ListItem(headlineContent = { Text(x.name) },
-                supportingContent = { Text(arDigits("${x.date.dayOfMonth}/${x.date.monthValue}/${x.date.year} · بعد ${x.days} يوم")) },
+                supportingContent = { Text(Digits.num("${x.date.dayOfMonth}/${x.date.monthValue}/${x.date.year} · بعد ${x.days} يوم")) },
                 modifier = Modifier.testTag("${tag}_hol_$i"))
         }
     }

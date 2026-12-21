@@ -456,6 +456,7 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             ScreenDef("guide", "دليل الاستخدام", { need("قسم", Guide.sections(Assets.guide).size) }) { ZadGlassPage { GuideScreen(onOpen = { Nav.go(it, 1) }) } },
             ScreenDef("emergencyCorner", "ركن الطوارئ", { need("رقم", EmergencyCorner.count()) }) { ZadGlassPage { EmergencyCornerScreen() } },
             ScreenDef("themes22", "السمات", { need("سمة", Themes41.all().size) }) { ZadGlassPage { Themes22Screen() } },
+            ScreenDef("digits", "الأرقام", { Digits.mode }) { ZadGlassPage { DigitsScreen() } },
             // 2026-12-11: الورد والخطة بيتخزنوا في المخزن المشفر، فمحتواهم مش من الأصول.
             // 2026-12-11: البروب كان نصًا ثابتًا («ورد المراجعة»)، والرقم اللي على الشاشة (`hifz_due_count`)
             // حالة حقيقية من السجل. بقى من نفس المصدر اللي الشاشة بتقرا منه: مستحق النهاردة من الـdeck.

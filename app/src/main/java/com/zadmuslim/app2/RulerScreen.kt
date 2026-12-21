@@ -52,7 +52,7 @@ fun RulerScreen(tag: String = "ruler") {
     Column(Modifier.fillMaxWidth().padding(Pad.s8)) {
         Text("مسطرة ٢٠ سم", style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag(tag + "_head"))
         val info = String.format(java.util.Locale.US, "xdpi=%.1f · بكسل/سم=%.2f · ٢٠ سم=%.1f بكسل · عرض الشاشة=%.1f سم", xdpi, perCm, total, screenCm)
-        Text(arDigits(info), style = MaterialTheme.typography.labelSmall, modifier = Modifier.testTag(tag + "_info"))
+        Text(Digits.num(info), style = MaterialTheme.typography.labelSmall, modifier = Modifier.testTag(tag + "_info"))
         val scroll = rememberScrollState()
         Row(
             Modifier.fillMaxWidth().height(dpx(ScreenTokens.RULER_CANVAS_H_DP)).background(Color.White).horizontalScroll(scroll).testTag(tag + "_canvas"),
@@ -99,7 +99,7 @@ fun RulerScreen(tag: String = "ruler") {
             ZadTextButton({ RulerCal.nudge(ctx, 0.005f); calStep++ }, Modifier.heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())).testTag(tag + "_plus")) { Text("أكبر") }
         }
         val calText = String.format(java.util.Locale.US, "معايرة يدوية: ×%.3f", cal) + " — قيس بمسطرة حقيقية وظبّط لحد ما الـ٢٠ سم يطابقوا"
-        Text(arDigits(calText), style = MaterialTheme.typography.labelSmall, modifier = Modifier.testTag(tag + "_cal"))
+        Text(Digits.num(calText), style = MaterialTheme.typography.labelSmall, modifier = Modifier.testTag(tag + "_cal"))
         Text(
             "دقة الشاشة الحقيقية غير مقيسة لحد ما تتقاس بمسطرة على الجهاز — الرقم فوق حساب من xdpi.",
             style = MaterialTheme.typography.labelSmall,
@@ -115,9 +115,7 @@ object RulerColors {
 }
 
 /** أرقام عربية-هندية محلية للملف ده (نفس نمط Calendars.kt وMonthGrid.kt: مساعد خاص بكل ملف). */
-private fun arDigits(s: String): String = buildString {
-    for (ch in s) append(if (ch in '0'..'9') ('\u0660' + (ch - '0')) else ch)
-}
+
 
 /** معايرة المسطرة: معامل محفوظ مشفّر، محدود بين ٠٫٧ و١٫٣. */
 object RulerCal {

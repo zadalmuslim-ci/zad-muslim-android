@@ -168,7 +168,7 @@ fun OnThisDayScreen() {
         if (e == null) {
             Text(OnThisDay.EMPTY, style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = Pad.s12).testTag("onthisday_empty"))
-            Text("التغطية: ${ar(OnThisDay.coverage())} يومًا من ${ar(OnThisDay.TOTAL_DAYS)}، و${ar(OnThisDay.count())} حدثًا مسجلًا.",
+            Text("التغطية: ${ar(OnThisDay.coverage())} يومًا من ${ar(OnThisDay.TOTAL_DAYS)}، و${Digits.num(ar(OnThisDay.count()))} حدثًا مسجلًا.",
                 style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Pad.s4).testTag("onthisday_cover"))
             return@Column
         }
@@ -189,7 +189,7 @@ fun OnThisDayScreen() {
                             .zadClickable { Nav.go(bookId, 1) })
             }
         }
-        Text("التغطية: ${ar(OnThisDay.coverage())} يومًا من ${ar(OnThisDay.TOTAL_DAYS)}، و${ar(OnThisDay.count())} حدثًا مسجلًا.",
+        Text("التغطية: ${ar(OnThisDay.coverage())} يومًا من ${ar(OnThisDay.TOTAL_DAYS)}، و${Digits.num(ar(OnThisDay.count()))} حدثًا مسجلًا.",
             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Pad.s12).testTag("onthisday_cover_full"))
     }
     }

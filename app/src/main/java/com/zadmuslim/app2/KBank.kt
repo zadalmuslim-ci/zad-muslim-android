@@ -226,14 +226,14 @@ fun KBankScreen() {
             singleLine = true, modifier = Modifier.zadFieldGlass().fillMaxWidth().testTag("kbank_q"))
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
             for (g in KBank.groups) ZadTextButton(onClick = { group = g.first; generation++ }) {
-                Text(if (g.first == group) "• ${g.first}" else g.first)
+                Text(if (g.first == group) "• ${Digits.num(g.first)}" else g.first)
             }
         }
         if (query.isNotBlank()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = Pad.s12)) {
-                if (running) Text("شارد ${progress.done} من ${progress.total}", style = MaterialTheme.typography.bodySmall,
+                if (running) Text("شارد ${Digits.num(progress.done)} من ${Digits.num(progress.total)}", style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = Pad.s12).testTag("kbank_progress"))
-                Text(if (progress.capped) " • أول ${hits.size} نتيجة — فيه أكتر" else " • ${hits.size} نتيجة",
+                Text(if (progress.capped) " • أول ${Digits.num(hits.size)} نتيجة — فيه أكتر" else " • ${Digits.num(hits.size)} نتيجة",
                     style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Pad.s12).testTag("kbank_count"))
                 if (running) ZadTextButton({ generation++ }, Modifier.testTag("kbank_stop")) { Text("إيقاف") }
             }

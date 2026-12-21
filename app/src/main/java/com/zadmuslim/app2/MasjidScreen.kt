@@ -216,7 +216,7 @@ fun MasjidScreen(onBack: () -> Unit = {}) {
                     }, Modifier.weight(1f).testTag("masjid_pick_" + mosque.name.hashCode())) {
                         Text(mosque.name.ifBlank { "مسجد (بلا اسم)" })
                     }
-                    Text(String.format(Locale.US, "%.1f كم", km), Modifier.padding(top = Pad.s12), style = MaterialTheme.typography.bodySmall)
+                    Text(Digits.num(String.format(Locale.US, "%.1f كم", km)), Modifier.padding(top = Pad.s12), style = MaterialTheme.typography.bodySmall)
                 }
             }
             Text(
@@ -231,5 +231,5 @@ fun MasjidScreen(onBack: () -> Unit = {}) {
 /** ساعة:دقيقة بصيغة ٢٤ ساعة من لحظة حقيقية. */
 private fun hhmm(millis: Long): String {
     val c = Calendar.getInstance().apply { timeInMillis = millis }
-    return String.format(Locale.US, "%02d:%02d", c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE))
+    return Digits.num(String.format(Locale.US, "%02d:%02d", c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE)))
 }

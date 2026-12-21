@@ -130,7 +130,7 @@ fun WirdScreen() {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text("${Data.quran.getOrNull(surah - 1)?.name ?: "سورة $surah"} · الآية ${ar(ayah)}")
-                    Text("صفحة ${ar(page)}", style = MaterialTheme.typography.bodySmall)
+                    Text("صفحة ${Digits.num(ar(page))}", style = MaterialTheme.typography.bodySmall)
                 }
             }
         }

@@ -50,9 +50,6 @@ object MushafScan {
     fun pageOf(entry: String): Int? =
         entry.removePrefix("mushaf/").removeSuffix(".webp").toIntOrNull()
 
-    /** نفس تحويل `ar()` بس محلي: الملف ده بيتصرّف لوحده في الهارنس بره التطبيق. */
-    fun arabicDigits(s: String): String =
-        s.map { if (it in '0'..'9') "٠١٢٣٤٥٦٧٨٩"[it - '0'] else it }.joinToString("")
 
     /** اسم عربي لنوع العطل — بيتعرض في الشاشة وفي سجل الإصلاح. */
     fun faultName(f: Fault): String = when (f) {
@@ -66,7 +63,7 @@ object MushafScan {
      * الورق، بلا نص وبلا `contentDescription`. النصين دول هما اللي بيتعرضوا وبيتقروا لقارئ الشاشة.
      */
     fun brokenPageText(page: Int): String =
-        "صفحة " + arabicDigits(page.toString()) + " مش مقروءة من حزمة المصحف"
+        "صفحة " + Digits.num(page.toString()) + " مش مقروءة من حزمة المصحف"
 
     fun brokenPageHint(): String =
         "افتح «حزمة صفحات المصحف» ودوس «أصلح» — باقي الصفحات شغالة زي ما هي"

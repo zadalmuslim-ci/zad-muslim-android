@@ -117,7 +117,7 @@ fun Bookmarks() {
         ListItem(
             modifier = Modifier.zadClickable { AyahNav.goTo(1, n) },
             headlineContent = { Text("سورة ${s.name}") },
-            supportingContent = { Text("${s.type} • ${ar(s.total)} ${plural(s.total, "آية", "آيتان", "آيات")}") },
+            supportingContent = { Text("${s.type} • ${Digits.num(ar(s.total))} ${Digits.num(plural(s.total, "آية", "آيتان", "آيات"))}") },
         ) }
     if (keys.isEmpty() && Store.bookmarks.isEmpty()) Text("لا علامات بعد. افتح أي سورة واضغط رقم أي آية لتحفظ مكانك.", Modifier.padding(Pad.s16))
     else LazyColumn(Modifier.fillMaxSize()) { items(keys, key = { it }) { n ->

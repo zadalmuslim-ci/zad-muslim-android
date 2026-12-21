@@ -268,13 +268,13 @@ fun GuidesScreen() {
                         .testTag("guides_step").zadClickable { open = if (open == i) -1 else i }
                         .padding(horizontal = Pad.s16, vertical = Pad.s8),
                 ) {
-                    Text(g.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("guide_open_${g.id}"))
+                    Text(g.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("guide_open_${Digits.num(g.id)}"))
                     if (g.sub.isNotBlank()) Text(g.sub, style = MaterialTheme.typography.bodySmall)
                 }
                 if (open == i) {
                     g.steps.forEachIndexed { k, st ->
                         Column(Modifier.fillMaxWidth().padding(start = dpx(DesignTokens.GROUP_GAP_DP), end = Pad.s16, top = Pad.s4, bottom = Pad.s4)) {
-                            Text(st.title, style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("guide_step_${g.id}_$k"))
+                            Text(st.title, style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("guide_step_${Digits.num(g.id)}_$k"))
                             if (st.body.isNotBlank()) Text(st.body, style = MaterialTheme.typography.bodyMedium)
                         }
                     }

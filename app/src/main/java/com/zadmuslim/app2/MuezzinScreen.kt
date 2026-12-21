@@ -242,7 +242,7 @@ fun MuezzinScreen() {
     Column(Modifier.fillMaxSize().padding(Pad.s16).verticalScroll(rememberScrollState())) {
         Text("المؤذن", style = MaterialTheme.typography.titleMedium)
         AdhanSettings(ctx) { preview(it) }
-        Text("${ar(list.size)} صوتًا مسجّلًا • الافتراضي: القطامي", Modifier.testTag("muezzin_count"))
+        Text("${Digits.num(ar(list.size))} صوتًا مسجّلًا • الافتراضي: القطامي", Modifier.testTag("muezzin_count"))
         // 2026-12-11: الصوت مدمج في التطبيق (res/raw/azan_*.ogg)، فالقائمة الفاضية معناها إن الملفات
         // ما اتقريتش على الجهاز ده — الشاشة تقول ده صريح بدل قائمة فاضية بلا تفسير.
         if (list.isEmpty()) Text(

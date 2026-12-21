@@ -528,6 +528,11 @@ object App {
             Guard.safe("boot", Unit) { SafeMode.attach(java.io.File(c.filesDir, "safemode.txt")) }
             ErrLog.file = java.io.File(c.filesDir, "errors.log")
             KeyHolder.init(c); CryptoStore.init(c)
+            // الأرقام: الإعداد بيتقرا بعد ما المخزن يتفتح، قبل أي شاشة.
+            Digits.init()
+            // 2026-12-21: السمة اللي المستخدم اختارها كانت مش بترجع عند الإقلاع —
+            // `Themes22.Chosen.init()` كان معرّف ومش بيتنادى من أي مكان في الشجرة.
+            Themes22.Chosen.init()
             // الفارق اليدوي وتصحيحا اليوم بيتقروا مرة واحدة بعد ما المخزن يتفتح، فالمواقيت والودجت
             // والتاريخ بيشوفوا نفس القيمة من غير ما كل شاشة تقرا الملف المشفّر بنفسها.
             AppClock.load(c); CalSettings.load(c)

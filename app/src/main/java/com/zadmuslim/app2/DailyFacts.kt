@@ -137,7 +137,7 @@ fun FactsScreen() {
         ZadTextButton(onClick = { step += 1 }, modifier = Modifier.padding(top = Pad.s12).testTag("facts_next")) {
             Text("حقيقة أخرى")
         }
-        Text("${ar(DailyFacts.count())} حقيقة مسجّلة، كلها بمصادرها.",
+        Text("${Digits.num(ar(DailyFacts.count()))} حقيقة مسجّلة، كلها بمصادرها.",
             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = Pad.s8).testTag("facts_count"))
     }
     }

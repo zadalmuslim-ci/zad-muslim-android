@@ -56,7 +56,7 @@ fun ClockScreen(tag: String = "clock", nowMillis: Long = System.currentTimeMilli
         Text("المنبّه", style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("${tag}_alarmhead"))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Pad.s8)) {
             ZadTextButton({ hour = (hour + 1) % 24 }, Modifier.heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())).testTag("${tag}_h_plus")) { Text("ساعة +") }
-            Text(arDigits(String.format(java.util.Locale.US, "%02d:%02d", hour, minute)),
+            Text(Digits.num(String.format(java.util.Locale.US, "%02d:%02d", hour, minute)),
                 modifier = Modifier.weight(1f, fill = false).testTag("${tag}_time"),
                 maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             ZadTextButton({ minute = (minute + 5) % 60 }, Modifier.heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())).testTag("${tag}_m_plus")) { Text("دقيقة +") }
@@ -73,7 +73,3 @@ fun ClockScreen(tag: String = "clock", nowMillis: Long = System.currentTimeMilli
     }
 }
 
-/** أرقام عربية-هندية محلية للملف ده (نفس نمط Calendars.kt وMonthGrid.kt: مساعد خاص بكل ملف). */
-private fun arDigits(s: String): String = buildString {
-    for (ch in s) append(if (ch in '0'..'9') ('\u0660' + (ch - '0')) else ch)
-}

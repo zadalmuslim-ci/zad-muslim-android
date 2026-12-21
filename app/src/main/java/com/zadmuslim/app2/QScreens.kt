@@ -36,7 +36,7 @@ fun SurahSearch() {
                 modifier = Modifier.zadFieldGlass().testTag("surahSearch_field").zadClickable { Nav.go("surah", n) }
                     .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())).testTag("qsearch_hit_$n"),
                 headlineContent = { Text(ar("$n. ${s.name}")) },
-                supportingContent = { Text(ar("${s.type} • ${s.total}")) }) } }
+                supportingContent = { Text(ar("${s.type} • ${Digits.num(s.total)}")) }) } }
         }
     }
 }
@@ -47,7 +47,7 @@ fun JuzMap() = LazyColumn(Modifier.fillMaxSize().padding(Pad.s8)) {
         CardGlass(Modifier.fillMaxWidth().padding(bottom = Pad.s8)) { Column(Modifier.padding(Pad.s12)) {
             Text("الجزء $j", style = MaterialTheme.typography.titleMedium)
             Text(c.suras.joinToString("، ") { it.name + if (it.part) " (جزء منها)" else "" })
-            Text("${c.verses} آية • الصفحات ${c.p0}–${c.p1}", style = MaterialTheme.typography.bodySmall) } } }
+            Text("${Digits.num(c.verses)} آية • الصفحات ${Digits.num(c.p0)}–${Digits.num(c.p1)}", style = MaterialTheme.typography.bodySmall) } } }
 }
 
 @Composable
@@ -59,14 +59,14 @@ fun QTour() {
     Column(Modifier.fillMaxSize().padding(Pad.s16)) {
         Row { ZadTextButton({ pg = maxOf(1, pg - 1) }, Modifier.testTag("qt_prev")) { Text("السابقة") }; ZadTextButton({ pg = minOf(604, pg + 1) }, Modifier.testTag("qt_next")) { Text("التالية") } }
         Text("صفحة ${ar(c.pg)} من ٦٠٤", style = MaterialTheme.typography.titleMedium)
-        Text("تبدأ في الجزء ${c.juz}")
+        Text("تبدأ في الجزء ${Digits.num(c.juz)}")
         Text(c.suras.joinToString("، ") { "${it.name} (${it.from}–${it.to})" })
-        Text("${ar(c.verses)} آية • ${ar(c.words)} كلمة — عدّ مباشر من نص المصحف المرفق", style = MaterialTheme.typography.bodySmall)
+        Text("${Digits.num(ar(c.verses))} آية • ${ar(c.words)} كلمة — عدّ مباشر من نص المصحف المرفق", style = MaterialTheme.typography.bodySmall)
     }
 }
 
 @Composable
 fun TextStats() {
     val t = remember { QTools.totals(Data.quran) }
-    Column(Modifier.fillMaxSize().padding(Pad.s16)) { Text("الآيات: ${t.first}"); Text("الكلمات: ${t.second}"); Text("الحروف: ${t.third}") }
+    Column(Modifier.fillMaxSize().padding(Pad.s16)) { Text("الآيات: ${Digits.num(t.first)}"); Text("الكلمات: ${Digits.num(t.second)}"); Text("الحروف: ${Digits.num(t.third)}") }
 }

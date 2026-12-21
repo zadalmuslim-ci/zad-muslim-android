@@ -693,7 +693,7 @@ fun QuranHost(q: List<Surah>) {
 fun SurahList(q: List<Surah>, onOpen: (Surah) -> Unit) {
     // مساحة سفلية بقدر الدوك: آخر سورة كانت بتتقطع عند حد الدوك بالظبط (لقطة قائمة السور).
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = dockReserve())) {
-        items(q, key = { it.n }) { s -> ListItem(headlineContent = { Text("${s.n}. ${s.name}") }, supportingContent = { Text("${s.type} - ${s.total} آية") }, modifier = Modifier.zadClickable { onOpen(s) }) }
+        items(q, key = { it.n }) { s -> ListItem(headlineContent = { Text("${s.n}. ${s.name}") }, supportingContent = { Text("${s.type} - ${Digits.num(s.total)} آية") }, modifier = Modifier.zadClickable { onOpen(s) }) }
     }
 }
 
@@ -705,7 +705,7 @@ fun Reader(s: Surah, back: () -> Unit) {
         ZadTextButton(onClick = back) { Text("رجوع") }
         saveNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("reader_save_note")) }
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = Pad.s16)) {
-            items(s.verses.size, key = { it }) { i -> Text("${s.verses[i]} (${i + 1})", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = Pad.s6).zadClickable { saveNote = Store.setResume(s.n, i + 1) }.heightIn(min = dpx(ZadIdentity.space(10))).testTag("verse_${i + 1}")) }
+            items(s.verses.size, key = { it }) { i -> Text("${Digits.num(s.verses[i])} (${i + 1})", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = Pad.s6).zadClickable { saveNote = Store.setResume(s.n, i + 1) }.heightIn(min = dpx(ZadIdentity.space(10))).testTag("verse_${i + 1}")) }
         }
     }
 }

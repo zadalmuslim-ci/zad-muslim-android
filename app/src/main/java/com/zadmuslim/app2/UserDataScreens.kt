@@ -112,7 +112,7 @@ private fun RecordsScreen(spec: UDSpec) {
         // 2026-12-13: سطر الملخّص — قراءة حقيقية من السجل لنفس المعرّف (عدّاد + آخر سطر)،
         // فتقرا الشاشة اللي بتخزّن. `null` = الشاشة مش على القايمة، صفر تغيير في سلوكها.
         UdSummary.of(spec.id)?.let { s ->
-            Text(s, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("ud_summary_${spec.id}"))
+            Text(s, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("ud_summary_${Digits.num(spec.id)}"))
         }
         OutlinedTextField(
             value = text, onValueChange = { text = it },
@@ -126,7 +126,7 @@ private fun RecordsScreen(spec: UDSpec) {
         val canAdd = text.isNotBlank()
         ZadTextButton({
             if (save(UDRow(text, "", UserDataDigest.todayEpochDay()))) text = ""
-        }, Modifier.testTag("ud_add_${spec.id}"), enabled = canAdd) { Text("أضف") }
+        }, Modifier.testTag("ud_add_${Digits.num(spec.id)}"), enabled = canAdd) { Text("أضف") }
         if (!canAdd) {
             Text(
                 "اكتب حاجة الأول — «أضف» بيتفتح لما تكتب.",
@@ -136,12 +136,12 @@ private fun RecordsScreen(spec: UDSpec) {
         }
         val p = pending
         if (p != null) {
-            ZadTextButton({ if (save(p)) text = "" }, Modifier.testTag("ud_retry_${spec.id}")) { Text(SaveNote.RETRY) }
+            ZadTextButton({ if (save(p)) text = "" }, Modifier.testTag("ud_retry_${Digits.num(spec.id)}")) { Text(SaveNote.RETRY) }
         }
         val mn = note
-        if (mn != null) Text(mn, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("ud_note_${spec.id}"))
+        if (mn != null) Text(mn, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("ud_note_${Digits.num(spec.id)}"))
         if (rows.isEmpty()) {
-            Text("مفيش عناصر بعد — أضف أول واحد.", Modifier.testTag("ud_empty_${spec.id}"))
+            Text("مفيش عناصر بعد — أضف أول واحد.", Modifier.testTag("ud_empty_${Digits.num(spec.id)}"))
         } else {
             LazyColumn(Modifier.fillMaxWidth().testTag("ud_list_${spec.id}")) {
                 items(rows) { r ->
@@ -172,7 +172,7 @@ private fun CalcScreen(spec: UDSpec) {
     UdNeedsSource.message(spec.id)?.let { msg ->
         Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("ud_root_${spec.id}")) {
             Text(spec.title, style = MaterialTheme.typography.titleLarge)
-            Text(msg, Modifier.testTag("ud_needs_source_${spec.id}"))
+            Text(msg, Modifier.testTag("ud_needs_source_${Digits.num(spec.id)}"))
         }
         return
     }
@@ -196,9 +196,9 @@ private fun CalcScreen(spec: UDSpec) {
         }
         SaveNoteLine(note, "ud_note_${spec.id}")
         if (spec.rule.isBlank()) {
-            Text("المعادلة محتاجة مصدر شرعي معلن قبل ما الشاشة تحسب.", Modifier.testTag("ud_rule_${spec.id}"))
+            Text("المعادلة محتاجة مصدر شرعي معلن قبل ما الشاشة تحسب.", Modifier.testTag("ud_rule_${Digits.num(spec.id)}"))
         } else {
-            Text("القاعدة: ${spec.rule}", Modifier.testTag("ud_rule_${spec.id}"))
+            Text("القاعدة: ${spec.rule}", Modifier.testTag("ud_rule_${Digits.num(spec.id)}"))
         }
     }
 }
@@ -217,7 +217,7 @@ private fun TogglesScreen(spec: UDSpec) {
         Text(spec.title, style = MaterialTheme.typography.titleLarge)
         // 2026-12-13: حالة العلامة المخزّنة بتتقرا وتتعرض (قراءة حقيقية، بلا أي صلاحية نظام).
         UdSummary.of(spec.id)?.let { s ->
-            Text(s, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("ud_summary_${spec.id}"))
+            Text(s, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("ud_summary_${Digits.num(spec.id)}"))
         }
         val keys = if (spec.fields.isEmpty()) listOf("تشغيل") else spec.fields
         keys.forEach { k ->
@@ -232,7 +232,7 @@ private fun TogglesScreen(spec: UDSpec) {
                 val msg = SystemFlags.apply(spec.id, next, context)
                 if (msg != null) { saved = UserData.setFlag(spec.id, k, false); note = msg } else note = SaveNote.prefs(saved)
                 flags.value = UserData.flags(spec.id)
-            }, Modifier.testTag("ud_flag_${spec.id}_$k")) { Text((if (on) "✓ " else "✗ ") + k) }
+            }, Modifier.testTag("ud_flag_${Digits.num(spec.id)}_$k")) { Text((if (on) "✓ " else "✗ ") + k) }
         }
         // 2026-12-20 (عيب مقيس: «الكتم التلقائي وقت الصلاة» بتفتح فاضية): مفتاح واحد على شاشة بيضا
         // مش بيقول للمستخدم لا وصول النظام موجود ولا إيه اللي المفتاح بيعمله. الحالتين بقوا معروضين.
@@ -260,10 +260,10 @@ private fun TogglesScreen(spec: UDSpec) {
             ZadTextButton({
                 val st = if (ElderVoice.enabled(context)) "النطق مفتوح" else "النطق مقفول — افتح المفتاح الأول"
                 ElderVoice.speak(context, spec.title + " — " + st)
-            }, Modifier.testTag("ud_speak_${spec.id}")) { Text("اسمع") }
+            }, Modifier.testTag("ud_speak_${Digits.num(spec.id)}")) { Text("اسمع") }
         }
         val n = note
-        if (n != null) Text(n, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("ud_note_${spec.id}"))
+        if (n != null) Text(n, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("ud_note_${Digits.num(spec.id)}"))
     }
 }
 
@@ -283,12 +283,12 @@ private fun CardScreen(spec: UDSpec) {
         Text(spec.title, style = MaterialTheme.typography.titleLarge)
         val q = daily
         if (body.isNotBlank()) {
-            Text(body, Modifier.testTag("ud_card_${spec.id}"))
+            Text(body, Modifier.testTag("ud_card_${Digits.num(spec.id)}"))
         } else if (q != null) {
-            Text(q.text, Modifier.testTag("ud_card_${spec.id}"))
-            Text(q.src, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("ud_card_src_${spec.id}"))
+            Text(q.text, Modifier.testTag("ud_card_${Digits.num(spec.id)}"))
+            Text(q.src, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("ud_card_src_${Digits.num(spec.id)}"))
         } else {
-            Text("مفيش بطاقة جاهزة بعد.", Modifier.testTag("ud_card_${spec.id}"))
+            Text("مفيش بطاقة جاهزة بعد.", Modifier.testTag("ud_card_${Digits.num(spec.id)}"))
         }
     }
 }

@@ -218,7 +218,7 @@ fun CorpusImportScreen() {
         Text("يتحقق من بصمة الملف قبل القبول، فلو الملف ناقص أو متغيّر لن يُقبل.", softWrap = true)
         if (CorpusImport.busy) {
             LinearProgressIndicator(progress = { CorpusImport.progress }, modifier = Modifier.fillMaxWidth().testTag("import_progress"))
-            Text("جارٍ النسخ… ${(CorpusImport.progress * 100).toInt()}٪")
+            Text("جارٍ النسخ… ${Digits.num((CorpusImport.progress * 100).toInt())}٪")
         }
         // المحتوى فوق والإجراء الأساسي على الحافة السفلية في مدى الإبهام (G94).
         Spacer(Modifier.weight(1f))

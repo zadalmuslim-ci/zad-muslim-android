@@ -7,4 +7,4 @@ package com.zadmuslim.app2
  * ليه: `ar()` بتحوّل الأرقام بس، فـ«24.4686» بتطلع «٢٤.٤٦٨٦» بنقطة لاتينية وسط رقم عربي.
  * الفاصلة العربية (U+066B) هي اللي المفروض تظهر في واجهة عربية بالكامل.
  */
-fun arNum(v: Any?): String = ar(v.toString()).replace('.', '\u066B')
+fun arNum(v: Any?): String = Digits.num(v.toString()).replace('.', '\u066B')

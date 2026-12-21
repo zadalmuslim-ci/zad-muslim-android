@@ -89,20 +89,20 @@ fun SelfCheckScreen() {
 
             val r = SelfCheck.last
             if (r != null) {
-                Text("الدورات الناجحة: ${r.passedCycles} من ${r.cycles}", Modifier.testTag("sc_cycles"))
-                Text("الفحوص: ${r.contentChecks} • الفاشلة: ${r.contentFailed} • الزمن: ${r.ms} مللي ثانية", Modifier.testTag("sc_numbers"))
+                Text("الدورات الناجحة: ${Digits.num(r.passedCycles)} من ${Digits.num(r.cycles)}", Modifier.testTag("sc_cycles"))
+                Text("الفحوص: ${Digits.num(r.contentChecks)} • الفاشلة: ${Digits.num(r.contentFailed)} • الزمن: ${Digits.num(r.ms)} مللي ثانية", Modifier.testTag("sc_numbers"))
                 // الحزم بتتحقق في مكانها في الـAPK — السطر بيقولها بدل ما تتعدّ ضمن الملفات اللي على الجهاز.
-                if (r.packs > 0) Text("حزم بتتحقق في مكانها: ${r.packs} — من غير نسخ على الجهاز", Modifier.testTag("sc_packs"))
+                if (r.packs > 0) Text("حزم بتتحقق في مكانها: ${Digits.num(r.packs)} — من غير نسخ على الجهاز", Modifier.testTag("sc_packs"))
                 // The environment checks cannot pass on a debug JVM (no release signature, no sealed keys, no device
                 // speed). They are shown on their own line and never subtracted from the score the reader sees.
-                if (r.envChecks > 0) Text("فحوص بيئة غير مقيسة هنا: ${r.envChecks} (توقيع · صلاحيات · سرعة) — لا تُحسب في النتيجة", Modifier.testTag("sc_env"))
+                if (r.envChecks > 0) Text("فحوص بيئة غير مقيسة هنا: ${Digits.num(r.envChecks)} (توقيع · صلاحيات · سرعة) — لا تُحسب في النتيجة", Modifier.testTag("sc_env"))
                 for (a in SelfCheck.AXES) {
                     val all = r.byName.filterKeys { SelfCheck.axisOf(it) == a }.values.sum()
                     val bad = r.failedByName.filterKeys { SelfCheck.axisOf(it) == a }.values.sum()
                     Text("$a: ${all - bad}/$all", Modifier.testTag("sc_axis_$a"))
                 }
                 r.firstFailures.forEach { ErrLog.log("CHECK", "failed: $it") }
-                if (r.firstFailures.isNotEmpty()) Text("فشل: ${r.firstFailures.size} فحص — التفاصيل في السجل الداخلي", Modifier.testTag("sc_fail_line"))
+                if (r.firstFailures.isNotEmpty()) Text("فشل: ${Digits.num(r.firstFailures.size)} فحص — التفاصيل في السجل الداخلي", Modifier.testTag("sc_fail_line"))
             }
 
             Row(Modifier.padding(top = Pad.s8)) {
@@ -193,7 +193,7 @@ fun SelfCheckScreen() {
             // 2026-12-14 (أمر المالك · المراجعة المستقلة): السجل كان بيتعرض كعدّاد بس، فكل تبرير
             // «الخطأ مسجّل» كان صامت للمستخدم. من هنا: آخر ٥٠ سطر بنصهم (الوقت · الوسم · الرسالة).
             val logAll = ErrLog.snapshot()
-            Text("سجل الأخطاء: ${logAll.size} سطر — آخر ${minOf(50, logAll.size)} تحت", Modifier.testTag("sc_log"))
+            Text("سجل الأخطاء: ${Digits.num(logAll.size)} سطر — آخر ${Digits.num(minOf(50, logAll.size))} تحت", Modifier.testTag("sc_log"))
             val clip = LocalClipboardManager.current
             val shown = logAll.takeLast(50)
             if (shown.isNotEmpty()) {
