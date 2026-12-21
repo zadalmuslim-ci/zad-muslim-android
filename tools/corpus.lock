@@ -5,3 +5,9 @@ version=corpus-v2
 asset=zad_corpus.pack
 sha256=b71eec5e765dd3417831aea2fa998981243b586cb26ab0b92339ed91ccfe29c5
 bytes=248910141
+
+# دمب وحدات الكوربس (يتسلّم لموديل المعاني — مش بيتشحن في الـAPK) — DEC-2072
+units.version=corpus-v3
+units.asset=zad_units_v3.jsonl
+units.sha256=7c272caf3e0f2159548838078e5f490609da12221b89aca0eb250747dd44c237
+units.bytes=21425949

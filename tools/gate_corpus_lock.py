@@ -31,7 +31,8 @@ def read_lock(path=LOCK):
 def check(root='.'):
     bad = []
     lock = read_lock(os.path.join(root, LOCK))
-    for k in ('version', 'asset', 'sha256', 'bytes'):
+    for k in ('version', 'asset', 'sha256', 'bytes',
+              'units.version', 'units.asset', 'units.sha256', 'units.bytes'):
         if not lock.get(k):
             bad.append('اللوك ناقص %s' % k)
     if bad:
@@ -46,11 +47,12 @@ def check(root='.'):
     if mb and mb.group(1) != lock['bytes']:
         bad.append('%s: EXPECTED_BYTES=%s واللوك=%s' % (CODE, mb.group(1), lock['bytes']))
     # كل وركفلو بينزّل الحزمة لازم ياخد نفس التاج
+    allowed = {lock['version'], lock['units.version']}
     for f in sorted(glob.glob(os.path.join(root, WF))):
         txt = open(f, encoding='utf-8').read()
         for tag in set(re.findall(r'corpus-v\d+', txt)):
-            if tag != lock['version']:
-                bad.append('%s: بينزّل %s واللوك %s' % (os.path.basename(f), tag, lock['version']))
+            if tag not in allowed:
+                bad.append('%s: بينزّل %s واللوك %s' % (os.path.basename(f), tag, sorted(allowed)))
     return bad, lock
 
 

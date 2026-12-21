@@ -28,6 +28,43 @@ import gate_coverage  # noqa: E402
 
 # موديولات مش في سجل gates.py: (الموديول، الوضع، مهلة، سبب التخطّي لو artifact)
 # الوضع: "root" = بياخد مسار الشجرة · "artifact" = محتاج مدخل مش موجود إلا في الـCI (APK/TSV/مفتاح)
+def wiring():
+    """(يتوصل, artifact, external) من `tools/GATE_WIRING.tsv`.
+
+    2026-12-21 (main): «بوابة مش موصولة = مش بوابة». فكل بوابة مش في `SUBPROC` ولا في سجل
+    `gates.py` لازم يكون لها سطر: `wire` (بتتوصل بالمشغّل من هنا) أو `artifact-required` /
+    `external` (مستحيل تتقاس على الشجرة، وبتظهر في التقرير «مش مقاسة» — مش ناجحة).
+    """
+    p = os.path.join(HERE, 'GATE_WIRING.tsv')
+    wire, artifact, external = [], [], []
+    if not os.path.isfile(p):
+        return wire, artifact, external
+    for line in open(p, encoding='utf-8'):
+        if not line.strip() or line.startswith('#'):
+            continue
+        c = line.rstrip('\n').split('\t')
+        if len(c) < 3 or c[0] == 'path':
+            continue
+        # المسار كامل من غير `tools/` ومن غير `.py` — البوابات مش كلها في tools/ (فيها tools/gate/ وtools/content_pipeline/)
+        mod = c[0].strip()
+        if mod.startswith('tools/'):
+            mod = mod[len('tools/'):]
+        if mod.endswith('.py'):
+            mod = mod[:-3]
+        if c[1] == 'wire':
+            arg = c[3].strip() if len(c) > 3 else 'pos'
+            mode = {'flag': 'tree', 'root': 'rootflag'}.get(arg, 'root')
+            to = 90
+            if len(c) > 4 and c[4].strip().isdigit():
+                to = int(c[4].strip())      # مهلتها من الجدول: البوابات التقيلة ليها وقتها
+            wire.append((mod, mode, to, ''))
+        elif c[1] == 'artifact-required':
+            artifact.append((mod, c[2]))
+        elif c[1] == 'external':
+            external.append((mod, c[2]))
+    return wire, artifact, external
+
+
 SUBPROC = [
     ("gate_apk_parity", "artifact", 60, "محتاج APK مبنى (--apk)"),
     ("gate_content_reproducible", "artifact", 900, "محتاج شبكة + البيان الكامل (NEEDS_CI_INPUT)"),
@@ -75,6 +112,10 @@ SUBPROC = [
 ]
 
 SKIP = "SKIP"
+# 2026-12-21 (main): تلات حالات — PASS / FAIL / NOT_MEASURED.
+# المهلة والـSIGKILL و`rc=2` دول NOT_MEASURED: البوابة ما اشتغلتش، ما قاستش ولقت عيب.
+# NOT_MEASURED **بيوقف التسليم** زي FAIL بالظبط، بس ما بيتحسبش معاه في العدّ.
+NOT_MEASURED = "NOT_MEASURED"
 
 
 def _last_line(text, n=160):
@@ -116,15 +157,26 @@ def _subproc_job(args):
     # "dir": البوابة بتاخد `--dir` على مجلد أجزاء oi_lz مش جذر الشجرة
     argv = ([sys.executable, os.path.join(HERE, mod + ".py"), "--dir",
              os.path.join(root, "app/src/main/assets/vol/data/oi_lz")] if mode == "dir"
-            else [sys.executable, os.path.join(HERE, mod + ".py"), root])
+            else ([sys.executable, os.path.join(HERE, mod + ".py"), "--tree", root]
+                  if mode == "tree"
+                  else ([sys.executable, os.path.join(HERE, mod + ".py"), "--root", root]
+                        if mode == "rootflag"
+                        else [sys.executable, os.path.join(HERE, mod + ".py"), root])))
     try:
         p = subprocess.run(argv, capture_output=True, text=True, timeout=to)
     except subprocess.TimeoutExpired:
-        return mod, "FAIL", time.time() - t0, "تجاوزت المهلة %ds — بوابة معلّقة مش ناجحة" % to
+        # 2026-12-21 (main): المهلة مش فشل — دي بوابة ما اشتغلتش. تلات حالات مش اتنين.
+        return mod, NOT_MEASURED, time.time() - t0, "تجاوزت المهلة %ds — NOT_MEASURED (مش FAIL ومش PASS)" % to
     out = (p.stdout or "") + (p.stderr or "")
     dt = time.time() - t0
+    if p.returncode < 0:
+        # إشارة (SIGKILL/ذاكرة) = البوابة ما كملتش
+        return mod, NOT_MEASURED, dt, "اتقتلت بإشارة %d — NOT_MEASURED" % (-p.returncode)
     if p.returncode == 0:
         return mod, "PASS", dt, _last_line(out)
+    if p.returncode == 2:
+        # اتفاقية الشجرة: ٢ = مش مقيس (N/A)، مش فشل
+        return mod, NOT_MEASURED, dt, "rc=2 (مش مقيس): " + _last_line(out, 120)
     if re.search(r"unrecognized arguments|the following arguments are required|error:", out):
         return mod, "FAIL", dt, "طريقة النداء غلط (البوابة محتاجة وسائط): " + _last_line(out, 120)
     return mod, "FAIL", dt, "rc=%d · %s" % (p.returncode, _last_line(out))
@@ -174,16 +226,16 @@ def judge(all_rows, can, release=False):
     miss = [g for g, v in can.items() if v[0] != v[1]] if can else []
     na_noreason = [r["id"] for r in all_rows
                    if r["verdict"] == "N/A" and not str(r.get("detail") or "").strip()]
+    nm = [r["id"] for r in all_rows if r["verdict"] == NOT_MEASURED]
     bad_ids = [r["id"] for r in bad] + na_noreason
-    release_fail = bool(release and (bad_ids or skipped or na or miss))
+    release_fail = bool(release and (bad_ids or skipped or na or miss or nm))
     if release_fail:
         rc = 1
     else:
-        # كاناري فوّتت = بوابة ميتة: مايصحّش ترجع ٠ («كل حاجة تمام») وهي مش متحقَّقة.
-        # 2026-12-21: كانت بترجع ٠ بلا --release، فالمشغّل كان بيقول نجاح وهو مش متحقّق.
-        rc = 1 if (bad_ids or miss) else (2 if (na or skipped) else 0)
+        # كاناري فوّتت = بوابة ميتة، وNOT_MEASURED = بوابة ما اشتغلتش: الاتنين بيوقفوا التسليم.
+        rc = 1 if (bad_ids or miss or nm) else (2 if (na or skipped) else 0)
     return rc, {"bad": bad_ids, "skipped": skipped, "na": na, "miss": miss,
-                "na_noreason": na_noreason, "release_fail": release_fail}
+                "not_measured": nm, "na_noreason": na_noreason, "release_fail": release_fail}
 
 
 def canary():
@@ -211,6 +263,12 @@ def canary():
         ("وضع الإصدار: SKIP ⇒ rc=1", True,
          lambda: (v(ok + [row("G7", SKIP, "CI-only")], release=True)[0] == 1, "")),
         ("وضع الإصدار: كل حاجة PASS ⇒ rc=0", True, lambda: (v(ok, release=True)[0] == 0, "")),
+        ("NOT_MEASURED (مهلة/إشارة/rc=2) ⇒ rc=1 مش 0", True,
+         lambda: (v(ok + [row("G8", NOT_MEASURED, "مهلة")])[0] == 1, "")),
+        ("NOT_MEASURED بيوقف الإصدار", True,
+         lambda: (v(ok + [row("G9", NOT_MEASURED, "مهلة")], release=True)[0] == 1, "")),
+        ("NOT_MEASURED ما بيتحسبش FAIL", True,
+         lambda: ("G10" not in v(ok + [row("G10", NOT_MEASURED, "مهلة")])[1]["bad"], "")),
     ])
 
 
@@ -292,11 +350,21 @@ def main(argv):
     if not a.no_subproc:
         t1 = time.time()
         sdone = {r["id"] for r in report.get("subproc", [])}
-        sjobs = [(root, m, mode, to, why) for m, mode, to, why in SUBPROC if m not in sdone]
+        extra, artifact, external = wiring()
+        known = {m for m, _mo, _t, _w in SUBPROC}
+        jobs_all = list(SUBPROC) + [w for w in extra if w[0] not in known]
+        sjobs = [(root, m, mode, to, why) for m, mode, to, why in jobs_all if m not in sdone]
         with ProcessPoolExecutor(max_workers=max(1, a.jobs)) as ex:
             for mod, verdict, dt, detail in ex.map(_subproc_job, sjobs, chunksize=1):
                 report["subproc"].append({"id": mod, "verdict": verdict,
                                           "seconds": round(dt, 2), "detail": detail})
+        # اللي مش ممكن يتقاس على الشجرة: بيتسجل «مش مقاس» بسبب مكتوب، مش نجاح ومش سكوت
+        for mod, why in artifact:
+            report["subproc"].append({"id": mod, "verdict": "N/A", "seconds": 0.0,
+                                      "detail": "artifact-required: " + why})
+        for mod, why in external:
+            report["subproc"].append({"id": mod, "verdict": "N/A", "seconds": 0.0,
+                                      "detail": "external: " + why})
         gates_seconds += time.time() - t1
 
     if only:

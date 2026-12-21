@@ -65,6 +65,23 @@ def wired(tree):
     return names
 
 
+def wiring_table(tree):
+    """{rel: status} من `tools/GATE_WIRING.tsv` — البوابة اللي ليها سطر مش «معلّقة».
+
+    2026-12-21 (main): «بوابة مش موصولة = مش بوابة». فكل بوابة مش موصولة لازم يكون لها سطر:
+    `wire` (دخلت gate_all) أو `artifact-required` / `external` (مستحيل تتقاس على الشجرة،
+    وبتظهر في التقرير «مش مقاسة»).
+    """
+    out = {}
+    for line in _read(os.path.join(tree, 'tools', 'GATE_WIRING.tsv')).splitlines():
+        if not line.strip() or line.startswith('#'):
+            continue
+        c = line.split('\t')
+        if len(c) >= 2 and c[0] != 'path':
+            out[c[0].strip()] = c[1].strip()
+    return out
+
+
 def census(tree='.'):
     """(بوابات, منها بكاناري, منها موصولة, [غير-بوابات]) — الحكم على الوظيفة مش على الاسم."""
     table = not_gate_table(tree)
@@ -155,10 +172,27 @@ def main(argv):
         return canary()
     gates, not_gate = census(tree)
     with_canary = [r for r in gates if r['canary']]
+    wire_tbl = wiring_table(tree)
+    for r in gates:
+        if not r['wired'] and r['path'] in wire_tbl:
+            r['wired'] = True
+            r['via'] = wire_tbl[r['path']]
     wired_ok = [r for r in gates if r['wired']]
     print('بوابات=%d · بكاناري=%d · بلا كاناري=%d · موصولة=%d · مش موصولة=%d · مش بوابات=%d'
           % (len(gates), len(with_canary), len(gates) - len(with_canary),
              len(wired_ok), len(gates) - len(wired_ok), len(not_gate)))
+    # 2026-12-21 (main): بوابة بلا كاناري أو بلا مشغّل = NOT_MEASURED، مش شغالة.
+    effective = [r for r in gates if r['canary'] and r['wired']]
+    print('فعّالة (موصولة + كاناري بيمسك)=%d/%d · NOT_MEASURED=%d/%d'
+          % (len(effective), len(gates), len(gates) - len(effective), len(gates)))
+    no_canary = sorted(r['path'] for r in gates if not r['canary'])
+    if '--list-no-canary' in flags:
+        for p in no_canary:
+            print('   بلا كاناري: %s%s' % (p, (' · ' + wire_tbl[p]) if p in wire_tbl else ''))
+    for status in ('artifact-required', 'external'):
+        n = len([r for r in gates if r.get('via') == status])
+        if n:
+            print('  %-18s %d بوابة — بتظهر «مش مقاسة» بسبب مكتوب، مش ناجحة' % (status, n))
     for rel, why in not_gate:
         print('  مش بوابة: %-52s %s' % (rel, why))
     unwired = sorted(r['path'] for r in gates if not r['wired'])

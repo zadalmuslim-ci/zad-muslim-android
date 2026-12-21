@@ -1,0 +1,79 @@
+# كل بوابة مش موصولة: يا تتوصل، يا تتعلّم artifact-required/external بسبب مكتوب.
+# status	wire = دخلت مشغّل gate_all · artifact-required = محتاجة مدخل مش في الشجرة · external = شبكة/بناء/موديل
+path	status	reason	arg	timeout_s
+tools/content_pipeline/gate_empty_index.py	wire	سكانر على الشجرة	pos	
+tools/content_pipeline/gate_index_sync.py	wire	سكانر على الشجرة	pos	150
+tools/content_pipeline/gate_no_markers.py	wire	سكانر على الشجرة	pos	150
+tools/content_pipeline/gate_source_anchors.py	artifact-required	محتاج مدخل مش في الشجرة (فهرس/TSV/XML/مجلد عمل)	pos	
+tools/gate/gate_arity_marks.py	wire	سكانر على الشجرة	pos	
+tools/gate/gate_behavior_coverage.py	wire	سكانر على الشجرة	flag	
+tools/gate/gate_body_missing.py	artifact-required	محتاج مدخل مش في الشجرة (فهرس/TSV/XML/مجلد عمل)	pos	
+tools/gate/gate_catalogue_counts.py	wire	سكانر على الشجرة + java	pos	
+tools/gate/gate_dialect.py	external	محتاج موديل لغوي	pos	
+tools/gate/gate_dp_sp.py	wire	سكانر على الشجرة	pos	
+tools/gate/gate_five_pins.py	artifact-required	محتاج مدخل مش في الشجرة (فهرس/TSV/XML/مجلد عمل)	pos	
+tools/gate/gate_font_cov.py	wire	سكانر على الشجرة + java	flag	
+tools/gate/gate_generated_files.py	wire	سكانر على الشجرة	pos	
+tools/gate/gate_grep_head.py	wire	سكانر على الشجرة	pos	
+tools/gate/gate_icon_label.py	wire	سكانر على الشجرة	flag	
+tools/gate/gate_import_gate_skip.py	wire	سكانر على الشجرة	pos	
+tools/gate/gate_loadability.py	artifact-required	محتاج مدخل مش في الشجرة (فهرس/TSV/XML/مجلد عمل)	pos	
+tools/gate/gate_notify_paths.py	external	محتاج gradle/بناء	flag	
+tools/gate/gate_oi_join.py	wire	سكانر على الشجرة	pos	
+tools/gate/gate_oi_split.py	wire	سكانر على الشجرة	pos	
+tools/gate/gate_patch_proof.py	wire	سكانر على الشجرة + git	pos	
+tools/gate/gate_pins_complete.py	wire	سكانر على الشجرة	pos	
+tools/gate/gate_pins_integrity.py	wire	سكانر على الشجرة + java	pos	
+tools/gate/gate_reduce_motion.py	wire	سكانر على الشجرة	flag	
+tools/gate/gate_rtl_keys.py	wire	سكانر على الشجرة	pos	
+tools/gate/gate_ship_index_step.py	wire	سكانر على الشجرة	pos	
+tools/gate/gate_signkey.py	artifact-required	محتاج APK مبني	flag	
+tools/gate/gate_sources_pin.py	artifact-required	محتاج مدخل مش في الشجرة (فهرس/TSV/XML/مجلد عمل)	flag	
+tools/gate/gate_status_symbol.py	wire	سكانر على الشجرة	pos	
+tools/gate/gate_sunni_sources.py	wire	سكانر على الشجرة	flag	
+tools/gate/gate_test_artifacts.py	wire	سكانر على الشجرة	flag	
+tools/gate/gate_text_resolution.py	wire	سكانر على الشجرة + java	flag	
+tools/gate/gate_ui_spell.py	wire	سكانر على الشجرة	pos	
+tools/gate/gate_ui_wait.py	wire	سكانر على الشجرة	flag	
+tools/gate/gate_write_results.py	wire	سكانر على الشجرة	flag	
+tools/gate_apk_contents.py	artifact-required	محتاج APK مبني	pos	
+tools/gate_apk_raw.py	artifact-required	محتاج APK مبني	pos	
+tools/gate_assets_dead.py	wire	سكانر على الشجرة	flag	
+tools/gate_benchmark_module.py	wire	سكانر على الشجرة	pos	
+tools/gate_calc_rule.py	wire	سكانر على الشجرة + java	pos	
+tools/gate_ci_ship_index.py	external	محتاج gradle/بناء	pos	
+tools/gate_comment_balance.py	wire	سكانر على الشجرة	pos	
+tools/gate_commit_bytes.py	external	محتاج شبكة	pos	
+tools/gate_denominators.py	wire	سكانر على الشجرة	pos	
+tools/gate_dup_rows.py	wire	سكانر على الشجرة	flag	
+tools/gate_fail_open.py	wire	سكانر على الشجرة + java	pos	
+tools/gate_fake_zero.py	wire	سكانر على الشجرة	pos	
+tools/gate_guards_exit.py	wire	سكانر على الشجرة	pos	
+tools/gate_hygiene.py	wire	سكانر على الشجرة + git	pos	
+tools/gate_index_pack_align.py	artifact-required	محتاج مدخل مش في الشجرة (فهرس/TSV/XML/مجلد عمل)	flag	
+tools/gate_markers.py	artifact-required	محتاج مدخل مش في الشجرة (فهرس/TSV/XML/مجلد عمل)	pos	
+tools/gate_measure_stamp.py	artifact-required	محتاج مدخل مش في الشجرة (فهرس/TSV/XML/مجلد عمل)	flag	
+tools/gate_meta.py	wire	سكانر على الشجرة	pos	240
+tools/gate_nav_targets_v2.py	wire	سكانر على الشجرة + java	pos	
+tools/gate_no_hardcoded_digest.py	wire	سكانر على الشجرة	flag	
+tools/gate_no_implicit_gz.py	wire	سكانر على الشجرة + java	root	
+tools/gate_oi_sections.py	artifact-required	OI_SECTIONS_INVENTORY.tsv مش موجود — بيتولّد مع الكوربس مش على الشجرة	pos	
+tools/gate_pack_currency.py	artifact-required	محتاج مدخل مش في الشجرة (فهرس/TSV/XML/مجلد عمل)	flag	
+tools/gate_pack_key_names.py	wire	سكانر على الشجرة	flag	
+tools/gate_package_empty.py	wire	سكانر على الشجرة	flag	180
+tools/gate_page_titles.py	wire	سكانر على الشجرة	pos	150
+tools/gate_personal_data.py	wire	سكانر على الشجرة + git	root	
+tools/gate_pin_sync.py	wire	سكانر على الشجرة + java	pos	
+tools/gate_placeholder_titles.py	wire	سكانر على الشجرة	pos	
+tools/gate_quran_source.py	artifact-required	محتاج APK مبني	root	
+tools/gate_quran_untouched.py	wire	سكانر على الشجرة + git	pos	
+tools/gate_rebuild_acceptance.py	external	محتاج gradle/بناء	pos	
+tools/gate_scanned_enforce.py	wire	سكانر على الشجرة	flag	
+tools/gate_screen_assets.py	wire	سكانر على الشجرة + java	pos	
+tools/gate_silent_read.py	wire	سكانر على الشجرة	pos	
+tools/gate_single_answer_path.py	wire	سكانر على الشجرة + java	flag	
+tools/gate_source_parity.py	artifact-required	محتاج مدخل مش في الشجرة (فهرس/TSV/XML/مجلد عمل)	flag	
+tools/gate_ud_reach.py	wire	سكانر على الشجرة + java	pos	
+tools/spell/gates_spell.py	wire	سكانر على الشجرة	pos	
+tools/spelling/gate_quran_guard.py	wire	سكانر على الشجرة	pos	
+tools/spelling/gate_spelling_regression.py	wire	سكانر على الشجرة	pos	
