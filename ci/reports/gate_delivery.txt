@@ -1,6 +1,6 @@
-FAIL D1_ci_green      CI record is for 5a6e0597, delivering 45328ae0
-PASS D2_truth_fresh   TRUTH.json from truth.py @45328ae0
-PASS D3_consumer      1 added files, every one referenced elsewhere
+FAIL D1_ci_green      CI record is for 6321ce24, delivering fa2050a2
+PASS D2_truth_fresh   TRUTH.json from truth.py @fa2050a2
+PASS D3_consumer      no files added, nothing to trace
 PASS D4_numbers       20 TRUTH lines re-validated through measure.py
-gate_delivery = 3 — 3/4 — delivery proof: CI + TRUTH + consumer + numbers — @45328ae031fdebc486e57481946c3347cc56e4c4 — measured
+gate_delivery = 3 — 3/4 — delivery proof: CI + TRUTH + consumer + numbers — @fa2050a24bdce851f9603a1bb4ef101fb654db9e — measured
 EXIT=2
