@@ -4,5 +4,5 @@ PASS L2_rows_well_formed 123 rows well formed, 122 distinct source messages
 NOT_MEASURED L3_todos_mapped  NOT_MEASURED: no --todos-json, the todo set was never compared
 PASS L4_cancelled_reason 8 cancelled/superseded/parked rows, every one states its cause
 rows: cancelled=4, open=19, partial=4, standing=38, superseded=4, unproven=54
-gate_ledger = 3 — 3/4 — 1 NOT_MEASURED (L3_todos_mapped: NOT_MEASURED: no --todos-json, the todo set was never compared) — مش كل حاجة خضرا — @23c49719eebb8a83e7436b66ce3e01464c16136f — NOT_MEASURED
+gate_ledger = 3 — 3/4 — 1 NOT_MEASURED (L3_todos_mapped: NOT_MEASURED: no --todos-json, the todo set was never compared) — مش كل حاجة خضرا — @f600df0e08c877a6c9a4398cdda79b42db1516a7 — NOT_MEASURED
 EXIT=0
