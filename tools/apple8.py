@@ -754,6 +754,11 @@ def A5(view):
         # (`SpecRegistry.of` بترجّع `ScreenDef` من `BY_ID`)، وكانت بتتحسب «مش مسجّلة» —
         # فالبوابة كانت بتقول «الضغطة بتروح لمكان فاضي» وهي بتروح لشاشة حقيقية. `qibla` كانت الحالة الحية.
         ids.update(re.findall(r'SpecRegistry\.of\(\s*"([^"]+)"', src))
+        # 2026-12-21 (A5): نفس الحالة بالحرف لشاشات بيانات المستخدم: `UserData.defs()` بتبني
+        # `ScreenDef` لكل `UDSpec` (UserData.kt:213)، و`Showable.yes` بترجّعها في السجل. كانت
+        # بتتحسب «مش مسجّلة» فالبوابة كانت تقول على `goals · b3Prio · program · health · tracker`
+        # «الضغطة بتروح لمكان فاضي» وهي بتروح لشاشة سجل حقيقية.
+        ids.update(re.findall(r'UDSpec\(\s*"([^"]+)"', src))
     nav = 0
     for rel in app_files(view):
         t = kcode(view, rel)
