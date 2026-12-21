@@ -41,14 +41,16 @@ object PrayerAlarms {
 
     /** لحظة كل صلاة في يوم يبدأ عند [dayStartMillis]، من [PrayerCalc] نفسه. */
     /** The alarm's list, exactly: the five prayers that can be armed. */
-    fun timesFor(dayStartMillis: Long, s: PrayerSettings.S, tzHours: Double = Double.NaN): Map<String, Long> =
-        displayFor(dayStartMillis, s, tzHours).filterKeys { it in PRAYERS }
+    fun timesFor(dayStartMillis: Long, s: PrayerSettings.S, tzHours: Double = Double.NaN,
+                 preciseSeconds: Boolean = false): Map<String, Long> =
+        displayFor(dayStartMillis, s, tzHours, preciseSeconds).filterKeys { it in PRAYERS }
 
     /** The same computation, unfiltered, so the prayer screen shows the sunrise row the alarm never arms.
      *  V58: the screen used to call PrayerCalc.computeTimes itself with its own timezone offset while the alarm
      *  used this function at noon, so on a DST change day the screen and the alarm named different minutes.
      *  There is one function now: the screen renders this map and the alarm filters it. */
-    fun displayFor(dayStartMillis: Long, s: PrayerSettings.S, tzHours: Double = Double.NaN): Map<String, Long> {
+    fun displayFor(dayStartMillis: Long, s: PrayerSettings.S, tzHours: Double = Double.NaN,
+                   preciseSeconds: Boolean = false): Map<String, Long> {
         val c = Calendar.getInstance().apply { timeInMillis = dayStartMillis }
         /* الإزاحة تُحسب من اليوم نفسه لا من «الآن»: عند تغيّر التوقيت (آخر جمعة أبريل في مصر) اليوم التالى
            يكون على إزاحة مختلفة، وحسابها من لحظة التسليح يزيح كل صلوات اليوم التالى ساعة كاملة. */
@@ -85,7 +87,7 @@ object PrayerAlarms {
             // و٢٣:٥٩:٣٠+ كانت بتلف لـ٠٠:٠٠ في نفس اليوم، فتبقى في الماضي ويضيع منبّه الليلة.
             // V43: ساعة حقيقية بعد نص الليل (عشاء في مدينة عالية العرض بترجع ٢٤+) كانت بتترفض وتختفي من الجدول.
             // دلوقتي: أي ساعة في [0,48) بتتجدول باليوم المزاح، والـNaN والسالبة بس هي اللي تترفض.
-            val inst = instantFor(day, h, zone, s.manualMin + AppClock.get())
+            val inst = instantFor(day, h, zone, s.manualMin + AppClock.get(), preciseSeconds)
             if (inst == null) {
                 ErrLog.log("ALARM", "hour refused: " + p + "=" + h)
                 continue
@@ -100,7 +102,8 @@ object PrayerAlarms {
      * ترجع null للساعة المرفوضة (NaN أو سالبة أو ≥٤٨)، وأي ساعة في [0,48) بتتجدول مع اليوم المزاح،
      * **وبالطبع لفوق لأقرب ثانية** — صفر تقريب لدقيقة.
      */
-    internal fun instantFor(day: java.time.LocalDate, h: Double, zone: java.time.ZoneId, manualMin: Int): Long? {
+    internal fun instantFor(day: java.time.LocalDate, h: Double, zone: java.time.ZoneId, manualMin: Int,
+                            preciseSeconds: Boolean = false): Long? {
         // 2026-12-13 (مراجعة nemotron، قرار main): الحد على `h` بقى [-24, 48) مش [0, 48).
         // كان `h < 0` بيرجّع null — والوقت السالب مش خيال: عند خطوط العرض العالية الفجر بيطلع قبل
         // نص الليل بالساعات، والقيمة بتوصل سالب. رفضها كان بيسقّط الصلاة كلها. دلوقتي بتتحوّل لتاريخ
@@ -123,7 +126,11 @@ object PrayerAlarms {
         // («الإعلان في أول دقيقة عند الوقت المحسوب أو بعده، أبدًا قبله») وبيخالف `PrayerInstantTest` نفسه:
         // `at(12.9999)` لازم يطلع ١٣:٠٠، وبالثانية كان بيطلع ١٢:٥٩:٥٦ — يعني الشاشة بتكتب ١٢:٥٩ لصلاة
         // وقتها ١٢:٥٩:٥٦، والمستخدم يصلي قبل الوقت يدخل. التقريب دلوقتي **لدقيقة كاملة**، لفوق.
-        val totalSecs = Math.ceil(h * 60.0 - 1e-9).toLong() * 60L
+        // 2026-12-21 (main، مقيس): التسليح بيدقيقة كاملة كان بيأخّر فجر القاهرة 46629 مللي
+        // (60 - 13.371 ثانية كسر الدقيقة)، ومكة 13125 — والتست بيسقّط أي تأخير > 1 ثانية.
+        // القرار: العرض يفضل بالدقيقة (زي ما PrayerInstantTest بيشترط)، والتسليح بالثانية لفوق.
+        val totalSecs = if (preciseSeconds) Math.ceil(h * 3600.0 - 1e-9).toLong()
+        else Math.ceil(h * 60.0 - 1e-9).toLong() * 60L
         val dayShift = Math.floorDiv(totalSecs, 86400L)
         val secs = Math.floorMod(totalSecs, 86400L).toInt()
         val hh = secs / 3600; val mm = (secs % 3600) / 60; val ss = secs % 60
@@ -142,8 +149,8 @@ object PrayerAlarms {
     /** خطة اللحظة: الصلوات المفتوحة فقط، كل واحدة في أقرب occurrence بعد [now]. */
     fun plan(now: Long, s: PrayerSettings.S, tzHours: Double = Double.NaN): Map<String, Long> {
         val today = midnight(now)
-        val t0 = timesFor(today, s, tzHours)
-        val t1 = timesFor(nextMidnight(today), s, tzHours)
+        val t0 = timesFor(today, s, tzHours, preciseSeconds = true)
+        val t1 = timesFor(nextMidnight(today), s, tzHours, preciseSeconds = true)
         val out = LinkedHashMap<String, Long>()
         for (p in PRAYERS) {
             if (!s.isOn(p)) continue

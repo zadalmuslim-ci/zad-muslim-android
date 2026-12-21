@@ -83,5 +83,98 @@ def main(root='.'):
     return 1 if problems else 0
 
 
+def canary() -> int:
+    """كاناري في الاتجاهين على كتاب حقيقي من الشجرة: قايمة مطابقة للمولّد تعدّي، وspan خارج الحدود يحمر.
+
+    بناخد أصغر مجلد في الشجرة (مش أرتيفاكت، ومش شجرة مصنوعة) عشان الكاناري يفضل سريع
+    ومقيس على شكل البيانات الحقيقي.
+    """
+    import shutil, tempfile
+    real = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    src = os.path.join(real, 'app/src/main/assets/vol/data/oi_lz')
+    vols = []
+    for f in os.listdir(src):
+        if f.endswith('.lzma') and not f.endswith('_idx.lzma'):
+            vols.append((os.path.getsize(os.path.join(src, f)), f))
+    if not vols:
+        print('CANARY gate_footnote_spans FAIL — مفيش مجلد في الشجرة')
+        return 1
+    vols.sort()
+    # لازم كتاب فيه span حقيقي، وإلا الحالة الموجبة بتبقى ٠ = ٠ ومش بتقيس حاجة.
+    # أسرع طريق: أول صف في القايمة الحقيقية بيقولنا كتاب فيه span، من غير ما نفك ٢٥ مجلد.
+    pick = None
+    try:
+        _p = os.path.join(real, TSV)
+        if os.path.isfile(_p):
+            for _ln in open(_p, encoding='utf-8').read().splitlines()[1:3]:
+                _c = _ln.split('\t')
+                if len(_c) >= 2 and _c[1].strip().isdigit():
+                    _k, _v = _c[0], int(_c[1])
+                    for _sz, cand in vols:
+                        _stem = cand[:-len('.lzma')]
+                        _rest = _stem[len(_k):] if _stem.startswith(_k) else ''
+                        if _rest.isdigit() and int(_rest) == _v:
+                            pick = (cand, 0)
+                            break
+                if pick:
+                    break
+    except Exception:
+        pick = None
+    if pick is None:
+        # الكتاب الكبير أقرب إن فيه حواشي، وبنوقف عند أول واحد عشان الكاناري يفضل سريع.
+        for _sz, cand in sorted(vols, reverse=True)[:15]:
+            try:
+                obj = rows_of(os.path.join(src, cand))
+            except Exception:
+                continue
+            if sum(len(spans_in(r[1] or '')) for r in obj):
+                pick = (cand, 0)
+                break
+    if pick is None:
+        print('CANARY gate_footnote_spans FAIL — مفيش مجلد فيه span')
+        return 1
+    name, _ = pick
+    stem = name[:-len('.lzma')]
+    key = re.sub(r'[0-9]+$', '', stem) or stem
+    vol = int(stem[len(key):] or '1')
+    ok = True
+    with tempfile.TemporaryDirectory() as d:
+        dst = os.path.join(d, 'app/src/main/assets/vol/data/oi_lz')
+        os.makedirs(dst)
+        shutil.copy(os.path.join(src, name), os.path.join(dst, name))
+        json.dump({'books': [{'key': key, 'name': 'كاناري', 'n': 1}]},
+                  open(os.path.join(d, 'app/src/main/assets/oi_books.json'), 'w', encoding='utf-8'),
+                  ensure_ascii=False)
+        rows = []
+        for sec, r in enumerate(rows_of(os.path.join(dst, name))):
+            for a, b in spans_in(r[1] or ''):
+                rows.append((key, vol, sec, a, b, len(rows) + 1))
+        tsv = os.path.join(d, TSV)
+        os.makedirs(os.path.dirname(tsv))
+
+        def write(extra=None):
+            with open(tsv, 'w', encoding='utf-8') as f:
+                f.write('key\tvol\tsec\tfrom\tto\tnote\n')
+                for r in rows + ([extra] if extra else []):
+                    f.write('\t'.join(str(x) for x in r) + '\n')
+
+        def run(label, want_rc):
+            nonlocal ok
+            rc = main(d)
+            hit = (rc == want_rc)
+            ok = ok and hit
+            print('CANARY gate_footnote_spans %-14s rc=%d متوقع=%d %s'
+                  % (label, rc, want_rc, 'OK' if hit else 'FAIL — اتجاه غلط'))
+
+        write()
+        run('مطابق للمولّد', 0)
+        write((key, vol, 0, 0, 10 ** 6, 999))
+        run('span خارج الحدود', 1)
+    print('CANARY gate_footnote_spans %s' % ('OK' if ok else 'FAIL'))
+    return 0 if ok else 1
+
+
 if __name__ == '__main__':
+    if '--canary' in sys.argv:
+        sys.exit(canary())
     sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else '.'))

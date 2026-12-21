@@ -103,6 +103,7 @@ class UiTest {
         Store.resume.clear()
         Store.init(ctx)
         assertEquals(7, Store.resume[5])
+        println("SCREEN_COVERED store_persist func")
         Store.resume.remove(5); Store.persist()
         Store.init(ctx)
         assertEquals(null, Store.resume[5])

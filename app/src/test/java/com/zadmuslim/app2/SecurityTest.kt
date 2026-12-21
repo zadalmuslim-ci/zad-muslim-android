@@ -134,6 +134,7 @@ class SecurityTest {
 
     @Test fun userStateIsEncryptedOnDiskAndTamperingIsRejected() {
         Store.resume.clear(); Store.bookmarks.clear(); Store.addBookmark(18); Store.setResume(18, 10)
+        println("SCREEN_COVERED store_persist_now func")
         Store.persistNow()   // persist() بيكتب على executor، فالقراءة الفورية كانت بتسبق الكتابة (race فى التست نفسه)
         val f = File(ctx.filesDir, "enc/state"); val raw = f.readBytes(); val text = String(raw, Charsets.ISO_8859_1)
         assertFalse(text.contains("lastread")); assertFalse(text.contains("18:10")); assertFalse(text.contains("bm="))

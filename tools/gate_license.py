@@ -131,6 +131,10 @@ def main():
     prose = {}
     for b in books:
         k = b.get('key')
+        # 2026-12-21 (main): صف المجلد مش كتاب — رخصته رخصة كتابه، وجدول التراخيص مفتاحه مفتاح الكتاب.
+        # قبل كده 1196 صف مجلد كانوا بيتحسبوا «بلا صف ترخيص» فيطلع الرقم 1241 وهو مش 1241 كتابًا.
+        if b.get('volume_of'):
+            continue
         if b.get('hidden') or b.get('alias') or b.get('unavailable'):
             n_skip += 1
             continue

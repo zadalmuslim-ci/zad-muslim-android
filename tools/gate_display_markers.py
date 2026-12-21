@@ -180,8 +180,44 @@ def main(root):
     return True, head
 
 
+def canary() -> int:
+    """كاناري في الاتجاهين: شجرة فيها كل مسارات العرض تعدّي، ومسار بيعدّي من غير الفلتر يحمر."""
+    import tempfile
+    dt = 'core/src/main/kotlin/zadcore/DisplayText.kt'
+    app = 'app/src/main/java/com/zadmuslim/app2/'
+    core = 'core/src/main/kotlin/zadcore/search/CorpusSearch.kt'
+    base = {
+        dt: 'fun of(t: String) = t.replace(Regex("ms[0-9]+"), " ").replace("$BIO_MAN$", "").replace("BIO_MAN", "")\n',
+        app + 'AppText.kt': 'a = DisplayText.of(x); b = DisplayText.of(y)\n',
+        app + 'ContentScreen.kt': 'a = DisplayText.of(x)\n',
+        app + 'ZsiBooks.kt': 'a = DisplayText.of(x)\n',
+        app + 'ReaderSurface.kt': 'a = DisplayText.of(x)\n',
+        app + 'CorpusSearchIndex.kt': 'a = DisplayText.of(x); b = DisplayText.of(y)\n',
+        core: 'a = DisplayText.of(x)\n',
+        app + 'OiLib.kt': 'object OiLib {}\n',
+    }
+    ok = True
+    with tempfile.TemporaryDirectory() as d:
+        for rel, txt in base.items():
+            fp = os.path.join(d, rel)
+            os.makedirs(os.path.dirname(fp), exist_ok=True)
+            open(fp, 'w', encoding='utf-8').write(txt)
+        good, detail = main(d)
+        ok = ok and good
+        print("CANARY gate_display_markers شجرة نضيفة: %s %s" % ("OK" if good else "FAIL", detail[:90]))
+        open(os.path.join(d, app + 'ReaderSurface.kt'), 'w', encoding='utf-8').write('a = rawText\n')
+        bad, detail2 = main(d)
+        good2 = (bad is False)
+        ok = ok and good2
+        print("CANARY gate_display_markers عيب مزروع: %s %s" % ("OK — مسك العيب" if good2 else "FAIL — العيب عدّى", detail2[:90]))
+    print("CANARY gate_display_markers %s" % ("OK" if ok else "FAIL"))
+    return 0 if ok else 1
+
+
 if __name__ == "__main__":
     import sys
+    if "--canary" in sys.argv:
+        sys.exit(canary())
     ok, detail = main(sys.argv[1] if len(sys.argv) > 1 else ".")
     print(detail)
     sys.exit(0 if ok else 1)

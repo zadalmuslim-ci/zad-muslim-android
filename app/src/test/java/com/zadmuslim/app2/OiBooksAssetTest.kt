@@ -25,11 +25,19 @@ class OiBooksAssetTest {
         // المقيس بأمر على الملف المشحون: ٣٠٣ صف · ١٥ صف alias · ١٧٤ مخفي · ١٢٩ ظاهر (بعد إسقاط الـalias والـhidden).
         // الزيادة من ١٢٤ لـ١٢٩: خمسة صفوف متنها مشحون في الأصول وفريدة (قصص الأنبياء · متون الحفظ · شروح الأربعين · الجزرية · البردة)
         // كانوا مخفيين بلا سبب، واتظهروا في الجرد. تفصيل المخفي كله في tools/HIDDEN.tsv.
-        assertEquals("catalogue rows in the file", 321, Regex("\"key\":").findAll(text).count())  // design: pinned-by-contract — gate G367 (tools/gate/gate_catalogue_counts.py) يفشل لو الثابت != عدد الصفوف
-        assertEquals("alias rows in the file", 15, Regex("\"alias\":").findAll(text).count())  // design: pinned-by-contract — gate G367 (tools/gate/gate_catalogue_counts.py) يفشل لو الثابت != عدد الصفوف
+        // 2026-12-21 (main): الأرقام الثلاثة دي كانت مكتوبة بالإيد (321 · 15 · 129) والملف بقى ١٥٢٨ صف،
+        // فـG367 حمّر والتست كان هيحمّر في الـCI. القاعدة: الرقم يتولّد، مش يتحدّث.
+        // CataloguePins بيتولّد بـtools/gen_catalogue_pins.py من نفس الملف، والبوابة بتقارن الاتنين.
+        val rows = Regex("\"key\":").findAll(text).count()
+        val aliasRows = Regex("\"alias\":").findAll(text).count()
+        val hiddenRows = Regex("\"hidden\":\\s*true").findAll(text).count()
+        assertEquals("catalogue rows in the file (generated pin)", CataloguePins.ROWS, rows)
+        assertEquals("alias rows in the file (generated pin)", CataloguePins.ALIAS_ROWS, aliasRows)
+        assertEquals("hidden rows in the file (generated pin)", CataloguePins.HIDDEN_ROWS, hiddenRows)
         val lib = Oi.load(text)!!
         val visible = lib.books.size
-        assertEquals("visible books after aliases collapse", 129, visible)  // design: pinned-by-contract — gate G367 (tools/gate/gate_catalogue_counts.py) يفشل لو الثابت != عدد الصفوف
+        // علاقة داخلية مش رقم مثبّت: التحميل مابيضيّعش صف ولا بيكرّره.
+        assertEquals("visible = rows - hidden - alias", rows - hiddenRows - aliasRows, visible)
         // 2026-12-12 (قرار الأب): التست يحرس الإسناد مش العدّ بس. أي صف ظاهر بلا مصدر أو بلا نص رخصة = أحمر.
         // الصفوف المخفية مش داخلة: المستخدم ما بيوصلهاش.
         // ملاحظة مقيسة: `files` فاضي في ٦١ من ٦٢ صف ظاهر عن قصد — كتب OpenITI مسارها بيتولّد من

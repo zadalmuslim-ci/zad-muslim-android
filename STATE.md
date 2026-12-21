@@ -9,7 +9,9 @@
 2. **كل سطر معاه دليل**: مسار ملف، أو معرّف رسالة، أو رقم رن CI. سطر بلا دليل يتكتب جنبه `unverified`.
 3. **الأرقام من `tools/measure.py` بس.** سطر شكله `<metric> = <value> — <num>/<den> — <method> — @<sha> — measured|estimated`.
 4. **ملف نص نص يتكتب صريح**: إيه اللي خلص، إيه اللي ناقص، وإيه اللي حد تاني ماسكه.
-5. **البوابة `gate_governance.py` بتحمر لو الملف أقدم من آخر كوميت أو أقدم من ٢٤ ساعة (G4).**
+5. **البوابة `gate_governance.py` (G4) بتقارن أرقام البلوك `STATE-NUMBERS` تحت بأرقام `tools/TRUTH.json`. البلوك بيتولّد بـ`tools/gen_state.py` من غير إيد حد؛ ولو الأرقام مختلفة البوابة بتحمر وتطبع الفرق (٢١ ديسمبر ٢٠٢٦: كانت بتقيس عمر الملف — طقس يدوي، واتغيّر).**
+
+<!-- STATE-NUMBERS: gates=208 gates_effective=142 gates_without_canary=66 gates_connected=208 gates_unwired=0 -->
 
 ## القالب
 

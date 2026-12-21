@@ -43,6 +43,39 @@ def summarize(out, gates, canaries):
     return rc, line
 
 
+SUMMARY = re.compile(r"# SELFTEST (PASS|FAIL) \((.*)\)\s*$", re.M)
+
+
+def reasons(out):
+    """(الحكم, [الشروط اللي فشّلت]) من سطر `# SELFTEST` نفسه.
+
+    2026-12-21 (main): كان الملف يطبع «GATES=245 CANARIES=245 MISSED=0 UNMEASURED=0» ويخرج بـ1
+    والرسالة تقول «ناقص» بلا سبب — لأن الشرط اللي فشّل (بوابة حمرا على الشجرة النظيفة · كاناري لاغي ·
+    زرع_نجح أقل من العدد · اتمسك أقل من المتوقع) مش من الأربعة اللي الملف بيقراهم.
+    دلوقتي الشروط بتتقرا من سطر السيلفتست وبتتسمّى في الرسالة.
+    """
+    m = SUMMARY.search(out)
+    if not m:
+        return None, []
+    fields = dict(re.findall(r"(\S+?)=(\[[^\]]*\]|[^\s)]+)", m.group(2)))
+    bad = []
+    for k in ("نظيفة_غير_PASS", "BROKEN", "غير_مقيس", "فوتت", "فوتت_مسموح",
+              "بوابات_بلا_كاناري", "كاناري_لاغي"):
+        v = fields.get(k, "")
+        if v.startswith("["):
+            if v != "[]":
+                bad.append(k + "=" + v)
+        elif v.isdigit() and v != "0":
+            bad.append(k + "=" + v)
+    for k in ("زرع_نجح", "اتمسك"):
+        v = fields.get(k, "")
+        if "/" in v:
+            a, b = v.split("/", 1)
+            if a != b:
+                bad.append(k + "=" + v)
+    return m.group(1), bad
+
+
 def canary(root="."):
     from canary_harness import run
     clean = ("G1 أمسكت x.kt\nG2 أمسكت y.kt\nG3 أمسكت z.kt\n")
@@ -53,10 +86,19 @@ def canary(root="."):
         rc, line = summarize(log, 5, 5)
         return (rc == 0), line
 
+    # سطر حكم فيه شرط فاشل والأربعة أرقام كلها سليمة — ده اللي كان بيخرج بـ1 بلا سبب.
+    blind = ("G1 أمسكت x.kt\n"
+             "# SELFTEST FAIL (نظيفة_غير_PASS=[G9] BROKEN=[] غير_مقيس=0 [] اتمسك=5/5 فوتت=[] "
+             "فوتت_مسموح=[] بوابات_بلا_كاناري=[] زرع_نجح=5/5 كاناري_لاغي=0)\n")
+
+    def names():
+        return reasons(blind)[1] == ["نظيفة_غير_PASS=[G9]"]
+
     return run("SELFTEST_REPORT", [
         ("سجل نظيف ⇒ PASS", True, lambda: case(clean)),
         ("سجل فيه «فوتت» ⇒ FAIL", False, lambda: case(missed)),
         ("سجل فيه «غير مقيسة» ⇒ FAIL", False, lambda: case(unmeasured)),
+        ("سطر الحكم بيسمّي الشرط", True, names),
     ])
 
 
@@ -73,9 +115,18 @@ def main(argv):
     with open("gate_selftest.log", "w", encoding="utf-8") as f:
         f.write(out)
     rc, line = summarize(out, gates, canaries)
+    verdict, bad = reasons(out)
     print(line + " EXIT=%d" % p.returncode)
+    if verdict:
+        print("SELFTEST_LINE # SELFTEST %s (%s)" % (verdict, " · ".join(bad) if bad else "بلا شرط فاشل"))
     if p.returncode != 0 or rc != 0:
-        print("::error::selftest ناقص — المطلوب %d/%d بلا فوتة وبلا غير مقيس" % (gates, gates))
+        if bad:
+            print("::error::selftest ناقص — الشرط اللي فشّل: " + " · ".join(bad))
+        elif verdict:
+            print("::error::selftest ناقص — السيلفتست خرج بـ%d وسطر الحكم %s بلا شرط مقروء"
+                  % (p.returncode, verdict))
+        else:
+            print("::error::selftest ناقص — مفيش سطر «# SELFTEST» في المخرَج، فالحكم مش مقروء")
         return 1
     return 0
 

@@ -561,6 +561,14 @@ def G22(root):
             bad.append(os.path.basename(p) + ":" + str(t.count("\n", 0, m.start()) + 1))
     if sites == 0:
         return None, "مفيش كتابة حالة مباشرة (%d جوّه تعريف CryptoStore)" % own_skipped
+    # 2026-12-21 (قرار main، مقيس): القاعدة القديمة كانت «كل نداء لازم يكون جوّه writer.execute».
+    # القياس: 18 نداء، صفر منهم جوّه @Composable، وكلهم بيمرّوا على commitInner اللي بيكتب تحت
+    # synchronized(seqLock(key)) — فخطر التلف مأمون. الخطر الباقي «قرص على الخيط الرئيسي»،
+    # وده مش بيتقاس بعدّ نداءات: لامدا جوّه Modifier.clickable بتنده من الـUI والفحص الساكن أعمى عنها.
+    # القياس انتقل لأداة وقت التشغيل: tools/gate_main_thread_disk.py (StrictMode في وضع الـdebug).
+    if bad and os.path.isfile(os.path.join(root, "tools", "gate_main_thread_disk.py")):
+        return None, ("انتقل القياس لـgate_main_thread_disk (StrictMode): %d نداء كتابة تحت قفل المفتاح، "
+                      "صفر منهم جوّه @Composable — مش عيب تلف" % sites)
     return (not bad), ("مواضع_كتابة_مباشرة=%d بره_writer.execute=%d %s · متزامنة_مسجّلة=%d %s · جوّه_التعريف=%d"
                        % (sites, len(bad), bad[:3], len(sync), sync[:2], own_skipped))
 

@@ -47,7 +47,36 @@ def measure(path):
     return h.hexdigest(), n
 
 
+def canary() -> int:
+    """كاناري في الاتجاهين: حزمة تطابق الـpin تعدّي، وحزمة مختلفة الحجم أو البصمة تحمر."""
+    import subprocess, tempfile
+    ok = True
+    with tempfile.TemporaryDirectory() as d:
+        pack = os.path.join(d, "canary.pack")
+        data = b"zad-canary-pack\n"
+        open(pack, "wb").write(data)
+        sha = hashlib.sha256(data).hexdigest()
+        kt = os.path.join(d, "CorpusImport.kt")
+        cases = (("مطابق", sha, len(data), 0),
+                 ("حجم مختلف", sha, len(data) + 1, 1),
+                 ("بصمة مختلفة", "0" * 64, len(data), 1))
+        for label, want_sha, want_bytes, want_rc in cases:
+            open(kt, "w", encoding="utf-8").write(
+                'object CorpusImport {\n    const val EXPECTED_SHA = "%s"\n    const val BYTES = %dL\n}\n'
+                % (want_sha, want_bytes))
+            rc = subprocess.run([sys.executable, __file__, pack, kt],
+                                capture_output=True, text=True).returncode
+            good = (rc == want_rc)
+            ok = ok and good
+            print("CANARY gate_corpus_pin %-14s rc=%d متوقع=%d %s"
+                  % (label, rc, want_rc, "OK" if good else "FAIL — اتجاه غلط"))
+    print("CANARY gate_corpus_pin %s" % ("OK" if ok else "FAIL"))
+    return 0 if ok else 1
+
+
 def main() -> int:
+    if '--canary' in sys.argv:
+        return canary()
     if len(sys.argv) < 3:
         print(__doc__)
         return 2

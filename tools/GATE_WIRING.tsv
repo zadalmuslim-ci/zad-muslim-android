@@ -79,3 +79,6 @@ tools/spelling/gate_quran_guard.py	wire	سكانر على الشجرة	pos
 tools/spelling/gate_spelling_regression.py	wire	سكانر على الشجرة	pos	
 tools/gate_mawarith_ayat.py	wire	سكانر على الشجرة: آيات المصادر مقابل quran.js	pos	
 tools/gate_corpus_identity.py	wire	سكانر على الشجرة: هوية الكوربس مقابل ثابت الـworkflow	pos	
+tools/gate_ledger.py	wire	دفتر الأوامر: كل done ليه دليل موجود · ٧ أعمدة · كل todo ليه صف	root	120
+tools/gate_governance.py	wire	القواعد الخمس: الفرع · قفل الكوربس · كاناري لكل باتش · STATE.md · تغطية الكاناري	root-branch	150
+tools/gate_gold_map.py	artifact-required	محتاج gold_map.tsv — الملف مش في الشجرة، والبوابة بتاخد مساره كوسيط أول (سطر ٩٣: `if not args: usage`)		

@@ -1,0 +1,80 @@
+name: main-thread-disk
+
+# 2026-12-21 (قرار main): قياس «قرص على الخيط الرئيسي» محتاج وقت تشغيل، مش بناء.
+# StrictMode بيسجّل وقت التشغيل بس، ومفيش طريقة تجيب strictmode.log من غير جهاز أو محاكي.
+# عشان كده الجوب ده:
+#   · nightly مش على كل push — محاكي في CI = ١٠–١٥ دقيقة وفلوس دقايق، وعلى كل push هيتعطّل.
+#   · بيشغّل الـinstrumented suite على محاكي (ده اللي بيفتح شاشات التطبيق فعلًا).
+#   · بيسحب <filesDir>/diag/strictmode.log ويشغّل tools/gate_main_thread_disk.py عليه.
+#
+# **الفجوة المعروفة، ومكتوبة مش مخفيّة:** الـinstrumented suite الحالي (١٣ ملف) **مابيغطّيش
+# الـ١٥ شاشة اللي فيها CryptoStore.write**. فالسحب بيفشل لو الملف مش موجود (والبوابة بتحمرّ)،
+# لكن **ملف موجود وفاضي مش دليل على إن الشاشات اتغطّت**. الشاشات المطلوب تغطيتها:
+#   ZadIdentity · Themes22 · BackupIo · HifzStore(deck) · HifzStore(plan) · LibTabs · ReaderHighlight
+#   · ContentScreen · AppClock · CalSettings(hijri) · CalSettings(greg) · Store · MushafViewPrefs(tone)
+#   · MushafViewPrefs(margin) · MushafFrames · MuezzinScreen · BookResume
+# لحد ما يتكتب تست تنقّل بيعدّي عليها، الجوب ده **مش إثبات براءة** — هو بيقول «الملف موجود وفاضي
+# على المسارات اللي عدّيناها» وبس.
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: main-thread-disk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  emulator-probe:
+    name: "StrictMode — قرص على الخيط الرئيسي"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Enable KVM (المحاكي بلا KVM بيبقى أبطأ من إنه يخلص)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Instrumented suite on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            ./gradlew :app:connectedDebugAndroidTest --no-daemon
+            # الملف بيكتبه ZadApp في وضع الـdebug. run-as بيقرا من filesDir للتطبيق الـdebug.
+            adb shell run-as com.zadmuslim.app2 cat files/diag/strictmode.log > strictmode.log || true
+            echo "--- strictmode.log: $(wc -c < strictmode.log) بايت"
+            head -60 strictmode.log || true
+
+      - name: البوابة — قرص على الخيط الرئيسي
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ ! -f strictmode.log ]; then
+            echo "::error::مفيش strictmode.log — إما الرن ماوصلش للكتابة، أو السحب فشل. غياب الدليل مش نجاح."
+            exit 1
+          fi
+          python3 tools/gate_main_thread_disk.py strictmode.log
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strictmode-log
+          path: strictmode.log
+          if-no-files-found: warn
