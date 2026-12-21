@@ -2546,6 +2546,26 @@ def selftest():
         print("# CLEAN_PASS_SKIPPED=1 — الشارد ده مابيقيسش الشجرة النضيفة (الشارد 1 هو اللي بيقيسها)")
     clean_bad = [g for g in st0 if st0[g][0] == "FAIL"]
     clean_broken = [g for g in st0 if st0[g][0] == "BROKEN"]
+    # 2026-12-21 (أمر main): الصفر مستحيل النهاردة، والقاعدة اللي مستحيلة بتتعطّل. الأساس المتحرك
+    # لتحت: الزيادة عن `tools/red_baseline.json` = ::error، والنقص = حدّث الأساس في نفس الكوميت.
+    _new_red, _fixed_red = [], []
+    if not _no_clean:
+        import json as _json
+        _rbp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "red_baseline.json")
+        try:
+            _known = set(_json.load(open(_rbp, encoding="utf-8")).get("gates") or [])
+        except Exception:
+            _known = set()
+        _new_red = sorted(set(clean_bad) - _known)
+        _fixed_red = sorted(_known - set(clean_bad))
+        print("RED_BASELINE=%d · قياس=%d · زيادة=%d%s · نقص=%d%s"
+              % (len(_known), len(clean_bad), len(_new_red),
+                 (":" + ",".join(_new_red)) if _new_red else "",
+                 len(_fixed_red), (":" + ",".join(_fixed_red)) if _fixed_red else ""))
+        if _new_red:
+            print("::error::أحمر_دائم زاد عن الأساس: " + ",".join(_new_red))
+        if _fixed_red:
+            print("BASELINE_STALE — الأساس فيه %d بوابة بقت خضر: %s" % (len(_fixed_red), ",".join(_fixed_red)))
     clean_na = [g for g in st0 if st0[g][0] == "N/A"]
     print(f"# نظيفة: PASS={len(st0)-len(clean_bad)-len(clean_broken)-len(clean_na)} FAIL={clean_bad}"
           f" BROKEN={clean_broken} N/A={clean_na}"
@@ -2879,7 +2899,7 @@ def selftest():
     # عدّاد الزرع لازم يساوي عدد الحالات، وأي كاناري رمى استثناء = لاغي = فشل صريح بالاسم.
     if broken:
         print("كاناري لاغي (زرع فشل)=%d %s" % (len(broken), broken))
-    ok = ((not clean_bad) and (not clean_broken) and (not unmeasured) and (not missed) and (not uncovered)
+    ok = ((not _new_red) and (not _fixed_red) and (not clean_broken) and (not unmeasured) and (not missed) and (not uncovered)
           and (not broken) and (planted_ok == len(_cases))
           and (caught == _exp))
     # 2026-12-12 (الأب: «عدّاد بيكدب بيلغي قيمة السيلفتست»): الفوت المسموح (بوابة بياناتها
