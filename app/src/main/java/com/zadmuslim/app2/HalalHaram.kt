@@ -2,6 +2,7 @@
 package com.zadmuslim.app2
 
 import zadcore.DataJs
+import zadcore.Json
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,7 +35,14 @@ object HalalHaram {
     data class Deck(val note: String, val entries: List<Entry>)
 
     fun parse(raw: String): Deck {
-        val root = runCatching { DataJs.parse(raw, "halal_haram") }.getOrNull() ?: return Deck("", emptyList())
+        // 2026-12-21 (وكيل التستات): الملف المشحون `halal_haram.json` هو **JSON خام**
+        // ({"note":…,"entries":[…]})، والكود كان بيقراه بـ`DataJs.parse(raw, "halal_haram")` — والدالة دي
+        // بتدوّر على `DB.halal_haram=` وترمي لو مش موجود. يعني القارئ كان بيرمي **دايمًا**، و`Deck` يطلع
+        // فاضي، والشاشة تقول للمستخدم «مفيش مداخل» والملف فيه ٤٠. القراءة بقت: JSON خام الأول (الشكل
+        // المشحون فعلًا)، و`DB.` كاحتياطي لو الملف اتحوّل لصيغة الداتا في يوم.
+        val root = runCatching { Json(raw).parsePrefix() }.getOrNull()
+            ?: runCatching { DataJs.parse(raw, "halal_haram") }.getOrNull()
+            ?: return Deck("", emptyList())
         val m = Jx.map(root) ?: return Deck("", emptyList())
         val note = Jx.str(m["note"]) ?: ""
         val list = Jx.list(m["entries"]) ?: return Deck(note, emptyList())
