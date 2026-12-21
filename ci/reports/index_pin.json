@@ -1,0 +1,9 @@
+{
+ "kind": "index_pin",
+ "file": "app/src/main/assets/oi_search.idx.gz",
+ "size": 11637635,
+ "sha256": "e308f1e9a711a3118985124494ddd374154b0d78e8fff00827145bef35627859",
+ "run_id": "50864216003",
+ "sha": "642b49be40d56f59299182867ff615217fd1f95a",
+ "workflow": "apk-only"
+}
