@@ -21,7 +21,7 @@ Maven Central، والمواقيت اللي بيحسبها مطابقة للهي
 فاليوم الصيفي «مش مقيس» هنا. (٢) المكتبة بتقرّب كل وقت للدقيقة الكاملة، والهيئة بتنشر دقايق مقصوصة،
 ففي ±١ دقيقة ضجيج تقريب داخل الرقم نفسه. (٣) المقارنة على طريقة الحساب المصرية (19.5/17.5، ظل ١).
 
-    python3 tools/gate/gate_adhan_java.py <tree> [--selftest]
+    python3 tools/gate/gate_adhan_java.py <tree> [--selftest|--canary]
 """
 import hashlib
 import os
@@ -238,7 +238,7 @@ def _selftest():
 
 
 if __name__ == "__main__":
-    if "--selftest" in sys.argv:
+    if "--selftest" in sys.argv or "--canary" in sys.argv:
         sys.exit(_selftest())
     root = sys.argv[1] if len(sys.argv) > 1 else "."
     res, msg = run(root)

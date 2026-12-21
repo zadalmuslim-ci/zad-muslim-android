@@ -11,7 +11,7 @@
 
 usage:
   python3 tools/gate_quran_untouched.py <tree>
-  python3 tools/gate_quran_untouched.py <tree> --canary    # يزرع بايت ويشترط الفشل
+  python3 tools/gate_quran_untouched.py <tree> --canary    # يزرع عيوبًا ويشترط الفشل
 """
 import hashlib
 import os
@@ -22,6 +22,7 @@ import sys
 import tempfile
 
 PINS = os.path.join("tools", "QURAN_PINS.tsv")
+GID = "QURAN-UNTOUCHED"
 SRC_LINE = re.compile(r"QURAN-SOURCE:\s*(\S+)\s+sha256=([0-9a-f]{64})")
 
 
@@ -110,45 +111,57 @@ def check(tree):
                      (" · " + " · ".join(info)) if info else ""))
 
 
-def canary(tree):
-    """ينسخ الشجرة، يعدّل بايت في quran.js، والبوابة **لازم** تفشل."""
-    pins = read_pins(tree)
-    if not pins:
-        return False, "مفيش بصمات للكاناري"
-    rel = None
-    for _s, _b, r in pins:
-        if r.endswith("quran.js"):
-            rel = r
-    if rel is None:
-        return False, "quran.js مش في البصمات"
-    d = tempfile.mkdtemp()
+def canary(tree="."):
+    """كاناري مستقل عن الشجرة الحقيقية: بيبني شجرة صغيرة في temp، يزرع عيوبًا، ويشترط
+    إن `check()` تمسك كل واحد فيها وتعدّي النظيف.
+
+    2026-12-21: النسخة القديمة كانت بتنسخ `QURAN_PINS.tsv` من الشجرة، وكانت `main()`
+    بتاخد أول أركومنت كمسار شجرة — فـ`--canary` كان بيتقرا مسارًا، والبوابة كانت تطبع
+    «مفيش بصمات للكاناري» وهي مش بتقيس أي حاجة.
+    """
+    import pathlib
+    from canary_harness import run
+
+    base = pathlib.Path(tempfile.mkdtemp(prefix="quran-canary-"))
+
+    def mk(name, data, pin_data=None):
+        pin_data = data if pin_data is None else pin_data
+        d = base / name
+        (d / "tools").mkdir(parents=True, exist_ok=True)
+        f = d / "app/src/main/assets/quran.js"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(data)
+        (d / PINS).write_text("sha256\tbytes\tpath\n%s\t%d\t%s\n"
+                              % (hashlib.sha256(pin_data).hexdigest(), len(pin_data),
+                                 "app/src/main/assets/quran.js"), encoding="utf-8")
+        return d
+
+    body = ("var Q=[" + ",".join('"%d"' % i for i in range(200)) + "];\n").encode("utf-8")
+    clean = mk("clean", body)
+    flipped = mk("flipped", body[:-2] + b"\x00\n", pin_data=body)
+    nofile = mk("nofile", body)
+    (nofile / "app/src/main/assets/quran.js").unlink()
+    nopins = base / "nopins"
+    (nopins / "app/src/main/assets").mkdir(parents=True, exist_ok=True)
+    (nopins / "app/src/main/assets/quran.js").write_bytes(body)
+
     try:
-        os.makedirs(os.path.join(d, "tools"), exist_ok=True)
-        shutil.copy(os.path.join(tree, PINS), os.path.join(d, PINS))
-        target = os.path.join(d, rel)
-        os.makedirs(os.path.dirname(target), exist_ok=True)
-        shutil.copy(os.path.join(tree, rel), target)
-        data = bytearray(open(target, "rb").read())
-        mid = len(data) // 2
-        data[mid] = (data[mid] + 1) % 256          # بايت واحد
-        open(target, "wb").write(bytes(data))
-        ok, msg = check(d)
-        if ok is not False:
-            return False, "الكاناري عدّى! البوابة ما مسكتش بايت متغيّر في quran.js — بوابة ميتة"
-        return True, "الكاناري مسك البايت المتغيّر: " + msg[:90]
+        return run(GID, [
+            ("بصمات مطابقة بالبايت ⇒ PASS", True, lambda: check(str(clean))),
+            ("بايت واحد متغيّر بلا مصدر معلن ⇒ FAIL", False, lambda: check(str(flipped))),
+            ("ملف قرآني مش موجود ⇒ FAIL", False, lambda: check(str(nofile))),
+            ("مفيش QURAN_PINS.tsv ⇒ FAIL (MISSING مش PASS)", False, lambda: check(str(nopins))),
+        ])
     finally:
-        shutil.rmtree(d, ignore_errors=True)
+        shutil.rmtree(str(base), ignore_errors=True)
 
 
 def main(argv):
-    if not argv:
-        print(__doc__)
-        return 2
-    tree = argv[0]
-    if "--canary" in argv:
-        ok, msg = canary(tree)
-        print(("PASS — " if ok else "FAIL — ") + msg)
-        return 0 if ok else 1
+    flags = [a for a in argv if a.startswith("--")]
+    pos = [a for a in argv if not a.startswith("--")]
+    tree = pos[0] if pos else "."
+    if "--canary" in flags or "--selftest" in flags:
+        return canary(tree)
     ok, msg = check(tree)
     print(("PASS — " if ok else ("N/A — " if ok is None else "FAIL — ")) + msg)
     return 0 if ok else 1

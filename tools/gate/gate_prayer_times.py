@@ -42,14 +42,10 @@ def read_tsv(path):
                 rows.append(dict(zip(head, line.split(chr(9)))))
         return rows
 
-def main(app_path, canary):
+def evaluate(app_path, ref_path=None):
+    """(rc, fails) — البوابة نفسها. اتفصلت عن قراءة الأركومنتات عشان الكاناري يقيسها."""
     fails = []
-    ref_path = DEFAULT_REF
-    if os.environ.get('PRAYER_REF'):
-        if not canary:
-            fails.append('PRAYER_REF محدد من غير --canary — مرجع متغيّر بصمت مرفوض')
-        else:
-            ref_path = os.environ['PRAYER_REF']
+    ref_path = ref_path or DEFAULT_REF
     ref_rows = read_tsv(ref_path)
     if ref_rows is None:
         fails.append('REFERENCE ملف المرجع مش موجود: %s' % ref_path)
@@ -78,7 +74,7 @@ def main(app_path, canary):
         print('ref=%s' % ref_path)
         print('GATE: FAIL')
         print('  - APP ملف التطبيق مش موجود: %s' % app_path)
-        return 1
+        return 1, fails + ['APP ملف التطبيق مش موجود']
     app = {}
     for r in app_rows:
         key = (r.get('gov', ''), r.get('date', ''))
@@ -132,14 +128,92 @@ def main(app_path, canary):
         print('GATE: FAIL')
         for f in fails[:40]:
             print('  -', f)
-        return 1
+        return 1, fails
     print('GATE: PASS')
-    return 0
+    return 0, fails
+
+REF_HEAD = ('gov_ar\tgov\tdate\ttz_offset\tlat_used\tlng_used\tsource\t'
+            'fajr_src\tsunrise_src\tdhuhr_src\tasr_src\tmaghrib_src\tisha_src')
+APP_HEAD = 'gov\tdate\tfajr\tdhuhr\tasr\tmaghrib\tisha\ttz_offset'
+BASE_TIMES = {'fajr': '05:09', 'sunrise': '06:41', 'dhuhr': '11:49',
+              'asr': '14:37', 'maghrib': '16:56', 'isha': '18:19'}
+
+
+def _plus(hhmm, minutes):
+    h, m = int(hhmm[:2]), int(hhmm[3:])
+    t = (h * 60 + m + minutes) % (24 * 60)
+    return '%02d:%02d' % (t // 60, t % 60)
+
+
+def _fixture(base, name, shift_min=0, drop_app=(), tz_override=None, govs=24):
+    """مرجع ESA مصنوع (٤٨ صف، ٢٤ محافظة) + جدول تطبيق. العطل المزروع بيغير حاجة واحدة بس."""
+    d = os.path.join(base, name)
+    os.makedirs(d, exist_ok=True)
+    ref = [REF_HEAD]
+    app = [APP_HEAD]
+    for gi in range(govs):
+        gov = 'G%02d' % gi
+        for date, tz in ((WINTER, 2), (SUMMER, 3)):
+            times = dict((p, _plus(BASE_TIMES[p], gi)) for p in BASE_TIMES)
+            ref.append('\t'.join([gov, gov, date, str(tz), '30.0', '31.2', 'ESA']
+                                 + [times[p] for p in ('fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha')]))
+            if (gov, date) in drop_app:
+                continue
+            a = dict((p, times[p]) for p in PRAYERS)
+            if shift_min:
+                a['isha'] = _plus(a['isha'], shift_min)
+            app.append('\t'.join([gov, date, a['fajr'], a['dhuhr'], a['asr'],
+                                  a['maghrib'], a['isha'],
+                                  str(tz if tz_override is None else tz_override)]))
+    rp = os.path.join(d, 'ref.tsv')
+    ap = os.path.join(d, 'app.tsv')
+    open(rp, 'w', encoding='utf-8').write('\n'.join(ref) + '\n')
+    open(ap, 'w', encoding='utf-8').write('\n'.join(app) + '\n')
+    return ap, rp
+
+
+def canary():
+    """مرجع وجدول مصنوعان: كل عطل لازم البوابة تمسكه، والنظيف لازم يعدي.
+
+    2026-12-21: `--canary` قبل كده كان مجرد «إذن» لتغيير مسار المرجع من متغير بيئة —
+    مش بيزرع عطل ولا بيشترط فشل، يعني البوابة كانت بتقول إنها متحقَّقة وهي مش كذلك.
+    """
+    import shutil
+    import tempfile
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from canary_harness import run
+    base = tempfile.mkdtemp(prefix='prayer-canary-')
+
+    def verdict(**kw):
+        ap, rp = _fixture(base, 'f%d' % len(os.listdir(base)), **kw)
+        rc, fails = evaluate(ap, rp)
+        return (rc == 0), 'rc=%d · %s' % (rc, fails[:2])
+
+    try:
+        return run('PRAYER-TIMES', [
+            ("مرجع وجدول متطابقان ⇒ PASS", True, lambda: verdict()),
+            ("صلاة متأخرة ٥ دقايق ⇒ FAIL", False, lambda: verdict(shift_min=5)),
+            ("تاريخ إلزامي مش موجود ⇒ FAIL (MISSING)", False,
+             lambda: verdict(drop_app=(('G00', WINTER),))),
+            ("tz_offset غلط ⇒ FAIL", False, lambda: verdict(tz_override=9)),
+            ("مرجع مقطوع (٥ محافظات) ⇒ FAIL", False, lambda: verdict(govs=5)),
+        ])
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+
 
 if __name__ == '__main__':
-    args = [a for a in sys.argv[1:] if not a.startswith('--')]
-    canary = '--canary' in sys.argv
-    if not args:
+    flags = [a for a in sys.argv[1:] if a.startswith('--')]
+    pos = [a for a in sys.argv[1:] if not a.startswith('--')]
+    if '--canary' in flags or '--selftest' in flags:
+        print('== كاناري gate_prayer_times')
+        sys.exit(canary())
+    if os.environ.get('PRAYER_REF'):
+        print('GATE: FAIL')
+        print('  - PRAYER_REF محدد من غير --canary — مرجع متغيّر بصمت مرفوض')
+        sys.exit(1)
+    if not pos:
         print('usage: gate_prayer_times.py <app_times.tsv> [--canary]')
         sys.exit(2)
-    sys.exit(main(args[0], canary))
+    rc, _fails = evaluate(pos[0])
+    sys.exit(rc)

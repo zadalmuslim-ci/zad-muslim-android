@@ -9,21 +9,28 @@
   · بوابة العناوين: بصمة قائمة عناوين المشحون = بصمة الأساس (المولّدة من عناوين المصدر) — ١٠٠٪.
   · بوابة التقسيم: الأقسام ÷ عناوين المصدر بين ٠٫٩ و١٫١.
 
-الأساس في `tools/OI_SPLIT_BASELINE.tsv` (بيتولّد مع البناء). الكاناري بيزرع عنوانًا غلط
-ويتأكد إن البوابة بتمسكه — بوابة مش بتفشل على عطل مزروع مش بوابة.
+الأساس في `tools/OI_SPLIT_BASELINE.tsv` (بيتولّد مع البناء).
 
-usage: python3 tools/gate/gate_oi_split.py <tree> [--selftest]
+usage: python3 tools/gate/gate_oi_split.py <tree> [--canary|--selftest]
+
+كود الخروج: ٠ = البوابة خضرا (والكاناري مسك) · ١ = عدم تطابق أو كاناري فوّت.
+
+2026-12-21: الكاناري القديم كان بيشترط إن الشجرة **الحقيقية** تكون خضرا الأول، فكان بيسقط
+على عيب محتوى حقيقي (olr) ويقول «الكاناري فشل» بدل ما يقول «البوابة مسكت». بقى بيبني شجرته.
 """
 import hashlib
 import json
 import lzma
 import os
 import re
+import shutil
 import sys
+import tempfile
 
 BASE = os.path.join('tools', 'OI_SPLIT_BASELINE.tsv')
 PARTS = ('app/src/main/assets/vol/data/oi_lz', 'app/src/main/assets/data/oi_lz')
 LO, HI = 0.9, 1.1
+GID = 'G328'
 
 
 def load_part(path):
@@ -79,18 +86,52 @@ def check(root, mutate=None):
     return fails, checked
 
 
+def canary():
+    """شجرة مصنوعة: جزء مشحون واحد + أساسه، وأربع حالات لازم البوابة تفرّق بينها."""
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from canary_harness import run
+    base_dir = tempfile.mkdtemp(prefix='oi-split-canary-')
+
+    def mk(name, titles, source_headings, baseline_titles=None):
+        d = os.path.join(base_dir, name)
+        part_dir = os.path.join(d, PARTS[0])
+        os.makedirs(part_dir)
+        os.makedirs(os.path.join(d, 'tools'))
+        raw = 'DB.oi["k01"]=%s;' % json.dumps([[t, 'متن %d' % i] for i, t in enumerate(titles)],
+                                              ensure_ascii=False)
+        open(os.path.join(part_dir, 'k0101.lzma'), 'wb').write(
+            lzma.compress(raw.encode('utf-8'), format=lzma.FORMAT_ALONE))
+        good = hashlib.sha256('\n'.join(baseline_titles if baseline_titles is not None else titles)
+                              .encode('utf-8')).hexdigest()
+        with open(os.path.join(d, BASE), 'w', encoding='utf-8') as f:
+            f.write('book\tsource_headings\tsections\tratio\ttitles_sha256\tsource_sha256\n')
+            f.write('k01\t%d\t%d\t%.3f\t%s\t%s\n'
+                    % (source_headings, len(titles), len(titles) / float(source_headings), good, good))
+        return d
+
+    clean = mk('clean', ['باب الطهارة', 'باب الصلاة'], 2)
+    drifted = mk('drifted', ['باب مزروع', 'باب الصلاة'], 2, baseline_titles=['باب الطهارة', 'باب الصلاة'])
+    bad_ratio = mk('bad_ratio', ['باب الطهارة', 'باب الصلاة'], 5)
+    missing = mk('missing', ['باب الطهارة', 'باب الصلاة'], 2)
+    os.remove(os.path.join(missing, PARTS[0], 'k0101.lzma'))
+    try:
+        return run(GID, [
+            ("عناوين ونسبة مطابقة ⇒ PASS", True, lambda: (not check(clean)[0], check(clean)[0])),
+            ("عنوان مزروع في المشحون ⇒ FAIL", False, lambda: (not check(drifted)[0], check(drifted)[0])),
+            ("نسبة تقسيم برّه ٠٫٩–١٫١ ⇒ FAIL", False, lambda: (not check(bad_ratio)[0], check(bad_ratio)[0])),
+            ("جزء مشحون مش موجود ⇒ FAIL", False, lambda: (not check(missing)[0], check(missing)[0])),
+        ])
+    finally:
+        shutil.rmtree(base_dir, ignore_errors=True)
+
+
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith('--')]
-    root = args[0] if args else '.'
-    if '--selftest' in sys.argv:
-        base, _ = load_base(root)
-        book = sorted(base)[0] if base else ''
-        bad1, _ = check(root)
-        bad2, _ = check(root, mutate=book)
-        good = (not bad1) and bool(bad2)
-        print(('PASS' if good else 'FAIL') + ' — selftest: سليم=%d عطل · مزروع=%d عطل · كتاب=%s'
-              % (len(bad1), len(bad2), book))
-        return 0 if good else 1
+    flags = [a for a in sys.argv[1:] if a.startswith('--')]
+    pos = [a for a in sys.argv[1:] if not a.startswith('--')]
+    root = pos[0] if pos else '.'
+    if '--canary' in flags or '--selftest' in flags:
+        print('== كاناري %s' % GID)
+        return canary()
     fails, n = check(root)
     head = 'G181 — كتب=%d · بوابة عناوين + نسبة تقسيم' % n
     if fails:

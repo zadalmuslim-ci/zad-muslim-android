@@ -75,7 +75,10 @@ def part_sections(tree, key):
                 txt = f.read().decode("utf-8", "replace")
             i = txt.find('DB.oi["%s"]' % key)
             if i >= 0:
-                j = txt.find("[", i)
+                # 2026-12-21: البداية كانت `txt.find("[", i)` — و`i` بداية الـmarker، فأول `[`
+                # هو بتاع `DB.oi[` نفسه، فالـparser كان بيرجع `["key"]` بدل الأقسام (قسم واحد
+                # نصّه اسم المفتاح). كل عنوان كان بيطلع MISMATCH، يعني البوابة كانت بتقيس نفسها.
+                j = txt.find("[", i + len('DB.oi["%s"]' % key))
                 depth, k, in_str, esc = 0, j, False, False
                 while k < len(txt):
                     c = txt[k]
@@ -186,40 +189,60 @@ def run(index, tree, keys_n, per):
     return 0 if bad == 0 else 1
 
 
-def canary(tree):
-    """الكاناري لازم يمسك: إزاحة الـordinal بواحد في ٣ حالات ⇒ ٣ حالات لازم تفشل."""
+def canary(tree='.'):
+    """فهرس وجزء مصنوعان في temp: إزاحة الـordinal لازم تفشل، والتطابق لازم يعدّي.
+
+    2026-12-21: النسخة القديمة كانت بتدور على جزء حقيقي في الشجرة يصلح للكاناري، فكانت
+    تاخد ٢٠ ثانية وتطلع «مفيش جزء صالح للكاناري» على شجرة الشحن — كاناري مش بيقيس حاجة.
+    """
+    import contextlib
+    import io
+    import shutil
     import tempfile
-    cases = [
-        ("قسم موجود وعنوانه جوّاه ⇒ PASS", True),
-        ("قسم موجود ورقمه غلط (ordinal+1) ⇒ FAIL", False),
-    ]
-    docs = None
-    for d in sorted(os.listdir(os.path.join(tree, OI_DIR))):
-        if not d.endswith(".lzma") or d.endswith("_idx.lzma"):
-            continue
-        key = d[:-5]
-        secs = part_sections(tree, key)
-        if not secs or len(secs) < 3:
-            continue
-        for ord_ in range(len(secs) - 1):
-            a = section_text(secs[ord_]).split()
-            b = section_text(secs[ord_ + 1]).split()
-            if a and b and a[:3] != b[:3]:
-                docs = (key, ord_, " ".join(a[:3]))
-                break
-        if docs:
-            break
-    if not docs:
-        print("CANARY FAIL — مفيش جزء صالح للكاناري")
-        return False
-    key, ord_, title = docs
-    got_ok = one_case(tree, key, ord_, title)
-    got_shift = one_case(tree, key, ord_ + 1, title)
-    r1 = got_ok is True
-    r2 = got_shift is False
-    print("  %-46s %s" % (cases[0][0], "PASS" if r1 else "FAIL (الكاناري نفسه غلط)"))
-    print("  %-46s %s" % (cases[1][0], "PASS" if r2 else "FAIL (البوابة بتقبل إزاحة — مش بتقيس التوافق)"))
-    return r1 and r2
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from canary_harness import run as run_cases
+
+    base = tempfile.mkdtemp(prefix='ipa-canary-')
+    secs = [['باب الطهارة', 'حدثنا عبد الله بن مسعود قال كذا وكذا في الطهارة'],
+            ['باب الصلاة', 'حدثنا أنس بن مالك قال صلينا مع النبي في الصلاة'],
+            ['باب الزكاة', 'حدثنا أبو هريرة قال قال رسول الله في الزكاة']]
+
+    def mk(name, ordinal, title):
+        d = os.path.join(base, name)
+        oi = os.path.join(d, OI_DIR)
+        os.makedirs(oi)
+        raw = 'DB.oi["k01"]=' + json.dumps(secs, ensure_ascii=False) + ';'
+        open(os.path.join(oi, 'k01.lzma'), 'wb').write(
+            lzma.compress(raw.encode('utf-8'), format=lzma.FORMAT_ALONE))
+        key = 'k01'.encode('utf-8')
+        body = (struct.pack('>iiiii', MAGIC, 1, 1, 0, 0) + b'\x00' * 56
+                + struct.pack('>q', 0) + struct.pack('>i', 1)
+                + struct.pack('>i', len(key)) + key + struct.pack('>i', 0)
+                + struct.pack('>i', 1)
+                + struct.pack('>iiii', 0, ordinal, len(title), len(title.encode('utf-8')))
+                + title.encode('utf-8'))
+        idx = os.path.join(d, 'oi_search.idx')
+        open(idx, 'wb').write(body)
+        return idx, d
+
+    def verdict(pair):
+        idx, d = pair
+        _cache.clear()          # كاش الأجزاء بين الحالات — بدون مسح، حالة «الجزء مش موجود» بتقرا كاش الحالة اللي قبلها
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = run(idx, d, 50, 3)
+        return (rc == 0), 'rc=%d · %s' % (rc, buf.getvalue().strip().splitlines()[-1:][0]
+                                           if buf.getvalue().strip() else '')
+
+    try:
+        return run_cases('INDEX-PACK-ALIGN', [
+            ("عنوان الفهرس = نص قسمه ⇒ PASS", True, lambda: verdict(mk('ok', 0, 'باب الطهارة'))),
+            ("ordinal مزحلق بواحد ⇒ FAIL", False, lambda: verdict(mk('shift', 1, 'باب الطهارة'))),
+            ("الجزء مش موجود ⇒ FAIL (صفر حالات مقيسة)", False,
+             lambda: verdict(mk('nopart', 0, 'باب الطهارة')[:1] + ('/nonexistent',))),
+        ])
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
 
 
 def main(argv):
@@ -232,9 +255,7 @@ def main(argv):
     a = ap.parse_args(argv[1:])
     if a.canary:
         print("CANARY:")
-        ok = canary(a.tree)
-        print("CANARY PASS" if ok else "CANARY FAIL")
-        return 0 if ok else 1
+        return canary(a.tree)
     if not a.index:
         print("INDEX_PACK_ALIGN: FAIL — لازم --index")
         return 2

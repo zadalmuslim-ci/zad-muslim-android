@@ -11,6 +11,7 @@
 
 الاستخدام:
     python3 tools/gate_tests_filters.py --selftest
+    python3 tools/gate_tests_filters.py --canary      (نفس --selftest)
     python3 tools/gate_tests_filters.py --root .
 
 أكواد الخروج: ٠ = كل الفلاتر بتطابق · ١ = فلتر ما بيطابقش · ٢ = مش مقيس (مفيش workflows)
@@ -255,7 +256,7 @@ def selftest():
 
 def main(argv):
     args = list(argv[1:])
-    if "--selftest" in args:
+    if "--selftest" in args or "--canary" in args:
         return selftest()
     root = "."
     if "--root" in args:

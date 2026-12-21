@@ -161,13 +161,68 @@ def _canary_phase():
     return per, counts, dt, p.returncode, (summary[-1] if summary else "")
 
 
+def judge(all_rows, can, release=False):
+    """(rc, تفاصيل) — حكم المشغّل على تقريره. اتفصلت عن `main()` عشان يبقى ليها كاناري.
+
+    2026-12-21: `--canary` كان معناه «شغّل الـselftest كله كمان» — تشغيل كامل مش كاناري:
+    كان بياخد دقايق ومش بيثبت إن المشغّل بيمسك بوابة مكسورة أو كاناري فوّتت. الحكم بقى دالة
+    ليها كاناري في أقل من ثانية، والتشغيل الكامل وراه `--canary-suite`.
+    """
+    bad = [r for r in all_rows if r["verdict"] in ("FAIL", "BROKEN")]
+    skipped = [r["id"] for r in all_rows if r["verdict"] == SKIP]
+    na = [r["id"] for r in all_rows if r["verdict"] == "N/A"]
+    miss = [g for g, v in can.items() if v[0] != v[1]] if can else []
+    na_noreason = [r["id"] for r in all_rows
+                   if r["verdict"] == "N/A" and not str(r.get("detail") or "").strip()]
+    bad_ids = [r["id"] for r in bad] + na_noreason
+    release_fail = bool(release and (bad_ids or skipped or na or miss))
+    if release_fail:
+        rc = 1
+    else:
+        # كاناري فوّتت = بوابة ميتة: مايصحّش ترجع ٠ («كل حاجة تمام») وهي مش متحقَّقة.
+        # 2026-12-21: كانت بترجع ٠ بلا --release، فالمشغّل كان بيقول نجاح وهو مش متحقّق.
+        rc = 1 if (bad_ids or miss) else (2 if (na or skipped) else 0)
+    return rc, {"bad": bad_ids, "skipped": skipped, "na": na, "miss": miss,
+                "na_noreason": na_noreason, "release_fail": release_fail}
+
+
+def canary():
+    """كاناري المشغّل: تقرير مصنوع — لازم كل نوع حكم يطلع زي ما هو مكتوب."""
+    from canary_harness import run
+
+    def row(i, v, d="سبب مقيس"):
+        return {"id": i, "verdict": v, "seconds": 0.0, "detail": d}
+
+    ok = [row("G1", "PASS"), row("G2", "PASS")]
+    can_ok = {"G1": [1, 1], "G2": [1, 1]}
+
+    def v(rows, can=None, release=False):
+        return judge(rows, can_ok if can is None else can, release)
+
+    return run("GATE_ALL", [
+        ("كل حاجة PASS ⇒ rc=0", True, lambda: (v(ok)[0] == 0, v(ok)[1])),
+        ("بوابة FAIL ⇒ rc=1", True, lambda: (v(ok + [row("G3", "FAIL")])[0] == 1, "")),
+        ("بوابة BROKEN ⇒ rc=1", True, lambda: (v(ok + [row("G4", "BROKEN")])[0] == 1, "")),
+        ("SKIP ⇒ rc=2 (مش صفر)", True, lambda: (v(ok + [row("G5", SKIP, "CI-only")])[0] == 2, "")),
+        ("كاناري فوّتت ⇒ rc=1", True,
+         lambda: (v(ok, {"G1": [1, 1], "G2": [0, 1]})[0] == 1, "")),
+        ("N/A بلا سبب مكتوب ⇒ rc=1", True,
+         lambda: (v(ok + [row("G6", "N/A", "")])[0] == 1, "")),
+        ("وضع الإصدار: SKIP ⇒ rc=1", True,
+         lambda: (v(ok + [row("G7", SKIP, "CI-only")], release=True)[0] == 1, "")),
+        ("وضع الإصدار: كل حاجة PASS ⇒ rc=0", True, lambda: (v(ok, release=True)[0] == 0, "")),
+    ])
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description="كل البوابات والكاناري في تقرير واحد")
     ap.add_argument("tree", nargs="?", default=".")
     ap.add_argument("--out", default=os.path.join(HERE, "..", "gates_report.json"))
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--release", action="store_true", help="أي SKIP/N/A/كاناري فوتت = فشل")
-    ap.add_argument("--canary", action="store_true", help="شغّل الكاناري كمان (selftest)")
+    ap.add_argument("--canary", action="store_true", help="كاناري المشغّل: تقرير مصنوع — كل حكم لازم يطلع صح")
+    ap.add_argument("--canary-suite", action="store_true",
+                    help="شغّل selftest البوابات كله كمان (بطيء: دقايق، مش كاناري)")
     ap.add_argument("--only", default="", help="أرقام بوابات مفصولة بفاصلة")
     ap.add_argument("--no-subproc", action="store_true")
     ap.add_argument("--resume", action="store_true", help="كمّل من تقرير سابق لنفس الشجرة")
@@ -175,6 +230,9 @@ def main(argv):
     root = os.path.abspath(a.tree)
     only = {x.strip() for x in a.only.split(",") if x.strip()}
     known = {g[0] for g in gates.GATES}
+    if a.canary:                      # كاناري المشغّل: ثانية واحدة، وقبل أي تشغيل حقيقي
+        print("== كاناري gate_all")
+        return canary()
     if only and not (only & known):
         print("FAIL — --only %r: مفيش ولا بوابة بالمعرّف ده (المعروف %d)" % (a.only, len(known)))
         return 2
@@ -249,7 +307,7 @@ def main(argv):
         report["coverage"] = {"verdict": "N/A" if cov[0] is None else ("PASS" if cov[0] else "FAIL"),
                               "detail": cov[1]}
 
-    if a.canary:
+    if a.canary_suite:
         per, counts, cdt, crc, csum = _canary_phase()
         report["canary"] = {"per_gate": per, "counts": counts, "seconds": round(cdt, 1),
                             "rc": crc, "summary": csum}
@@ -301,17 +359,12 @@ def main(argv):
         print("# N/A(%d): %s" % (len(na), ",".join(na)))
     if miss:
         print("# كاناري فوتت: " + ",".join(miss))
-    # 2026-12-13 (main): N/A بلا سبب مكتوب = FAIL في وضع الإصدار. السبب لازم يكون نص مقيس،
-    # مش تفريغ. (N/A بسبب مكتوب بيعدّي — وبيتنشر في BUILD_ATTESTATION.gates.na)
-    na_noreason = [r["id"] for r in all_rows
-                   if r["verdict"] == "N/A" and not str(r.get("detail") or "").strip()]
-    if na_noreason:
-        print("# N/A بلا سبب مكتوب (FAIL): " + ",".join(na_noreason))
-        bad = bad + [{"id": x, "verdict": "FAIL"} for x in na_noreason]
-    if a.release and (bad or skipped or na or miss):
+    rc, v = judge(all_rows, can, a.release)
+    if v["na_noreason"]:
+        print("# N/A بلا سبب مكتوب (FAIL): " + ",".join(v["na_noreason"]))
+    if v["release_fail"]:
         print("# RELEASE: فشل — SKIP/N-A/كاناري-فوتت ممنوعين في وضع الإصدار")
-        return 1
-    return 1 if bad else (2 if (na or skipped) else 0)
+    return rc
 
 
 if __name__ == "__main__":

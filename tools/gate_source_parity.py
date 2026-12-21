@@ -147,32 +147,48 @@ def report(keys, rows):
     return 0
 
 
-def canary(tree):
-    """يستخرج ola القديم (قبل إعادة البناء) ويشغّل البوابة عليه ⇒ لازم تحمرّ."""
-    tmp = tempfile.mkdtemp(prefix='g230-')
-    try:
-        oi = os.path.join(tmp, 'app/src/main/assets/vol/data/oi_lz')
+def canary(tree='.'):
+    """كاناري مستقل: شجرة مصنوعة بمصدر ومشحون مطابق له، وبعدين عطلين مزروعين.
+
+    2026-12-21: النسخة القديمة كانت بتستخرج `ola01.lzma` من كوميت `2a38d606` وتقرا مصدره من
+    `/tmp/w_fix2/src/ola.txt` — مسار مش موجود على أي شجرة. كانت بترجع ١ وخلاص: «كاناري»
+    مش بيثبت إن البوابة بتمسك فرقًا، لأنها مش بتشغّل فرقًا أصلًا.
+    """
+    from canary_harness import run
+    base = tempfile.mkdtemp(prefix='g362-canary-')
+    src_text = 'بسم الله الرحمن الرحيم ' * 120          # ~٢٨٠٠ حرف عربي
+
+    def mk(name, rows):
+        d = os.path.join(base, name)
+        os.makedirs(os.path.join(d, 'w', 'src'))
+        open(os.path.join(d, 'w', 'src', 'ola.txt'), 'w', encoding='utf-8').write(src_text)
+        oi = os.path.join(d, 't', 'app/src/main/assets/vol/data/oi_lz')
         os.makedirs(oi)
-        old = subprocess.run(['git', '-C', tree, 'show', '2a38d606:app/src/main/assets/vol/data/oi_lz/ola01.lzma'],
-                             capture_output=True)
-        if old.returncode != 0:
-            print('G362 canary: مش قادر أجيب ola القديم من git')
-            return 1
-        open(os.path.join(oi, 'ola01.lzma'), 'wb').write(old.stdout)
-        work = os.path.join(tmp, 'w')
-        os.makedirs(os.path.join(work, 'src'))
-        shutil.copyfile('/tmp/w_fix2/src/ola.txt', os.path.join(work, 'src', 'ola.txt'))
-        keys, rows = check(work, tmp)
-        rc = report(keys, rows)
-        print('G362 canary step1: الملف القديم (2a38d606) ⇒ rc=%d (المطلوب 1 = حمرّت)' % rc)
-        if rc != 1:
-            return 1
-        keys, rows = check(work, tree)
-        rc2 = report(keys, rows)
-        print('G362 canary step2: الملف الحالي ⇒ rc=%d (المطلوب 0 = عدّى)' % rc2)
-        return 0 if rc2 == 0 else 1
+        if rows is not None:
+            raw = 'DB.oi["ola"]=' + json.dumps(rows, ensure_ascii=False) + ';'
+            open(os.path.join(oi, 'ola01.lzma'), 'wb').write(
+                lzma.compress(raw.encode('utf-8'), format=lzma.FORMAT_ALONE))
+        return d
+
+    def rows_of_src(chunks=40):
+        step = max(1, len(src_text) // chunks)
+        return [['', src_text[i:i + step]] for i in range(0, len(src_text), step)]
+
+    def verdict(d):
+        keys, rows = check(os.path.join(d, 'w'), os.path.join(d, 't'))
+        bad = [r for r in rows if r[4] != 'ok']
+        return (bool(keys) and not bad), 'books=%s bad=%s' % (len(keys or []), [r[0] for r in bad])
+
+    good = rows_of_src()
+    try:
+        return run('G362', [
+            ("المشحون = مصدره ⇒ PASS", True, lambda: verdict(mk('good', good))),
+            ("سقط ٢٥٪ من الحروف ⇒ FAIL", False,
+             lambda: verdict(mk('short', good[:len(good) * 3 // 4]))),
+            ("مفيش جزء مشحون ⇒ FAIL (MISSING-FILE)", False, lambda: verdict(mk('nopart', None))),
+        ])
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        shutil.rmtree(base, ignore_errors=True)
 
 
 def main():

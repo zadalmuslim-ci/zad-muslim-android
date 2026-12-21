@@ -75,40 +75,21 @@ def parse(log):
             inconclusive.add(m.group(1))
     return caught, missed, unmeasured, nocanary, inconclusive
 
-def main():
-    args = [a for a in sys.argv[1:]]
-    root = "."
-    out = "tools/GATE_CANARY_LEDGER.tsv"
-    logf = None
-    i = 0
-    while i < len(args):
-        if args[i] == "--out":
-            out = args[i + 1]; i += 2
-        elif args[i] == "--log":
-            logf = args[i + 1]; i += 2
-        else:
-            root = args[i]; i += 1
-    mod = load_gates(root)
-    gates = [g[0] for g in mod.GATES]
-    canary = getattr(mod, "CANARY", {})
-    if logf:
-        log = open(logf, encoding="utf-8", errors="replace").read()
-    else:
-        p = subprocess.run([sys.executable, os.path.join(root, "tools", "gates.py"), "--selftest"],
-                           capture_output=True, text=True, cwd=root)
-        log = (p.stdout or "") + (p.stderr or "")
-        if not log.strip():
-            sys.stderr.write("السيلفتست ما طلعش أي مخرَج — مش مقيس\n")
-            return 2
+def build(gates, canary_ids, log, own=None):
+    """(rows, alive, dead, inconclusive, unknown) من سجل سيلفتست — بلا تشغيل.
+
+    2026-12-21: اتفصلت عن `main()` عشان يبقى للـledger كاناري: الملف ده بيقول «البوابة اللي
+    مالهاش كاناري أو فوّتت ميتة»، وكان هو نفسه بلا كاناري (أي عطب في القراءة كان بيعدّي).
+    """
+    own = own or {}
     caught, missed, unmeasured, nocanary, inconclusive = parse(log)
-    own = owner_files(root)
     rows, dead, alive, unknown = [], [], [], []
     for gid in gates:
-        has = "yes" if gid in canary else "no"
+        has = "yes" if gid in canary_ids else "no"
         owner = own.get(gid, "tools/gates.py")
         if gid in missed:
             verdict = "MISSED"
-        elif gid in nocanary or gid not in canary:
+        elif gid in nocanary or gid not in canary_ids:
             verdict = "NO-CANARY"
         elif gid in caught and gid in inconclusive:
             verdict = "INCONCLUSIVE"
@@ -123,6 +104,69 @@ def main():
             dead.append(gid)
         else:
             unknown.append(gid)
+    return rows, alive, dead, inconclusive, unknown
+
+
+def canary():
+    """سجلات مصنوعة: كل نوع حكم لازم يطلع زي ما هو مكتوب في نص الملف."""
+    from canary_harness import run
+    gates = ["G1", "G2", "G3", "G4"]
+    canary_ids = {"G1", "G2", "G3", "G4"}
+    clean = "G1 أمسكت a.kt\nG2 أمسكت b.kt\nG3 أمسكت c.kt\nG4 أمسكت d.kt\n"
+    dead_log = clean + "G2 فوتت b.kt\n"
+    unm_log = "G1 أمسكت a.kt\nG2 أمسكت b.kt\nG4 أمسكت d.kt\nG3 فوّتت c.kt — الشجرة المصنوعة غير مقيسة\n"
+
+    def verdict(log):
+        rows, alive, dead, incon, unknown = build(gates, canary_ids, log)
+        return (not dead and not unknown), "dead=%s unknown=%s" % (dead, unknown)
+
+    def dead_of(log):
+        rows, alive, dead, incon, unknown = build(gates + ["G5"], canary_ids, log)
+        return (dead == ["G5"]), "dead=%s" % (dead,)
+
+    def unmeasured_of(log):
+        rows, alive, dead, incon, unknown = build(gates, canary_ids, log)
+        got = dict((r[0], r[3]) for r in rows)
+        return (got.get("G3") == "unmeasured"), "G3=%s" % got.get("G3")
+
+    return run("GATE_CANARY_LEDGER", [
+        ("سجل كله أمسك ⇒ rc=0", True, lambda: verdict(clean)),
+        ("بوابة فوّتت ⇒ ميتة وrc=1", False, lambda: verdict(dead_log)),
+        ("بوابة بلا كاناري ⇒ ميتة بالاسم", True, lambda: dead_of(clean)),
+        ("فوّتت لأن البيانات مش موجودة ⇒ unmeasured مش ميتة", True, lambda: unmeasured_of(unm_log)),
+    ])
+
+
+def main():
+    args = [a for a in sys.argv[1:]]
+    root = "."
+    out = "tools/GATE_CANARY_LEDGER.tsv"
+    logf = None
+    if "--canary" in args or "--selftest" in args:
+        print("== كاناري gate_canary_ledger")
+        return canary()
+    i = 0
+    while i < len(args):
+        if args[i] == "--out":
+            out = args[i + 1]; i += 2
+        elif args[i] == "--log":
+            logf = args[i + 1]; i += 2
+        else:
+            root = args[i]; i += 1
+    mod = load_gates(root)
+    gates = [g[0] for g in mod.GATES]
+    canary_ids = getattr(mod, "CANARY", {})
+    if logf:
+        log = open(logf, encoding="utf-8", errors="replace").read()
+    else:
+        p = subprocess.run([sys.executable, os.path.join(root, "tools", "gates.py"), "--selftest"],
+                           capture_output=True, text=True, cwd=root)
+        log = (p.stdout or "") + (p.stderr or "")
+        if not log.strip():
+            sys.stderr.write("السيلفتست ما طلعش أي مخرَج — مش مقيس\n")
+            return 2
+    own = owner_files(root)
+    rows, alive, dead, inconclusive, unknown = build(gates, canary_ids, log, own)
     with open(os.path.join(root, out), "w", encoding="utf-8") as f:
         f.write("gate_id\tcanary\towner_file\tverdict\n")
         for r in rows:

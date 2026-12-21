@@ -12,7 +12,7 @@ A number is taken by writing a row before using it. This gate fails when:
   - a registered gate id has no row                          (unclaimed number)
   - a row names an id that no gate registers                 (stale claim)
 
-Usage: gate_id_claims.py [--tree DIR] [--selftest]
+Usage: gate_id_claims.py [--tree DIR] [--selftest|--canary]
 Exit 0 when the register and the tree agree, 1 otherwise.
 """
 import os
@@ -380,7 +380,7 @@ def selftest():
 
 
 def main(argv):
-    if '--selftest' in argv:
+    if '--selftest' in argv or '--canary' in argv:
         return selftest()
     root = '.'
     if '--tree' in argv:

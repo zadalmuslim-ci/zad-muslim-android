@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """بوابات منع الرجوع (regression gates) لبنود اتقفلت أو اتأكدت.
 كل بوابة بتقيس قيمة من الشجرة وبتفشل لو الإصلاح اترجع.
-usage: gates.py <tree> [--skip G125,...]  |  gates.py --selftest
+usage: gates.py <tree> [--skip G125,...]  |  gates.py --selftest  |  gates.py --canary
+
+`--canary` هو `--selftest` نفسه (كاناري لكل بوابة في CANARY): بيزرع عطل ويشترط إن البوابة
+تمسكه. الاسمين بيشاوروا على نفس الحاجة عشان أي أداة/CI بينادي بـ`--canary` ما يطلعش بـexit 2
+وهو فاكر إنه شغّل الكاناري.
 """
 
 # ── قاعدة القياس (2026-12-12، قرار main بعد نقاش G122/G124/G137/G46/G79) ──────────────
@@ -12085,7 +12089,7 @@ def _wrap_selftest():
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
-        if _args and _args[0] == "--selftest":
+        if _args and _args[0] in ("--selftest", "--canary"):
             sys.exit(selftest())
         if _args and _args[0] == "--wrap-selftest":
             sys.exit(_wrap_selftest())

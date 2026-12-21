@@ -18,6 +18,7 @@
 import json
 import os
 import re
+import shutil
 import sys
 
 GID = "G128"
@@ -142,23 +143,57 @@ def check_patch(root, patch_path, author):
     return True, "پاتش من «%s» · مسارات=%d · كلها بتاعته" % (author, len(touched))
 
 
-def selftest(root):
-    """إثبات إن الپاتش الغريب بيترفض: پاتش مصنوع بيلمس ملف بتاع struct، بيتقدم من ui."""
+def selftest(root=None):
+    """كاناري على **شجرة مصنوعة** — مش على `tools/OWNERS.tsv` الحقيقي.
+
+    2026-12-21: النسخة القديمة كانت بتقرا خريطة الشجرة الحقيقية وبتفتح ملفًا مش في الخريطة،
+    فكانت بتحمرّ على خريطة ناقصة بدل ما تثبت إن الپاتش الغريب بيترفض — «حمرة» مش «كاناري».
+    """
     import tempfile
-    fake = ("diff --git a/app/src/main/java/com/zadmuslim/app2/Hadith.kt b/app/src/main/java/com/zadmuslim/app2/Hadith.kt\n"
-            "--- a/app/src/main/java/com/zadmuslim/app2/Hadith.kt\n"
-            "+++ b/app/src/main/java/com/zadmuslim/app2/Hadith.kt\n"
-            "@@ -1 +1 @@\n-a\n+b\n")
-    fd, p = tempfile.mkstemp(suffix=".patch")
-    os.write(fd, fake.encode()); os.close(fd)
+    from canary_harness import run
+
+    base = tempfile.mkdtemp(prefix="owners-canary-")
+
+    def mk(name, owners, files):
+        d = os.path.join(base, name)
+        os.makedirs(d, exist_ok=True)
+        if owners is not None:
+            os.makedirs(os.path.join(d, "tools"), exist_ok=True)
+            open(os.path.join(d, OWNERS), "w", encoding="utf-8").write(owners)
+        for rel, body in files.items():
+            p = os.path.join(d, rel)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            open(p, "w", encoding="utf-8").write(body)
+        return d
+
+    map_ok = ("pattern\towner\tnote\n"
+              "app/src/main/java/\tstruct\tكود التطبيق\n"
+              "app/src/main/res/\tui\tالواجهة\n")
+    kt = {"app/src/main/java/com/zadmuslim/app2/Hadith.kt": "class Hadith\n"}
+    clean = mk("clean", map_ok, kt)
+    unowned = mk("unowned", "pattern\towner\tnote\napp/src/main/res/\tui\tالواجهة\n", kt)
+    badowner = mk("badowner", "pattern\towner\tnote\napp/src/main/java/\tghost\tمالك مش في القايمة\n", kt)
+    nomap = mk("nomap", None, kt)
+
+    patch = ("diff --git a/app/src/main/java/com/zadmuslim/app2/Hadith.kt "
+             "b/app/src/main/java/com/zadmuslim/app2/Hadith.kt\n"
+             "--- a/app/src/main/java/com/zadmuslim/app2/Hadith.kt\n"
+             "+++ b/app/src/main/java/com/zadmuslim/app2/Hadith.kt\n"
+             "@@ -1 +1 @@\n-a\n+b\n")
+    pf = os.path.join(base, "p.patch")
+    open(pf, "w", encoding="utf-8").write(patch)
+
     try:
-        ok_bad, msg_bad = check_patch(root, p, "ui")
-        ok_own, msg_own = check_patch(root, p, "struct")
+        return run(GID, [
+            ("كل ملف له مالك ⇒ PASS", True, lambda: gate_owners(clean)),
+            ("ملف بلا مالك ⇒ FAIL", False, lambda: gate_owners(unowned)),
+            ("مالك مش في القايمة المسموحة ⇒ FAIL", False, lambda: gate_owners(badowner)),
+            ("مفيش OWNERS.tsv ⇒ FAIL (مش PASS)", False, lambda: gate_owners(nomap)),
+            ("پاتش من ui على ملف struct ⇒ مرفوض", False, lambda: check_patch(clean, pf, "ui")),
+            ("نفس الپاتش من struct ⇒ عدّى", True, lambda: check_patch(clean, pf, "struct")),
+        ])
     finally:
-        os.remove(p)
-    print("پاتش من ui على ملف struct:", "مرفوض ✓" if not ok_bad else "عدّى ✗", "|", msg_bad[:110])
-    print("نفس الپاتش من struct:", "عدّى ✓" if ok_own else "مرفوض ✗", "|", msg_own[:110])
-    return 0 if (not ok_bad and ok_own) else 1
+        shutil.rmtree(base, ignore_errors=True)
 
 
 GATES = [(GID, NAME, gate_owners)]
@@ -171,8 +206,9 @@ CANARY = {
 def main(argv):
     if len(argv) < 2:
         print(__doc__); return 2
-    root = argv[1]
-    if "--selftest" in argv:
+    root = argv[1] if not argv[1].startswith("--") else "."
+    if "--selftest" in argv or "--canary" in argv:
+        print("== كاناري G128")
         return selftest(root)
     if "--check-patch" in argv:
         p = argv[argv.index("--check-patch") + 1]

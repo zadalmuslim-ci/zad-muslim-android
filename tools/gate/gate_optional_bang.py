@@ -12,7 +12,7 @@
 `Unmeasured.gate(...)`. الدين الموجود مسجّل في `tools/optional_bang_baseline.tsv` بسدّاد.
 
   python3 tools/gate/gate_optional_bang.py --tree .
-  python3 tools/gate/gate_optional_bang.py --tree . --selftest
+  python3 tools/gate/gate_optional_bang.py --tree . --selftest   (أو --canary — نفس الشيء)
   python3 tools/gate/gate_optional_bang.py --tree . --write-baseline
 """
 import argparse
@@ -84,6 +84,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tree", default=".")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--canary", action="store_true", help="نفس --selftest (الاسم الموحّد للكاناري)")
     ap.add_argument("--write-baseline", action="store_true")
     a = ap.parse_args()
     tree = pathlib.Path(a.tree).resolve()
@@ -98,7 +99,7 @@ def main():
         print("baseline written: files=%d sites=%d" % (len(counts), total))
         return 0
 
-    if a.selftest:
+    if a.selftest or a.canary:
         tmp = pathlib.Path(tempfile.mkdtemp(prefix="g219-"))
         try:
             t = tmp / "app/src/test/java/com/zadmuslim/app2"
@@ -114,8 +115,12 @@ def main():
             (empty / "app/src/test").mkdir(parents=True)
             ok3, m3 = measure(empty)
             shutil.rmtree(empty, ignore_errors=True)
-            good = (not ok1) and ok2 and ok3
-            print("selftest: bang-caught=%s guarded-passes=%s empty=%s" % (not ok1, ok2, ok3))
+            # 2026-12-21: الشجرة الفاضية لازم ترجع **FAIL/MISSING** مش PASS — ده ناموس البوابة
+            # («صفر ملف تست مفحوص — MISSING مش PASS»). الكاناري القديم كان بيشترط ok3 صح،
+            # فكان بيسقط على بوابة سليمة ويقول «الكاناري فشل» بدل ما يقول «البوابة غلط».
+            empty_fails = (ok3 is False and "MISSING" in m3)
+            good = (not ok1) and ok2 and empty_fails
+            print("selftest: bang-caught=%s guarded-passes=%s empty-fails=%s" % (not ok1, ok2, empty_fails))
             print("verdict=" + ("PASS" if good else "FAIL"))
             return 0 if good else 1
         finally:
