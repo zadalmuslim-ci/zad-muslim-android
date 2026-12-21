@@ -26,7 +26,7 @@ ALIAS = {"البند": "name", "المجموعة": "id", "الحالة": "status
          "المالك": "owner", "أول_ظهور": "first_seen"}
 STATUS_AR = {"مبني": "built", "جزئي": "partial", "ناقص": "missing",
              "ملغي": "cancelled", "ملغي بقراره": "cancelled", "تسليم": "delivery"}
-FILE_RE = re.compile(r"[\w\u0600-\u06ff./-]+\.(?:kt|kts|java|js|ts|json|xml|tsv|csv|py|md|ogg|webp|png|gradle|yml)")
+FILE_RE = re.compile(r"[\w\u0600-\u06ff./-]+\.(?:kts|kt|java|json|js|ts|xml|tsv|csv|py|md|ogg|webp|png|gradle|yml)")
 COLS = ["id", "name", "status", "evidence_path", "built_part", "missing_part",
         "closes_with", "owner", "first_seen"]
 
