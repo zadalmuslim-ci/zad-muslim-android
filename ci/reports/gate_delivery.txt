@@ -1,6 +1,6 @@
 FAIL D1_ci_green      no CI record at build/ci_status.json, a build nobody recorded is not a build
-PASS D2_truth_fresh   TRUTH.json from truth.py @cdc1b1da
+PASS D2_truth_fresh   TRUTH.json from truth.py @9ad12e94
 PASS D3_consumer      no files added, nothing to trace
 PASS D4_numbers       20 TRUTH lines re-validated through measure.py
-gate_delivery = 3 — 3/4 — delivery proof: CI + TRUTH + consumer + numbers — @cdc1b1daea0c8faf2ddb46a21670f085e2d8a9ad — measured
+gate_delivery = 3 — 3/4 — delivery proof: CI + TRUTH + consumer + numbers — @9ad12e9487c8f17c7e404edab6aea67ab94149f0 — measured
 EXIT=2
