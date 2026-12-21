@@ -471,8 +471,15 @@ class ButtonSweepRobolectricTest {
         var unnamedCount = 0
         val unnamedList = ArrayList<String>()
 
-        for (def in screens) {
-            if (System.currentTimeMillis() - startedAt > budgetMs) { truncated = true; break }
+        // 2026-12-21 (مقاس، رن 50747890296): الرسالة كانت بتقول «trimmed=35» ومش بتقول أنهي ٣٥ شاشة،
+        // فالفشل كان بيدفن الشاشات اللي ما اتقاستش. الأسماء بتتجمع هنا وبتتحط في رسالة الـassert.
+        val notMeasured = ArrayList<String>()
+        for ((screenIdx, def) in screens.withIndex()) {
+            if (System.currentTimeMillis() - startedAt > budgetMs) {
+                truncated = true
+                screens.drop(screenIdx).forEach { notMeasured.add(it.id) }
+                break
+            }
             try {
             gen.intValue = gen.intValue + 1
             current.value = def
@@ -615,11 +622,13 @@ class ButtonSweepRobolectricTest {
             " elapsedMs=" + (System.currentTimeMillis() - startedAt))
         if (deadList.isNotEmpty()) say("ZAD_DEAD_BUTTONS=" + deadList.joinToString(" | "))
         if (screenFailed.isNotEmpty()) say("ZAD_SCREEN_FAILED=" + screenFailed.joinToString(" | "))
+        if (notMeasured.isNotEmpty()) say("ZAD_NOT_MEASURED=" + notMeasured.joinToString(" | "))
 
         sumOut.close()
         assertTrue(
             "القياس ناقص: الميزانية " + budgetMs / 60_000 + " دقيقة خلصت قبل آخر شاشة " +
-                "(screens=" + screens.size + " trimmed=" + trimmed + ") — " +
+                "(screens=" + screens.size + " trimmed=" + trimmed +
+                " · مش مقاسة: " + notMeasured.joinToString(",") + ") — " +
                 "ارفع sweep.budgetMin أو قسّم بـ-Dsweep.ids. الرقم الجزئي مش رقم.",
             !truncated)
         assertTrue("صور فاضية أو مش مكتوبة (MISSING مش PASS): " + (emptyShots + shotFail), emptyShots.isEmpty() && shotFail.isEmpty())
