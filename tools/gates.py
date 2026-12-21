@@ -3755,7 +3755,11 @@ def G58(root):
     if not os.path.isfile(out):
         # مفيش مانيفست ⇒ مفيش حاجة تتقارن. «غير مقيس» بصراحة، ومش PASS.
         return None, "مفيش tools/TREE_MANIFEST.txt — مفيش دليل يتقارن (N/A مش PASS)"
-    body = _gtm.render(os.path.abspath(root), set(_gtm.DEFAULT_EXCLUDE), out)
+    # 2026-12-22 (عيب مقيس: G58 لوحدها >115 ثانية، والرن 36 دقيقة): البصمة بقت متخزّنة
+    # بالحجم وmtime. الملف اللي ما اتغيّرش ما بيتقراش، واللي اتغيّر (أو حجمه) بيتحسب من جديد
+    # ⇒ أي تغيير لسه بيفشل بالاسم. الكاش بره الشجرة (جوّه .git) عشان ما يدخلش المانيفست.
+    _cache = os.path.join(os.path.abspath(root), ".git", "tree_hash_cache.json")
+    body = _gtm.render_cached(os.path.abspath(root), set(_gtm.DEFAULT_EXCLUDE), out, _cache)
     cur = rd(out)
     if cur == body:
         return True, "مطابق · ملفات=%d" % body.count("\n")

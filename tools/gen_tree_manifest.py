@@ -145,6 +145,54 @@ def untracked(root, exclude, self_path=None):
     return out
 
 
+def render_cached(root, exclude, self_path=None, cache_path=None):
+    """زي `render` بالحرف، بس البصمة بتتحسب **مرة واحدة لكل ملف** وتتخزن.
+
+    2026-12-22 (عيب مقيس: G58 قعدت >115 ثانية لوحدها، والرن كله 36 دقيقة): `render` كان
+    بيقرا كل ملف متتبَّع ويحسب sha256 من أول وجديد في كل رن. الشجرة فيها حزم وكوربس
+    بمئات الميجابايت، فالقراءة كلها هي التكلفة، مش المنطق.
+
+    المفتاح = المسار، والقيمة = [الحجم, mtime_ns, sha256]. لو الحجم وmtime زي ما هما،
+    البصمة المخزّنة بتستخدم من غير قراءة الملف. أي تغيير في الحجم أو الوقت ⇒ البصمة
+    بتتحسب من جديد ⇒ المقارنة بتفشل بالاسم زي الأول. **مفيش استثناء لأي ملف من الكشف.**
+
+    الكاش بيتخزن **بره الشجرة** (جوّه `.git`) عشان ما يدخلش المانيفست نفسه.
+    """
+    import json
+    self_abs = os.path.abspath(self_path) if self_path else None
+    cache = {}
+    if cache_path and os.path.isfile(cache_path):
+        try:
+            with open(cache_path, encoding='utf-8') as fh:
+                cache = json.load(fh)
+        except Exception:
+            cache = {}
+    new, rows, hashed = {}, [], 0
+    for rel, full in list_files(root, exclude):
+        if os.path.abspath(full) == self_abs:
+            continue
+        try:
+            st = os.stat(full)
+        except OSError:
+            continue
+        ent = cache.get(rel)
+        if ent and ent[0] == st.st_size and ent[1] == st.st_mtime_ns:
+            h = ent[2]
+        else:
+            h = sha(full)
+            hashed += 1
+        new[rel] = [st.st_size, st.st_mtime_ns, h]
+        rows.append((rel, h))
+    if cache_path:
+        try:
+            with open(cache_path, 'w', encoding='utf-8') as fh:
+                json.dump(new, fh)
+        except Exception:
+            pass
+    rows.sort()
+    return ''.join('%s  ./%s\n' % (h, rel) for rel, h in rows)
+
+
 def render(root, exclude, self_path=None):
     # The manifest is not a row in itself: its own hash would be the hash of the previous version,
     # so --check could never come back in step. Excluded, and said out loud here.
