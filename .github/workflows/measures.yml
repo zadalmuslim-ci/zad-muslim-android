@@ -43,8 +43,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/snapout
+          # 2026-12-21 (main): اتضاف `--allow-unresolved`. من غيره المولّد بيرفض يكتب أي حاجة
+          # لو فيه شاشة مش_محلول، فالتقرير ما كانش بيتولّد أصلًا ومفيش تصنيف نقدر نشتغل عليه.
+          # القرار: يتكتب المحلول بس، والتقرير يفضل كامل عشان الـ٦٩ المش_محلولة تتشخّص.
           timeout 900 python3 tools/gen_screens_snap.py \
-            --pack final_pack/zad_corpus.pack --search \
+            --pack final_pack/zad_corpus.pack --search --allow-unresolved \
             --gen app/src/main/java/com/zadmuslim/app2/Gen713.kt \
             --screens app/src/main/java/com/zadmuslim/app2/Screens.kt \
             --routes app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt \
@@ -52,6 +55,19 @@ jobs:
             --report /tmp/snapout/SCREENS_SNAP_REPORT.tsv 2>&1 | tail -40
           test -s /tmp/snapout/screens_snap.json || { echo "::error::المولّد ما طلّعش ملف — مش هيكمّل بصمت"; exit 1; }
           wc -c /tmp/snapout/screens_snap.json
+      - name: تصنيف الشاشات في اللوج (مبني · مش مبني · بأسبابه)
+        if: always()
+        run: |
+          R=/tmp/snapout/SCREENS_SNAP_REPORT.tsv
+          if [ ! -s "$R" ]; then
+            echo "::warning::مفيش تقرير شاشات — المولّد ما كتبش $R"
+            exit 0
+          fi
+          echo '--- الحالة'
+          awk -F'\t' 'NR>1{c[$2]++} END{for (k in c) printf "%-10s %d\n", k, c[k]}' "$R" | sort
+          echo "--- المجموع: $(( $(wc -l < "$R") - 1 ))"
+          echo '--- أسباب المش_محلولة (أول ٣٠)'
+          awk -F'\t' 'NR>1 && $2!="مقيس"{split($3,a,":"); c[a[1]]++} END{for (k in c) printf "%-22s %d\n", k, c[k]}' "$R" | sort -k2 -nr | head -30
       - name: Count the keys G111 needs
         if: always()
         run: |
