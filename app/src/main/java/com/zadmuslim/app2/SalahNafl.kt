@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.zadmuslim.app2.ui.Pad
+import zadcore.DataJs
 import zadcore.Jx
 
 /**

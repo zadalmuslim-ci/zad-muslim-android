@@ -298,6 +298,8 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             ScreenDef("salahNafl", "الصلوات غير المفروضة", { "٥ أبواب من رياض الصالحين" }) { SalahNaflScreen() },
             // 2026-12-21 (طلب محمد): «حلال وحرام» — ٤٠ مدخل بعنوانهم ودليلهم ومصدرهم، بلا حقل حكم مؤلّف.
             ScreenDef("halalHaram", "حلال وحرام", { "٤٠ مدخلًا بدليلها ومصدرها" }) { HalalHaramScreen() },
+            // 2026-12-21: «قراءة نص من صورة» رجع للمواصفة (features.md:372 «مطلوبة من المالك») — الموديل في حزمة المحتوى.
+            ScreenDef("ocr", "قراءة نص من صورة", { "الموديل الدقيق في حزمة المحتوى" }) { OcrScreen() },
             ScreenDef("hadithCards", "بطاقات الحديث", { ar(HadithCardGenerator.all(App.ctx).size.toString()) + " حديثًا" }) { HadithCardsScreen() },
             ScreenDef("streakDays", "سلسلة الأيام", { ar(UserData.rows("streakDays").size.toString()) + " يوم مسجّل" }) { StreakScreen() },
             ScreenDef("tawafCounter", "عدّاد الطواف والسعي", { "شوط ١ من ٧" }) { TawafCounterScreen() },

@@ -542,6 +542,10 @@ android {
     // الافتراضي false — release · ciTest · ship. وdebug بيقلبه true (النسخة التجريبية اللي بتتسلّم).
     // الحارس: verifyTrialFlag<variant> تحت بيقرا القيمة من BuildConfig المولّد للـvariant اللي بيتغلّف.
     buildConfigField("boolean", "TRIAL", "false")
+    // 2026-12-21: OCR (Tesseract4Android) بيشحن مكتبة أصلية لكل معمارية. الجهاز المستهدف arm64-v8a،
+    // والتطبيق لازم يفضل شغّال على armeabi-v7a. x86/x86_64 (محاكيات) بتتشال من التغليف —
+    // قرار main: «شيل x86/x86_64 من التغليف»، وبيوفر ~٦ ميجا في الـAPK.
+    ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
   }
   buildFeatures { compose = true; buildConfig = true }
   signingConfigs {
@@ -709,6 +713,8 @@ tasks.matching { it.name == "mergeDebugAssets" }.configureEach {
   kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
+    // 2026-12-21 (قرار main): OCR أوفلاين — Tesseract4Android 4.9.0 (Apache-2.0، بلا Play Services).
+    implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
   // 2026-12-13: PerfJank بيستورد androidx.metrics.performance (JankStats/FrameData) والاعتمادية مكانتش
   // معلنة أصلًا ⇒ ١١ خطأ كومبايل. النسخة beta01 مقصودة: AAR metadata بتاع 1.0.0 بيطلب AGP 8.6.0
   // وإحنا على 8.5.2 (الرسالة: "requires Android Gradle plugin 8.6.0 or higher")، وbeta01 بيطلب 1.0.0

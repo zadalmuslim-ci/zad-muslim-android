@@ -12,6 +12,9 @@ dependencyResolutionManagement {
         // مستودع محلى جوه الشجرة: أى artifact مش موجود فى الكاش بيتحط هنا، فالبناء offline وقابل للتكرار.
         maven { url = uri(rootDir.resolve("tools/m2repo")); content { includeGroup("com.google.guava"); includeGroup("com.batoulapps.adhan") } }
         google(); mavenCentral()
+        // 2026-12-21: Tesseract4Android (OCR أوفلاين) — مش على Maven Central، التوزيع الرسمي JitPack.
+        // الاعتماد الوحيد اللي بيتجاب من برّه المستودع المحلي، ومثبّت برقم نسخة.
+        maven { url = uri("https://jitpack.io"); content { includeGroup("cz.adaptech.tesseract4android") } }
     }
 }
 rootProject.name = "zad2"
