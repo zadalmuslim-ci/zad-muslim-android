@@ -1,8 +1,10 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import com.zadmuslim.app2.muhasaba.MuhasabaBank
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -133,6 +135,13 @@ class ScreenProbeDataTest {
         // و`kbank` · `hifzHide` · `pdfReader` بيرجّعوا ثابت (`"الحديث"` · `HIFZ_HIDE_TITLE` · `PDF_TITLE`)
         // وكانوا بيتصنّفوا CONFIRMED لو نصوصهم في الكوربس — فدخلوا الحالة الرابعة زي باقي الثوابت.
         "kbank", "hifzHide", "pdfReader",
+        // 2026-12-21 (مقيس · رن 50710343000 على 3154a80): `breathingDhikr` نصه ثابت حرفيًا في
+        // `Screens.kt:283` («شهيق ٤ · حبس ٧ · زفير ١١») — زي `kbank`/`hifzHide` بالظبط.
+        "breathingDhikr",
+        // 2026-12-21: `asd` مفتاحه `usdg` **مش في كتالوج المكتبة** (٠ مطابقة في `oi_books.json`)، و`usdg`
+        // في `MISSING_BOOKS.txt` سطر ٢٠٣. الشاشة بتعرض كارت «الكتاب مش جاهز» بقرار المالك 2026-12-11،
+        // والبروب بقى بيرجّع نص الكارت نفسه — فتصنيفه LITERAL مش UNVERIFIED.
+        "asd",
         // 2026-12-14: `challenge` · `honor` · `clock` · `situation` خرجوا من هنا لأنهم بقوا **يقرأوا بيانات**:
         // التلاتة الأولى بترجّع حالة صريحة «المخزن مش متاح على JVM» (مش عذر — أثر إن الحاجة مش متقاسة)،
         // و`situation` بقى بيقرأ `Data.quran` ويجيب جوابًا من `zadAnswerSituation`. تصنيفهم UNVERIFIED في
@@ -268,6 +277,20 @@ class ScreenProbeDataTest {
      */
     private val confirmedFloor = 13
 
+    /**
+     * 2026-12-21: `asd` مصنّف `literals` لأن مفتاحه `usdg` مش في كتالوج المكتبة، والشاشة بتعرض كارت
+     * «الكتاب مش جاهز» (قرار المالك 2026-12-11). لو `usdg` ظهر في الكتالوج يوم، الـliteral بيبقى كذبة
+     * بصمت والتست بتفضل خضرا وهي مش بتقيس حاجة — التست دي بتمنع ده: سطر واحد، بيفشل أول ما الكتاب يوصل.
+     */
+    @Test fun asdKeyStaysOutOfTheCatalogueUntilTheScreenIsWired() {
+        val oi = assetText("oi_books.json") ?: ""
+        assertTrue("oi_books.json مش مقروء — الحارس مش بيقيس حاجة", oi.isNotBlank())
+        assertFalse(
+            "usdg بقى في الكتالوج — asd لازم يخرج من literals ويتقاس ككتاب حقيقي",
+            oi.contains("\"usdg\""),
+        )
+    }
+
     @Test fun everyHandScreenProbeIsCalledAndCounted() {
         val rows = runProbes()
         val hand = handIds()
@@ -311,4 +334,157 @@ class ScreenProbeDataTest {
         assertEquals("a screen fell out of every bucket", mine.size,
             (confirmed + unverified + missing + literal).size)
     }
+    // ═══════════════════════════════════════════════════════════════════════════════════════════
+    // 2026-12-21 (قرار main، مكتوب هنا عشان يفضل فوق كل اللي تحته):
+    // **البروب بيرجّع اللي الشاشة بتعرضه، والتحقق لازم يمشي في مسار تاني عن مسار الشاشة.**
+    // أي حل بيخلّي الاتنين يستخدموا نفس الدالة مش تحقق — ده تأكيد ذاتي.
+    // ═══════════════════════════════════════════════════════════════════════════════════════════
+
+    /** رقم من نص فيه أرقام عربية-هندية أو لاتينية. null = مفيش رقم، وده فشل مش تخطّي. */
+    private fun digitsOf(s: String): Int? {
+        val m = Regex("[0-9٠-٩]+").find(s) ?: return null
+        var n = 0
+        for (c in m.value) n = n * 10 + (if (c in '٠'..'٩') c - '٠' else c - '0')
+        return n
+    }
+
+    /** الرقم اللي بعد تسمية معيّنة: «خطوات ٤ · مسارات ٣» ⇒ (خطوات)=4 · (مسارات)=3. */
+    private fun numberAfter(label: String, text: String): Int? {
+        val m = Regex(Regex.escape(label) + "\\s*([0-9٠-٩]+)").find(text) ?: return null
+        return digitsOf(m.groupValues[1])
+    }
+
+    /** عناصر قائمة في خريطة JS محلولة، اللي منها مفتاح [field] نصه مش فاضي — نفس شرط القارئ. */
+    private fun rowsWithText(root: Map<*, *>?, key: String, field: String): List<Map<*, *>> {
+        val l = root?.get(key) as? List<*> ?: return emptyList()
+        return l.mapNotNull { it as? Map<*, *> }.filter { (it[field] as? String)?.isNotBlank() == true }
+    }
+
+    private fun content2(): Map<*, *>? =
+        zadcore.DataAll.parse(assetText("content2.js") ?: "")["content"] as? Map<*, *>
+
+    private fun content3(): Map<*, *>? = zadcore.DataAll.parse(assetText("content3.js") ?: "")
+
+    /** ملفات الشاشات في الشجرة — للتحقق إن الثابت اللي البروب بيقيسه هو نفسه اللي الشاشة بترسمه. */
+    private fun appSources(): List<File> {
+        val dir = File(assetRoot.parentFile, "java/com/zadmuslim/app2")
+        return dir.listFiles()?.filter { it.isFile && it.name.endsWith(".kt") } ?: emptyList()
+    }
+
+    /** الثابت مستعمل بره `Screens.kt` (يعني الشاشة بترسمه) — مش بس جوّه البروب. */
+    private fun constantIsDrawn(symbol: String): Boolean =
+        appSources().any { it.name != "Screens.kt" && it.readText().contains(symbol) }
+
+    /**
+     * الـ٣ عدّادات اللي مصدرها أصل مشحون: البروب بيرجّع «تسمية + رقم»، والرقم بيتعدّ هنا من الملف
+     * المحقون نفسه (content2.js · content3.js · world_z0_3.js) — من غير نداء `RgData` ولا `ZWorld`.
+     */
+    @Test fun everyCounterProbeMatchesACountFromTheAsset() {
+        loadData()
+        val values = runProbes().associate { it.screen to it.value }
+
+        val rec = values["recovery"] ?: ""
+        val steps = rowsWithText(content2()?.get("recovery") as? Map<*, *>, "steps", "t").size
+        val tracks = rowsWithText(content3()?.get("recoveryFull") as? Map<*, *>, "tracks", "t").size
+        assertEquals("recovery: خطوات البروب مش عدد content2.js/content.recovery.steps", steps, numberAfter("خطوات", rec))
+        assertEquals("recovery: مسارات البروب مش عدد content3.js/recoveryFull.tracks", tracks, numberAfter("مسارات", rec))
+
+        val guidesText = values["guides"] ?: ""
+        val guideList = (content3()?.get("guides") as? List<*> ?: emptyList<Any?>())
+            .mapNotNull { it as? Map<*, *> }
+            .filter { (it["id"] as? String)?.isNotBlank() == true && (it["t"] as? String)?.isNotBlank() == true }
+        assertEquals("guides: عدد الأدلة في البروب مش عدد content3.js/guides", guideList.size, numberAfter("دليل", guidesText))
+        val firstTitle = guideList.firstOrNull()?.get("t") as? String ?: ""
+        assertTrue("guides: عنوان أول دليل مش في نص البروب", firstTitle.isNotBlank() && guidesText.contains(firstTitle))
+
+        val worldText = values["worldmap"] ?: ""
+        val countries = (zadcore.DataAll.parse(assetText("world_z0_3.js") ?: "")["countries"] as? List<*>)?.size ?: 0
+        assertEquals("worldmap: عدد الدول في البروب مش عدد world_z0_3.js/countries", countries, numberAfter("دولة", worldText))
+
+        val rootText = values["rootSearch"] ?: ""
+        val root = rootText.substringAfter("الجذر:").trim()
+        assertTrue("rootSearch: البروب رجّع جذر فاضي", root.isNotBlank())
+        assertTrue("rootSearch: الجذر «$root» مش في ar-stems.tsv", (assetText("ar-stems.tsv") ?: "").contains(root))
+    }
+
+    /**
+     * الثوابت: الرقم بيتقارن بالثابت **و**الثابت لازم يكون مستعمل بره `Screens.kt`.
+     * الرقم لوحده مش كفاية — الربط هو اللي بيمنع «ثابت اتغير والشاشة لأ».
+     */
+    @Test fun everyConstantCounterIsTheSameConstantTheScreenDraws() {
+        loadData()
+        val values = runProbes().associate { it.screen to it.value }
+
+        assertEquals("tafsirList", TAFSIR_ROWS.size, numberAfter("تفسير", values["tafsirList"] ?: ""))
+        assertTrue("TAFSIR_ROWS مش مستعمل بره Screens.kt", constantIsDrawn("TAFSIR_ROWS"))
+
+        assertEquals("hadithBooks", TakhrijIndex.READABLE.size, numberAfter("كتابًا", values["hadithBooks"] ?: ""))
+        assertTrue("TakhrijIndex.READABLE مش مستعمل بره Screens.kt", constantIsDrawn("TakhrijIndex.READABLE"))
+
+        assertEquals("ruler", zadcore.Ruler.MAX_CM.toInt(), numberAfter("·", values["ruler"] ?: ""))
+        assertTrue("Ruler.MAX_CM مش مستعمل بره Screens.kt", constantIsDrawn("Ruler.MAX_CM"))
+
+        assertEquals("wirdAdvisor", WirdAdvice.MIN_PER_PAGE, numberAfter("دقايق", values["wirdAdvisor"] ?: ""))
+        assertTrue("WirdAdvice.MIN_PER_PAGE مش مستعمل بره Screens.kt", constantIsDrawn("MIN_PER_PAGE"))
+
+        // muhasaba نص مش رقم: البروب لازم يرجّع سؤالًا من بنك الأسئلة نفسه، والبنك مستعمل في الشاشة.
+        val muh = values["muhasaba"] ?: ""
+        val bank = (MuhasabaBank.CORE + MuhasabaBank.ROTATING).map { it.text }
+        assertTrue("muhasaba: نص البروب «$muh» مش سؤالًا من MuhasabaBank", bank.any { muh.contains(it) })
+        assertTrue("MuhasabaBank مش مستعمل بره Screens.kt", constantIsDrawn("MuhasabaBank"))
+    }
+
+    /**
+     * `numbersVault`: قاموس الألفاظ هنا **نسخة تانية**، والعدّ بيتعمل بكود تاني على نفس الآيات
+     * اللي `Quran.parse` بيطلّعها. مش بنادي `NumberIndex` — لو ناديناه يبقى تأكيد ذاتي.
+     * تطبيع الحروف وشيل السوابق مكتوبين هنا كمان، لأن ده جزء من المواصفة اللي بتتقارن.
+     */
+    @Test fun numbersVaultCountsTheSameWordsAnotherWay() {
+        loadData()
+        val probeText = runProbes().firstOrNull { it.screen == "numbersVault" }?.value ?: ""
+        val raw = assetText("quran.js") ?: ""
+        assertTrue("quran.js مش مقروء", raw.isNotBlank())
+        val words = setOf(
+            "واحد", "واحده", "واحدا", "واحدو", "اثنان", "اثنين", "اثنتان", "اثنتين", "مثني", "مثنين",
+            "ثلاث", "ثلاثه", "ثلاثا", "اربع", "اربعه", "اربعا", "خمس", "خمسه", "خمسا", "ست", "سته", "ستا",
+            "سبع", "سبعه", "سبعا", "ثمان", "ثماني", "ثمانيه", "تسع", "تسعه", "تسعا", "عشر", "عشره", "عشرا",
+            "عشرون", "عشرين", "ثلاثون", "ثلاثين", "اربعون", "اربعين", "خمسون", "خمسين", "ستون", "ستين",
+            "سبعون", "سبعين", "ثمانون", "ثمانين", "تسعون", "تسعين", "مئه", "ميه", "مايه", "مئتان", "مئتين",
+            "ميتان", "ميتين", "مايتان", "مايتين", "ثلاثمئه", "ثلاثمايه", "اربعمئه", "اربعمايه", "خمسمئه",
+            "خمسمايه", "ستمئه", "ستمايه", "سبعمئه", "سبعمايه", "ثمانمئه", "ثمانمايه", "تسعمئه", "تسعمايه",
+            "الف", "الفا", "الفين",
+        )
+        fun norm(w0: String): String {
+            var w = w0.replace('ة', 'ه').replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ى', 'ي')
+            if (w.startsWith("ال") && w.length > 3) w = w.substring(2)
+            while (w.length > 2 && w[0] in "وفبكل") w = w.substring(1)
+            return w
+        }
+        var mine = 0
+        for (s in zadcore.Quran.parse(raw)) for (v in s.verses) for (t in v.split(' ', '\n', '\u00A0', '\t')) {
+            val w = t.trim()
+            if (w.isNotEmpty() && norm(w) in words) mine++
+        }
+        assertEquals("numbersVault: عدّاد البروب مش عدّاد الكلمات المستقلة", mine, digitsOf(probeText))
+    }
+
+    /**
+     * نصوص ثابتة: الحالة `LITERAL` لوحدها مش تحقق — لازم النص نفسه يتطابق مع النص المتوقع.
+     * دي الحالات اللي مالهاش بيانات تُعدّ (راية تشغيل، أو مصدر مش مثبّت على JVM).
+     */
+    @Test fun everyLiteralProbeReturnsItsDeclaredText() {
+        loadData()
+        val values = runProbes().associate { it.screen to it.value }
+        val declared = mapOf(
+            "hadithCards" to "٠ حديثًا",      // App.ctx == null على JVM ⇒ 0
+            "permissionScan" to "٠ إذن مطلوب",  // requestedPermissions محتاج Context
+            "hajj" to "0/0",                  // HajjGuide.source مش مثبّت على JVM ⇒ قائمتين فاضيتين
+            "mushafPack" to "مفيش حزمة مستوردة", // App.ctx == null
+            "corpusImport" to "اختياري",       // Packs.corpusReady = false
+        )
+        for ((id, want) in declared) {
+            assertEquals("$id: البروب رجّع نصًا غير المتوقع", want, values[id] ?: "(الشاشة مش مقاسة)")
+        }
+    }
+
 }
