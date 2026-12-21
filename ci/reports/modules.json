@@ -1,0 +1,41 @@
+{
+ "kind": "modules",
+ "sha": "72f4079e744218bbc7b6c947c13eb20f40b38628",
+ "run_id": "50891298461",
+ "modules": {
+  "core": {
+   "xml_files": 44,
+   "testcases": 376,
+   "failures": 3,
+   "errors": 0,
+   "skipped": 0,
+   "ran": true
+  },
+  "zpk": {
+   "xml_files": 5,
+   "testcases": 22,
+   "failures": 1,
+   "errors": 0,
+   "skipped": 0,
+   "ran": true
+  },
+  "content": {
+   "xml_files": 2,
+   "testcases": 11,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "ran": true
+  }
+ },
+ "testcases_total": 409,
+ "failures_total": 4,
+ "androidTest": {
+  "ran": false,
+  "reason": "محتاج محاكي — مش بيتشغّل في رنّة الـAPK"
+ },
+ "fuzztest": {
+  "ran": false,
+  "reason": "بيتجرى مع :app unit إن كان في نفس المصدر"
+ }
+}
