@@ -126,7 +126,7 @@ fun SelfCheckScreen() {
                     note = Guard.safe("report-file", "تعذّر إنشاء ملف التقرير") {
                         val dir = java.io.File(ctx.cacheDir, "reports").apply { mkdirs() }
                         val f = java.io.File(dir, "zad-report-" + System.currentTimeMillis() + ".txt")
-                        f.writeText(report())
+                        AtomicIo.write(f, report().toByteArray(Charsets.UTF_8))
                         val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", f)
                         val send = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"

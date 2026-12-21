@@ -215,7 +215,7 @@ object ZsiIndex {
             }
             inflated = true
             if (assetStamp.isNotEmpty()) {
-                try { stamp.writeText(assetStamp) } catch (e: Throwable) {
+                try { AtomicIo.write(stamp, assetStamp.toByteArray(Charsets.UTF_8)) } catch (e: Throwable) {
                     ErrLog.log("zsi", "كتابة بصمة الفهرس فشلت: " + e.javaClass.simpleName)
                 }
             }
@@ -227,7 +227,7 @@ object ZsiIndex {
                     out.delete()
                     return null
                 }
-                shaFile.writeText(h)
+                AtomicIo.write(shaFile, h.toByteArray(Charsets.UTF_8))
             } catch (e: Throwable) {
                 ErrLog.log("zsi", "كتابة بصمة المفكوك فشلت: " + e.javaClass.simpleName)
             }

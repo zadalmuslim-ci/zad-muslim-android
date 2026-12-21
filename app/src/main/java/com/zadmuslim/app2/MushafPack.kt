@@ -438,10 +438,10 @@ object MushafPack {
         runCatching {
             val log = File(ctx.filesDir, REPAIR_LOG)
             trimRepairLogIfNeeded(log)
-            log.appendText(
+            AtomicIo.append(log, (
                 java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US).format(java.util.Date()) +
                     "\t" + line.entry + "\t" + line.fault + "\t" + line.action + "\t" + line.result + "\n"
-            )
+                ).toByteArray(Charsets.UTF_8))
         }.onFailure { ErrLog.log("mushaf.repair", "repair log not written: " + (it.message ?: it.javaClass.simpleName)) }
     }
 

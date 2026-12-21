@@ -58,7 +58,7 @@ object KeyGen {
         id = v
         rotatedInThisRun = true
         ErrLog.log("KEYGEN", "keystore key regenerated; marker rotated")
-        try { file?.writeText(v) } catch (e: Throwable) { ErrLog.log("KEYGEN", "marker write failed: " + e.javaClass.simpleName) }
+        try { file?.let { AtomicIo.write(it, v.toByteArray(Charsets.UTF_8)) } } catch (e: Throwable) { ErrLog.log("KEYGEN", "marker write failed: " + e.javaClass.simpleName) }
     }
 
     fun resetForTest() { id = null; rotatedInThisRun = false; file = null }

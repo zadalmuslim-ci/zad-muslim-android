@@ -155,7 +155,7 @@ object PerfJank {
      */
     fun writeReport(file: File): Boolean {
         val header = "screen\tframes\tjank_pct\tover_32ms\tp50_ms\tp90_ms\tp99_ms\tmax_ms\n"
-        val ok = Guard.safe("perf-report", false) { file.writeText(header + rows().joinToString("\n") + "\n"); true }
+        val ok = Guard.safe("perf-report", false) { AtomicIo.write(file, (header + rows().joinToString("\n") + "\n").toByteArray(Charsets.UTF_8)); true }
         if (!ok) WriteFaults.fail("perf-report")
         return ok
     }

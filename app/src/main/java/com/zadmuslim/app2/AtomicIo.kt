@@ -14,6 +14,17 @@ object AtomicIo {
     /** خطّاف للتست فقط: فشل بعد كتابة الملف المؤقت وقبل النقل، لإثبات إن المؤقت بيتشال. */
     internal var failAfterTempForTest = false
 
+    /**
+     * 2026-12-21 (وكيل التستات، قرار main): الكتابة الذرّية بقت الطريق الوحيد — و`appendText` القديم
+     * كان بيكتب على الملف الأصلي مباشرة، فسطر سجل مقطوع لو التطبيق مات في نصّه. الإضافة هنا
+     * بتقرا القديم وتكتب القديم+الجديد بنفس المسار الذرّي (temp في نفس المجلد + fsync + rename).
+     * الاستخدام مقصود لملفات صغيرة (سطر سجل · بصمة)؛ ملف كبير بيتكتب بـ[write] مرة واحدة.
+     */
+    fun append(target: File, bytes: ByteArray, root: File? = null) {
+        val old = if (target.isFile) target.readBytes() else ByteArray(0)
+        write(target, old + bytes, root)
+    }
+
     fun write(target: File, bytes: ByteArray, root: File? = null) {
         try {
             // The temp file must sit in the target's own directory: a rename is only atomic inside one filesystem, and
