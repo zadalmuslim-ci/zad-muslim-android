@@ -353,10 +353,10 @@ def search_refs(src, probes, need, max_refs=3):
     hit_text = {}
     shards = 0
     for n in src.names:
-        n = _rel(n)
-        if not n.startswith('data/search/') or not n.endswith('.js'):
+        rel = _rel(n)
+        if not rel.startswith('data/search/') or not rel.endswith('.js'):
             continue
-        shard = n[len('data/search/'):-3]
+        shard = rel[len('data/search/'):-3]
         if shard == 'manifest':
             continue
         shards += 1
@@ -370,9 +370,11 @@ def search_refs(src, probes, need, max_refs=3):
                 hit_terms[(shard, key, a, b)] = found
                 hit_text[(shard, key, a, b)] = len(t)
     lib = {}
+    # 2026-12-21: `_rel()` للفلتر بس. القراءة بـ`src.read(n)` بالاسم الأصلي — مفاتيح الباك
+    # فيها البادئة `vol/`، فتمرير الاسم منزوع البادئة بيرمي KeyError: 'data/oi_lz/admuf01.lzma'.
     for n in src.names:
-        n = _rel(n)
-        if not n.startswith('data/oi_lz/') or not n.endswith('.lzma'):
+        rel = _rel(n)
+        if not rel.startswith('data/oi_lz/') or not rel.endswith('.lzma'):
             continue
         if len(lib) and len(lib) % 50 == 0: pass
         _nf = getattr(search_refs, '_nf', 0) + 1
@@ -382,7 +384,7 @@ def search_refs(src, probes, need, max_refs=3):
         secs = tb.sections_of(src.read(n))
         if not secs:
             continue
-        key, vol = tb.book_key_vol(n[len('data/oi_lz/'):-5])
+        key, vol = tb.book_key_vol(rel[len('data/oi_lz/'):-5])
         for si, (_t, text) in enumerate(secs):
             tn = tb.norm(text)
             if not tn:
