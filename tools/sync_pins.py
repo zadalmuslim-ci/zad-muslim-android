@@ -33,6 +33,10 @@ CMANIFEST = os.path.join(ASSETS, 'content_manifest.txt')
 # hand-kept pin list can drift and make a later audit report imaginary damage.
 ASSETS_MAN = os.path.join(ROOT, 'tools/assets_sha256.txt')
 NOT_DATA = ('content_manifest.txt',)
+# 2026-12-21 (أمر المرجع): ملفات **مولّدة** ممنوع تتحسب بصمة أبدًا، حتى لو موجودة على القرص.
+# `screens_snap.json` كاش رسم متولّد: بصمته بصمة كاذبة على ملف مش مضمون إنتاجه في كل بيئة
+# (ScreensSnapPinRemovedTest بيفشل لو رجعت، وكان `sync_pins` بيرجّعها كل توليد لأنه بياخد كل ملف على القرص).
+NEVER_PINNED = ('screens_snap.json',)
 PIN = 'e9dfd9a4368fed0c0c47e00239a9bd767ff94c624d715fbd97ec270e34a05428'
 # Pins the caller named for removal in this run. Empty unless --drop-pin was passed: a dropped pin is a decision
 # someone writes down by name, never something a merge does quietly.
@@ -135,6 +139,8 @@ def walk():
         rel = os.path.relpath(dirpath, ASSETS)
         for fn in sorted(files):
             p = os.path.join(dirpath, fn)
+            if fn in NEVER_PINNED:
+                continue
             if rel == '.':
                 # Every file at the assets root is pinned by Integrity, the packs and the manifest included: the
                 # manifest is itself an asset the app verifies, and main() writes it before Integrity so the hash
@@ -190,6 +196,7 @@ def all_assets():
     """Every file under assets/, path relative to assets -> (sha256, size). The single source of asset pins."""
     out = {}
     for root, dirs, files in os.walk(ASSETS):
+        files = [f for f in files if f not in NEVER_PINNED]
         for f in files:
             full = os.path.join(root, f)
             rel = os.path.relpath(full, ASSETS).replace(os.sep, '/')
