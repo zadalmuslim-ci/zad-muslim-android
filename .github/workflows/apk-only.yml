@@ -273,7 +273,12 @@ jobs:
       run: |
         set -euo pipefail
         gradle :app:assembleRelease --no-daemon --stacktrace
-        ls -l app/build/outputs/apk/release/*.apk || true
+        APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+        BYTES=$(stat -c%s "$APK")
+        VOL=$(find app/src/main/assets/vol -type f 2>/dev/null | wc -l)
+        HAD=$(ls app/src/main/assets/data/had_*.js 2>/dev/null | wc -l)
+        echo "RELEASE_APK=$APK RELEASE_BYTES=$BYTES ASSETS_VOL_FILES=$VOL HAD_JS_FILES=$HAD"
+        echo "RELEASE_APK_BYTES=$BYTES" >> "$GITHUB_ENV"
     - name: Gate — the APK really exists and carries the assets (a build that produced nothing is not a build)
       run: |
         set -euo pipefail
