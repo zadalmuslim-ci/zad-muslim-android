@@ -51,7 +51,7 @@ val searchIndex by tasks.registering(Exec::class) {
         "python3", "$tree/tools/search_index_build.py",
         "--tree", tree,
         "--work", "$tree/build/search_index",
-        # في CI بنكتبه في build/ مش في tools/: ملف متتبَّع بيتغيّر وسط الرن بيكسر بوابة TREE_MANIFEST (G58).
+        // في CI بنكتبه في build/ مش في tools/: ملف متتبَّع بيتغيّر وسط الرن بيكسر بوابة TREE_MANIFEST (G58).
         "--write-meta", "$tree/build/index_meta.tsv",
         "--kotlinc", wrapper,
     )
