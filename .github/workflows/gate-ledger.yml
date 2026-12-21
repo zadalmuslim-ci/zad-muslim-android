@@ -1,0 +1,76 @@
+name: Gate ledger + governance + delivery
+
+# البوابات التلاتة اللي مكانت بتتقاس في الـCI: دفتر الأوامر · الحوكمة · التسليم.
+# المخرج على فرع ci/reports بـGITHUB_TOKEN الافتراضي — يتقري بـgit fetch بلا توكن.
+# مفيش todos.json متخزّن: gate_ledger بياخده لحظة التشغيل، ولو مش موجود بيطلع NOT_MEASURED.
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  gates:
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+
+      - name: شغّل البوابات التلاتة (كل مخرج وexite بتاعه)
+        run: |
+          set -uo pipefail
+          mkdir -p ci/reports
+          {
+            echo "# gate_ledger — بلا --todos-json: القاعدة اللي محتاجة التوودات لازم تطلع NOT_MEASURED"
+            python3 tools/gate_ledger.py --root .
+            echo "EXIT=$?"
+          } > ci/reports/gate_ledger.txt 2>&1
+          {
+            python3 tools/gate_governance.py --root . --json
+            echo "EXIT=$?"
+          } > ci/reports/gate_governance.txt 2>&1
+          {
+            python3 tools/gate_delivery.py --root .
+            echo "EXIT=$?"
+          } > ci/reports/gate_delivery.txt 2>&1
+          python3 - <<'PY'
+          import json, re, pathlib
+          out = {}
+          for name in ("gate_ledger", "gate_governance", "gate_delivery"):
+              p = pathlib.Path("ci/reports/%s.txt" % name)
+              txt = p.read_text(encoding="utf-8", errors="replace") if p.exists() else ""
+              m = re.findall(r"^EXIT=(\d+)$", txt, re.M)
+              out[name] = {"exit": int(m[-1]) if m else None,
+                           "not_measured": "NOT_MEASURED" in txt,
+                           "lines": txt.count("\n")}
+          pathlib.Path("ci/reports/gates.json").write_text(
+              json.dumps({"generated_by": "gate-ledger.yml", "sha": __import__("os").environ.get("GITHUB_SHA", ""),
+                          "gates": out}, ensure_ascii=False, indent=1), encoding="utf-8")
+          PY
+          for f in ci/reports/*.txt; do echo "=== $f"; tail -20 "$f"; done
+
+      - name: انشره على فرع ci/reports
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          ls ci/reports
+          git config user.name "ci-reports"
+          git config user.email "ci-reports@users.noreply.github.com"
+          rm -rf /tmp/reports && mkdir -p /tmp/reports && cp ci/reports/* /tmp/reports/
+          if git fetch origin ci/reports --depth=1 2>/dev/null; then
+            git checkout -B ci/reports origin/ci/reports
+          else
+            git checkout --orphan ci/reports
+            git rm -rf . --quiet || true
+          fi
+          mkdir -p ci/reports && cp /tmp/reports/* ci/reports/
+          git add ci/reports
+          git commit -m "gates report ${GITHUB_SHA}" || echo "مفيش تغيير"
+          git push origin ci/reports
