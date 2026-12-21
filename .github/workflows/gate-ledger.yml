@@ -100,6 +100,11 @@ jobs:
         run: |
           set -euo pipefail
           ls ci/reports
+          # 2026-12-21 (مقاس، رنّة 50864215713): خطوة توليد TRUTH بتوسّخ tools/TRUTH.json
+          # وtools/TRUTH.tsv، والـcheckout تحت بيرفض («Your local changes ... would be
+          # overwritten») فالجوب يفشل والتقرير مايتنشرش. نرجّعهم للنسخة الملتزمة قبل التبديل:
+          # البوابات قاست عليهم خلاص في الخطوة اللي فوق.
+          git checkout -- tools/TRUTH.json tools/TRUTH.tsv 2>/dev/null || true
           git config user.name "ci-reports"
           git config user.email "ci-reports@users.noreply.github.com"
           rm -rf /tmp/reports && mkdir -p /tmp/reports && cp ci/reports/* /tmp/reports/
