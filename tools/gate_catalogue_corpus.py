@@ -37,6 +37,14 @@ def load(tree):
         for dp, _dn, fn in os.walk(vol):
             for f in fn:
                 everywhere.add(f)
+    # 2026-12-21: بعض الصفوف بتشير لملف في جذر `assets/` مش تحت `vol/` (مثال: `ry12014` → `riyad.js`،
+    # وقرار ١٠ ديسمبر إن كل صفوف رياض تقرا نفس الملف). البوابة كانت بتدوّر تحت `vol/` بس،
+    # فكانت بتعدّه «صف بلا ملف» والملف موجود. بنضيف جذر `assets/`.
+    assets = os.path.join(tree, 'app/src/main/assets')
+    if os.path.isdir(assets):
+        for f in os.listdir(assets):
+            if os.path.isfile(os.path.join(assets, f)):
+                everywhere.add(f)
     return books, files, everywhere
 
 
