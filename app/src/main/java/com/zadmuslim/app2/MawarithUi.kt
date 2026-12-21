@@ -18,7 +18,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.zad.mawarith.Basis
 import com.zad.mawarith.Case
@@ -37,7 +39,8 @@ import com.zadmuslim.app2.ui.Pad
  * والمحرك هو اللي يحسب، والشاشة تعرض `MawarithScreens.b20` / `b8` كما هي — بالطبقات الأربع
  * (آية · حديث · مادة قانون · موقف الحنفية) وبالخلافات جنب بعضها.
  *
- * و`Status.NEEDS_REVIEW` **ما بيعرضش رقم**: بيعرض السبب وزر «أرسل للمراجعة الشرعية».
+ * و`Status.NEEDS_REVIEW` **ما بيعرضش رقم**: بيعرض السبب وزر «انسخ طلب المراجعة» — التطبيق أوفلاين
+ * ومفيهوش صلاحية إنترنت، فالزر بينسخ الحالة والمصادر للمراجع بدل ما يوعد بإرسال مش موجود.
  */
 object MawarithUi {
 
@@ -130,12 +133,28 @@ object MawarithUi {
         }
     }
 
+    /** نص طلب المراجعة: الحالة وأسبابها والمصادر — يتنسخ ويتبعت للمراجع، والمحرك ما بيبعتش بنفسه. */
+    private fun reviewRequestText(st: MawarithScreens.CalculatorState): String {
+        val sb = StringBuilder()
+        sb.append("طلب مراجعة شرعية — حاسبة المواريث").append('\n')
+        sb.append(st.statusLine).append('\n')
+        sb.append(st.reason).append('\n')
+        for (w in st.warnings) sb.append("تنبيه: ").append(w).append('\n')
+        for (d in st.divergences) {
+            sb.append("خلاف — ").append(d.topic).append(": القانون: ").append(d.law)
+                .append(" · الحنفي: ").append(d.hanafi).append('\n')
+        }
+        sb.append(st.sourcesSummary)
+        return sb.toString()
+    }
+
     // ---------------------------- b20: الحاسبة ----------------------------
 
     @Composable
     fun CalculatorScreen(id: String) {
         var tick by remember(id) { mutableIntStateOf(0) }
         val out = remember(id, tick) { runCatching { solve(id) }.getOrNull() }
+        val clipboard = LocalClipboardManager.current
         Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("mw_root_$id")) {
             Text("حاسبة المواريث", style = MaterialTheme.typography.titleLarge)
             Text(
@@ -214,7 +233,20 @@ object MawarithUi {
             st.warnings.forEach { w -> Text("تنبيه: " + w, style = MaterialTheme.typography.bodySmall) }
             Text(st.sourcesSummary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("mw_sources"))
             if (st.statusIsWarning) {
-                ZadTextButton({ }, Modifier.testTag("mw_send_review")) { Text("أرسل للمراجعة الشرعية") }
+                // زر المراجعة: التطبيق أوفلاين ومفيهوش صلاحية إنترنت، فمش بيبعت بنفسه.
+                // الفعل الحقيقي: ينسخ طلب المراجعة (الحالة + الأسباب + المصادر) للمراجع.
+                var copied by remember(id, tick) { mutableStateOf(false) }
+                ZadTextButton({
+                    clipboard.setText(AnnotatedString(reviewRequestText(st)))
+                    copied = true
+                }, Modifier.testTag("mw_send_review")) { Text("انسخ طلب المراجعة") }
+                if (copied) {
+                    Text(
+                        "اتنسخ طلب المراجعة — ابعته للمراجع اللى بتثق فيه.",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.testTag("mw_review_copied"),
+                    )
+                }
             }
             HeirPicker(id, { tick++ })
 
