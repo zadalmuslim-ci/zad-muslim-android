@@ -36,7 +36,7 @@ class FeelingStatesFaultTest {
         val f = FeelingStates.lastFault
         assertNotNull("تحليل فشل لازم يتسمّى", f)
         assertTrue("السبب لازم يقول إن التحليل فشل: $f", f!!.contains("التحليل فشل"))
-        assertEquals("feelings", ReadFail.lastOrNull()!!.tag)
+        assertEquals("feelings", (ReadFail.lastOrNull() ?: throw AssertionError("سجل الفشل لازم يكون فيه صف للتحليل الفاشل")).tag)
     }
 
     @Test fun aReadableAssetWithNoStatesIsNotAFault() {
