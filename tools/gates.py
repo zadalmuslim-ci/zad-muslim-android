@@ -7792,6 +7792,28 @@ def _pin_entries_rooted(root):
     return out, ""
 
 
+def _not_in_apk(root):
+    """أسماء `Integrity.NOT_IN_APK` — أرتيفاكتات مبصومة ومش في الشجرة، بشرط **سبب مكتوب**.
+
+    2026-12-22 (قرار الأب): البوابة تحترم القايمة، والقايمة **مغلقة**: كل اسم فيها لازم يكون
+    مذكورًا بالاسم في تعليق فوقها، وإلا FAIL — عشان محدش يضيف اسم عشان يهرّب بوابة.
+    """
+    p = os.path.join(root, "app/src/main/java/com/zadmuslim/app2/Integrity.kt")
+    if not os.path.isfile(p):
+        return None, "Integrity.kt مش موجود"
+    src = open(p, encoding="utf-8", errors="replace").read()
+    m = re.search(r"NOT_IN_APK\s*:\s*Set<String>\s*=\s*setOf\(([^)]*)\)", src)
+    if not m:
+        return set(), ""
+    names = re.findall(r'"([^"]+)"', m.group(1))
+    head = src[:m.start()]
+    tail = "\n".join(head.split("\n")[-40:])
+    unexplained = [n for n in names if n not in tail]
+    if unexplained:
+        return None, "NOT_IN_APK فيها أسماء بلا سبب مكتوب=%d — %s" % (len(unexplained), " · ".join(unexplained))
+    return set(names), ""
+
+
 def G117(root):
     # DENOM: بصمات Integrity (الخرايط التلاتة) = 1241 — مجموعة البوابة هي البصمات نفسها | else: الملف الوحيد اللي بلا بصمة في أي خريطة (oi_search.idx.gz.gz، مقاس 1 من 1242) مسجّل صف بيانات
     """كل بصمة في Integrity.kt لازم تطابق الملف اللي على القرص — بالاسم والرقم.
@@ -7803,8 +7825,14 @@ def G117(root):
     if ent is None:
         return None, why
     import hashlib
-    bad, missing = [], []
+    _nia, _why = _not_in_apk(root)
+    if _nia is None:
+        return False, _why
+    bad, missing, skipped = [], [], []
     for rel, sha, size, base in ent:
+        if rel in _nia:
+            skipped.append(rel)
+            continue
         p = _pin_resolve(root, rel, base)
         if p is None:
             missing.append(rel + " (التطبيق بيدوّرها في " + base + ")")
@@ -7820,8 +7848,8 @@ def G117(root):
         return False, "بصمات مش مطابقة=%d · مفقود=%d — %s" % (
             len(bad), len(missing), " | ".join((bad + missing)[:3]))
     n_vol = len([1 for _r, _s, _z, b in ent if b.endswith("/vol")])
-    return True, ("بصمات=%d كلها مطابقة للقرص · منها %d في assets/vol و%d في assets/"
-                  % (len(ent), n_vol, len(ent) - n_vol))
+    return True, ("بصمات=%d كلها مطابقة للقرص · منها %d في assets/vol و%d في assets/ · NOT_IN_APK متخطّاة=%d (%s)"
+                  % (len(ent), n_vol, len(ent) - n_vol, len(skipped), " · ".join(sorted(skipped))))
 
 
 GATES.append(("G117", "بصمات Integrity.kt مطابقة للملفات على القرص", G117))
