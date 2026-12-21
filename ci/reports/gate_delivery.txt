@@ -1,6 +1,6 @@
-NOT_MEASURED  D1_ci_green      CI record unreadable (JSONDecodeError) — مش مقيس
-FAIL D2_truth_fresh   TRUTH.json is for 7da12e2c, delivering f2e9bd33
+NOT_MEASURED D1_ci_green    NOT_MEASURED: CI record at ./build/ci_status.json is empty (0 bytes)
+PASS D2_truth_fresh   TRUTH.json from truth.py @d9c90bc4
 PASS D3_consumer      no files added, nothing to trace
 PASS D4_numbers       20 TRUTH lines re-validated through measure.py
-gate_delivery = 2 — 2/3 — delivery proof: CI + TRUTH + consumer + numbers — @f2e9bd33f9ae5494265cbd9b43875d2b5a64e609 — measured
+gate_delivery = 3 — 3/3 — delivery proof: CI + TRUTH + consumer + numbers — @d9c90bc427d8660717ecaba1be840a87067e49a9 — measured
 EXIT=2
