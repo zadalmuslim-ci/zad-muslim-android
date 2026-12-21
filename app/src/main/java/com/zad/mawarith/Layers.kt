@@ -4,7 +4,12 @@ package com.zad.mawarith
  * الطبقات الأربع لكل حكم: آية برقمها · حديث بكتابه ورقمه · مادة القانون · موقف الحنفية.
  * هذه هي المادة التي تعرضها الشاشة تحت كل نصيب.
  */
-class Layer(val kind: SrcKind, val title: String, val text: String, val verified: Verified, val url: String)
+class Layer(
+    val kind: SrcKind, val title: String, val text: String,
+    val verified: Verified, val url: String,
+    /** «من نصه المنشور» أو «منقول عن ناقل يذكر تخريجه» — يظهر للمستخدم كما هو. */
+    val via: String
+)
 
 object Layers {
 
@@ -16,20 +21,20 @@ object Layers {
         val article = s.refs.mapNotNull { Sources.get(it) }.filter { it.kind == SrcKind.ARTICLE }
         val hanafi = s.refs.mapNotNull { Sources.get(it) }.filter { it.kind == SrcKind.HANAFI }
 
-        if (ayah.isNotEmpty()) ayah.forEach { out.add(Layer(it.kind, it.title, it.text, it.verified, it.url)) }
+        if (ayah.isNotEmpty()) ayah.forEach { out.add(Layer(it.kind, it.title, it.text, it.verified, it.url, Sources.via(it))) }
         else out.add(Layer(SrcKind.AYAH, "لا آية خاصة بهذا الحكم",
-            "هذا الحكم مبني على السنة أو على القانون لا على نص قرآني خاص به.", Verified.PRIMARY, ""))
+            "هذا الحكم مبني على السنة أو على القانون لا على نص قرآني خاص به.", Verified.PRIMARY, "", "لا نص خاص"))
 
-        if (hadith.isNotEmpty()) hadith.forEach { out.add(Layer(it.kind, it.title, it.text, it.verified, it.url)) }
+        if (hadith.isNotEmpty()) hadith.forEach { out.add(Layer(it.kind, it.title, it.text, it.verified, it.url, Sources.via(it))) }
         else out.add(Layer(SrcKind.HADITH, "لا حديث خاص بهذا الحكم",
-            "الحكم مبني على نص القانون وعلى ما قرره الفقهاء في هذا الموضع.", Verified.PRIMARY, ""))
+            "الحكم مبني على نص القانون وعلى ما قرره الفقهاء في هذا الموضع.", Verified.PRIMARY, "", "لا نص خاص"))
 
-        article.forEach { out.add(Layer(it.kind, it.title, it.text, it.verified, it.url)) }
+        article.forEach { out.add(Layer(it.kind, it.title, it.text, it.verified, it.url, Sources.via(it))) }
 
-        if (hanafi.isNotEmpty()) hanafi.forEach { out.add(Layer(it.kind, it.title, it.text, it.verified, it.url)) }
+        if (hanafi.isNotEmpty()) hanafi.forEach { out.add(Layer(it.kind, it.title, it.text, it.verified, it.url, Sources.via(it))) }
         else {
             val s2 = Sources.get(Sources.S_FURUD)
-            if (s2 != null) out.add(Layer(s2.kind, s2.title, s2.text, s2.verified, s2.url))
+            if (s2 != null) out.add(Layer(s2.kind, s2.title, s2.text, s2.verified, s2.url, Sources.via(s2)))
         }
         return out
     }
@@ -48,7 +53,7 @@ object Layers {
             for (code in d.refs) {
                 val src = Sources.get(code) ?: continue
                 val key = src.kind.name + "|" + src.title
-                if (seen.add(key)) out.add(Layer(src.kind, src.title, src.text, src.verified, src.url))
+                if (seen.add(key)) out.add(Layer(src.kind, src.title, src.text, src.verified, src.url, Sources.via(src)))
             }
         }
         return out

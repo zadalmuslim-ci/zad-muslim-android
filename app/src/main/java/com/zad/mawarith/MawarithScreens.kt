@@ -69,12 +69,7 @@ object MawarithScreens {
         val layers: List<Layer>
     )
 
-    enum class NodeState(val ar: String) {
-        WARITH("وارث"),
-        MAHJOOB("محجوب"),
-        MAHRUM("محروم"),
-        MAUQUF("موقوف")
-    }
+    enum class NodeState { WARITH, MAHJOOB, MAHRUM, MAUQUF }
 
     class TreeState(
         val rootLabel: String,

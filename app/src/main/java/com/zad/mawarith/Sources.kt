@@ -23,6 +23,13 @@ class Source(
 
 object Sources {
 
+    /** قناة الوصول إلى النص — تظهر للمستخدم، والفرق بينها وبين النص الأولي لا يُخفى. */
+    fun via(src: Source): String = when (src.verified) {
+        Verified.PRIMARY -> "من نصه المنشور"
+        Verified.SECONDARY -> "منقول عن ناقل يذكر تخريجه"
+        Verified.TEXT -> "من متن الكتاب"
+    }
+
     private val all = ArrayList<Source>()
 
     private fun add(code: String, kind: SrcKind, title: String, text: String, v: Verified, url: String) {

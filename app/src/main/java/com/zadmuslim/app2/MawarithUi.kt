@@ -164,20 +164,37 @@ object MawarithUi {
                                 if (r.count > 1) " · " + ar(r.count.toString()) + " لكل واحد " + r.perHeadText else "",
                             Modifier.testTag("mw_row_" + r.heirName),
                         )
-                        r.layers.forEach { l ->
-                            // الطبقة بتتعرض باسمها العربي ونصها: «آية برقمها · حديث بكتابه ورقمه ·
-                            // مادة القانون · موقف الحنفية». كان هنا `l.kind` (اسم الـenum الإنجليزي)
-                            // والعنوان بس — يعني الطبقة موجودة والآية نفسها مش معروضة.
-                            Text(
-                                "   " + l.kind.ar + ": " + l.title,
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.testTag("mw_layer_" + l.kind.name),
-                            )
-                            if (l.text.isNotBlank()) {
+                        // سطر الحكم ومصدره تحت كل نتيجة — الرقم لوحده بلا حجة مرفوض.
+                        Text(
+                            "الحكم ده من: " + r.layers.joinToString(" · ") { it.kind.ar + ": " + it.title },
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag("mw_source_" + r.heirName),
+                        )
+                        var open by remember(r.heirName) { mutableStateOf(false) }
+                        ZadTextButton({ open = !open }, Modifier.testTag("mw_open_" + r.heirName)) {
+                            Text(if (open) "اقفل النص" else "افتح النص")
+                        }
+                        if (open) {
+                            r.layers.forEach { l ->
+                                // الطبقة باسمها العربي ونصها كامل: «آية برقمها · حديث بكتابه ورقمه ·
+                                // مادة القانون · موقف الحنفية». وكان هنا اسم الـenum الإنجليزي والعنوان بس.
                                 Text(
-                                    "      " + l.text,
+                                    l.kind.ar + ": " + l.title,
                                     style = MaterialTheme.typography.bodySmall,
-                                    modifier = Modifier.testTag("mw_layer_text_" + l.kind.name),
+                                    modifier = Modifier.testTag("mw_layer_" + l.kind.name),
+                                )
+                                if (l.text.isNotBlank()) {
+                                    Text(
+                                        l.text,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        modifier = Modifier.testTag("mw_layer_text_" + l.kind.name),
+                                    )
+                                }
+                                // قناة الوصول تظهر كما هي: «من نصه المنشور» / «منقول عن ناقل يذكر تخريجه».
+                                Text(
+                                    "   (" + l.via + ")",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.testTag("mw_layer_via_" + l.kind.name),
                                 )
                             }
                         }
