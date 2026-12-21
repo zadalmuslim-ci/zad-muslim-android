@@ -216,6 +216,35 @@ jobs:
         sed -i -E 's/const val BYTES = [0-9]+L/const val BYTES = '"$BYTES"'L/' \
           app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
         grep -nE 'EXPECTED_SHA|const val BYTES' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | head -3
+    # 2026-12-21 (main): الرن apk-only بيبني debug بس، والرقم اللي بيتسلّم هو release.
+    # والقياس من الملف نفسه (unzip) مش من اللوج.
+    - name: assembleRelease (قياس) + محتوى الـAPK من الملف
+      run: |
+        set -euo pipefail
+        gradle :app:assembleRelease --no-daemon --stacktrace
+        APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+        BYTES=$(stat -c%s "$APK")
+        VOL=$(find app/src/main/assets/vol -type f 2>/dev/null | wc -l)
+        HAD=$(ls app/src/main/assets/data/had_*.js 2>/dev/null | wc -l)
+        PACK=$(stat -c%s final_pack/zad_corpus.pack 2>/dev/null || echo 0)
+        {
+          echo "RELEASE_APK=$APK"
+          echo "RELEASE_BYTES=$BYTES"
+          echo "ASSETS_VOL_FILES=$VOL"
+          echo "HAD_JS_FILES=$HAD"
+          echo "PACK_BYTES=$PACK"
+          echo "== داخل الـAPK: zad_corpus و assets/vol =="
+          unzip -l "$APK" | grep -E 'zad_corpus|assets/vol' || echo "مفيش ولا مدخل — الحزمة مش جوّه الـAPK"
+          echo "COUNT_CORPUS=$(unzip -l "$APK" | grep -c zad_corpus || true)"
+          echo "COUNT_VOL=$(unzip -l "$APK" | grep -c 'assets/vol' || true)"
+        } | tee release_content.txt
+    - name: Upload the release content report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: release-content
+        path: release_content.txt
+        if-no-files-found: warn
     - name: Cache the corpus pack (key = content of vol/, not a release name)
       uses: actions/cache@v4
       with:
