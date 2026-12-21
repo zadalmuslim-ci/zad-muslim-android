@@ -3,5 +3,5 @@ PASS G2_corpus_lock     gate_corpus_lock green
 PASS G3_patch_canary    3/3 patches have a canary
 PASS G4_state_fresh     STATE.md مطابق لأرقام TRUTH.json (5 مقياس)
 PASS G5_canary_coverage measure.py canary green; gate_delivery canary green; gate_ledger canary green
-gate_governance = 4 — 4/5 — five governance rules checked mechanically, one pass per rule — @df27f4f20a07014cb3e788584bb4b9352d41aa88 — measured
+gate_governance = 4 — 4/5 — five governance rules checked mechanically, one pass per rule — @670e871a3d6f0612e205edce24268e66f5915eee — measured
 EXIT=2

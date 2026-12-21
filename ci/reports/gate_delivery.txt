@@ -1,6 +1,6 @@
 NOT_MEASURED  D1_ci_green      CI record unreadable (JSONDecodeError) — مش مقيس
-FAIL D2_truth_fresh   TRUTH.json is for 7da12e2c, delivering df27f4f2
+FAIL D2_truth_fresh   TRUTH.json is for 7da12e2c, delivering 670e871a
 PASS D3_consumer      no files added, nothing to trace
 PASS D4_numbers       20 TRUTH lines re-validated through measure.py
-gate_delivery = 2 — 2/3 — delivery proof: CI + TRUTH + consumer + numbers — @df27f4f20a07014cb3e788584bb4b9352d41aa88 — measured
+gate_delivery = 2 — 2/3 — delivery proof: CI + TRUTH + consumer + numbers — @670e871a3d6f0612e205edce24268e66f5915eee — measured
 EXIT=2
