@@ -5430,6 +5430,12 @@ def G157(root):
     return (not bad), ("ودجت=" + str(len(pairs)) + " مطابق=" + str(measured - len(bad))
                        + " غير_مقيس=" + str(len(skipped))
                        + ("" if not bad else " :: " + " · ".join(bad)))
+# ===== G1000: المولّد بره مسار التست (2026-12-21) — ملف مستقل tools/gate_snap_test_path.py =====
+# أربع رنات وقعت قبل أول تست لأن genScreensSnap كان بيتشغّل جوه خطوة التستات عبر mergeDebugAssets.
+# البلوك G1000–G1009 مخصص من مالك السجل لـzadalmuslim-ci.
+import gate_snap_test_path as _g1000
+GATES.append(("G1000", _g1000.NAME, _g1000.gate_snap_test_path))
+
 GATES.append(("G157", "initialLayout مطابق للكلاس", G157))
 CANARY["G157"] = ("__edit__", [("app/src/main/res/xml/widget_zad_info.xml",
     'android:initialLayout="@layout/w"', 'android:initialLayout="@layout/other"')])
