@@ -60,7 +60,47 @@ def gate(root='.'):
     return True, f'الخط اتشغّل · {st.get("books", "?")} كتاب · {cur[:12]}' + note
 
 
+def canary() -> int:
+    """كاناري في الاتجاهين: ختم طازج يعدّي، وتغيير سكريبت أو محتوى بعد الختم يحمر."""
+    import tempfile
+    ok = True
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(os.path.join(d, PIPE))
+        os.makedirs(os.path.join(d, REL))
+        script = os.path.join(d, PIPE, 'runall.sh')
+        vol = os.path.join(d, REL, 'aaa01.lzma')
+        open(script, 'w', encoding='utf-8').write('#!/bin/sh\necho canary\n')
+        open(vol, 'wb').write(b'canary-corpus')
+        stamp = os.path.join(d, STAMP)
+
+        def seal():
+            json.dump({'scripts': {'runall.sh': _sha(script)}, 'corpus': corpus_hash(d), 'books': 1},
+                      open(stamp, 'w', encoding='utf-8'))
+
+        def run(label, want_rc):
+            nonlocal ok
+            good, why = gate(d)
+            rc = 0 if good else 1
+            hit = (rc == want_rc)
+            ok = ok and hit
+            print('CANARY gate_content_pipeline %-16s rc=%d متوقع=%d %s · %s'
+                  % (label, rc, want_rc, 'OK' if hit else 'FAIL — اتجاه غلط', why[:70]))
+
+        seal(); run('ختم طازج', 0)
+        open(script, 'a', encoding='utf-8').write('# تغيير بعد الختم\n')
+        run('سكريبت اتغيّر', 1)
+        open(script, 'w', encoding='utf-8').write('#!/bin/sh\necho canary\n')
+        open(vol, 'wb').write(b'canary-corpus-EDITED')
+        run('محتوى اتغيّر', 1)
+        os.remove(stamp)
+        run('مفيش ختم', 1)
+    print('CANARY gate_content_pipeline %s' % ('OK' if ok else 'FAIL'))
+    return 0 if ok else 1
+
+
 if __name__ == '__main__':
+    if '--canary' in sys.argv:
+        sys.exit(canary())
     ok, why = gate(sys.argv[1] if len(sys.argv) > 1 else '.')
     print(('PASS' if ok else 'FAIL'), '-', why)
     sys.exit(0 if ok else 1)
