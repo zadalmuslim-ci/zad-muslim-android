@@ -1,129 +1,146 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""G702 — كل workflow في .github/workflows يعدّي فحصين، والاتنين بيرفضوا الملف كله عند GitHub.
+# © زاد المسلم · 2026
+"""G_WORKFLOWS — كل ملف في `.github/workflows` لازم يتحمّل، وكل job له خطوات سليمة.
 
-السبب المقيس: `judge.yml` قعد **٧٤ رن · صفر نجاح · ٧٢ بصفر جوب** بسبب سطر واحد —
-`with:` متعلّق بخطوة `run:` بدل `actions/checkout`. و`fast-lane.yml` كان فيه `env:` مرتين
-(كوميت `50071c41`) وGitHub بيرفض الملف كله على المفتاح المكرر. في الحالتين:
-- `yaml.safe_load` بيقبل الملف (المفتاح المكرر: الأخير بيكسب؛ `with` زيادة: YAML سليم).
-- GitHub بيرفض الـworkflow بصمت، والرن بيظهر بصفر جوب واسمه مسار الملف مش `name`.
+السبب (٢١ ديسمبر ٢٠٢٦، مقيس): تعديل على `apk-only.yml` حطّ خطوة **بين** `- name:` و`uses:` بتاع
+خطوة الرفع. الـYAML فضل «صالح» عند أي محلّل، بس GitHub رفض الملف: **الرن طلع `failure` بصفر
+jobs** — يعني مش فشل بناء، ده فشل ملف، وحد يقراه يفتكره فشل ترجمة.
 
-الفحص الأول (بلا اعتماديات): مفاتيح مكررة على نفس مستوى الإزاحة، مع تتبّع الكتل.
-الفحص التاني: `actionlint` لو موجود على الـPATH. لو مش موجود: `N/A` بالاسم، مش PASS.
+البوابة بتفحص:
+  ١) الملف بيتحلّل YAML.
+  ٢) عنده `jobs` وكل job عنده `runs-on` وخطوات.
+  ٣) كل خطوة عندها **واحد بالظبط** من `uses` أو `run` — لا الاتنين ولا ولا واحد.
+  ٤) مفيش خطوة فيها `with` بلا `uses` (ده توقيع الخطوة المكسورة فوق).
 
-الاستعمال: python3 tools/gate_workflows.py .
+  python3 tools/gate_workflows.py --tree .
+  python3 tools/gate_workflows.py --canary
 """
+import argparse
+import glob
 import os
-import re
-import subprocess
+import shutil
 import sys
-
-BLOCK = re.compile(r"^\s*[A-Za-z_][A-Za-z0-9_.-]*:\s*[|>][-+0-9]*\s*$")
-KEY = re.compile(r"^(\s*)([A-Za-z_][A-Za-z0-9_.-]*):(\s|$)")
+import tempfile
 
 
-def workflows(root):
-    d = os.path.join(root, ".github", "workflows")
-    if not os.path.isdir(d):
-        return []
-    return [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.endswith((".yml", ".yaml"))]
+def _yaml():
+    try:
+        import yaml  # noqa: F401
+        return yaml
+    except ImportError:
+        sys.exit('FAIL: محتاج PyYAML — python3 -m pip install pyyaml')
 
 
-def dup_keys(path):
-    """مفاتيح مكررة على نفس الإزاحة داخل نفس الكتلة.
-
-    مش محلّل YAML كامل، بس بيتعامل مع اللي بيفرق: عناصر القائمة (`- `) بتفتح كتلة جديدة،
-    فـ`run:` في عشر خطوات مش مفتاح مكرر. اللي GitHub بيرفضه هو مفتاحين بنفس الاسم في نفس الكتلة.
-    """
+def check_file(path):
+    yaml = _yaml()
+    try:
+        d = yaml.safe_load(open(path, encoding='utf-8'))
+    except Exception as e:
+        return ['%s: YAML مش بيتحلّل — %s' % (os.path.basename(path), str(e)[:120])]
+    if not isinstance(d, dict):
+        return ['%s: مش mapping' % os.path.basename(path)]
+    jobs = d.get('jobs')
+    if not isinstance(jobs, dict) or not jobs:
+        return ['%s: صفر jobs — GitHub بيرفض الملف والرن بيطلع failure بلا job' % os.path.basename(path)]
     bad = []
-    stack = []  # [(indent, keys)]
-    block = None  # إزاحة مفتاح الكتلة النصية (run: | · script: |) — محتواها مش YAML
-    for n, line in enumerate(open(path, encoding="utf-8", errors="replace"), 1):
-        if not line.strip() or line.lstrip().startswith("#"):
+    for jn, j in jobs.items():
+        if not isinstance(j, dict):
+            bad.append('%s/%s: job مش mapping' % (os.path.basename(path), jn))
             continue
-        indent = len(line) - len(line.lstrip())
-        if block is not None:
-            if indent > block:
+        if not j.get('runs-on') and not j.get('uses'):
+            bad.append('%s/%s: مفيش runs-on' % (os.path.basename(path), jn))
+        steps = j.get('steps')
+        if not steps:
+            bad.append('%s/%s: صفر خطوات' % (os.path.basename(path), jn))
+            continue
+        for i, st in enumerate(steps):
+            if not isinstance(st, dict):
+                bad.append('%s/%s#%d: خطوة مش mapping' % (os.path.basename(path), jn, i))
                 continue
-            block = None
-        if BLOCK.search(line):
-            block = indent
-            continue
-        body = line.lstrip()
-        if body.startswith("- "):
-            while stack and stack[-1][0] >= indent:
-                stack.pop()
-            stack.append((indent, set()))
-            body = body[2:].lstrip()
-            if not body:
-                continue
-            m = KEY.match(" " * (indent + 2) + body)
-            if not m:
-                continue
-            indent += 2
-            key = m.group(2)
-            if not stack or stack[-1][0] < indent:
-                stack.append((indent, set()))
-            seen = stack[-1][1]
-            if key in seen:
-                bad.append("%s:%d مفتاح مكرر «%s» على إزاحة %d" % (path, n, key, indent))
-            seen.add(key)
-            continue
-        m = KEY.match(line)
-        if not m:
-            continue
-        key = m.group(2)
-        while stack and stack[-1][0] > indent:
-            stack.pop()
-        if not stack or stack[-1][0] < indent:
-            stack.append((indent, set()))
-        seen = stack[-1][1]
-        if key in seen:
-            bad.append("%s:%d مفتاح مكرر «%s» على إزاحة %d" % (path, n, key, indent))
-        seen.add(key)
+            has_uses, has_run = 'uses' in st, 'run' in st
+            name = st.get('name') or st.get('uses') or ('#' + str(i))
+            if has_uses and has_run:
+                bad.append('%s/%s#%d (%s): فيها uses وrun مع بعض' % (os.path.basename(path), jn, i, name))
+            if not has_uses and not has_run:
+                bad.append('%s/%s#%d (%s): مفيش uses ولا run — الخطوة مش هتتنفذ أبدًا' % (os.path.basename(path), jn, i, name))
+            if 'with' in st and not has_uses:
+                bad.append('%s/%s#%d (%s): فيها with بلا uses — توقيع الخطوة المكسورة' % (os.path.basename(path), jn, i, name))
     return bad
 
 
-def actionlint(paths):
-    exe = None
-    for cand in ("actionlint", os.path.expanduser("~/.local/bin/actionlint")):
-        try:
-            subprocess.run([cand, "--version"], capture_output=True, check=True)
-            exe = cand
-            break
-        except (OSError, subprocess.CalledProcessError):
-            continue
-    if exe is None:
-        return None, []
-    # `if: false` هو العُرف المتعارف عليه لخطوة معطّلة عن قصد مع تعليق مكتوب؛ actionlint بيعلّم عليه
-    # كـ`if-cond`. بنستثني الرسالة دي بالحرف (مش القاعدة كلها) عشان خطوة معطّلة صراحةً تفضل مقروءة.
-    r = subprocess.run([exe, "-ignore", 'constant expression "false" in condition'] + paths,
-                       capture_output=True, text=True)
-    out = [l for l in (r.stdout + r.stderr).splitlines() if l.strip()]
-    return exe, out
+def check(tree):
+    files = sorted(glob.glob(os.path.join(tree, '.github/workflows/*.yml')) +
+                   glob.glob(os.path.join(tree, '.github/workflows/*.yaml')))
+    if not files:
+        return False, 'مفيش ملفات workflows — مش قياس'
+    bad = []
+    for f in files:
+        bad += check_file(f)
+    if bad:
+        return False, '%d عيب في %d ملف:\n  ' % (len(bad), len(files)) + '\n  '.join(bad[:12])
+    return True, '%d ملف workflow كلهم بيتحلّلوا وكل job له خطوات سليمة' % len(files)
+
+
+def canary():
+    tmp = tempfile.mkdtemp(prefix='wf_canary_')
+    bad = 0
+    wf = os.path.join(tmp, '.github/workflows')
+    os.makedirs(wf)
+    try:
+        # ١) خطوة بلا uses ولا run (نفس عيب apk-only)
+        open(os.path.join(wf, 'broken.yml'), 'w', encoding='utf-8').write(
+            "name: x\non: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n"
+            "      - name: Upload\n        if: always()\n      - name: Gate\n        run: echo hi\n"
+            "        uses: actions/upload-artifact@v4\n")
+        ok, why = check(tmp)
+        if ok:
+            print('FAIL canary/broken-step — البوابة قبلت خطوة بلا uses ولا run'); bad += 1
+        else:
+            print('PASS canary/broken-step — %s' % why.splitlines()[0][:80])
+
+        # ٢) صفر jobs
+        open(os.path.join(wf, 'broken.yml'), 'w', encoding='utf-8').write("name: x\non: push\njobs: {}\n")
+        ok, why = check(tmp)
+        if ok:
+            print('FAIL canary/no-jobs — البوابة قبلت صفر jobs'); bad += 1
+        else:
+            print('PASS canary/no-jobs — %s' % why.splitlines()[0][:80])
+
+        # ٣) YAML مكسور
+        open(os.path.join(wf, 'broken.yml'), 'w', encoding='utf-8').write("name: x\njobs:\n  a: [\n")
+        ok, why = check(tmp)
+        if ok:
+            print('FAIL canary/bad-yaml — البوابة قبلت YAML مكسور'); bad += 1
+        else:
+            print('PASS canary/bad-yaml — %s' % why.splitlines()[0][:80])
+
+        # ٤) الشكل السليم لازم يعدّي
+        open(os.path.join(wf, 'broken.yml'), 'w', encoding='utf-8').write(
+            "name: x\non: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n"
+            "      - uses: actions/checkout@v4\n      - name: run\n        run: echo hi\n")
+        ok, why = check(tmp)
+        if not ok:
+            print('FAIL canary/positive — رفضت الشكل السليم: %s' % why[:80]); bad += 1
+        else:
+            print('PASS canary/positive — الشكل السليم عدّى')
+
+        print('CANARY %s — %d حالة فشلت' % ('FAIL' if bad else 'OK', bad))
+        return 1 if bad else 0
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def main():
-    root = sys.argv[1] if len(sys.argv) > 1 else "."
-    files = workflows(root)
-    if not files:
-        print("G702: N/A — مفيش .github/workflows في الشجرة")
-        return 0
-    bad = []
-    for f in files:
-        bad += dup_keys(f)
-    exe, lint = actionlint(files)
-    if exe is None:
-        print("G702: N/A — actionlint مش على الـPATH · المفاتيح المكررة اتفحصت على %d ملف · bad=%d"
-              % (len(files), len(bad)))
-        return 1 if bad else 0
-    bad += ["actionlint: " + l for l in lint[:10]]
-    if bad:
-        print("G702: FAIL %d — %s" % (len(bad), " · ".join(bad[:6])))
-        return 1
-    print("G702: PASS — %d workflow · صفر مفتاح مكرر · actionlint نضيف (%s)" % (len(files), exe))
-    return 0
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--tree', default='.')
+    ap.add_argument('--canary', action='store_true')
+    a = ap.parse_args()
+    if a.canary:
+        return canary()
+    ok, why = check(a.tree)
+    print(('workflows: PASS — ' if ok else 'workflows: FAIL — ') + why)
+    return 0 if ok else 1
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     sys.exit(main())

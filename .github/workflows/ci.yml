@@ -438,6 +438,14 @@ jobs:
       # ٢١ ديسمبر ٢٠٢٦ (قرار main): الكتالوج والكوربوس يتغطّوا بعض في الاتجاهين — صف بلا ملف
       # بيوعد المستخدم بكتاب مش موجود، وملف بلا صف كتاب محدش بيوصله. الراتشيت ما يزيدش، والهدف صفر.
       # ٢١ ديسمبر ٢٠٢٦: مفاتيح المجلدات بتتحلّ لكتابها من خريطة تالتة، وما تدخلش أسماء البحث.
+      # ٢١ ديسمبر ٢٠٢٦ (مقاس): تعديل على `apk-only.yml` حطّ خطوة بين `name` و`uses`، فGitHub رفض
+      # الملف والرن طلع failure **بصفر jobs** — مش فشل بناء. البوابة دي بتفشل بصوت عالي على الملف نفسه.
+      - name: Gate — every workflow file loads and every job has real steps
+        run: |
+          python3 -m pip install --disable-pip-version-check --quiet pyyaml
+          python3 tools/gate_workflows.py --canary
+          python3 tools/gate_workflows.py --tree .
+
       - name: Gate — volume keys resolve, and never leak into search names
         run: |
           python3 tools/gate_volume_aliases.py --canary
