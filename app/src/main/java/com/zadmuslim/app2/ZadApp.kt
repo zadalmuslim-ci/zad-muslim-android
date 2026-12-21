@@ -26,12 +26,22 @@ class ZadApp : Application() {
     }
 
     private fun enableDiskDiagnostics() {
+        // 2026-12-21 (قرار main، مقيس على 50766475296): التشخيص للجهاز، مش لمشغّل تستات JVM.
+        // تحت Robolectric كل قراءة/كتابة على الخيط الرئيسي بقت بتفتح ملف وتكتب فيه، فالشاشة ما
+        // بتخلصش تركيب: UiTest رجع ١٢٦ فشل (كان صفر) و AppNotIdle طلع من ٩ لـ٧٨ و٥ شوارد اتلغت.
+        // الفحص نفسه ما اتغيّرش — اللي اتغيّر إنه مش بيشتغل جوّه مشغّل تستات.
+        if (runCatching { Class.forName("org.robolectric.Robolectric") }.isSuccess) return
         val out = File(filesDir, "diag").apply { mkdirs() }.let { File(it, "strictmode.log") }
+        // مسار واحد مرة واحدة، بسقف ٢٠٠: المخالفة المتكررة مش معلومة جديدة، والكتابة نفسها
+        // بتولّد مخالفة جديدة — فالسقف بيمنع الملف إنه يتضخّم بلا معنى.
+        val seen = HashSet<String>()
         val b = StrictMode.ThreadPolicy.Builder().detectDiskReads().detectDiskWrites()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            // بيكتب كل مخالفة بمسار الاستدعاء الكامل — منه نعرف الملف والسطر بالظبط.
             b.penaltyListener(Executor { it.run() }) { v ->
-                runCatching { out.appendText(v.stackTrace.joinToString("\n") + "\n---\n") }
+                val site = v.stackTrace.firstOrNull()?.toString() ?: "غير معروف"
+                if (seen.size < 200 && seen.add(site)) {
+                    runCatching { out.appendText(site + "\n") }
+                }
             }
         } else {
             b.penaltyLog()
