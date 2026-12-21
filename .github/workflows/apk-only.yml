@@ -8,12 +8,6 @@ name: APK only (build, no tests, no gates)
     # موديول `app` على الشجرة دي. «مفيش APK» = كلنا بنقيس على ورق.
     branches: [ci/apk-only, integration/fix-all]
   workflow_dispatch:
-    inputs:
-      embed_corpus:
-        description: 'YES = embed the corpus in the APK; NO = keep it out'
-        type: choice
-        options: ['NO', 'YES']
-        default: 'NO'
 concurrency:
   group: apk-only-${{ github.sha }}
   cancel-in-progress: false
@@ -156,8 +150,22 @@ jobs:
         ls -l app/src/main/assets/oi_search.idx.gz\n"
     - name: Gate SEARCH-INDEX-PRESENT (before assemble)
       run: "set -euo pipefail\ntest -s app/src/main/assets/oi_search.idx.gz || {\n  echo \"::error::assets/oi_search.idx.gz مش موجود — البحث هيموت في الـAPK\"; exit 1; }\n"
-    - name: Fetch the corpus pack (embed_corpus=YES only)
-      if: github.event.inputs.embed_corpus == 'YES'
+    # 2026-12-21 (أمر main): البصمة في Integrity.kt بتقيس حاجة بتتولّد في نفس الرن، فمصدرها لازم
+    # يكون المولّد الرسمي — مش رقم مكتوب بالإيد من لوج CI. كل الوركفلوات التانية بتنده
+    # seal_and_record في نفس الخطوة بعد نسخ الفهرس؛ apk-only.yml كان الوحيد الناقص، وده سبب فشل
+    # الخطوة ١٧ في 50732495219 (PIN 12929650 مقابل FILE 12742932).
+    - name: ختم الفهرس — البصمة تتبع الفهرس المولَّد
+      run: |
+        set -euo pipefail
+        if [ -d build/search_index ]; then
+          python3 tools/seal_and_record.py . --index-work build/search_index
+          echo "SEALED index pin follows build/search_index"
+        else
+          echo "الفهرس جه من الـcache — البصمة المثبتة هي اللي اتختمت معاه؛ الخطوة ١٧ بتتحقق منها"
+        fi
+    # 2026-12-21 (قرار main): الكوربس دايماً. كان مشروطًا بـ`embed_corpus == 'YES'`، والرن
+    # 50733062868 طلّع APK فيه صفر كتاب من ١٠٢٨ — الترجمة عدّت والبوابة وحدها هي اللي مسكتته.
+    - name: Fetch the corpus pack (always — the APK always ships the corpus)
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: 'set -euo pipefail
@@ -234,10 +242,16 @@ jobs:
         if [ -z "$APK" ]; then echo "::error::مفيش APK في app/build/outputs/apk/debug — البناء ما أنتجش حاجة"; exit 1; fi
         SZ=$(stat -c%s "$APK")
         echo "APK=$APK bytes=$SZ sha=$GITHUB_SHA"
-        if [ "$SZ" -lt "$APK_FLOOR_BYTES" ]; then echo "::error::APK أصغر من الأرضية: $SZ < $APK_FLOOR_BYTES"; exit 1; fi
+        # الأرضية الثابتة اتشالت: المقارنة بقت بالشجرة في gate_apk_corpus.py
         unzip -l "$APK" | grep -q 'assets/quran.js' || { echo "::error::APK مفيهوش assets/quran.js"; exit 1; }
         unzip -l "$APK" | grep -q 'classes.dex' || { echo "::error::APK مفيهوش classes.dex"; exit 1; }
 
+    # 2026-12-21 (قرار main): رقم ثابت مش بيقول إيه الناقص. المقارنة: كتب الـAPK = كتب الشجرة.
+    - name: Gate — كتب الـAPK لازم تساوي كتب الشجرة (عدد + بايتات)
+      run: |
+        set -euo pipefail
+        APK="$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1 || true)"
+        python3 tools/gate_apk_corpus.py "$APK"
     - name: Upload the APK (the only output of this workflow)
       if: always()
       uses: actions/upload-artifact@v4

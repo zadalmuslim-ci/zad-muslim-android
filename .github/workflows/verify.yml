@@ -208,8 +208,8 @@ jobs:
       # 2026-12-12 (قرار main): نسخة التسليم بتحتاج الحزمة على القرص عند `final_pack/zad_corpus.pack`
       # (المسار اللي build.gradle.kts بيقراه). بتنزّل من release `corpus-v1` وبتتقارن ببصمة
       # `CorpusImport.kt` نفسها — مصدر واحد للبصمة، مش رقم مكتوب في الـworkflow.
-      - name: Fetch the corpus pack (embed_corpus=YES only)
-        if: github.event.inputs.embed_corpus == 'YES'
+      # 2026-12-21 (قرار main): الكوربس دايماً — نفس قرار apk-only.yml.
+      - name: Fetch the corpus pack (always)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

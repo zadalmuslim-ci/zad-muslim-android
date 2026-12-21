@@ -43,7 +43,10 @@ val corpusSource = System.getenv("ZAD_CORPUS")?.let { file(it) } ?: rootProject.
  * يعني «APK واحد فيه كل حاجة» مستحيل يطابق قاعدة محمد. الافتراضي: نسخة التسليم بلا كوربس + `contentPack`
  * ملف منفصل بيستورده التطبيق بـSAF (CorpusImport). `-Pzad.embedCorpus=YES` بيدخّل الكوربس لنسخة الإثبات بس.
  */
-val embedCorpus = project.hasProperty("zad.embedCorpus")
+// 2026-12-21 (قرار main): الكوربس دايماً جوّه الـAPK. الخاصية كانت اختيارية، والرن 50733062868
+// (@ 6030e04d) بنى APK ١٤٢٬٧٦١٬٨٥٢ بايت بـ`assets/vol/data/oi_lz/` = صفر ملف من ١٠٢٨.
+// الخاصية اتشالت: غياب الحزمة بقى فشل بناء، مش وضع مقبول.
+val embedCorpus = true
 val stageCorpus by tasks.registering(Copy::class) {
     doFirst { if (!corpusSource.isFile) throw GradleException("corpus pack missing: ${corpusSource.path}") }
     from(corpusSource)
