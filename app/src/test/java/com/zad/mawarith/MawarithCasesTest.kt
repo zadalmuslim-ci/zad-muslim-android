@@ -23,7 +23,7 @@ class MawarithCasesTest {
     @Test fun thereAreAtLeastFiftyReferenceCases() {
         val n = allCases().size + WasiyyaCases.all().size + MunasakhatCases.all().size + GharqaCases.all().size
         assertTrue("عدد المسائل المرجعية لازم ٥٠ على الأقل، والموجود " + n, n >= 50)
-        assertEquals("عدد حالات المحرك الأساسية", 80, allCases().size)
+        assertEquals("عدد حالات المحرك الأساسية", 201, allCases().size)
     }
 
     @Test fun everyCaseMatchesItsExpectedShares() {
@@ -188,6 +188,23 @@ class MawarithCasesTest {
             }
         }
         assertTrue("أخطاء عقد الربط:\n" + errors.joinToString("\n"), errors.isEmpty())
+    }
+
+    /**
+     * مجموعة الانحدار لتمييز القوة: المسائل اللي اتغيّرت نتيجتها (أو ثبتت) بعد إصلاح القوة.
+     * أي تغيير في المحرك يكسرها لازم يبان هنا فورًا — مش يتدفن في بوابة عامة.
+     */
+    @Test fun strengthRegressionSetIsIntact() {
+        val ids = listOf("C56", "C71", "C72", "C73", "C76", "C78", "C79")
+        for (id in ids) {
+            val c = allCases().first { it.id == id }
+            val out = engine.solve(c)
+            assertEquals("انحدار القوة — حالة " + id, Status.OK, out.status)
+            for ((h, exp) in c.expected) {
+                assertEquals("انحدار القوة — " + id + " / " + h.ar, exp, out.fractionOf(h).toString())
+            }
+            assertEquals("انحدار القوة — مجموع " + id, Frac.ONE, out.total())
+        }
     }
 
     @Test fun everyRowCarriesItsGenerationColumn() {

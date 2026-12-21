@@ -29,10 +29,16 @@ class MawarithEngine {
         Heir.FATHER, Heir.GRANDFATHER, Heir.GRANDMOTHER_PAT,
         Heir.FULL_BROTHER, Heir.FULL_SISTER, Heir.PAT_BROTHER, Heir.PAT_SISTER,
         Heir.FULL_NEPHEW, Heir.PAT_NEPHEW, Heir.FULL_UNCLE, Heir.PAT_UNCLE,
-        Heir.FULL_COUSIN, Heir.PAT_COUSIN, Heir.PAT_UNCLE_MAT, Heir.PAT_AUNT,
+        Heir.FULL_COUSIN, Heir.PAT_COUSIN,
+        Heir.T1_UNCLE_ABWYN, Heir.T1_UNCLE_AB, Heir.T1_UNCLE_UM,
+        Heir.T1_AUNT_ABWYN, Heir.T1_AUNT_AB, Heir.T1_AUNT_UM,
+        Heir.T1_KHAL_ABWYN, Heir.T1_KHAL_AB, Heir.T1_KHAL_UM,
+        Heir.T1_KHALA_ABWYN, Heir.T1_KHALA_AB, Heir.T1_KHALA_UM,
         Heir.FALSE_GRANDFATHER, Heir.FALSE_GRANDMOTHER,
         Heir.FALSE_GRANDFATHER_PAT, Heir.FALSE_GRANDMOTHER_PAT,
-        Heir.T2_PAT_M, Heir.T2_PAT_F, Heir.T3_PAT_M_ABWYN, Heir.T3_PAT_M_AB, Heir.T3_PAT_M_UM,
+        Heir.T2_PAT_M_ASB, Heir.T2_PAT_M_RHM, Heir.T2_PAT_F_ASB, Heir.T2_PAT_F_RHM,
+        Heir.T2_MAT_M_ASB, Heir.T2_MAT_M_RHM, Heir.T2_MAT_F_ASB, Heir.T2_MAT_F_RHM,
+        Heir.T3_PAT_M_ABWYN, Heir.T3_PAT_M_AB, Heir.T3_PAT_M_UM,
         Heir.T3_PAT_F_ABWYN, Heir.T3_PAT_F_AB, Heir.T3_PAT_F_UM,
         Heir.T4_PAT_M_ASB, Heir.T4_PAT_M_RHM, Heir.T4_PAT_F_ASB, Heir.T4_PAT_F_RHM,
         Heir.T5_PAT_M_ABWYN, Heir.T5_PAT_M_AB, Heir.T5_PAT_M_UM,
@@ -53,6 +59,14 @@ class MawarithEngine {
 
         val divergences = ArrayList<Divergence>()
         val notes = ArrayList<String>()
+
+        // ---- م39(٣): من له الولاء على مورث الأم غير الحرة الأصل ----
+        // النص: «من له الولاء على مورث أمه غير حرة الأصل بواسطة أبيه، سواء أكان بطريق الجرّ أم بغيره،
+        // أو بواسطة جده بدون جرّ». الشرط متاح كواقعة (الأم غير حرة الأصل)، أما **الجرّ** فغير ممثَّل
+        // في النموذج — يُعلَن صريحًا على الشاشة ولا يُخمَّن.
+        if (o.motherNotFreeborn) {
+            notes.add("م٣٩: الأم غير حرة الأصل ⇒ الولاء على مورثها وارد. شرط الجرّ NOT_MODELED (غير ممثَّل في النموذج) — راجع عالم قبل الاعتماد على الأرقام.")
+        }
 
         // ---- ولد الزنا وولد اللعان (م47): «يرث من الأم وقرابتها، وترثه الأم وقرابتها» ----
         // فجهة الأب كلها مسدودة بالنسب: تُخرج من الحساب ويُبيَّن سببها لكل وارث.
@@ -631,6 +645,43 @@ class MawarithEngine {
         counts: Map<Heir, Int>, f: LinkedHashMap<Heir, Frac>, basis: LinkedHashMap<Heir, Basis>,
         residue: Frac, d: Dist
     ): Boolean {
+
+        // قوة صريحة (م35): داخل كل فريق الأقوى يحجب الأضعف، ثم ٢:١ بالجنس (م38).
+        fun taifaS(name: String, patRows: List<Triple<Heir, Int, Int>>, matRows: List<Triple<Heir, Int, Int>>): Boolean {
+            fun team(rows: List<Triple<Heir, Int, Int>>): Map<Heir, Long> {
+                val present = rows.filter { n(counts, it.first) > 0 }
+                if (present.isEmpty()) return emptyMap()
+                val best = present.minOf { it.second }
+                val out = HashMap<Heir, Long>()
+                for ((h, st, w) in present) if (st == best) out[h] = n(counts, h) * w.toLong()
+                return out
+            }
+            val pat = team(patRows)
+            val mat = team(matRows)
+            if (pat.isEmpty() && mat.isEmpty()) return false
+            val bs = HashMap<Heir, Basis>()
+            for (k in pat.keys) bs[k] = Basis.ARHAM
+            for (k in mat.keys) bs[k] = Basis.ARHAM
+            when {
+                pat.isNotEmpty() && mat.isNotEmpty() -> {
+                    shareUnits(f, basis, Frac.of(residue.n * 2L, residue.d * 3L), pat, bs)
+                    shareUnits(f, basis, Frac.of(residue.n, residue.d * 3L), mat, bs)
+                    d.notes.add("ذوو الأرحام — " + name + ": الثلثان لفريق الأب والثلث لفريق الأم — م31/م35.")
+                }
+                pat.isNotEmpty() -> {
+                    shareUnits(f, basis, residue, pat, bs)
+                    d.notes.add("ذوو الأرحام — " + name + " (فريق الأب وحده) — م31/م35.")
+                }
+                else -> {
+                    shareUnits(f, basis, residue, mat, bs)
+                    d.notes.add("ذوو الأرحام — " + name + " (فريق الأم وحده) — م31/م35.")
+                }
+            }
+            d.notes.add("القوة مميَّزة داخل الفريق: لأبوين يحجب لأب، ولأب يحجب لأم — م35.")
+            d.arham = true
+            return true
+        }
+
         val class1 = HashMap<Heir, Long>()
         val nDS = n(counts, Heir.DAUGHTER_SON)
         val nDD = n(counts, Heir.DAUGHTER_DAUGHTER)
@@ -724,12 +775,21 @@ class MawarithEngine {
         // ===== الصنف الرابع — الطائفة الأولى (م31/م35) =====
         // فريق الأب: الأعمام لأم والعمات. فريق الأم: الأخوال والخالات.
         // عند الاجتماع: الثلثان لقرابة الأب والثلث لقرابة الأم؛ وعند الانفراد: الفريق كله.
-        val patTeam = HashMap<Heir, Long>()
-        val matTeam = HashMap<Heir, Long>()
-        if (n(counts, Heir.PAT_UNCLE_MAT) > 0) patTeam[Heir.PAT_UNCLE_MAT] = n(counts, Heir.PAT_UNCLE_MAT) * 2L
-        if (n(counts, Heir.PAT_AUNT) > 0) patTeam[Heir.PAT_AUNT] = n(counts, Heir.PAT_AUNT).toLong()
-        if (n(counts, Heir.MAT_UNCLE) > 0) matTeam[Heir.MAT_UNCLE] = n(counts, Heir.MAT_UNCLE) * 2L
-        if (n(counts, Heir.MAT_AUNT) > 0) matTeam[Heir.MAT_AUNT] = n(counts, Heir.MAT_AUNT).toLong()
+        // القوة صريحة (م35): داخل كل فريق لأبوين يحجب لأب، ولأب يحجب لأم.
+        fun t1team(rows: List<Triple<Heir, Int, Int>>): HashMap<Heir, Long> {
+            val out = HashMap<Heir, Long>()
+            val present = rows.filter { n(counts, it.first) > 0 }
+            if (present.isEmpty()) return out
+            val best = present.minOf { it.second }
+            for ((h, st, w) in present) if (st == best) out[h] = n(counts, h) * w.toLong()
+            return out
+        }
+        val patTeam = t1team(listOf(
+            Triple(Heir.T1_UNCLE_ABWYN, 0, 2), Triple(Heir.T1_UNCLE_AB, 1, 2), Triple(Heir.T1_UNCLE_UM, 2, 2),
+            Triple(Heir.T1_AUNT_ABWYN, 0, 1), Triple(Heir.T1_AUNT_AB, 1, 1), Triple(Heir.T1_AUNT_UM, 2, 1)))
+        val matTeam = t1team(listOf(
+            Triple(Heir.T1_KHAL_ABWYN, 0, 2), Triple(Heir.T1_KHAL_AB, 1, 2), Triple(Heir.T1_KHAL_UM, 2, 2),
+            Triple(Heir.T1_KHALA_ABWYN, 0, 1), Triple(Heir.T1_KHALA_AB, 1, 1), Triple(Heir.T1_KHALA_UM, 2, 1)))
 
         if (patTeam.isNotEmpty() || matTeam.isNotEmpty()) {
             val bs = HashMap<Heir, Basis>()
@@ -750,56 +810,17 @@ class MawarithEngine {
                     d.notes.add("ذوو الأرحام — الصنف الرابع، الطائفة الأولى (فريق الأم وحده) — م31/م35.")
                 }
             }
-            d.notes.add("فيه تمييز قوة داخل الفريق مش محسوب — راجع عالم (لأبوين/لأب/لأم مش ممثَّل في المدخلات، والقسمة ٢:١ على م38).")
+            d.notes.add("القوة مميَّزة داخل الفريق: لأبوين يحجب لأب، ولأب يحجب لأم — م35.")
             d.arham = true
             return true
         }
 
-        // ===== الصنف الرابع — الطائفة الثانية بجهة صريحة (م36) =====
-        val t2pat = HashMap<Heir, Long>()
-        val t2mat = HashMap<Heir, Long>()
-        if (n(counts, Heir.T2_PAT_M) > 0) t2pat[Heir.T2_PAT_M] = n(counts, Heir.T2_PAT_M) * 2L
-        if (n(counts, Heir.T2_PAT_F) > 0) t2pat[Heir.T2_PAT_F] = n(counts, Heir.T2_PAT_F).toLong()
-        if (n(counts, Heir.T2_MAT_M) > 0) t2mat[Heir.T2_MAT_M] = n(counts, Heir.T2_MAT_M) * 2L
-        if (n(counts, Heir.T2_MAT_F) > 0) t2mat[Heir.T2_MAT_F] = n(counts, Heir.T2_MAT_F).toLong()
-        if (t2pat.isNotEmpty() || t2mat.isNotEmpty()) {
-            val bs = HashMap<Heir, Basis>()
-            for (k in t2pat.keys) bs[k] = Basis.ARHAM
-            for (k in t2mat.keys) bs[k] = Basis.ARHAM
-            when {
-                t2pat.isNotEmpty() && t2mat.isNotEmpty() -> {
-                    shareUnits(f, basis, Frac.of(residue.n * 2L, residue.d * 3L), t2pat, bs)
-                    shareUnits(f, basis, Frac.of(residue.n, residue.d * 3L), t2mat, bs)
-                    d.notes.add("ذوو الأرحام — الطائفة الثانية: الثلثان لفريق الأب والثلث لفريق الأم — م36.")
-                }
-                t2pat.isNotEmpty() -> shareUnits(f, basis, residue, t2pat, bs)
-                else -> shareUnits(f, basis, residue, t2mat, bs)
-            }
-            d.arham = true
-            return true
-        }
-
-        // ===== الصنف الرابع — الطائفة الثانية (م31/م36) =====
-        val t2 = HashMap<Heir, Long>()
-        val nPcd = n(counts, Heir.PAT_COUSIN_DAUGHTER)
-        val nT2m = n(counts, Heir.T2_MALE)
-        val nT2f = n(counts, Heir.T2_FEMALE)
-        if (nPcd > 0) {
-            // بنت العم ولد عاصب، فتُقدَّم على ولد ذي الرحم — م36
-            t2[Heir.PAT_COUSIN_DAUGHTER] = nPcd.toLong()
-        } else {
-            if (nT2m > 0) t2[Heir.T2_MALE] = nT2m * 2L
-            if (nT2f > 0) t2[Heir.T2_FEMALE] = nT2f.toLong()
-        }
-        if (t2.isNotEmpty()) {
-            val bs = HashMap<Heir, Basis>()
-            for (k in t2.keys) bs[k] = Basis.ARHAM
-            shareUnits(f, basis, residue, t2, bs)
-            d.arham = true
-            d.notes.add("ذوو الأرحام — الصنف الرابع، الطائفة الثانية: ولد العاصب أولى من ولد ذي الرحم — م31/م36. " +
-                "واختلاف الحيز (٢/٣ لأب و١/٣ لأم) يحتاج جهةً لكل وارث — غير ممثَّل.")
-            return true
-        }
+        // ===== الصنف الرابع — الطائفة الثانية بقوة صريحة (م36) =====
+        if (taifaS("الصنف الرابع — الطائفة الثانية",
+                listOf(Triple(Heir.T2_PAT_M_ASB, 0, 2), Triple(Heir.T2_PAT_M_RHM, 1, 2),
+                       Triple(Heir.T2_PAT_F_ASB, 0, 1), Triple(Heir.T2_PAT_F_RHM, 1, 1)),
+                listOf(Triple(Heir.T2_MAT_M_ASB, 0, 2), Triple(Heir.T2_MAT_M_RHM, 1, 2),
+                       Triple(Heir.T2_MAT_F_ASB, 0, 1), Triple(Heir.T2_MAT_F_RHM, 1, 1)))) return true
 
         // ===== الصنف الرابع — الطوائف ٣ و٥ و٦ (م31/م35/م36) =====
         // كل طائفة فريقان: فريق الأب وفريق الأم. عند الاجتماع: الثلثان لأب والثلث لأم (م35)،
@@ -831,42 +852,6 @@ class MawarithEngine {
                 }
             }
             d.notes.add("فيه تمييز قوة داخل الفريق مش محسوب — راجع عالم (لأبوين/لأب/لأم مش ممثَّل في المدخلات، والقسمة ٢:١ على م38).")
-            d.arham = true
-            return true
-        }
-
-        // قوة صريحة (م35): داخل كل فريق الأقوى يحجب الأضعف، ثم ٢:١ بالجنس (م38).
-        fun taifaS(name: String, patRows: List<Triple<Heir, Int, Int>>, matRows: List<Triple<Heir, Int, Int>>): Boolean {
-            fun team(rows: List<Triple<Heir, Int, Int>>): Map<Heir, Long> {
-                val present = rows.filter { n(counts, it.first) > 0 }
-                if (present.isEmpty()) return emptyMap()
-                val best = present.minOf { it.second }
-                val out = HashMap<Heir, Long>()
-                for ((h, st, w) in present) if (st == best) out[h] = n(counts, h) * w.toLong()
-                return out
-            }
-            val pat = team(patRows)
-            val mat = team(matRows)
-            if (pat.isEmpty() && mat.isEmpty()) return false
-            val bs = HashMap<Heir, Basis>()
-            for (k in pat.keys) bs[k] = Basis.ARHAM
-            for (k in mat.keys) bs[k] = Basis.ARHAM
-            when {
-                pat.isNotEmpty() && mat.isNotEmpty() -> {
-                    shareUnits(f, basis, Frac.of(residue.n * 2L, residue.d * 3L), pat, bs)
-                    shareUnits(f, basis, Frac.of(residue.n, residue.d * 3L), mat, bs)
-                    d.notes.add("ذوو الأرحام — " + name + ": الثلثان لفريق الأب والثلث لفريق الأم — م31/م35.")
-                }
-                pat.isNotEmpty() -> {
-                    shareUnits(f, basis, residue, pat, bs)
-                    d.notes.add("ذوو الأرحام — " + name + " (فريق الأب وحده) — م31/م35.")
-                }
-                else -> {
-                    shareUnits(f, basis, residue, mat, bs)
-                    d.notes.add("ذوو الأرحام — " + name + " (فريق الأم وحده) — م31/م35.")
-                }
-            }
-            d.notes.add("القوة مميَّزة داخل الفريق: لأبوين يحجب لأب، ولأب يحجب لأم — م35.")
             d.arham = true
             return true
         }

@@ -17,10 +17,15 @@ object Verifier {
                 Heir.FATHER, Heir.GRANDFATHER, Heir.GRANDMOTHER_PAT,
                 Heir.FULL_BROTHER, Heir.FULL_SISTER, Heir.PAT_BROTHER, Heir.PAT_SISTER,
                 Heir.FULL_NEPHEW, Heir.PAT_NEPHEW, Heir.FULL_UNCLE, Heir.PAT_UNCLE,
-                Heir.FULL_COUSIN, Heir.PAT_COUSIN, Heir.PAT_UNCLE_MAT, Heir.PAT_AUNT,
+                Heir.FULL_COUSIN, Heir.PAT_COUSIN,
+                Heir.T1_UNCLE_ABWYN, Heir.T1_UNCLE_AB, Heir.T1_UNCLE_UM,
+                Heir.T1_AUNT_ABWYN, Heir.T1_AUNT_AB, Heir.T1_AUNT_UM,
+                Heir.T1_KHAL_ABWYN, Heir.T1_KHAL_AB, Heir.T1_KHAL_UM,
+                Heir.T1_KHALA_ABWYN, Heir.T1_KHALA_AB, Heir.T1_KHALA_UM,
                 Heir.FALSE_GRANDFATHER, Heir.FALSE_GRANDMOTHER,
                 Heir.FALSE_GRANDFATHER_PAT, Heir.FALSE_GRANDMOTHER_PAT,
-                Heir.T2_PAT_M, Heir.T2_PAT_F,
+                Heir.T2_PAT_M_ASB, Heir.T2_PAT_M_RHM, Heir.T2_PAT_F_ASB, Heir.T2_PAT_F_RHM,
+                Heir.T2_MAT_M_ASB, Heir.T2_MAT_M_RHM, Heir.T2_MAT_F_ASB, Heir.T2_MAT_F_RHM,
                 Heir.T3_PAT_M_ABWYN, Heir.T3_PAT_M_AB, Heir.T3_PAT_M_UM,
                 Heir.T3_PAT_F_ABWYN, Heir.T3_PAT_F_AB, Heir.T3_PAT_F_UM,
                 Heir.T4_PAT_M_ASB, Heir.T4_PAT_M_RHM, Heir.T4_PAT_F_ASB, Heir.T4_PAT_F_RHM,
@@ -82,7 +87,8 @@ object Verifier {
         if (mother > 0) { counts[Heir.GRANDMOTHER_MAT] = 0; counts[Heir.GRANDMOTHER_PAT] = 0 }
         if (son > 0) { counts[Heir.SON_SON] = 0; counts[Heir.SON_DAUGHTER] = 0 }
         if (son + ss > 0 || father > 0) { counts[Heir.FULL_BROTHER] = 0; counts[Heir.FULL_SISTER] = 0 }
-        if (father + son + ss + n(Heir.GRANDFATHER) > 0) { counts[Heir.MAT_BROTHER] = 0; counts[Heir.MAT_SISTER] = 0 }
+        // م26: أولاد الأم يحجبهم الأب والجد الصحيح والفرع الوارث (ذكراً كان أو أنثى)
+        if (father + son + ss + dau + sd + n(Heir.GRANDFATHER) > 0) { counts[Heir.MAT_BROTHER] = 0; counts[Heir.MAT_SISTER] = 0 }
         if (father + son + ss > 0 || n(Heir.FULL_BROTHER) > 0) { counts[Heir.PAT_BROTHER] = 0; counts[Heir.PAT_SISTER] = 0 }
         if (n(Heir.FULL_SISTER) >= 2 && n(Heir.PAT_BROTHER) == 0) counts[Heir.PAT_SISTER] = 0
         // م29: الشقيقة عصبة مع الغير (مع البنات) تحجب الأخت لأب
@@ -278,11 +284,17 @@ object Verifier {
         if (n(Heir.MAT_NEPHEW) > 0) { c3[Heir.MAT_NEPHEW] = n(Heir.MAT_NEPHEW).toLong(); return c3 }
         // الصنف الرابع — الطائفة الأولى (م35): الثلثان لفريق الأب والثلث لفريق الأم عند الاجتماع.
         val pat = HashMap<Heir, Long>()
-        if (n(Heir.PAT_UNCLE_MAT) > 0) pat[Heir.PAT_UNCLE_MAT] = n(Heir.PAT_UNCLE_MAT) * 2L
-        if (n(Heir.PAT_AUNT) > 0) pat[Heir.PAT_AUNT] = n(Heir.PAT_AUNT).toLong()
+        fun pick(rows: List<Triple<Heir, Int, Int>>, into: HashMap<Heir, Long>) {
+            val present = rows.filter { n(it.first) > 0 }
+            if (present.isEmpty()) return
+            val best = present.minOf { it.second }
+            for ((h, st, w) in present) if (st == best) into[h] = n(h) * w.toLong()
+        }
+        pick(listOf(Triple(Heir.T1_UNCLE_ABWYN, 0, 2), Triple(Heir.T1_UNCLE_AB, 1, 2), Triple(Heir.T1_UNCLE_UM, 2, 2),
+                    Triple(Heir.T1_AUNT_ABWYN, 0, 1), Triple(Heir.T1_AUNT_AB, 1, 1), Triple(Heir.T1_AUNT_UM, 2, 1)), pat)
         val mat = HashMap<Heir, Long>()
-        if (n(Heir.MAT_UNCLE) > 0) mat[Heir.MAT_UNCLE] = n(Heir.MAT_UNCLE) * 2L
-        if (n(Heir.MAT_AUNT) > 0) mat[Heir.MAT_AUNT] = n(Heir.MAT_AUNT).toLong()
+        pick(listOf(Triple(Heir.T1_KHAL_ABWYN, 0, 2), Triple(Heir.T1_KHAL_AB, 1, 2), Triple(Heir.T1_KHAL_UM, 2, 2),
+                    Triple(Heir.T1_KHALA_ABWYN, 0, 1), Triple(Heir.T1_KHALA_AB, 1, 1), Triple(Heir.T1_KHALA_UM, 2, 1)), mat)
         if (pat.isNotEmpty() || mat.isNotEmpty()) {
             val up = pat.values.sum(); val um = mat.values.sum()
             val c4 = HashMap<Heir, Long>()
@@ -311,7 +323,6 @@ object Verifier {
         }
         teamsW(Heir.FALSE_GRANDFATHER_PAT, Heir.FALSE_GRANDMOTHER_PAT,
             Heir.FALSE_GRANDFATHER_MAT, Heir.FALSE_GRANDMOTHER_MAT)?.let { return it }
-        teamsW(Heir.T2_PAT_M, Heir.T2_PAT_F, Heir.T2_MAT_M, Heir.T2_MAT_F)?.let { return it }
 
         // الصنف الرابع — الطوائف ٣ و٥ و٦ (م35/م36): الثلثان لفريق الأب والثلث لفريق الأم عند الاجتماع.
         fun taifaW(pm: Heir, pf: Heir, mm: Heir, mf: Heir): Map<Heir, Long>? {
@@ -369,15 +380,12 @@ object Verifier {
                    Triple(Heir.T6_PAT_F_ASB, 0, 1), Triple(Heir.T6_PAT_F_RHM, 1, 1)),
             listOf(Triple(Heir.T6_MAT_M_ASB, 0, 2), Triple(Heir.T6_MAT_M_RHM, 1, 2),
                    Triple(Heir.T6_MAT_F_ASB, 0, 1), Triple(Heir.T6_MAT_F_RHM, 1, 1)))?.let { return it }
+        taifaS(
+            listOf(Triple(Heir.T2_PAT_M_ASB, 0, 2), Triple(Heir.T2_PAT_M_RHM, 1, 2),
+                   Triple(Heir.T2_PAT_F_ASB, 0, 1), Triple(Heir.T2_PAT_F_RHM, 1, 1)),
+            listOf(Triple(Heir.T2_MAT_M_ASB, 0, 2), Triple(Heir.T2_MAT_M_RHM, 1, 2),
+                   Triple(Heir.T2_MAT_F_ASB, 0, 1), Triple(Heir.T2_MAT_F_RHM, 1, 1)))?.let { return it }
 
-        // الصنف الرابع — الطائفة الثانية (م36): ولد العاصب أولى من ولد ذي الرحم.
-        if (n(Heir.PAT_COUSIN_DAUGHTER) > 0) {
-            val c5 = HashMap<Heir, Long>(); c5[Heir.PAT_COUSIN_DAUGHTER] = n(Heir.PAT_COUSIN_DAUGHTER).toLong(); return c5
-        }
-        val c6 = HashMap<Heir, Long>()
-        if (n(Heir.T2_MALE) > 0) c6[Heir.T2_MALE] = n(Heir.T2_MALE) * 2L
-        if (n(Heir.T2_FEMALE) > 0) c6[Heir.T2_FEMALE] = n(Heir.T2_FEMALE).toLong()
-        if (c6.isNotEmpty()) return c6
         return null
     }
 

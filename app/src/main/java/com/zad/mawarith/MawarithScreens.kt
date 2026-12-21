@@ -78,7 +78,7 @@ object MawarithScreens {
         val status = if (o.status == Status.OK) "تم الحساب" else NO_HEIR_OR_REVIEW(o)
         val warn = ArrayList<String>()
         for (n in o.notes) if (n.startsWith("محجوب") || n.contains("مفقود") || n.contains("حمل") ||
-            n.contains("خنثى") || n.contains("تمييز قوة")) warn.add(n)
+            n.contains("خنثى") || n.contains("تمييز قوة") || n.contains("NOT_MODELED")) warn.add(n)
         for (h in o.hajbNuqsan) warn.add("حجب نقصان: " + h.heir.ar + " من " + h.from + " إلى " + h.to + " — " + h.cause)
         return CalculatorState(
             rows, asl, awl, o.raddApplied, o.arhamApplied, status, status, o.status == Status.NEEDS_REVIEW,
@@ -157,11 +157,15 @@ object MawarithScreens {
         Heir.MAT_BROTHER, Heir.MAT_SISTER -> "حاشية · درجة ١"
         Heir.FULL_NEPHEW, Heir.PAT_NEPHEW, Heir.MAT_NEPHEW,
         Heir.SISTER_SON, Heir.SISTER_DAUGHTER, Heir.BROTHER_DAUGHTER,
-        Heir.FULL_UNCLE, Heir.PAT_UNCLE, Heir.PAT_UNCLE_MAT, Heir.PAT_AUNT,
-        Heir.MAT_UNCLE, Heir.MAT_AUNT -> "حاشية · درجة ٢"
-        Heir.FULL_COUSIN, Heir.PAT_COUSIN, Heir.PAT_COUSIN_DAUGHTER -> "حاشية · درجة ٣"
+        Heir.FULL_UNCLE, Heir.PAT_UNCLE,
+        Heir.T1_UNCLE_ABWYN, Heir.T1_UNCLE_AB, Heir.T1_UNCLE_UM,
+        Heir.T1_AUNT_ABWYN, Heir.T1_AUNT_AB, Heir.T1_AUNT_UM,
+        Heir.T1_KHAL_ABWYN, Heir.T1_KHAL_AB, Heir.T1_KHAL_UM,
+        Heir.T1_KHALA_ABWYN, Heir.T1_KHALA_AB, Heir.T1_KHALA_UM -> "حاشية · درجة ٢"
+        Heir.FULL_COUSIN, Heir.PAT_COUSIN -> "حاشية · درجة ٣"
         Heir.DAUGHTER_SON, Heir.DAUGHTER_DAUGHTER -> "أرحام · الصنف ١"
-        Heir.T2_MALE, Heir.T2_FEMALE, Heir.T2_PAT_M, Heir.T2_PAT_F, Heir.T2_MAT_M, Heir.T2_MAT_F ->
+        Heir.T2_PAT_M_ASB, Heir.T2_PAT_M_RHM, Heir.T2_PAT_F_ASB, Heir.T2_PAT_F_RHM,
+        Heir.T2_MAT_M_ASB, Heir.T2_MAT_M_RHM, Heir.T2_MAT_F_ASB, Heir.T2_MAT_F_RHM ->
             "أرحام · الصنف ٤ · طائفة ٢"
         Heir.T3_PAT_M_ABWYN, Heir.T3_PAT_M_AB, Heir.T3_PAT_M_UM,
         Heir.T3_PAT_F_ABWYN, Heir.T3_PAT_F_AB, Heir.T3_PAT_F_UM,
@@ -188,8 +192,11 @@ object MawarithScreens {
         Heir.KHANTHA, Heir.UNBORN -> "الفروع"
         Heir.DAUGHTER_SON, Heir.DAUGHTER_DAUGHTER, Heir.FALSE_GRANDFATHER, Heir.FALSE_GRANDMOTHER,
         Heir.MAT_NEPHEW, Heir.SISTER_SON, Heir.SISTER_DAUGHTER, Heir.BROTHER_DAUGHTER,
-        Heir.PAT_UNCLE_MAT, Heir.PAT_AUNT, Heir.MAT_UNCLE, Heir.MAT_AUNT,
-        Heir.T2_MALE, Heir.T2_FEMALE, Heir.PAT_COUSIN_DAUGHTER,
+        Heir.T1_UNCLE_ABWYN, Heir.T1_UNCLE_AB, Heir.T1_UNCLE_UM,
+        Heir.T1_AUNT_ABWYN, Heir.T1_AUNT_AB, Heir.T1_AUNT_UM,
+        Heir.T1_KHAL_ABWYN, Heir.T1_KHAL_AB, Heir.T1_KHAL_UM,
+        Heir.T1_KHALA_ABWYN, Heir.T1_KHALA_AB, Heir.T1_KHALA_UM,
+
         Heir.T3_PAT_M_ABWYN, Heir.T3_PAT_M_AB, Heir.T3_PAT_M_UM,
         Heir.T3_PAT_F_ABWYN, Heir.T3_PAT_F_AB, Heir.T3_PAT_F_UM,
         Heir.T3_MAT_M_ABWYN, Heir.T3_MAT_M_AB, Heir.T3_MAT_M_UM,
@@ -204,7 +211,8 @@ object MawarithScreens {
         Heir.T6_MAT_M_ASB, Heir.T6_MAT_M_RHM, Heir.T6_MAT_F_ASB, Heir.T6_MAT_F_RHM,
         Heir.FALSE_GRANDFATHER_PAT, Heir.FALSE_GRANDMOTHER_PAT,
         Heir.FALSE_GRANDFATHER_MAT, Heir.FALSE_GRANDMOTHER_MAT,
-        Heir.T2_PAT_M, Heir.T2_PAT_F, Heir.T2_MAT_M, Heir.T2_MAT_F -> "ذوو الأرحام"
+        Heir.T2_PAT_M_ASB, Heir.T2_PAT_M_RHM, Heir.T2_PAT_F_ASB, Heir.T2_PAT_F_RHM,
+        Heir.T2_MAT_M_ASB, Heir.T2_MAT_M_RHM, Heir.T2_MAT_F_ASB, Heir.T2_MAT_F_RHM -> "ذوو الأرحام"
         else -> "الحواشي"
     }
 }

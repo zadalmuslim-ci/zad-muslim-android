@@ -93,14 +93,29 @@ enum class Heir(val ar: String, val male: Boolean) {
     SISTER_DAUGHTER("بنت الأخت", false),
     BROTHER_DAUGHTER("بنت الأخ", false),
     // ذوو الأرحام — الصنف الرابع، الطائفة الأولى (م31/م35)
-    PAT_UNCLE_MAT("العم لأم", true),
-    PAT_AUNT("العمة", false),
-    MAT_UNCLE("الخال", true),
-    MAT_AUNT("الخالة", false),
+    // الطائفة الأولى — بقوة القرابة الصريحة (م35: «قدم أقواهم قرابة… لأبوين ثم لأب ثم لأم»)
+    T1_UNCLE_ABWYN("العم لأبوين", true),
+    T1_UNCLE_AB("العم لأب", true),
+    T1_UNCLE_UM("العم لأم", true),
+    T1_AUNT_ABWYN("العمة لأبوين", false),
+    T1_AUNT_AB("العمة لأب", false),
+    T1_AUNT_UM("العمة لأم", false),
+    T1_KHAL_ABWYN("الخال لأبوين", true),
+    T1_KHAL_AB("الخال لأب", true),
+    T1_KHAL_UM("الخال لأم", true),
+    T1_KHALA_ABWYN("الخالة لأبوين", false),
+    T1_KHALA_AB("الخالة لأب", false),
+    T1_KHALA_UM("الخالة لأم", false),
     // ذوو الأرحام — الصنف الرابع، الطائفة الثانية (م31/م36)
-    T2_MALE("ابن من الطائفة الأولى", true),
-    T2_FEMALE("بنت من الطائفة الأولى", false),
-    PAT_COUSIN_DAUGHTER("بنت العم لأبوين أو لأب", false),
+    // الطائفة الثانية — بقوة صريحة (م36: ولد العاصب أولى من ولد ذي الرحم)
+    T2_PAT_M_ASB("الطائفة الثانية — فريق الأب (ذكر) ولد عاصب", true),
+    T2_PAT_M_RHM("الطائفة الثانية — فريق الأب (ذكر) ولد ذي رحم", true),
+    T2_PAT_F_ASB("الطائفة الثانية — فريق الأب (أنثى) ولد عاصب", false),
+    T2_PAT_F_RHM("الطائفة الثانية — فريق الأب (أنثى) ولد ذي رحم", false),
+    T2_MAT_M_ASB("الطائفة الثانية — فريق الأم (ذكر) ولد عاصب", true),
+    T2_MAT_M_RHM("الطائفة الثانية — فريق الأم (ذكر) ولد ذي رحم", true),
+    T2_MAT_F_ASB("الطائفة الثانية — فريق الأم (أنثى) ولد عاصب", false),
+    T2_MAT_F_RHM("الطائفة الثانية — فريق الأم (أنثى) ولد ذي رحم", false),
     // ذوو الأرحام — الصنف الرابع، الطائفة الثالثة (أعمام الأب والأم وأخوالهما وخالاتهما — م31/م35)
     // الطائفة الثالثة — بقوة القرابة الصريحة (م35: «فمن كان لأبوين فهو أولى ممن كان لأب،
     // ومن كان لأب فهو أولى ممن كان لأم»). الخانة الواحدة ما تجمعش قوتين.
@@ -158,10 +173,6 @@ enum class Heir(val ar: String, val male: Boolean) {
     FALSE_GRANDMOTHER_PAT("الجدة غير الصحيحة — فريق الأب", false),
     FALSE_GRANDFATHER_MAT("الجد غير الصحيح — فريق الأم", true),
     FALSE_GRANDMOTHER_MAT("الجدة غير الصحيحة — فريق الأم", false),
-    T2_PAT_M("من الطائفة الثانية — فريق الأب (ذكر)", true),
-    T2_PAT_F("من الطائفة الثانية — فريق الأب (أنثى)", false),
-    T2_MAT_M("من الطائفة الثانية — فريق الأم (ذكر)", true),
-    T2_MAT_F("من الطائفة الثانية — فريق الأم (أنثى)", false)
 }
 
 /** طريق الإرث. */
@@ -268,7 +279,8 @@ class Options(
     val missing: Heir? = null,               // مفقود من الورثة — م45
     val pregnancy: Boolean = false,          // حمل موجود — م42
     val blocked: Set<Heir> = emptySet(),     // محرومون بمانع: قاتل (م5) أو مخالف دين (م6)
-    val illegitimate: Boolean = false        // ولد زنا أو ولد لعان — لا نسب من الأب (م47)
+    val illegitimate: Boolean = false,       // ولد زنا أو ولد لعان — لا نسب من الأب (م47)
+    val motherNotFreeborn: Boolean = false   // م39(٣): الأم غير حرة الأصل — شرط الجرّ غير ممثَّل
 )
 
 class Case(
