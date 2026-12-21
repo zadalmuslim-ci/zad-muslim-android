@@ -554,6 +554,20 @@ def run(path: str, quran: str, tsv: str | None = None, verbose: bool = True, par
         spans_total += sh.get("spans", 0)
         frag_ok_total += sh.get("fragment", 0)
         joined_total += sh.get("joined", 0)
+    # 2026-12-21 (أمر main): «مش موجود في الآية» مش معناه «مش في المصحف» — الجلالين بيقسّم الآية:
+    # بيقتبس جزء، يفسّره، ويقتبس اللي بعده. فالبحث بقى في **نص المصحف كله** كسلسلة متصلة،
+    # بنفس التطبيع اللي المقارنة بتستخدمه. موجود في أي موضع ⇒ مقتطف آية ⇒ يعدّي.
+    whole_quran = " ".join(" ".join(su) for su in suras)
+    reclassified = 0
+    for r in all_rows:
+        if r["type"] != "مش موجود في المصحف":
+            continue
+        probe = " ".join(strict_tokens(r["bracket"]))
+        if probe and probe in whole_quran:
+            r["type"] = "مقتطف آية (موجود في المصحف في موضع آخر)"
+            reclassified += 1
+    if reclassified:
+        print("RECLASSIFIED_AS_AYAH_FRAGMENT=%d — كان «مش موجود في آيته» وطلع في المصحف في موضع آخر" % reclassified)
     by_type: dict[str, int] = {}
     for r in all_rows:
         by_type[r["type"]] = by_type.get(r["type"], 0) + 1
