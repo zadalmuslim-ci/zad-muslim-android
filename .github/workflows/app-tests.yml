@@ -836,14 +836,31 @@ jobs:
           if announced <= 0:
               print("::error::SHARD_COUNT مش متعرّف — مفيش مقام، مفيش قياس.")
               raise SystemExit(1)
+          # 2026-12-21 (قرار main، مقيس على 50748311876): العدّ كان بالمجرد «مجلد app-shard-N موجود»،
+          # والشارد الملغي بيرفع مجلده برضه (test.log + binary/output.bin) بلا أي XML. فالنتيجة كانت
+          # SHARDS=20/20 REPORTED=1..20 مع إن ٥ شوارد (3·5·9·10·11) ما فيهاش XML أصلًا، وTESTS=1701
+          # عدّ ١٥ شارد بس. بوابة بتقول ٢٠/٢٠ وهي شايفة ١٥ = بوابة بتكذب على نفسها.
+          # القاعدة الجديدة: العدّ بالـXML. المجلد الفاضي مش شارد قاس.
           reported = sorted(int(p.split("app-shard-")[-1]) for p in glob.glob("shards/app-shard-*")
                             if p.split("app-shard-")[-1].isdigit())
+          with_xml = sorted(n for n in reported
+                            if glob.glob(os.path.join("shards", "app-shard-%d" % n, "**", "*.xml"),
+                                         recursive=True))
           print("SHARDS=%d/%d REPORTED=%s" % (len(reported), announced, ",".join(str(x) for x in reported)))
+          print("SHARDS_WITH_XML=%d/%d WITH_XML=%s"
+                % (len(with_xml), announced, ",".join(str(x) for x in with_xml)))
           missing = [n for n in range(1, announced + 1) if n not in reported]
           if missing:
               print("::error::SHARDS_INCOMPLETE shards=%d/%d — شرائح ماقاستش: %s"
                     % (len(reported), announced, ",".join(str(x) for x in missing)))
+          no_xml = [n for n in range(1, announced + 1) if n not in with_xml]
+          if no_xml:
+              # 2026-12-21: شارد بلا XML = شارد جرت تستاته وماقاسش. أسماءه بتتقال، والرقم بيتعلّم ناقص.
+              print("::error::SHARDS_WITHOUT_XML=%d/%d — شرائح بلا XML (رقمها فشل بلا قياس): %s"
+                    % (len(no_xml), announced, ",".join(str(x) for x in no_xml)))
           print("TESTS=%d PASS=%d FAIL=%d SKIP=%d" % (tests, tests - fail - skip, fail, skip))
+          if no_xml or missing:
+              print("TESTS_PARTIAL=true — الرقم من %d شارد فيها XML، مش %d" % (len(with_xml), announced))
           if groups:
               print("FAIL_GROUPS=%d" % len(groups))
               for msg, n in groups.most_common(15):
