@@ -59,6 +59,20 @@ def declared_source(tree):
     return (m.group(1), m.group(2)) if m else None
 
 
+def _g64(tree):
+    """G64 من `tools/gates.py` — بصمة نص الـ٦٢٣٦ آية بعد توحيد المسافات. الحارس الحقيقي للمصحف."""
+    try:
+        import importlib.util
+        gp = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gates.py')
+        spec = importlib.util.spec_from_file_location('zad_gates', gp)
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        r = m.G64(tree)
+        return (bool(r[0]), str(r[1]))
+    except Exception as e:
+        return (None, 'G64 مش مقيس: %s' % str(e)[:80])
+
+
 def check(tree):
     pins = read_pins(tree)
     if pins is None:
@@ -66,6 +80,7 @@ def check(tree):
         return False, "MISSING: " + PINS + " مش موجود"
     src = declared_source(tree)
     drift = []
+    info = []
     for want_sha, want_bytes, rel in pins:
         p = os.path.join(tree, rel)
         if not os.path.isfile(p):
@@ -77,11 +92,22 @@ def check(tree):
             continue
         if src and got == src[1]:
             continue        # تغيير معلن بمصدر مطابق بالبايت
+        # ٢١ ديسمبر ٢٠٢٦ (قرار main): الحكم على **نص الآيات** مش على حجم الملف.
+        # الملف بيتغيّر بأي تنسيق أو ترويسة توثيق، والنص سليم — والبوابة كانت بتحمرّ على محتوى صح.
+        # G64 في `tools/gates.py` بيبصم نص الـ٦٢٣٦ آية بعد توحيد المسافات، وهو الحارس.
+        if rel.endswith('quran.js'):
+            ok64, why64 = _g64(tree)
+            if ok64:
+                info.append('%s: الحجم %d (معلومة) · %s' % (rel, n, why64))
+                continue
+            drift.append('%s (G64: %s)' % (rel, why64))
+            continue
         drift.append("%s (%d بايت · %s)" % (rel, n, got[:16]))
     if drift:
         return False, ("%d ملف قرآني اتغيّر بلا مصدر معلن: %s" % (len(drift), " · ".join(drift)))
-    return True, ("%d ملف قرآني مطابق بالبايت (sha256 + الحجم)%s"
-                  % (len(pins), " · استثناء مصدر معلن: " + src[0] if src else ""))
+    return True, ("%d ملف قرآني مطابق (quran.js بـG64 على نص الآيات)%s%s"
+                  % (len(pins), " · استثناء مصدر معلن: " + src[0] if src else "",
+                     (" · " + " · ".join(info)) if info else ""))
 
 
 def canary(tree):
