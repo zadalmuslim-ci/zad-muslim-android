@@ -2002,6 +2002,14 @@ def build(base):
     _plant_bid(base)
     # 2026-12-11: موديول app لازم يكون له build.gradle.kts، وإلا G23 مش هتلاقي موديول يقيسه
     _plant_file(base, "app/build.gradle.kts", 'tasks.named<Jar>("jar") { exclude("**/K1Check*") }\n')
+    # 2026-12-21 (أمر main: كاناري مستهدفه مش موجود = BROKEN = فشل): G137 وG710 كان كاناريهم
+    # بيدوّر على نص في ملفات **مش موجودة في الشجرة المصنوعة**، فالكاناري كان يموت والبوابة تعدّي
+    # في صمت وتتقري «فوتت». الملفان بيتزرعوا هنا بمسارهم الحقيقي عشان الكاناري يقدر يعدّل.
+    _plant_file(base, "tools/IDX_PARTS_BASELINE.tsv",
+                "kind\tname\tvalue\tnote\ncount\tout_of_range\t586\tكاناري\n")
+    _plant_file(base, ".github/workflows/apk-only.yml",
+                "name: apk-only\njobs:\n  build:\n    steps:\n"
+                "    - name: البصمة في Integrity.kt لازم تطابق فهرس البحث الناتج\n      run: echo ok\n")
     # 2026-12-21 (أمر main): G1000 كانت N/A لأن الشجرة المصنوعة مفيهاش screensSnapConsumers —
     # فالبوابة بتقيس ملف ناقص، والكاناري بيدوّر على نص مش موجود ويعدّي من غير ما يزرع.
     # السطر ده بيخلي الاتنين قابلين للقياس، والقيمة السليمة هي اللي البوابة بتقبلها.

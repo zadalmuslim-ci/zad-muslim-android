@@ -31,6 +31,36 @@ def _yaml():
         sys.exit('FAIL: محتاج PyYAML — python3 -m pip install pyyaml')
 
 
+def _dup_keys(path):
+    """مفاتيح YAML مكررة على نفس المستوى — GitHub بيرفض الملف كله بصمت، و`safe_load` بيبلعها.
+
+    2026-12-21 (أمر main): البوابة كانت بتقول في وصفها «عدّاد مفاتيح مكررة» ومكانش فيه عدّاد.
+    الكاناري بيزرع `env:` مرتين والبوابة كانت بتعدّيه ⇒ MISSED. PyYAML بياخد الأخير ويسكت،
+    فالكشف لازم يكون على شجرة الـnodes قبل البناء، مش بعد `safe_load`.
+    """
+    yaml = _yaml()
+    out = []
+    try:
+        nodes = list(yaml.compose_all(open(path, encoding='utf-8').read()))
+    except Exception:
+        return out
+    def walk(node, trail):
+        if isinstance(node, yaml.MappingNode):
+            seen = set()
+            for k, v in node.value:
+                key = getattr(k, 'value', None)
+                if key in seen:
+                    out.append('%s: مفتاح YAML مكرر %r تحت %s'
+                               % (os.path.basename(path), key, trail or 'الجذر'))
+                seen.add(key)
+                walk(v, trail + '/' + str(key))
+        elif isinstance(node, yaml.SequenceNode):
+            for i, v in enumerate(node.value):
+                walk(v, trail + '[%d]' % i)
+    for n in nodes:
+        walk(n, '')
+    return out
+
 def check_file(path):
     yaml = _yaml()
     try:
@@ -39,6 +69,9 @@ def check_file(path):
         return ['%s: YAML مش بيتحلّل — %s' % (os.path.basename(path), str(e)[:120])]
     if not isinstance(d, dict):
         return ['%s: مش mapping' % os.path.basename(path)]
+    dup = _dup_keys(path)
+    if dup:
+        return dup
     jobs = d.get('jobs')
     if not isinstance(jobs, dict) or not jobs:
         return ['%s: صفر jobs — GitHub بيرفض الملف والرن بيطلع failure بلا job' % os.path.basename(path)]
@@ -123,6 +156,16 @@ def canary():
             print('FAIL canary/positive — رفضت الشكل السليم: %s' % why[:80]); bad += 1
         else:
             print('PASS canary/positive — الشكل السليم عدّى')
+
+        # ٥) مفتاح YAML مكرر على نفس المستوى (نفس عيب fast-lane.yml — `env:` مرتين)
+        open(os.path.join(wf, 'broken.yml'), 'w', encoding='utf-8').write(
+            "name: x\non: push\nenv:\n  A: 1\nenv:\n  B: 2\njobs:\n  a:\n    runs-on: ubuntu-latest\n"
+            "    steps:\n      - run: echo hi\n")
+        ok, why = check(tmp)
+        if ok:
+            print('FAIL canary/dup-key — البوابة قبلت مفتاح YAML مكرر'); bad += 1
+        else:
+            print('PASS canary/dup-key — %s' % why.splitlines()[0][:80])
 
         print('CANARY %s — %d حالة فشلت' % ('FAIL' if bad else 'OK', bad))
         return 1 if bad else 0
