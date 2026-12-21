@@ -222,6 +222,11 @@ jobs:
           fi
           adb shell settings put global window_animation_scale 0 >/dev/null 2>&1
           adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1
+          # 2026-12-21 (طلب main): كل صور الرن على ٣٦٠dp بالظبط — ٧٢٠×١٢٨٠ بكثافة ٣٢٠ = ٣٦٠×٦٤٠dp.
+          # المقاس بيتظبط **قبل** تثبيت الـAPK وقبل أول تشغيل، عشان التخطيط نفسه يتولد على ٣٦٠dp.
+          adb shell wm size 720x1280
+          adb shell wm density 320
+          echo "WM_SIZE=[$(adb shell wm size | tr -d '\r')] WM_DENSITY=[$(adb shell wm density | tr -d '\r')]"
           APK="$(ls out/zad-ciTest-*.apk | head -1)"
           TAPK="out/zad-ciTest-test.apk"
           ls -l "$APK" "$TAPK"
@@ -252,6 +257,21 @@ jobs:
                   x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
                   print((x1 + x2) // 2, (y1 + y2) // 2)
                   break
+          PY
+          # 2026-12-21: أول عنصر قابل للضغط تحت الهيدر — لتلمّس أول باب من غير اسم مخمّن.
+          cat > first_click.py <<'PY'
+          import re, xml.etree.ElementTree as ET
+          t = ET.parse('/tmp/ui.xml')
+          c = []
+          for n in t.iter('node'):
+              s = (n.get('text') or '').strip()
+              m = re.findall(r'[0-9]+', n.get('bounds') or '')
+              # تحت ٣٠٠px: الشريط العلوي (رجوع) هو أعلى عنصر قابل للضغط، ومش باب ذكر.
+              if len(s) >= 8 and n.get('clickable') == 'true' and len(m) == 4 and int(m[1]) > 300:
+                  x1, y1, x2, y2 = map(int, m)
+                  c.append((y1, (x1 + x2) // 2, (y1 + y2) // 2))
+          c.sort()
+          print('' if not c else str(c[0][1]) + ' ' + str(c[0][2]))
           PY
           # الأسماء دي هي اللي في الشجرة فعلاً: SKIN_C_DOCK_LABELS (Screens.kt:50) =
           # الرئيسية · المصحف · الأذكار · المكتبة · الإعدادات. «القرآن» و«البحث» مكانوش
@@ -364,6 +384,51 @@ jobs:
           # 2026-12-11 (طلب محمد): صورة حقيقية لكل شاشة اتفتحت في الـsweep + صورة الرئيسية.
           rm -rf shots; mkdir -p shots
           adb pull "/sdcard/Android/data/$APP_ID/files/screens/." shots/ || echo "::warning::سحب صور الشاشات فشل — الأرتفاكت هيفضل فاضي"
+
+          # 2026-12-21 (طلب main): صف «التعزيز الأقصى» — ضغطة حقيقية، صورة بعدها، والأرقام من اللوج.
+          # كل خطوة محكومة: أي عنصر مش موجود بيتكتب NOT_FOUND والسكربت بيكمّل (الصورة بتنقص، الرن مايفشلش).
+          adb logcat -c >/dev/null 2>&1 || true
+          : > shots/taps.txt
+          tap_label() {
+            for i in 1 2 3 4 5; do
+              dump_ui
+              xy="$(python3 tap.py "$1" 2>/dev/null)"
+              if [ -n "$xy" ]; then adb shell input tap $xy; return 0; fi
+              sleep 2
+            done
+            echo "TAP_NOT_FOUND=$1" >> shots/taps.txt
+            return 1
+          }
+          adb shell am start -n "$APP_ID/.MainActivity" >/dev/null 2>&1 || true
+          sleep 6
+          dump_ui; SKIP="$(python3 tap.py "بعدين" 2>/dev/null)"; if [ -n "$SKIP" ]; then adb shell input tap $SKIP; sleep 3; fi
+          if tap_label "الإعدادات"; then
+            sleep 4
+            if tap_label "التعزيز الأقصى"; then
+              sleep 10
+              adb exec-out screencap -p > shots/boost-after-press.png || echo "::warning::screencap التعزيز فشل"
+              adb logcat -d | grep -E "BOOST|RESCAN|SelfHeal" > shots/boost-log.txt || echo "BOOST_LOG_EMPTY" >> shots/boost-log.txt
+              echo "BOOST_SHOT=$( [ -s shots/boost-after-press.png ] && echo YES || echo NO )"
+            fi
+          fi
+          # 2026-12-21: الأذكار — صورة قائمة الأبواب، وبعدها الباب الأول مفتوح (القائمة).
+          adb shell am start -n "$APP_ID/.MainActivity" >/dev/null 2>&1 || true
+          sleep 5
+          if tap_label "الأذكار"; then
+            sleep 6
+            adb exec-out screencap -p > shots/adhkar-chapters.png || echo "::warning::screencap الأذكار فشل"
+            # الباب الأول بيتلمس من الشجرة نفسها (أول عنصر قابل للضغط تحت الهيدر)، مش باسم مخمّن.
+            dump_ui
+            CXY="$(python3 first_click.py 2>/dev/null)"
+            if [ -n "$CXY" ]; then
+              adb shell input tap $CXY
+              sleep 5
+              adb exec-out screencap -p > shots/adhkar-list.png || echo "::warning::screencap قائمة الأذكار فشل"
+              echo "ADHKAR_CHAPTER_TAP=[$CXY]" >> shots/taps.txt
+            else
+              echo "ADHKAR_CHAPTER_TAP=NOT_FOUND" >> shots/taps.txt
+            fi
+          fi
           echo "SHOTS=$(ls shots/*.png 2>/dev/null | wc -l)"
           ls shots | head -5
           # 2026-12-13 (قرار main): شاشات UDSpec كانت مخفية قبل إصلاح Showable.yes.
