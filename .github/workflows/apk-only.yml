@@ -147,9 +147,9 @@ jobs:
         set +e
         F=app/src/main/assets/oi_search.idx.gz
         if [ -f "$F" ]; then
-          S=$(stat -c%s "$F"); H=$(sha256sum "$F" | cut -d' ' -f1)
+          S=$(stat -c%s "$F"); H=$(sha256sum "$F" | cut -d' ' -f1); M=$(md5sum "$F" | cut -d' ' -f1)
           mkdir -p ci/reports
-          printf '{\n "kind": "index_pin",\n "file": "app/src/main/assets/oi_search.idx.gz",\n "size": %s,\n "sha256": "%s",\n "run_id": "%s",\n "sha": "%s",\n "workflow": "apk-only"\n}\n' "$S" "$H" "${GITHUB_RUN_ID}" "${GITHUB_SHA}" > ci/reports/index_pin.json
+          printf '{\n "kind": "index_pin",\n "file": "app/src/main/assets/oi_search.idx.gz",\n "size": %s,\n "sha256": "%s",\n "md5": "%s",\n "run_id": "%s",\n "sha": "%s",\n "workflow": "apk-only"\n}\n' "$S" "$H" "$M" "${GITHUB_RUN_ID}" "${GITHUB_SHA}" > ci/reports/index_pin.json
           cat ci/reports/index_pin.json
           python3 tools/ci_publish_report.py --src ci/reports/index_pin.json --label "index-pin"
         else
@@ -253,6 +253,8 @@ jobs:
         python3 tools/gate_corpus_identity.py --canary
         python3 tools/gate_corpus_identity.py
     - name: البصمة في Integrity.kt لازم تطابق فهرس البحث الناتج
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         set -euo pipefail
         A=app/src/main/assets/oi_search.idx.gz
@@ -270,6 +272,13 @@ jobs:
         echo "FILE size=$S sha=$H"
         if [ "$PN" != "$S" ] || [ "$PH" != "$H" ]; then
           echo "::error::بصمة فهرس البحث مش مطابقة — Integrity.kt: size=$PN sha=$PH · الملف: size=$S sha=$H"
+          # 2026-12-21 (أمر main): الفشل لازم يتشخّص بلا توكن — نكتب البصمتين والبوابة
+          # في ملف على ci/reports وقت الفشل، زى ما index_pin.json بيتكتب وقت النجاح.
+          mkdir -p ci/reports
+          M=$(md5sum "$F" | cut -d' ' -f1)
+          printf '{\n "kind": "pin_mismatch",\n "gate": "index_pin",\n "file": "app/src/main/assets/oi_search.idx.gz",\n "pin": {"size": %s, "sha256": "%s"},\n "file_facts": {"size": %s, "sha256": "%s", "md5": "%s"},\n "run_id": "%s",\n "sha": "%s",\n "workflow": "apk-only"\n}\n' "$PN" "$PH" "$S" "$H" "$M" "${GITHUB_RUN_ID}" "${GITHUB_SHA}" > ci/reports/pin_mismatch.json
+          cat ci/reports/pin_mismatch.json
+          python3 tools/ci_publish_report.py --src ci/reports/pin_mismatch.json --label "pin-mismatch" || true
           exit 1
         fi
         echo "PIN_OK size=$S sha=$H"

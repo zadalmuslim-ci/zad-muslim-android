@@ -40,8 +40,16 @@ jobs:
           set -uo pipefail
           mkdir -p build
           if git fetch origin ci/reports --depth=1 2>/dev/null; then
-            git show origin/ci/reports:ci/reports/ci_status.json > build/ci_status.json 2>/dev/null \
-              && echo "CI_STATUS_OK" || echo "::warning::ci_status.json مش موجود على ci/reports"
+            # 2026-12-21 (مقاس): الـredirect كان بيعمل ملف ٠ بايت لما الملف مش موجود،
+            # وD1 كانت تقرا ٠ بايت وتقول «empty». الملف ما يتكتبش خالص لو مش موجود.
+            rm -f build/ci_status.json
+            if git show origin/ci/reports:ci/reports/ci_status.json > /tmp/ci_status.json 2>/dev/null \
+               && [ -s /tmp/ci_status.json ]; then
+              mv /tmp/ci_status.json build/ci_status.json
+              echo "CI_STATUS_OK bytes=$(stat -c%s build/ci_status.json)"
+            else
+              echo "::warning::ci_status.json مش موجود أو فاضى على ci/reports — D1 هتطلع NOT_MEASURED"
+            fi
             git show origin/ci/reports:ci/reports/tests.json > build/tests.json 2>/dev/null || true
           else
             echo "::warning::فرع ci/reports لسه مش موجود"

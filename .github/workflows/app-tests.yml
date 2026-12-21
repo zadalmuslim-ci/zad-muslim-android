@@ -32,7 +32,10 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  # 2026-12-21 (مقاس، رنّة 50867117789): كانت `read`، وخطوة النشر على ci/reports بتحتاج
+  # كتابة — فالدفع كان بيفشل و`ci_status.json` عمره ما وصل، وبوابة التسليم D1 فضلت
+  # NOT_MEASURED («CI record is empty»). أى حاجة بتتنشر على ci/reports لازم write.
+  contents: write
 
 # 2026-12-14 (أمر main): مصدر واحد لعدد الشرائح. المصفوفة تحت لازم تطابقه،
 # والـaggregator بيفشل لو المبلِّغ ≠ المعلن — فأي إضافة شريحة بلا تحديث الرقم بتفشل بصوت عالي.
