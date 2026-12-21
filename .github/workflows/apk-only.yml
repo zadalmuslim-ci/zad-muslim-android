@@ -174,24 +174,45 @@ jobs:
         fi
     # 2026-12-21 (قرار main): الكوربس دايماً. كان مشروطًا بـ`embed_corpus == 'YES'`، والرن
     # 50733062868 طلّع APK فيه صفر كتاب من ١٠٢٨ — الترجمة عدّت والبوابة وحدها هي اللي مسكتته.
-    - name: Fetch the corpus pack (always — the APK always ships the corpus)
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: 'set -euo pipefail
-
+    # 2026-12-21 (قرار main): الحزمة تتولّد من الشجرة، والمفاتيح بتتولّد من الشجرة كمان.
+    # الأداة نفسها بترفض القايمة المكتوبة بالإيد ("Never hand-written") وبترفض أي قايمة ناقصة،
+    # فمستحيل تطلع حزمة ناقصة وتعدّي. الـsrc هو نفس مكان الملفات اللي vol بيشيلها.
+    - name: Build the corpus pack from the tree
+      run: |
+        set -euo pipefail
         mkdir -p final_pack
-
-        gh release download corpus-v2 --pattern zad_corpus.pack --dir final_pack --clobber
-
-        WANT=$(grep -oE ''EXPECTED_SHA = "[0-9a-f]{64}"'' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | grep -oE ''[0-9a-f]{64}'')
-
-        GOT=$(sha256sum final_pack/zad_corpus.pack | cut -d'' '' -f1)
-
-        echo "CORPUS_BYTES=$(stat -c%s final_pack/zad_corpus.pack) CORPUS_SHA256=$GOT"
-
-        test "$GOT" = "$WANT" || { echo "::error::الحزمة المنزّلة مش هي اللي الكود بيتوقعها: الكود=$WANT والمنزّل=$GOT"; exit 1; }
-
-        '
+        VOL=app/src/main/assets/vol
+        WANT=$(find "$VOL/data/oi_lz" -type f | wc -l)
+        echo "VOL_FILES_IN_TREE=$WANT" | tee -a "$GITHUB_ENV"
+        CORPUS_TREE_SHA=$(find "$VOL" -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+        echo "CORPUS_TREE_SHA=$CORPUS_TREE_SHA" >> "$GITHUB_ENV"
+        if [ ! -f final_pack/zad_corpus.pack ]; then
+          python3 tools/build_pack.py --keys-from-tree final_pack/keys_from_tree.txt --src "$VOL"
+          python3 tools/build_pack.py --keys final_pack/keys_from_tree.txt --src "$VOL" \
+            --out final_pack/zad_corpus.pack --manifest-out final_pack/zad_corpus.manifest
+        else
+          echo "الحزمة جه من الكاش (CORPUS_TREE_SHA=$CORPUS_TREE_SHA)"
+        fi
+        GOT=$(sha256sum final_pack/zad_corpus.pack | cut -d' ' -f1)
+        BYTES=$(stat -c%s final_pack/zad_corpus.pack)
+        ENTRIES=$(grep -c . final_pack/zad_corpus.manifest || echo 0)
+        echo "CORPUS_BYTES=$BYTES CORPUS_SHA256=$GOT PACK_ENTRIES=$ENTRIES VOL_FILES=$WANT"
+        # بوابة العدد: أي فرق يعني حزمة مش مطابقة لـvol، والقارئ هيرجع للأصول من غير ما حد ياخد باله.
+        if [ "$ENTRIES" != "$WANT" ]; then
+          echo "::error::PACK_ENTRIES=$ENTRIES != عدد ملفات vol/data/oi_lz = $WANT — الحزمة مش مطابقة للأصول"
+          echo "== فرق الأسماء (أول 40) =="
+          comm -3 <(sed -n 's/^[0-9a-f]\{64\} //p' final_pack/zad_corpus.manifest | sed 's|^data/oi_lz/||' | sort) \
+                  <(cd "$VOL/data/oi_lz" && ls | sort) | head -40
+          exit 1
+        fi
+        sed -i -E 's/EXPECTED_SHA = "[0-9a-f]{64}"/EXPECTED_SHA = "'"$GOT"'"/' \
+          app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
+        grep -n 'EXPECTED_SHA' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | head -2
+    - name: Cache the corpus pack (key = content of vol/, not a release name)
+      uses: actions/cache@v4
+      with:
+        path: final_pack/zad_corpus.pack
+        key: corpus-pack-tree-${{ env.CORPUS_TREE_SHA }}
     # 2026-12-14: البصمة في Integrity.kt كانت بتشاور على حجم فهرس من بناء قديم (10,164,314) والملف
     # اللي بيتشحن 36,731,579 — والعطل ده عدّى خمس رنات لأن محدش قارن الرقم بالملف الناتج. الخطوة دي
     # بتفشل البناء وبتطبع الرقمين جنب بعض.
