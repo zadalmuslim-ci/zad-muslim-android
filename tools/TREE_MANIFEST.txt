@@ -7,7 +7,7 @@ ed491baca47fb2f269e7149b6d25c6cbdf2589d59a740383712a96a3f3e3fc0e  ./.github/depe
 5c345698af5bbd5933bc9273735e4eca286e3554064adfd52b27eafbcd3e82d0  ./.github/workflows/ai-models-probe.yml
 9abb20bcc721b08f23072b5ada9d67cc3d70c550c52d3940777ee9ee02582b22  ./.github/workflows/ai-probe.yml
 844964008060b4642d32a61d5e3f39ba39ad56394e963968f23e6fce160af7b5  ./.github/workflows/apk-only.yml
-419a66ba37a27c660378b856f21c9ec728cf86b6098b216bf955dfe16dc4cf19  ./.github/workflows/app-tests.yml
+9b9eb1562e9ce02ed96d9b86f4ed5e1012548ad4f6d21be0b94f7f25b09a95be  ./.github/workflows/app-tests.yml
 410b97779dd46a1cfb7f64d9720dd95584a30d6edc4eeeeb3326eb59d8c0df9f  ./.github/workflows/bench.yml
 8e6bd254095b9543d57a8fb2ff83992d25b1cde60b5be44d38c196d1c115a474  ./.github/workflows/book-open.yml
 c2541ed5847d800962c03dcd849fc6d10a63a2d0586f1293a4ec9c2a5e94a400  ./.github/workflows/ci-apk.yml
@@ -3702,6 +3702,7 @@ bf76150aaddc9a27b21981542ca00ef389a1885c48cd7660264d6dea215076b3  ./tools/gate/g
 d48e5f309379a73e4091b63720fb35b7d624d864cc34b7c208bb27865e7538cd  ./tools/gate/gate_ui_wait.py
 0cec53c832c1c4721985523b6462ac2a9a325bb9502bbbd5dda5f33e44e4ef08  ./tools/gate/gate_unit_report.py
 0765be00129218f4f3fd5588084bb83b876c671f0e6093adf13247f8264f52dd  ./tools/gate/gate_volumes.py
+7116fe3b17af2fd69dc4808bb6aac8b91a8530b830601ad2788e79741ba93889  ./tools/gate/gate_workflow_dup_keys.py
 5933a4dd6f6770ae5c1f3ecb56354e043d498b041f061650e26fea7fc7b3d8b9  ./tools/gate/gate_write_results.py
 64b0e17581948be369d7950215e48ce53a22d522271c139254b1c6d6674dddeb  ./tools/gate/generated_files.tsv
 22218bc1e508bfc84dce8edf4410ed1e9b094261b970678a9142adc12318038c  ./tools/gate/grep_head_allow.tsv

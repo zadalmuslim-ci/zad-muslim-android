@@ -804,9 +804,34 @@ jobs:
         with:
           gradle-version: '8.7'
           cache-read-only: false
+      # 2026-12-21 (عيب مقيس): `zpk.ShippedPackOpenTest` كان بيسقط هنا بـ«no *.zpkg in …» قبل
+      # ما يقيس بايت واحد — لأن الجوب ده ما كانش بينزّل الباك المشحون. نفس الخطوة الموجودة في
+      # ci.yml (جوب core-tests) وjudge.yml وunit-count.yml بالحرف، عشان `:zpk` يبقى قياس مش صفر مجهول.
+      # الباك مش من الشجرة: release asset `zad_corpus.pack` على تاج `corpus-v4`.
+      - name: استرجع باك الكوربس (كاش بمفتاح التاج)
+        id: corpus-cache
+        uses: actions/cache@v4
+        with:
+          path: final_pack/zad_corpus.pack
+          key: corpus-pack-corpus-v4
+      - name: نزّل الباك من release corpus-v4 (أول مرة بس)
+        if: steps.corpus-cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p final_pack
+          if ! gh release download corpus-v4 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v4 أو الأصل zad_corpus.pack مش موجود — ShippedPackOpenTest محتاجه"
+            exit 1
+          fi
+          ls -l final_pack/zad_corpus.pack
       - name: شغّل تستات الوحدات (continue — الرقم أهم من الكود الأخضر)
+        env:
+          ZAD_PACK: ${{ github.workspace }}/final_pack/zad_corpus.pack
         run: |
           set +e
+          echo "ZAD_PACK=$ZAD_PACK bytes=$(wc -c < "$ZAD_PACK" 2>/dev/null || echo 0)"
           gradle :core:test :zpk:test :content:test --no-daemon --continue --stacktrace 2>&1 | tee modules-tests.log
           echo "MODULES_GRADLE_EXIT=${PIPESTATUS[0]}"
           exit 0
