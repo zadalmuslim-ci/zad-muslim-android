@@ -88,7 +88,7 @@ fun PrayerAdhkarItem(w: PrayerAdhkar.Window, onOpen: () -> Unit) {
         ZadRow(
             d = d,
             p = p,
-            icon = VIcon.AZKAR,
+            icon = ZadIcons.section("adhkar") ?: ZadIcons.BOOK,
             title = "وقت " + w.label + " — " + (w.chapterName ?: "الأذكار"),
             sub = "أذكار الوقت ده، ضغطة واحدة",
             tag = "home_prayer_adhkar",

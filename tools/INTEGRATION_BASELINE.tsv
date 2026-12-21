@@ -15,3 +15,6 @@ module	app/src/main/java/com/zadmuslim/app2/ZadApp.kt	-	كلاس Application م�
 module	app/src/main/java/com/zadmuslim/app2/BilstmChunks.kt	-	عقد وقت البناء مش كود تطبيق: تقسيم نص بيلستم ≤199 حرف. مستهلكه الوحيد BilstmChunksTest اللي بيثبت الضمانات (مفيش قطعة أطول · مفيش حرف بيضيع). مفيش نداء وقت التشغيل لأن الموديل بيشتغل في البناء، وR8 بيشيله من الـAPK. محفوظ لأنه المصدر الوحيد للحد المقيس 199.
 module	app/src/main/java/com/zadmuslim/app2/LicensesScreen.kt	-	شاشة الرخص الحقيقية (aboutlibraries 11.6.3) ومفيش مسار بيوصلها. تتوصل كـScreenDef — بس التسجيل بيرفع عدّ الشاشات وبيطلب مرجع golden جديد، وده مايتعملش محليًا: لازم رن رندر على CI. مالك الشجرة يقرر: تتوصل في نفس الرن اللي بياخد فيه الـgolden، أو تتشال.
 module	app/src/main/java/com/zadmuslim/app2/HifzSrs.kt	-	محرك تباعد SM-2 كامل (ease 130–250 · 1·6·interval×ease) بلا مستهلك. **محتاجة قرار**: توصيله بمسار المراجعة يخالف قرار محمد 2026-12-11 (Hifz.kt:119 «سلم التكرار الثابت ١·٣·٧·٢١·٦٠ بدل حساب SM-2») ويكسر G72/HifzReviewWiringTest. مفيش توصيل بلا قرار.
+module	app/src/main/java/com/zadmuslim/app2/Dbg.kt	-	أداة تشخيص بلا مستهلك مؤقتًا، بتتشال في التنضيف.
+module	app/src/main/java/com/zadmuslim/app2/LibFast.kt	-	مسار قراءة سريع للمكتبة بلا مستهلك مؤقتًا، بتتشال في التنضيف.
+module	app/src/main/java/com/zadmuslim/app2/CorpusIndexer.kt	-	فهرسة الكوربس بلا مستهلك مؤقتًا، بتتشال في التنضيف.

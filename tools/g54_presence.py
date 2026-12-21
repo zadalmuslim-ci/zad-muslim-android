@@ -90,14 +90,9 @@ def check(books, allp, loose, decisions, assets=''):
         al = b.get('alias')
         if al and int(b.get('n') or 0) <= 1 and al in by and _present(by[al], allp, loose, assets):
             ok += 1; continue
-        if b.get('src') == 'direct':
-            fs = b.get('files') or []
-            present = bool(fs) and (all(f in allp for f in fs) or _on_disk(fs, assets))
-        else:
-            present = (k in loose
-                       or any(re.fullmatch(re.escape(k) + r'\d{2}', x) for x in loose)
-                       or any('/oi_lz/%s' % k in p for p in allp)
-                       or any(re.search(r'/oi_lz/%s\d{2}\.lzma$' % re.escape(k), p) for p in allp))
+        # 2026-12-21: قاعدة حضور واحدة. check() كانت نسخة تانية من منطق _present()
+        # وناقصة منها شرط القرص، فأي كتاب محتواه `.js` بره oi_lz كان بيتحسب غايب.
+        present = _present(b, allp, loose, assets)
         if present: ok += 1; continue
         if b.get('flag') == 'dead': dead += 1; continue
         if (b.get('reason') or '').strip() or decisions.get(k): miss += 1
