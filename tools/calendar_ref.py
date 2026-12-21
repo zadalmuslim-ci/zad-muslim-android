@@ -46,6 +46,18 @@ def main():
     core = os.path.join(root, "core", "src", "main", "kotlin")
     hiero = find_file(root, "Hieroglyphs.kt")
     harness = os.path.join(os.path.dirname(os.path.abspath(__file__)), "calendar_ref", "CalendarRef.kt")
+    canary = "--canary" in sys.argv[1:]
+    if canary:
+        # 2026-12-21 (أمر main): اختبار سالب. الهارنس لازم يمسك العيب الحقيقى بعد التصليح.
+        # بناخد نسخة من الهارنس ونرجّع قاعدة الكبيسة القديمة (٤ == 0 بدل ٣)، ونشترط إنها تحمر.
+        src = open(harness, encoding="utf-8").read()
+        flipped = src.replace("% 4 == 3", "% 4 == 0")
+        if flipped == src:
+            print("CALENDAR_CANARY BROKEN — مفيش سطر بيستخدم قاعدة الكبيسة")
+            return 1
+        cdir = tempfile.mkdtemp()
+        harness = os.path.join(cdir, "CalendarRef.kt")
+        open(harness, "w", encoding="utf-8").write(flipped)
     for p in (core, hiero, harness):
         if not p or not os.path.exists(p):
             print("غير مقيس: مش لاقي " + str(p))
@@ -89,6 +101,13 @@ def main():
     bad = {k: v for k, v in counts.items() if v["bad"]}
     for k in need:
         print("%-14s %d/%d" % (k, counts[k]["ok"], counts[k]["ok"] + counts[k]["bad"]))
+    if canary:
+        # الاختبار السالب: الهارنس بالعيب المفروض يرجع bad > 0. غير كده يبقى أعمى.
+        if bad:
+            print("CALENDAR_CANARY ok — الهارنس بالعيب القديم رجّع bad: " + str(sorted(bad)))
+            return 0
+        print("CALENDAR_CANARY BROKEN — الهارنس مامسكش العيب، يبقى مش بيقيس حاجة")
+        return 1
     print("# " + ("مقيس وكله سليم" if not bad else "فيه عدّاد فيه فشل: " + str(bad)))
     return 0 if not bad else 1
 
