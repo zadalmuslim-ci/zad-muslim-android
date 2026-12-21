@@ -69,6 +69,34 @@ class NewToolsTest {
         assertNull(SchoolTable.decode(UDRow("x", "0|13|مادة", 0L)))
     }
 
+    @Test fun schoolSaysWhyItRefusesInsteadOfSwallowingTheTap() {
+        // العطل اللي اتصلّح: الزرار كان شغّال والضغطة بتعمل لا شىء لو المادة فاضية أو اليوم كمل حصصه.
+        val full = (1..SchoolTable.MAX).map { it to "مادة" }
+        val almost = full.dropLast(1)
+        assertEquals("اكتب اسم المادة الأول", SchoolTable.blockReason("", mapOf(0 to full), 0))
+        assertEquals("اكتب اسم المادة الأول", SchoolTable.blockReason("   ", mapOf(0 to full), 0))
+        assertEquals("اليوم كمل " + ar(SchoolTable.MAX.toString()) + " حصة",
+            SchoolTable.blockReason("عربي", mapOf(0 to full), 0))
+        assertNull(SchoolTable.blockReason("عربي", mapOf(0 to almost), 0))
+        assertNull(SchoolTable.blockReason("عربي", emptyMap(), 3))
+    }
+
+    @Test fun schoolRemovesTheExactPeriodNotAnotherDays() {
+        val rows = listOf(
+            UDRow("السبت", SchoolTable.encode(0, 1, "رياضيات"), 0L),
+            UDRow("السبت", SchoolTable.encode(0, 2, "عربي"), 0L),
+            UDRow("الأحد", SchoolTable.encode(1, 1, "علوم"), 0L),
+        )
+        assertEquals(1, SchoolTable.indexOfPeriod(rows, 0, 2))
+        val after = SchoolTable.withoutPeriod(rows, 0, 2)
+        assertEquals(2, after.size)
+        assertEquals("رياضيات", SchoolTable.decode(after[0])?.third)
+        assertEquals("علوم", SchoolTable.decode(after[1])?.third)
+        // اللي مش موجود مايتلمسش، والصفر بيرجع صفر صفوف مش يرمي.
+        assertEquals(3, SchoolTable.withoutPeriod(rows, 0, 9).size)
+        assertEquals(0, SchoolTable.withoutPeriod(emptyList(), 0, 1).size)
+    }
+
     @Test fun tarbiyaReadsTheShippedAdabMufradNotAuthoredText() {
         // الشاشة بتحيل على كتاب المكتبة المشحون بمفتاحه، ومصدرها مكتوب — مش نص مؤلّف.
         val b = Tarbiya.book()

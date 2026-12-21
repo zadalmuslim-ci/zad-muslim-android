@@ -1,6 +1,9 @@
 /* © زاد المسلم · 2026 */
 package com.zadmuslim.app2
 
+import androidx.compose.ui.test.assertDoesNotExist
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -71,6 +74,44 @@ class NewToolsUiTest {
         assertEquals(2, rows.size)
         assertEquals("عربي", SchoolTable.decode(rows[1])?.third)
         assertEquals(2, SchoolTable.decode(rows[1])?.second)
+    }
+
+    @Test fun schoolDisablesAddAndWritesTheReasonUnderTheButton() {
+        rule.setContent { SchoolTableScreen() }
+        rule.waitForIdle()
+        // المادة فاضية: الزرار مقفول والسبب مكتوب — مش ضغطة بتضيع.
+        rule.onNodeWithTag("school_add").assertIsNotEnabled()
+        rule.onNodeWithTag("school_block_reason").assertTextEquals("اكتب اسم المادة الأول")
+        rule.onNodeWithTag("school_subject").performTextInput("عربي")
+        rule.waitForIdle()
+        rule.onNodeWithTag("school_add").assertIsEnabled()
+        rule.onNodeWithTag("school_block_reason").assertDoesNotExist()
+    }
+
+    @Test fun schoolRefusesAThirteenthPeriodWithItsReason() {
+        for (k in 1..SchoolTable.MAX) {
+            UserData.add(SchoolTable.KEY, UDRow("السبت", SchoolTable.encode(0, k, "مادة " + k), 1L))
+        }
+        rule.setContent { SchoolTableScreen() }
+        rule.waitForIdle()
+        rule.onNodeWithTag("school_subject").performTextInput("عربي")
+        rule.waitForIdle()
+        rule.onNodeWithTag("school_add").assertIsNotEnabled()
+        rule.onNodeWithTag("school_block_reason")
+            .assertTextEquals("اليوم كمل " + ar(SchoolTable.MAX.toString()) + " حصة")
+        assertEquals(SchoolTable.MAX, UserData.rows(SchoolTable.KEY).size)
+    }
+
+    @Test fun schoolDeleteRemovesOnlyThatPeriodFromTheStore() {
+        UserData.add(SchoolTable.KEY, UDRow("السبت", SchoolTable.encode(0, 1, "رياضيات"), 1L))
+        UserData.add(SchoolTable.KEY, UDRow("السبت", SchoolTable.encode(0, 2, "عربي"), 1L))
+        rule.setContent { SchoolTableScreen() }
+        rule.waitForIdle()
+        rule.onNodeWithTag("school_del_0").performClick()
+        rule.waitForIdle()
+        val rows = UserData.rows(SchoolTable.KEY)
+        assertEquals(1, rows.size)
+        assertEquals("عربي", SchoolTable.decode(rows[0])?.third)
     }
 
     @Test fun stopwatchButtonStartsAndStopsAndTheClockShowsTheFormattedElapsed() {

@@ -188,6 +188,10 @@ fun BudgetBookScreen() {
 
 object SchoolTable {
     const val KEY = "schoolTable"
+
+    /** أقصى عدد حصص في اليوم — مصدر واحد للرقم اللي الشاشة بتقوله للمستخدم. */
+    const val MAX = 12
+
     val DAYS = listOf("السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة")
 
     fun encode(day: Int, period: Int, subject: String): String = day.toString() + "|" + period + "|" + subject.replace('|', ' ')
@@ -198,7 +202,7 @@ object SchoolTable {
         if (p.size < 3) return null
         val d = p[0].toIntOrNull() ?: return null
         val k = p[1].toIntOrNull() ?: return null
-        if (d !in 0..6 || k !in 1..12) return null
+        if (d !in 0..6 || k !in 1..MAX) return null
         return Triple(d, k, p.drop(2).joinToString("|"))
     }
 
@@ -211,7 +215,29 @@ object SchoolTable {
     /** أول حصة فاضية في اليوم — الخطوة التالية لما المستخدم يضيف. */
     fun nextPeriod(grid: Map<Int, List<Pair<Int, String>>>, day: Int): Int {
         val used = grid[day]?.map { it.first }?.toSet() ?: emptySet()
-        return (1..12).firstOrNull { it !in used } ?: 13
+        return (1..MAX).firstOrNull { it !in used } ?: (MAX + 1)
+    }
+
+    /**
+     * سبب منع الإضافة، أو `null` لو الإضافة مسموحة.
+     *
+     * الشاشة كانت بتسيب الزرار شغّال وتسيب الضغطة تعمل لا شىء لو المادة فاضية أو اليوم كمل حصصه —
+     * والمستخدم بيقراها «التطبيق باظ». فالسبب هنا نص عربي مفهوم، ومقيس في [NewToolsTest].
+     */
+    fun blockReason(subject: String, grid: Map<Int, List<Pair<Int, String>>>, day: Int): String? = when {
+        subject.isBlank() -> "اكتب اسم المادة الأول"
+        nextPeriod(grid, day) > MAX -> "اليوم كمل " + ar(MAX.toString()) + " حصة"
+        else -> null
+    }
+
+    /** موضع الحصة في صفوف المخزن (مش في قايمة اليوم) — عشان المسح يمسح الصف الصح مش اللي قبله. */
+    fun indexOfPeriod(rows: List<UDRow>, day: Int, period: Int): Int =
+        rows.indexOfFirst { r -> decode(r)?.let { it.first == day && it.second == period } == true }
+
+    /** الصفوف بعد مسح حصة واحدة. لو مش موجودة، بترجع زي ما هي. */
+    fun withoutPeriod(rows: List<UDRow>, day: Int, period: Int): List<UDRow> {
+        val i = indexOfPeriod(rows, day, period)
+        return if (i < 0) rows else rows.filterIndexed { k, _ -> k != i }
     }
 }
 
@@ -222,8 +248,10 @@ fun SchoolTableScreen() {
     var subject by rememberSaveable { mutableStateOf("") }
     val subjectFocus = remember { FocusRequester() }
     val grid = SchoolTable.grid(rows)
+    val next = SchoolTable.nextPeriod(grid, day)
+    val reason = SchoolTable.blockReason(subject, grid, day)
     Column(Modifier.fillMaxSize().padding(dpx(DesignTokens.SPACE[4].toFloat()))) {
-        Text("اليوم: " + SchoolTable.DAYS[day] + " · الحصة الجاية: " + ar(SchoolTable.nextPeriod(grid, day).toString()),
+        Text("اليوم: " + SchoolTable.DAYS[day] + " · " + (if (next > SchoolTable.MAX) "اليوم كمل " + ar(SchoolTable.MAX.toString()) + " حصة" else "الحصة الجاية: " + ar(next.toString())),
             Modifier.testTag("school_next"))
         Row(horizontalArrangement = Arrangement.spacedBy(dpx(DesignTokens.SPACE[2].toFloat()))) {
             ZadTextButton({ day = (day + 6) % 7 }, Modifier.testTag("school_prev_day")) { Text("اليوم اللي فات") }
@@ -233,12 +261,16 @@ fun SchoolTableScreen() {
             modifier = Modifier.fillMaxWidth().focusRequester(subjectFocus).testTag("school_subject"))
         ZadFilledButton({
             val k = SchoolTable.nextPeriod(grid, day)
-            if (subject.isNotBlank() && k <= 12) {
+            if (SchoolTable.blockReason(subject, grid, day) == null && k <= SchoolTable.MAX) {
                 UserData.add(SchoolTable.KEY, UDRow(SchoolTable.DAYS[day], SchoolTable.encode(day, k, subject.trim()), HifzStore.today().toLong()))
                 rows = UserData.rows(SchoolTable.KEY)
                 subject = ""
             }
-        }, Modifier.testTag("school_add")) { Text("أضف حصة") }
+        }, Modifier.testTag("school_add"), enabled = reason == null) { Text("أضف حصة") }
+        // السبب مكتوب تحت الزرار المعطّل — مش «خطأ»، جملة المستخدم بيفهمها.
+        if (reason != null) {
+            Text(reason, Modifier.padding(top = dpx(DesignTokens.SPACE[2].toFloat())).testTag("school_block_reason"))
+        }
         val today = grid[day].orEmpty()
         ZadListState(count = today.size, emptyTitle = "مفيش حصص في اليوم ده",
             emptyBody = "اكتب اسم المادة واضغط «أضف حصة» — الجدول بيتخزن على الجهاز.",
@@ -247,7 +279,13 @@ fun SchoolTableScreen() {
             LazyColumn { items(today.size) { i ->
                 ZadListRow(ZadIdentity.current, zadPalette(ZadIdentity.current),
                     "الحصة " + ar(today[i].first.toString()), today[i].second,
-                    tag = "school_row_" + i, showDivider = i != today.size - 1)
+                    tag = "school_row_" + i, showDivider = i != today.size - 1,
+                    trailing = {
+                        ZadTextButton({
+                            UserData.removeAt(SchoolTable.KEY, SchoolTable.indexOfPeriod(rows, day, today[i].first))
+                            rows = UserData.rows(SchoolTable.KEY)
+                        }, Modifier.testTag("school_del_" + i)) { Text("امسح") }
+                    })
             } }
         }
     }

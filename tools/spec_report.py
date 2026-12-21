@@ -23,12 +23,16 @@ STATUSES = ("built", "partial", "missing", "cancelled", "delivery")
 # the inventory as the agents actually wrote it: Arabic headers and Arabic statuses
 ALIAS = {"البند": "name", "المجموعة": "id", "الحالة": "status", "الدليل": "evidence_path",
          "الناقص": "missing_part", "اللي اتبنى": "built_part", "يقفله": "closes_with",
-         "المالك": "owner", "أول_ظهور": "first_seen"}
+         "المالك": "owner", "أول_ظهور": "first_seen", "متحقق": "verified"}
 STATUS_AR = {"مبني": "built", "جزئي": "partial", "ناقص": "missing",
              "ملغي": "cancelled", "ملغي بقراره": "cancelled", "تسليم": "delivery"}
 FILE_RE = re.compile(r"[\w\u0600-\u06ff./-]+\.(?:kts|kt|java|json|js|ts|xml|tsv|csv|py|md|ogg|webp|png|gradle|yml)")
 COLS = ["id", "name", "status", "evidence_path", "built_part", "missing_part",
-        "closes_with", "owner", "first_seen"]
+        "closes_with", "owner", "first_seen", "verified"]
+
+# `مبني` معناها: الكود والتستات في الشجرة. `متحقق` معناها: رنّة CI خضرا على نفس الـsha.
+# الرقمين منفصلين بالسؤال: صفر `متحقق` رقم صادق، ورقم واحد جامعهم رقم مخادع.
+NOT_VERIFIED = ("", "—", "-", "لا", "none", "None")
 
 
 def read(path):
@@ -146,6 +150,7 @@ def main(argv=None):
         "missing": c.get("missing", 0),
         "cancelled": c.get("cancelled", 0),
         "delivery": c.get("delivery", 0),
+        "verified": sum(1 for r in rows if (r.get("verified") or "").strip() not in NOT_VERIFIED),
         "open": n,
         "problems": problems,
         "items_open": [
@@ -163,6 +168,7 @@ def main(argv=None):
             json.dump(report, fh, ensure_ascii=False, indent=2)
     print("spec = %d — %d/%d — rows in the inventory, every one named" % (len(rows), len(rows), len(rows)))
     print("counts: " + ", ".join("%s=%d" % (k, v) for k, v in sorted(c.items())))
+    print("verified by a green run: %d/%d" % (report["verified"], c.get("built", 0)))
     print("open items (partial + missing): %d" % n)
     print(md)
     if args.markdown:
