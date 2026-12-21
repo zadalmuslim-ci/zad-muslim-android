@@ -36,6 +36,9 @@ jobs:
           python3 tools/zsi_index_align.py app/src/main/assets/vol/data/oi_lz --tsv build/align-before.tsv || true
           head -5 build/align-before.tsv
 
+      # 2026-12-21 (قرار main، مقيس على 50767984850): **العنوان المركّب اتشال** — هو اللي بيغيّر
+      # عناوين الأقسام، فبوابة «كل عنوان في فهرسه جاي من قسمه» بتفشل بسببه. التسوية لوحدها هي اللي
+      # بتتشغّل، وبعدها البوابة. لو الرقم طلع ٢٦/٢٩٥ تاني، يبقى التسوية نفسها هي السبب مش العنوان.
       - name: تسوية كل كتاب (عنوان في موضعه)
         run: |
           set -euo pipefail
@@ -43,14 +46,7 @@ jobs:
             python3 tools/zsi_index_realign.py app/src/main/assets/vol/data/oi_lz "$b"
           done
 
-      - name: عنوان مركّب من المتن (اختياري بقرار main — شيل الخطوة دي لو hit@3 نزل)
-        run: |
-          set -euo pipefail
-          for b in $(ls app/src/main/assets/vol/data/oi_lz/*_idx.lzma | xargs -n1 basename | sed 's/_idx\.lzma$//'); do
-            python3 tools/zsi_title_compose.py app/src/main/assets/vol/data/oi_lz "$b" --apply
-          done
-
-      - name: بوابة بعد — BOOKS-ALIGNED ٢٩٥/٢٩٥ وإلا تفشل
+      - name: بوابة BOOKS-ALIGNED — ٢٩٥/٢٩٥ وإلا تفشل (الشجرة كما هي، مفيش تسوية)
         run: |
           set -euo pipefail
           python3 tools/zsi_index_align.py app/src/main/assets/vol/data/oi_lz --tsv build/align-after.tsv
