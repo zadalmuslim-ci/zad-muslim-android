@@ -19,7 +19,9 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 1 }
+        # 2026-12-21 (وكيل الجيت): depth 1 كان بيخلّى D3_consumer يفشل دايمًا —
+        # `git diff HEAD~1..<sha>` مش لاقى الأب فى نسخة ضحلة. depth 2 بيوفّر الأب بس.
+        with: { fetch-depth: 2 }
 
       # 2026-12-21 (أمر main): D1_ci_green بيدوّر على build/ci_status.json — وهو بيتكتب في
       # جوب app-tests summarize وبيتنشر على ci/reports. من غير السطر ده البوابة بتفشل دايمًا
