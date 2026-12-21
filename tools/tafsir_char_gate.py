@@ -600,10 +600,36 @@ def run(path: str, quran: str, tsv: str | None = None, verbose: bool = True, par
     # سبب التغيير: ٨٧ قوس في القاعدة، منهم ٥٨ فرق رسم و٢٩ نص مش قرآن — والحكم كان واحد عليهم.
     hard = [r for r in all_rows if r["type"] == "مش موجود في المصحف"]
     soft = [r for r in all_rows if r["type"] != "مش موجود في المصحف"]
-    if soft:
-        print("WARN_ORTHOGRAPHIC=%d — فرق رسم/إملاء بين نص الجلالين والرسم العثماني (تحذير، مش فشل)" % len(soft))
-    print("FAIL_NON_QURAN_IN_BRACKET=%d — نص جوّه قوس آية ومش في المصحف" % len(hard))
-    return 2 if hard else 0
+    # 2026-12-21 (قرار main): الـ٢٧ دول خاصية في المصدر المطبوع، مش عيب في الشجرة — والجلالين
+    # المطبوع نفسه بيقتبس بلفظ قريب وبيحط كلامه جوّه الأقواس. تغيير قوس أو كلمة في نص ديني = تلاعب.
+    # فالحكم بقى على **الانحراف**: الرقم المتوقع موثّق في tools/tafsir_char_baseline.json،
+    # والبوابة تفشل لو زاد. أي قوس جديد بيبان في نفس الرن، واللي موجود ما بيتلمسش.
+    name = os.path.basename(path)
+    base = {}
+    bpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tafsir_char_baseline.json")
+    if os.path.isfile(bpath):
+        try:
+            base = (json.load(open(bpath, encoding="utf-8")) or {}).get(name, {})
+        except Exception as e:
+            print("::warning::أساس البوابة مش مقروء (%s) — الحكم صارم" % e)
+    sv, ortho = len(hard), len(soft)
+    print("SOURCE_VARIANCE=%d WARN_ORTHOGRAPHIC=%d" % (sv, ortho))
+    if not base:
+        print("SOURCE_VARIANCE_BASELINE=غايب — الحكم صارم: أي قوس مش قرآن = فشل")
+        return 2 if hard else 0
+    bsv, bortho = int(base.get("source_variance", 0)), int(base.get("orthographic", 0))
+    print("BASELINE source_variance=%d orthographic=%d · DELTA sv=%+d ortho=%+d"
+          % (bsv, bortho, sv - bsv, ortho - bortho))
+    bad = []
+    if sv > bsv:
+        bad.append("SOURCE_VARIANCE زاد %d عن الأساس %d — قوس جديد نصّه مش نص المصحف" % (sv, bsv))
+    if ortho > bortho:
+        bad.append("WARN_ORTHOGRAPHIC زاد %d عن الأساس %d" % (ortho, bortho))
+    for b in bad:
+        print("::error::" + b)
+    if sv < bsv or ortho < bortho:
+        print("BASELINE_STALE=true — الرقم نزل؛ حدّث tools/tafsir_char_baseline.json بنفس الكوميت")
+    return 2 if bad else 0
 
 
 def selftest(quran_hint=None) -> int:
