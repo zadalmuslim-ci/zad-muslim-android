@@ -1,7 +1,7 @@
 # أرضية عدد ScreenDef — بيتولّد بـ gate_screen_origin.py --write-baseline
 # النزول عن الرقم = FAIL · الزيادة = FAIL لحد ما السجل يتحدّث
 # بعد الرقم: أسماء الشاشات وقت التوليد (سطر لكل شاشة) — النقص والزيادة بيتسمّوا بالاسم
-123
+146
 about
 aboutApp
 abudawud
@@ -17,7 +17,10 @@ ayahNow
 ayahframe
 bigclear
 blindReader
+blocking
 bookmarks
+breathingDhikr
+budgetBook
 bukhari
 bz
 bzd
@@ -34,6 +37,7 @@ dalil
 darimi
 dedication
 deeds
+digits
 duaJami
 emergencyCorner
 facts
@@ -44,7 +48,10 @@ gharib
 guide
 guides
 hadithBooks
+hadithCards
+hadithFinder
 hajj
+halalHaram
 healthy
 hifz
 hifzHide
@@ -58,9 +65,11 @@ jumua
 juzMap
 kbank
 khatma
+libIndex
 libLicenses
 library
 licenses
+maanaAyat
 malik
 masjid
 mosques
@@ -71,22 +80,31 @@ mushafPack
 muslim
 narrator
 nasai
+networkScan
+nisa
 numbersVault
 occasions
+ocr
 onthisday
 pdfReader
+permissionScan
 placeDetail
 placeItem
 places
 prayer
 prayerWeek
 qTour
+qiblaCompass
 quran
+rakatCounter
+ramadanPlan
 recovery
 repair
 riyad
 rootSearch
 ruler
+salahNafl
+schoolTable
 seerah
 selfcheck
 settings
@@ -95,7 +113,9 @@ sirpop139
 situation
 skinPreviews
 sources
+stopwatch
 stories
+streakDays
 surah
 surahPages
 surahSearch
@@ -109,7 +129,9 @@ tafsirMuyassar
 tafsirSadi
 takhrij
 talqeen
+tarbiya
 tasbih
+tawafCounter
 textStats
 themes22
 tirmidhi
@@ -123,5 +145,6 @@ whereAmI
 wiki118
 wikt120
 wird
+wirdAdvisor
 wisdom
 worldmap
