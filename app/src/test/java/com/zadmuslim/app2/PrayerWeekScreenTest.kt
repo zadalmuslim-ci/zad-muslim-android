@@ -75,7 +75,7 @@ class PrayerWeekScreenTest {
         // صف النهاردة بعنوانه الحقيقي (مش صف وهمي)
         compose.onNodeWithText(dayLabel(today)).assertIsDisplayed()
         // إحصاء الشهر: الفجر والعشاء كل واحد ١ ⇒ الرقم «١» مرتين في الكارت
-        compose.onAllNodesWithText(SkinC.num(1)).assertCountEquals(2)
+        compose.onAllNodesWithText(Digits.num(1)).assertCountEquals(2)
         // وفيه تسجيل ⇒ حالة الفراغ مش ظاهرة
         compose.onAllNodesWithText(emptyText).assertCountEquals(0)
     }
