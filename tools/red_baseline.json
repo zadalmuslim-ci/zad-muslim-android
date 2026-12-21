@@ -1,7 +1,7 @@
 {
  "measured_at": "2026-12-21",
- "measured_by": "ZAD_SELFTEST_SHARD=1/12 على b9c32809 — قياس الشجرة النظيفة المصنوعة (tools/gates.py --selftest)",
- "count": 40,
+ "measured_by": "ZAD_SELFTEST_SHARD=1/12 — قياس الشجرة النظيفة المصنوعة؛ آخر تحديث بعد إصلاح الـfixture (gradle.properties + runs-on + خطوات G710)",
+ "count": 37,
  "rule": "الأساس ينزل بس. الزيادة = ::error + EXIT=2 · النقص = حدّث الأساس في نفس الكوميت وإلا BASELINE_STALE",
  "gates": [
   "G111",
@@ -34,13 +34,10 @@
   "G55",
   "G580",
   "G624",
-  "G670",
   "G672",
   "G700",
-  "G702",
   "G703",
   "G704",
-  "G710",
   "G75",
   "G79",
   "G9"

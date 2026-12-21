@@ -2007,9 +2007,18 @@ def build(base):
     # في صمت وتتقري «فوتت». الملفان بيتزرعوا هنا بمسارهم الحقيقي عشان الكاناري يقدر يعدّل.
     _plant_file(base, "tools/IDX_PARTS_BASELINE.tsv",
                 "kind\tname\tvalue\tnote\ncount\tout_of_range\t586\tكاناري\n")
+    # 2026-12-21 (أمر main): الـfixture لازم يمثّل الشجرة الحقيقية، وإلا كل بوابة على الشجرة
+    # المصنوعة بتقيس عالم موازي. الملف ده بقى فيه runs-on (G702) وخطوات بناء/تحقق/assemble
+    # بالترتيب (G710) وGRADLE_OPTS (G670)، وgradle.properties بقى موجود (G670).
+    _plant_file(base, "gradle.properties",
+                "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g\n")
     _plant_file(base, ".github/workflows/apk-only.yml",
-                "name: apk-only\njobs:\n  build:\n    steps:\n"
-                "    - name: البصمة في Integrity.kt لازم تطابق فهرس البحث الناتج\n      run: echo ok\n")
+                "name: apk-only\non: workflow_dispatch\njobs:\n  build:\n    runs-on: ubuntu-latest\n"
+                "    env:\n      GRADLE_OPTS: \"-Dorg.gradle.jvmargs=-Xmx4g\"\n    steps:\n"
+                "      - name: بناء فهرس البحث\n        run: python3 tools/search_index_build.py\n"
+                "      - name: البصمة في Integrity.kt لازم تطابق فهرس البحث الناتج\n"
+                "        run: python3 tools/verify_index_pin.py --check oi_search.idx\n"
+                "      - name: assemble\n        run: gradle :app:assembleDebug\n")
     # 2026-12-21 (أمر main): G1000 كانت N/A لأن الشجرة المصنوعة مفيهاش screensSnapConsumers —
     # فالبوابة بتقيس ملف ناقص، والكاناري بيدوّر على نص مش موجود ويعدّي من غير ما يزرع.
     # السطر ده بيخلي الاتنين قابلين للقياس، والقيمة السليمة هي اللي البوابة بتقبلها.
@@ -11286,7 +11295,9 @@ def _plant_workflows(base):
                 "package pkg\n\nimport org.junit.Test\n\nclass RealTest {\n    @Test\n    fun ok() {\n        check(true)\n    }\n}\n")
     _ensure_owner(base, "app/src/test/java/pkg/RealTest.kt", "ui")
     _plant_file(base, ".github/workflows/ci.yml",
-                "name: ci\non: [push]\njobs:\n  unit:\n    runs-on: ubuntu-latest\n    steps:\n"
+                "name: ci\non: [push]\njobs:\n  unit:\n    runs-on: ubuntu-latest\n"
+                # 2026-12-21: جوب Gradle بلا GRADLE_OPTS = G670 حمرا على الشجرة المصنوعة (fixture ناقص).
+                "    env:\n      GRADLE_OPTS: \"-Dorg.gradle.jvmargs=-Xmx4g\"\n    steps:\n"
                 "      - uses: actions/checkout@v4\n"
                 "      - run: ./gradlew :app:testDebugUnitTest --tests '*RealTest*'\n")
     _ensure_owner(base, ".github/workflows/ci.yml", "ci")
