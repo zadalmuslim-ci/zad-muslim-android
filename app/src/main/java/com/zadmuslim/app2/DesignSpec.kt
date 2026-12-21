@@ -441,10 +441,10 @@ object DesignTokens {
     const val COVER_TONE_LIGHT_S = 0.60f
     const val COVER_TONE_LIGHT_S_STEP = 0.018f
     const val COVER_TONE_LIGHT_L = 0.90f
-    const val COVER_TONE_LIGHT_L_STEP = 0.028f
+    const val COVER_TONE_LIGHT_L_STEP = 0.014f
     const val COVER_TONE_DARK_S2 = 0.34f
     const val COVER_TONE_DARK_S2_STEP = 0.030f
-    const val COVER_TONE_DARK_L2 = 0.48f
+    const val COVER_TONE_DARK_L2 = 0.32f
     const val COVER_TONE_DARK_L2_STEP = 0.018f
     /** درجة اختلاف اللون بين درجة واللي بعدها — العيلة واحدة، والفرق باين من غير مقارنة. */
     const val COVER_TONE_HUE_STEP = 3f
@@ -548,16 +548,16 @@ object DesignTokens {
 
     // درجات لون العلوم: تفسير · حديث · فقه · عقيدة · سيرة وتاريخ · رقائق · لغة · أدب · تجويد · طب · متن.
     const val COVER_HUE_TAFSIR = 158f
-    const val COVER_HUE_HADITH = 26f
+    const val COVER_HUE_HADITH = 22f
     const val COVER_HUE_FIQH = 222f
-    const val COVER_HUE_AQIDA = 190f
+    const val COVER_HUE_AQIDA = 200f
     const val COVER_HUE_SIRA = 350f
     const val COVER_HUE_RAQAIQ = 292f
     const val COVER_HUE_LUGHA = 78f
     const val COVER_HUE_ADAB = 45f
-    const val COVER_HUE_TAJWID = 168f
+    const val COVER_HUE_TAJWID = 179f
     const val COVER_HUE_TIBB = 105f
-    const val COVER_HUE_MATN = 42f
+    const val COVER_HUE_MATN = 130f
 }
 
 /** One theme is a palette AND a font AND a button shape AND a card shape AND a layout.
