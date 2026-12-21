@@ -298,6 +298,31 @@ jobs:
         set -euo pipefail
         APK="$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1 || true)"
         python3 tools/gate_apk_corpus.py "$APK"
+    # 2026-12-21 (أمر main): الفشل لازم يتقري بلا توكن. الجوب ده بيكتب build.log،
+    # فالخطوة دي بتاخد آخر ٥٠ سطر وتنشرهم على ci/reports. مايقدرش تفشّل الجوب.
+    - name: سجّل سبب الفشل على ci/reports (يتقري بلا توكن)
+      if: failure()
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        set +e
+        python3 tools/ci_failure_log.py --log build.log --out ci/reports/failure.log --label "assembleDebug"
+        git config user.name "ci-reports"
+        git config user.email "ci-reports@users.noreply.github.com"
+        mkdir -p /tmp/rep && cp ci/reports/failure.log /tmp/rep/ 2>/dev/null
+        rm -rf ci/reports
+        if git fetch origin ci/reports --depth=1 2>/dev/null; then
+          git checkout -B ci/reports origin/ci/reports
+        else
+          git checkout --orphan ci/reports
+          git rm -rf . --quiet || true
+        fi
+        mkdir -p ci/reports && cp /tmp/rep/failure.log ci/reports/ 2>/dev/null
+        git add ci/reports
+        git commit -m "failure log ${GITHUB_SHA}" || echo "مفيش تغيير"
+        git push origin ci/reports || echo "::warning::دفع failure.log فشل"
+        exit 0
+
     - name: Upload the APK (the only output of this workflow)
       if: always()
       uses: actions/upload-artifact@v4
