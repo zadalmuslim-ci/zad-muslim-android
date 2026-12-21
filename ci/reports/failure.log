@@ -1,9 +1,68 @@
 # failure.log — آخر 50 سطر من لوج جوب فشل
-sha: 17a2577a1774da976b3da4aab5a47eadd6a93754
-run_id: 50877481098
+sha: ed5727426c63e234ba542d399b855e7209706b5a
+run_id: 50887302568
 workflow: APK only (build, no tests, no gates)
 job: apk
 step: assembleDebug
 log: build.log
 
 FAILURE_LOG_ERROR: مفيش لوج على المسار build.log — الفشل حصل قبل ما اللوج يتكتب
+
+LOG_CANDIDATES:
+  compile-unittest.log         موجود
+  --- compile-unittest.log ---
+  > Task :app:prepareLibraryDefinitionsDebug FROM-CACHE
+  > Task :app:mapDebugSourceSetPaths
+  > Task :app:generateDebugResources FROM-CACHE
+  > Task :app:mergeDebugResources FROM-CACHE
+  > Task :app:packageDebugResources FROM-CACHE
+  > Task :app:parseDebugLocalResources FROM-CACHE
+  > Task :app:createDebugCompatibleScreenManifests
+  > Task :app:extractDeepLinksDebug FROM-CACHE
+  > Task :app:processDebugMainManifest FROM-CACHE
+  > Task :app:processDebugManifest FROM-CACHE
+  > Task :app:processDebugManifestForPackage FROM-CACHE
+  
+  > Task :app:stagePacks
+  stagePacks: الباكات مختومة بالفعل (--check READY) — الختم اتخطى، الشجرة ما اتغيّرتش
+  
+  > Task :app:processDebugResources FROM-CACHE
+  > Task :app:javaPreCompileDebug FROM-CACHE
+  > Task :app:compileDebugKotlin
+  w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/B64.kt:19:30 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
+  w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ElderVoice.kt:56:58 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+  w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ElderVoice.kt:56:96 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+  w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/HomeOrnate.kt:932:79 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+  w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/Jumua.kt:26:88 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+  w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/PrayerTrackUi.kt:139:53 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+  w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ReaderTools.kt:91:98 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+  w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ZadHaptic.kt:62:41 'static field HAPTIC_FEEDBACK_ENABLED: String' is deprecated. Deprecated in Java.
+  
+  > Task :app:compileDebugJavaWithJavac
+  > Task :app:bundleDebugClassesToCompileJar
+  
+  > Task :app:compileDebugUnitTestKotlin FAILED
+  e: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/NewToolsUiTest.kt:4:33 Unresolved reference 'assertDoesNotExist'.
+  e: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/TarbiyaAssetTest.kt:4:33 Unresolved reference 'assertDoesNotExist'.
+  gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_13-1797883526537.json
+  
+  FAILURE: Build failed with an exception.
+  
+  * What went wrong:
+  Execution failed for task ':app:compileDebugUnitTestKotlin'.
+  > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+     > Compilation error. See log for more details
+  
+  * Try:
+  > Run with --stacktrace option to get the stack trace.
+  > Run with --info or --debug option to get more log output.
+  > Run with --scan to get full insights.
+  > Get more help at https://help.gradle.org.
+  
+  BUILD FAILED in 1m 49s
+  28 actionable tasks: 11 executed, 17 from cache
+  build.log                    مش موجود
+  gradle.log                   مش موجود
+  app-tests-summary.txt        مش موجود
+
+GATE_LINE: step=assembleDebug exit=? sha=ed5727426c63e234ba542d399b855e7209706b5a run=50887302568
