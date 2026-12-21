@@ -66,21 +66,22 @@ val genScreensSnap by tasks.registering(Exec::class) {
     val screensKt = project.file("src/main/java/com/zadmuslim/app2/Screens.kt")
     val routesKt = project.file("src/main/java/com/zadmuslim/app2/LegacyRoutes.kt")
     val script = rootProject.file("tools/gen_screens_snap.py")
-    inputs.file(corpusSource)
+    // 2026-12-21 (قرار main): النسخة الواحدة الكاملة — مفيش حزمة منفصلة. المولّد بيقرا من
+    // الشجرة المشحونة (`--dir`) مش من `final_pack/zad_corpus.pack`، فالمهمة ما بقتش تحتاج
+    // ملف بره الشجرة. كان `emulator.yml` بيفشل في التكوين: «property '$1' specifies file
+    // 'final_pack/zad_corpus.pack' which doesn't exist».
+    inputs.dir(project.file("src/main/assets"))
     inputs.file(script)
     inputs.file(genKt)
     inputs.file(screensKt)
     inputs.file(routesKt)
     outputs.file(outFile)
     doFirst {
-        if (!corpusSource.isFile) {
-            throw GradleException("corpus pack missing: " + corpusSource.path + " — screens_snap.json مش بيتولّد من غير الكوربس")
-        }
         screensSnapDir.get().asFile.mkdirs()
     }
     commandLine(
         "python3", script.path,
-        "--pack", corpusSource.path,
+        "--dir", project.file("src/main/assets").path,
         "--search",
         "--gen", genKt.path,
         "--screens", screensKt.path,
