@@ -39,7 +39,9 @@ jobs:
 
       - name: شغّل البوابات التلاتة (كل مخرج وexite بتاعه)
         run: |
-          set -uo pipefail
+          # 2026-12-21 (أمر main): جوب التقارير مايقدرش يفشل بسبب تقرير. الجوب بيشتغل بـ`bash -e`،
+          # وبوابة بترجع 2 كانت بتقتل الخطوة قبل ما الملفات تتكتب. `set +e` والأكواد بتتسجل.
+          set +e
           mkdir -p ci/reports
           {
             echo "# gate_ledger — بلا --todos-json: القاعدة اللي محتاجة التوودات لازم تطلع NOT_MEASURED"
@@ -68,7 +70,8 @@ jobs:
               json.dumps({"generated_by": "gate-ledger.yml", "sha": __import__("os").environ.get("GITHUB_SHA", ""),
                           "gates": out}, ensure_ascii=False, indent=1), encoding="utf-8")
           PY
-          for f in ci/reports/*.txt; do echo "=== $f"; tail -20 "$f"; done
+          for f in ci/reports/*.txt; do [ -f "$f" ] && { echo "=== $f"; tail -20 "$f"; }; done
+          exit 0
 
       - name: انشره على فرع ci/reports
         if: always()
