@@ -228,6 +228,9 @@ object ZadIcons {
         "emergency" -> R.drawable.ic_plus_96
         "emergencyCorner" -> R.drawable.ic_info_96
         "about" -> R.drawable.ic_info_96
+        // 2026-12-21: «الحجب» — قفل، وهو نفس معني «التراخيص» بس مش نفس الشاشة؛
+        // اخترنا ic_lock_96 عشان مفيش ملف جديد يتشحن (نفس قاعدة الشجرة: صفر أصل جديد).
+        "blocking" -> R.drawable.ic_lock_96
         // 2026-12-14 (gate_icons): «تراخيص المكتبات» كانت بترجع null من section() — الشاشة موجودة في Screens.kt وملهاش أيقونة.
         "libLicenses" -> R.drawable.ic_lock_96
         // 2026-12-13 (تدقيق AI · gate_icons): تلات شاشات كانت بترجع null من section() —

@@ -65,7 +65,20 @@ object ZadBoost {
         Guard.safe("boost-cold", Unit) { ZadIndex.search(PROBE); Unit }
         val coldMs = (System.nanoTime() - c0) / 1_000_000
 
-        val steps = ArrayList<Step>(8)
+        val steps = ArrayList<Step>(10)
+        // 2026-12-21 (قرار main): «التعزيز الأقصى» = تمريرة إصلاح كاملة، مش تسخين بس.
+        // الإصلاح قبل التسخين: مفيش فايدة تسخّن فهرس مبني على ملف تالف.
+        // الخطوتين مقيسين زي الباقي، وفشل أي واحدة بيتسجل ويكمّل.
+        steps += timed("إصلاح البيانات") {
+            val c = ctx ?: throw IllegalStateException("الإصلاح محتاج سياق التطبيق")
+            val r = DataStore.deepRepair(c)
+            "فُحص " + r.checked + " ملف · أُصلح " + r.restored.size + " · تعذّر " + r.unrecoverable.size
+        }
+        steps += timed("الإصلاح الذاتي") {
+            val c = ctx ?: throw IllegalStateException("الإصلاح الذاتي محتاج سياق التطبيق")
+            val r = SelfHeal.rescan(c)
+            "خطوات " + r.steps + " · أُصلح " + r.repaired + " · فشل " + r.failed + " · معزولة " + r.quarantined.size
+        }
 
         steps += timed("فهرس البحث") {
             val n = ZadIndex.ensure().size

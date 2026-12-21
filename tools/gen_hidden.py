@@ -84,6 +84,14 @@ def read_ledger(path):
     return out
 
 
+# أسباب مخفية بقرار مكتوب، مش بقاعدة آلية. المفتاح = key الصف، والقيمة = (reason, reason_source).
+# 2026-12-21: الكتابين دول نصّهم موجود في الشجرة، بس مش ملك عام — إخفاؤهم قرار حقوق،
+# ولو السبب اتساب للقاعدة الآلية هيتقري بعد سنة كأنه عيب تقني.
+MANUAL = {
+    "oir_hilal": ("copyright", "شوقي عبد الحكيم (ت ١٤٢٣هـ) — مؤسسة هنداوي؛ عمل حديث مش ملك عام"),
+    "oir_tabacina": ("copyright", "شوقي عبد الحكيم (ت ١٤٢٣هـ) — مؤسسة هنداوي؛ عمل حديث مش ملك عام"),
+}
+
 def build(root, old):
     d = json.load(open(os.path.join(root, A, "oi_books.json"), encoding="utf-8"))
     shipped = shipped_volumes(root)
@@ -94,8 +102,11 @@ def build(root, old):
             continue
         key = str(b.get("key", ""))
         got = [] if b.get("alias") else declared_content(root, b, shipped)
+        man = MANUAL.get(key)
         prev = old.get(key)
-        if prev is None:
+        if man is not None:
+            reason, src, note = man[0], man[1], "قرار حقوق مكتوب — مش قاعدة آلية."
+        elif prev is None:
             fresh.append(key)
             reason, src, note = "no-reason", "", "صف مخفي جديد بلا سبب مكتوب — محتاج سبب من المفردات."
         else:

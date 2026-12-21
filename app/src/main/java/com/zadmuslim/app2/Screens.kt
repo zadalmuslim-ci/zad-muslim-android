@@ -179,6 +179,13 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
                 } ?: 0
                 if (n > 0) "الرومات المدعومة (" + n + ")" else "التشغيل التلقائي"
             }) { ZadGlassPage { AutostartScreen() } },
+            // 2026-12-21 (بند «حاجب الإعلانات والإباحية» من مواصفات محمد): شاشة إرشاد لإعداد
+            // Private DNS في أندرويد. صفر صلاحيات: مفيش VpnService ومفيش Accessibility،
+            // والإعداد نفسه بيتظبط من إعدادات النظام — التفاصيل في `BlockingScreen.kt`.
+            // البروب بيقرا عدد الأسماء من القايمة نفسها، والعدد ده مطبوع في الشاشة.
+            ScreenDef("blocking", "الحجب", { ar(BlockingDns.OPTIONS.size) + " أسماء DNS" }) {
+                ZadGlassPage { BlockingScreen() }
+            },
             // «أدوات» كانت مواصفة كاملة في SpecRegistry ومش موصولة بالشجرة (DEFECTS.tsv).
             SpecRegistry.of("calc"),
             SpecRegistry.of("datecalc"),
@@ -279,6 +286,18 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             ScreenDef("hadithFinder", "كاشف الأحاديث غير الموثّقة", { "لم أجده في الأحاديث المشحونة" }) { HadithFinderScreen() },
             ScreenDef("permissionScan", "ماسح الأذونات", { ar((App.ctx?.let { c -> requestedPermissions(c).size } ?: 0).toString()) + " إذن مطلوب" }) { PermissionScanScreen() },
             ScreenDef("networkScan", "ماسح الاتصال", { "مفيش إذن INTERNET" }) { NetworkScanScreen() },
+            // 2026-12-21 (طلب محمد): الساعة · دفتر الميزانية · جدول المدرسة — أوفلاين، بلا صلاحيات، والمخزن هو UserData.
+            ScreenDef("stopwatch", "الساعة", { "عدّاد بدقة الميلي ثانية من الطابع الزمني" }) { StopwatchScreen() },
+            ScreenDef("budgetBook", "دفتر الميزانية", { "داخل وخارج وباقي على الجهاز" }) { BudgetBookScreen() },
+            ScreenDef("schoolTable", "جدول المدرسة", { "حصص الأسبوع بالمادة" }) { SchoolTableScreen() },
+            // 2026-12-21 (طلب محمد): «تربية الأبناء» من الأدب المفرد المشحون — صفر نص مؤلّف.
+            ScreenDef("tarbiya", "تربية الأبناء", { Tarbiya.SOURCE }) { TarbiyaScreen() },
+            // 2026-12-21 (قرار main «ب»): «من فهرس المكتبة» — الكتاب ⇒ أبوابه ⇒ متنه، كله مولّد من الفهرس.
+            ScreenDef("libIndex", "من فهرس المكتبة", { Oi.load(Assets.oi)?.let { oi -> need("كتب", oi.books.size) } ?: "الفهرس مش محمّل" }) { LibIndexScreen() },
+            // 2026-12-21 (طلب محمد): «الصلوات غير المفروضة» — ٥ أبواب من رياض الصالحين بنصها ومصدرها، بلا تعليق.
+            ScreenDef("salahNafl", "الصلوات غير المفروضة", { "٥ أبواب من رياض الصالحين" }) { SalahNaflScreen() },
+            // 2026-12-21 (طلب محمد): «حلال وحرام» — ٤٠ مدخل بعنوانهم ودليلهم ومصدرهم، بلا حقل حكم مؤلّف.
+            ScreenDef("halalHaram", "حلال وحرام", { "٤٠ مدخلًا بدليلها ومصدرها" }) { HalalHaramScreen() },
             ScreenDef("hadithCards", "بطاقات الحديث", { ar(HadithCardGenerator.all(App.ctx).size.toString()) + " حديثًا" }) { HadithCardsScreen() },
             ScreenDef("streakDays", "سلسلة الأيام", { ar(UserData.rows("streakDays").size.toString()) + " يوم مسجّل" }) { StreakScreen() },
             ScreenDef("tawafCounter", "عدّاد الطواف والسعي", { "شوط ١ من ٧" }) { TawafCounterScreen() },
@@ -385,7 +404,7 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             ScreenDef("adhkarHisn", "أذكار الصباح والمساء", { need("ذكر", AdhkarHost.items().size) }) { ZadGlassPage {
                 val adhkarItems = remember { AdhkarHost.items() }
                 if (adhkarItems.isEmpty()) BookUnavailableCard("أذكار الصباح والمساء", "adhkarHisn", "محتوى الأذكار مش جاهز. بييجي مع حزمة المحتوى.", { Nav.go("corpusImport", 1) })
-                else AdhkarScreen(dark = Theme22Material.active().mode == "dark", fonts = rememberSkinCFonts(), title = "الأذكار", items = adhkarItems)
+                else AdhkarScreen(dark = Theme22Material.active().mode == "dark", fonts = rememberSkinCFonts(), title = "الأذكار", items = adhkarItems, startTab = (Nav.arg - 1).coerceAtLeast(0))
             } },
             ScreenDef("hajj", "الحج والعمرة", { HajjGuide.rites(HajjGuide.Track.OMRA).size.toString() + "/" + HajjGuide.rites(HajjGuide.Track.HAJJ).size }) { ZadGlassPage { HajjHost() } },
             // 2026-12-14: كان `MosqueIndex.ASSET + " " + MosqueIndex.BYTES` — **اسم ملف وحجمه**، مش بيانات.

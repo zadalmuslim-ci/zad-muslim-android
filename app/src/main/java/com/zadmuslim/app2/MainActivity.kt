@@ -512,9 +512,11 @@ fun App(quran: List<Surah>) {
     }
     ZadScreenSwitch(o, Modifier.fillMaxSize()) { target ->
         when (target) {
-            null -> GlassSurface(level = "surface", modifier = Modifier.fillMaxSize()) {
-                // قرار المالك: نظام زجاج واحد (Glass.kt). HomeScreen بيرسم الـbackdrop المموّه،
-                // وGlassSurface بيحط فوقه الصبغة والإطار واللمعة. طبقة تمويه واحدة، مش اتنين.
+            null -> ZadGlassPage(id = "home", pageInset = false) {
+                // 2026-12-21 (قرار main): الرئيسية بقت على نفس لوح الزجاج بتاع كل الشاشات (GlassV2)،
+                // بدل GlassSurface القديمة. السبب: الرئيسية أكتر شاشة بيشوفها المستخدم، ووجودها على
+                // نظام زجاج تاني كان بيدي أول انطباع مختلف عن باقي التطبيق.
+                // ZadGlassPage بتاخد الـid فمستوى الزجاج والتمويه بيتحدّدوا من نفس المكان.
                 Box(Modifier.fillMaxSize()) {
                     // الشريط الجانبي بيحجز عرضه من المحتوى؛ باقي الأشكال بتحجز تحت أو بتطفو.
                     val endPad = if (navShape.endRail) Modifier.padding(end = navRailReserve()) else Modifier

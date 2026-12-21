@@ -135,6 +135,8 @@ fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (Sc
                 HomeRing.pageSize(maxWidth.value - 2f * d.rowPadDp, layout.tileDp.toFloat(), ringTileH)
             else layout.pageSize
             val pages = remember(defs, layout, ringCount) { homePages(defs, layout, ringCount) }
+            // وقت الصلاة الحالي لأذكار الوقت — قراءة واحدة لكل رسم، مش جوه الـLazyColumn.
+            val adhkarWindow = remember(Data.ready.value, ctx) { PrayerAdhkar.now(ctx) }
             // المجموعات المفتوحة في «أقسام قابلة للطي». الافتراضي مفتوح: التخطيط بيقفل بإيد المستخدم،
             // مش بيخبّي محتوى من أول مرة.
             val folded = remember(pages.size) { mutableStateMapOf<Int, Boolean>() }
@@ -155,6 +157,20 @@ fun HomeScreen(defs: List<ScreenDef>, modifier: Modifier = Modifier, onOpen: (Sc
                 }
                 // تتبّع الصلاة: ٥ خانات، ضغطة واحدة، والحالة ظاهرة. البيانات محلية (PrayerTracker) —
                 // البوابة G79/G99 بتطلب مدخل من الواجهة، وده المدخل.
+                // «الوقت هو الواجهة»: وقت الصلاة الحالي ⇒ لوح أذكار الوقت، ضغطة واحدة. مفيش فتح غصب.
+                if (adhkarWindow != null) {
+                    item(key = "prayer_adhkar") {
+                        Box(
+                            Modifier.zadEnterD(d, 1)
+                                .padding(horizontal = dpx(DesignTokens.SCREEN_MARGIN.toFloat()), vertical = dpx(DesignTokens.SPACE[3].toFloat())),
+                        ) {
+                            PrayerAdhkarItem(adhkarWindow) {
+                                // الفهرس بالاسم وقت الضغط — الترتيب بيتغيّر مع المحتوى، والرقم الثابت بيكدب.
+                                Nav.go("adhkarHisn", PrayerAdhkar.indexOfChapter() + 1)
+                            }
+                        }
+                    }
+                }
                 item(key = "prayer_track") {
                     Box(
                         Modifier.zadEnterD(d, 1)

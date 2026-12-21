@@ -77,6 +77,19 @@ object SelfHeal {
         val prev = last
         if (booted && prev != null) return prev
         booted = true
+        return pass(ctx)
+    }
+
+    /**
+     * مسحة إصلاح جديدة كاملة — **مش** بتقرا التقرير المخزّن.
+     * «التعزيز الأقصى» بيناديها: ضغطة المستخدم لازم تفحص فعلًا كل مرة، مش تعرض نتيجة قديمة وتقول «خلص».
+     */
+    fun rescan(ctx: Context): Report {
+        booted = true
+        return pass(ctx)
+    }
+
+    private fun pass(ctx: Context): Report {
         val t0 = System.nanoTime()
         val d = dir(ctx)
         dirRef = d

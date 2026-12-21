@@ -821,7 +821,9 @@ def G30(root):
     فالنطاق بقى **الشاشات المسجّلة** (`ScreenDef("id"`) مش الملفات، والنواميس:
       A) المواصفة: ٣ مستويات زجاج على الأقل، وكلها > ٠.
       B) الوصل: `ZadScreenHost(` بيتنادى بره تعريفه، وإلا كل شاشة chrome بلا لوح.
-      C) الرئيسية ملفوفة في `GlassSurface(` (الرئيسية مش بتمر على الـhost).
+      C) الرئيسية ملفوفة في لوح زجاج: `GlassSurface(` **أو** `ZadGlassPage(id = "home"`
+         (الرئيسية مش بتمر على الـhost). 2026-12-21: الرئيسية انتقلت من GlassSurface لـZadGlassPage،
+         والقاعدة نفسها لم تتغير — البوابة بتقبل الشكلين، والكاناري بيثبت إنها بتحمرّ لو الاتنين اتشالوا.
       D) الحساب: `glassFor` لازم تكون `id !in ZAD_READER_IDS` وبس. أي شرط زيادة معناها شاشة مسجّلة
          بلا زجاج وبلا سبب مكتوب، والبوابة بتحمرّ باسمها.
     العدّادات (`شاشات_مسجّلة` · `زجاج` · `قرّاء_مصمتون` · `بلا_تفسير`) تقرير في سطر الطباعة،
@@ -852,7 +854,10 @@ def G30(root):
         registered.update(re.findall(r'ScreenDef\(\s*"([^"]+)"', body))
         if "ZadScreenHost(" in body:
             host_callers.append(b)
-        if "GlassSurface(" in body:
+        # 2026-12-21: الرئيسية انتقلت من `GlassSurface` لـ`ZadGlassPage(id = "home")`، والقاعدة
+        # نفسها لم تتغير («الرئيسية ليها سقف زجاج»). بنقبل الشكلين: الشكل القديم لسه صح لو رجع،
+        # والشكل الجديد هو اللي بيشتغل دلوقتي. الكاناري تحت بيثبت إن البوابة بتحمرّ لو الاتنين اتشالوا.
+        if "GlassSurface(" in body or re.search(r'ZadGlassPage\(\s*id\s*=\s*"home"', body):
             home_glass = True
         if b == "MainActivity.kt" and re.search(r'\bNav\.|ZadScreenSwitch\(', body):
             nav_switch = True
@@ -878,7 +883,8 @@ def G30(root):
         return False, ("الـhost مش موصول: `ZadScreenHost(` مش بيتنادى في أي شاشة — "
                        "%d شاشة chrome بلا لوح زجاج" % len(chrome))
     if not home_glass:
-        return False, "الرئيسية مش ملفوفة في GlassSurface( — سقف زجاج الرئيسية ضايع"
+        return False, ("الرئيسية مش ملفوفة في لوح زجاج — لا `GlassSurface(` ولا "
+                       "`ZadGlassPage(id = \"home\"` — سقف زجاج الرئيسية ضايع")
     if unaccounted:
         return False, "شاشات مسجّلة بلا زجاج وبلا تفسير: %s" % sorted(unaccounted)[:8]
     return True, ("شاشات_مسجّلة=%d · زجاج=%d · قرّاء_مصمتون=%d · بلا_تفسير=%d · مستويات=%s · الـhost=%s (تقرير)"
@@ -11998,7 +12004,9 @@ _REQUIRES_REAL_DATA["G711"] = ("محتاج الشجرة الحقيقية: الم
 # 2026-12-14 (G30): تلات كاناري، كل واحد بيخلّي G30 تحمرّ **باسمها** على عيب واحد.
 #  ١) `glassFor` بشرط زيادة على ZAD_READER_IDS ⇒ شاشة مسجّلة بلا زجاج وبلا تفسير (باسمها).
 #  ٢) الشجرة فيها تنقّل ومفيش `ZadScreenHost(` ⇒ كل شاشة chrome بلا لوح.
-#  ٣) الرئيسية بلا `GlassSurface(` ⇒ سقف زجاج الرئيسية ضايع.
+#  ٣) الرئيسية بلا `GlassSurface(` وبلا `ZadGlassPage(id = "home"` ⇒ سقف زجاج الرئيسية ضايع.
+#     (الكاناري بيشيل `GlassSurface(` من الرئيسية؛ الشكل الجديد متحقّق على الشجرة الحقيقية
+#      بـG30 PASS، والكاناري بيثبت إن غياب الاتنين لسه بيحمرّها.)
 # الكاناري بيتنفّذ على البوابة **المسجّلة في GATES** (المدوّرة بالـwrapper)، فبيلفّ جوّه
 # `gate_pass_counters` زي أي بوابة تانية، ومالوش طريق يتخطّاه.
 CANARY["G30"] = [

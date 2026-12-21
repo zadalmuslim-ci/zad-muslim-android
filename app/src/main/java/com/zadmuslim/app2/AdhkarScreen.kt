@@ -43,10 +43,12 @@ fun AdhkarScreen(
     fonts: SkinCFonts,
     title: String,
     items: List<AdhkarData.Dhikr>,
+    /** الباب اللي الشاشة بتفتح عليه. الافتراضي ٠ (أول باب) — نفس سلوك الشاشة قبل الإضافة. */
+    startTab: Int = 0,
 ) {
     val p = SkinC.pal(dark)
     val chapters = remember(items) { AdhkarData.chapters(items) }
-    var tab by remember(items) { mutableIntStateOf(0) }
+    var tab by remember(items, startTab) { mutableIntStateOf(startTab.coerceIn(0, maxOf(0, chapters.size - 1))) }
     val shown = chapters.getOrNull(tab)?.second ?: emptyList()
 
     Column(Modifier.fillMaxSize().background(p.bg).padding(horizontal = SkinC.S.gutter)) {

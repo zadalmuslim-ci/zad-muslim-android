@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.Dp
  * الزجاج الموحّد لكل الواجهات — بند M4 (الزجاج في كل الـ٧١ شاشة).
  *
  * **الحالة قبل الملف ده، مقيسة على الشجرة:** استدعاءات الزجاج في التطبيق كله ٦:
- * `zadGlass` ٣ (MainActivity:216 · HomeScreen:74 · HomeScreen:147)، `GlassSurface` ١ (MainActivity:194)،
+ * `zadGlass` ٣ (MainActivity:216 · HomeScreen:74 · HomeScreen:147)، `GlassSurface` ٠ (اتشال 2026-12-21 — الرئيسية بقت على `ZadGlassPage`)،
  * `GlassBackdrop` ٢ (HomeScreen:39 · ZadDesign:264). يعني:
  *  - الرئيسية: ٤ مواضع زجاج.
  *  - ٣٠ شاشة غير قارئة: موضع واحد (شريط الرجوع) + بلوب مموّه.

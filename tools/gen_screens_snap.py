@@ -83,11 +83,15 @@ class DirSource:
         self.names.sort()
 
     def has(self, n):
-        return n in self.names
+        return n in self.names or ('vol/' + n) in self.names
 
     def read(self, n):
-        with open(os.path.join(self.root, n), 'rb') as f:
-            return f.read()
+        for cand in (n, 'vol/' + n):
+            q = os.path.join(self.root, cand)
+            if os.path.isfile(q):
+                with open(q, 'rb') as f:
+                    return f.read()
+        raise FileNotFoundError(os.path.join(self.root, n))
 
 
 class OverlaySource:
@@ -108,13 +112,18 @@ class OverlaySource:
         self.names = seen
 
     def has(self, n):
-        return self.primary.has(n) or os.path.exists(os.path.join(self.fallback_root, n))
+        return self.primary.has(n) or any(os.path.exists(os.path.join(self.fallback_root, c))
+                                          for c in (n, 'vol/' + n))
 
     def read(self, n):
         if self.primary.has(n):
             return self.primary.read(n)
-        with open(os.path.join(self.fallback_root, n), 'rb') as f:
-            return f.read()
+        for cand in (n, 'vol/' + n):
+            q = os.path.join(self.fallback_root, cand)
+            if os.path.isfile(q):
+                with open(q, 'rb') as f:
+                    return f.read()
+        raise FileNotFoundError(os.path.join(self.fallback_root, n))
 
 
 def raw_array(txt, marker):
@@ -308,6 +317,13 @@ def resolve(src, ref, cache):
 
 
 # ------------------------------------------------------------------ البحث (لو مفيش topics.json)
+
+def _rel(n):
+    """اسم المدخل بلا بادئة `vol/`: الباك الحالي بيسمّي كل مدخل `vol/data/...`، والقارئ في
+    `build_pack.py:132` بيطبّع البادئة دي في مكان واحد. من غيرها كل فلاتر الأسماء هنا بتفوت كل حاجة
+    ⇒ `SEARCH shards=0 lib_sections=0` و٧٧ شاشة غير محلولة (رن 50716626686)."""
+    return n[4:] if n.startswith('vol/') else n
+
 def search_refs(src, probes, need, max_refs=3):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import topics_build as tb
@@ -337,6 +353,7 @@ def search_refs(src, probes, need, max_refs=3):
     hit_text = {}
     shards = 0
     for n in src.names:
+        n = _rel(n)
         if not n.startswith('data/search/') or not n.endswith('.js'):
             continue
         shard = n[len('data/search/'):-3]
@@ -354,6 +371,7 @@ def search_refs(src, probes, need, max_refs=3):
                 hit_text[(shard, key, a, b)] = len(t)
     lib = {}
     for n in src.names:
+        n = _rel(n)
         if not n.startswith('data/oi_lz/') or not n.endswith('.lzma'):
             continue
         if len(lib) and len(lib) % 50 == 0: pass

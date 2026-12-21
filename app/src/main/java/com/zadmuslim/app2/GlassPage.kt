@@ -42,6 +42,9 @@ fun ZadGlassPage(
     id: String? = null,
     level: DesignTokens.Glass? = null,
     radiusDp: Int? = null,
+    /** بطانة الصفحة حول اللوح. الرئيسية بتاخده `false`: لوحها بيغطي الشاشة زي ما كانت قبل كده،
+     *  فالدوك والشريط بيفضلوا على الحرف ومفيش تغيير في التخطيط — الزجاج بس هو اللي بيتغيّر. */
+    pageInset: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     if (LocalInGlassPage.current) {
@@ -53,8 +56,8 @@ fun ZadGlassPage(
     val theme = Theme22Material.active()
     val lvl = level ?: (id?.let { ZadChrome.levelFor(it) } ?: DesignTokens.GLASS.getOrNull(1) ?: DesignTokens.GLASS[0])
     val radius = radiusDp ?: theme.cardRadiusDp
-    val padH = dpx(ZadIdentity.space(3))
-    val padV = dpx(ZadIdentity.space(1))
+    val padH = if (pageInset) dpx(ZadIdentity.space(3)) else dpx(0f)
+    val padV = if (pageInset) dpx(ZadIdentity.space(1)) else dpx(0f)
     CompositionLocalProvider(LocalInGlassPage provides true) {
         if (Glass.powerSave(ctx)) {
             // توفير الطاقة: نفس السطح المصمت القديم بالحرف — مفيش زجاج بيتكلف رسم، ومفيش تغيير سلوك.

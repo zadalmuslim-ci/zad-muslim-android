@@ -119,6 +119,26 @@ fun SelfCheckScreen() {
                             note = "لا يوجد تطبيق للمشاركة"
                         }
                 }, Modifier.testTag("share_report")) { Text("مشاركة") }
+                Spacer(Modifier.width(Pad.s8))
+                ZadOutlinedButton(onClick = {
+                    // مشاركة كملف: التقرير بيتكتب في cacheDir/reports — المسار معلن في `zad_share_paths.xml`،
+                    // والمستقبل بياخده بالـUri. صفر صلاحية جديدة: FileProvider + grant مؤقت للمستقبل.
+                    note = Guard.safe("report-file", "تعذّر إنشاء ملف التقرير") {
+                        val dir = java.io.File(ctx.cacheDir, "reports").apply { mkdirs() }
+                        val f = java.io.File(dir, "zad-report-" + System.currentTimeMillis() + ".txt")
+                        f.writeText(report())
+                        val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", f)
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_STREAM, uri)
+                            putExtra(Intent.EXTRA_SUBJECT, "تقرير أعطال زاد المسلم")
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        val opened = runCatching { ctx.startActivity(Intent.createChooser(send, "مشاركة التقرير كملف")) }.isSuccess
+                        if (!opened) ErrLog.log("SELFCHECK", "share report file: no activity")
+                        if (opened) "تم فتح المشاركة" else "لا يوجد تطبيق للمشاركة"
+                    }
+                }, Modifier.testTag("share_report_file")) { Text("مشاركة كملف") }
             }
 
             // No cloud backup (allowBackup=false), so this is the only way settings and bookmarks travel to a new phone.

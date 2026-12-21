@@ -147,32 +147,3 @@ object HadithCardGenerator {
     }
 }
 
-
-/** شاشة «بطاقات الحديث»: قايمة الـ٤٢ حديثًا، وكل واحد بيتحوّل بطاقة صورة تتشارك. */
-@Composable
-fun HadithCardsScreen() {
-    val ctx = LocalContext.current
-    val all = remember { HadithCardGenerator.all(ctx) }
-    var last by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("hadith_cards_root")) {
-        Text("بطاقات الحديث — " + ar(all.size.toString()) + " حديثًا", style = MaterialTheme.typography.titleLarge)
-        Text(
-            "كل حديث بيتحوّل صورة: النص + «زاد المسلم · الأربعون النووية · الحديث N».",
-            style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("hadith_cards_rule"),
-        )
-        Text(last, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("hadith_cards_note"))
-        LazyColumn(Modifier.fillMaxWidth().testTag("hadith_cards_list")) {
-            items(all) { h ->
-                ZadTextButton({
-                    last = when (val r = HadithCardGenerator.render(ctx, h)) {
-                        is CardResult.Ok -> {
-                            val uri = HadithCardGenerator.writeToCache(ctx, r.bitmap, "hadith_" + h.n + ".png")
-                            if (uri == null) "مش قادر أكتب الصورة" else { HadithCardGenerator.share(ctx, uri); r.caption }
-                        }
-                        is CardResult.Failed -> r.reason
-                    }
-                }, Modifier.testTag("hadith_card_" + h.n)) { Text("بطاقة الحديث " + ar(h.n.toString())) }
-            }
-        }
-    }
-}

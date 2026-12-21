@@ -192,6 +192,7 @@ def main():
     hit_text = {}
     shards_scanned, entries_scanned = [], 0
     for n in names:
+        n = n[4:] if n.startswith('vol/') else n  # الباك بيسمّي كل مدخل vol/data/... (build_pack.py:132)
         if not n.startswith('data/search/') or not n.endswith('.js'):
             continue
         shard = n[len('data/search/'):-3]
@@ -212,7 +213,7 @@ def main():
     # ٣-ب) مسح كتب المكتبة: المصدر التاني للمواضع الأصلية (١٦٦٨ ملفًا في الباك)
     lib_hits = {}
     if not args.no_library:
-        files = [n for n in names if n.startswith('data/oi_lz/') and n.endswith('.lzma')]
+        files = [(n[4:] if n.startswith('vol/') else n) for n in names if (n[4:] if n.startswith('vol/') else n).startswith('data/oi_lz/') and n.endswith('.lzma')]
         for idx, n in enumerate(files, 1):
             stem = n[len('data/oi_lz/'):-5]
             secs = sections_of(pack.read(n))

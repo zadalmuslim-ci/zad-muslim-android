@@ -1,52 +1,11 @@
-# سجل الصفوف المخفية في oi_books.json — يولّده tools/gen_hidden.py، وبوابة G135 بتقارنه بالملف.
-# key	name	reason	reason_source	content	content_files
-ibnqyaclam	إعلام الموقعين عن رب العالمين	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqyaclam01.lzma;ibnqyaclam02.lzma;ibnqyaclam03.lzma;ibnqyaclam04.lzma
-ibnqyshifa	شفاء العليل في مسائل القضاء والقدر والحكمة والتعليل	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqyshifa01.lzma
-ibnqytahdhib	تهذيب سنن أبي داود	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqytahdhib01.lzma;ibnqytahdhib02.lzma
-ibnqyrawda	روضة المحبين ونزهة المشتاقين	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqyrawda01.lzma
-ibnqytuhfa	تحفة المودود بأحكام المولود	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqytuhfa01.lzma
-ibnqykafiya	الكافية الشافية في الانتصار للفرقة الناجية (النونية)	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqykafiya01.lzma
-ibnqytibyan	التبيان في أقسام القرآن	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqytibyan01.lzma
-ibnqyhayara	هداية الحيارى في أجوبة اليهود والنصارى	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqyhayara01.lzma
-ibnqyturuq	الطرق الحكمية في السياسة الشرعية	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqyturuq01.lzma
-ibnqyijtima	اجتماع الجيوش الإسلامية على غزو المعطلة والجهمية	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqyijtima01.lzma
-ibnqymanar	المنار المنيف في الصحيح والضعيف	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqymanar01.lzma
-ibnqyfurus	الفروسية	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqyfurus01.lzma
-ibnqysalat	الصلاة وحكم تاركها وسياق صلاة النبي من حين كان يكبر إلى أن يفرغ منها	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqysalat01.lzma
-ibnqytafsir	تفسير القرآن الكريم (ابن القيم)	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqytafsir01.lzma
-ibnqysamac	الكلام على مسألة السماع	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqysamac01.lzma
-ibnqynaqd	نقد المنقول والمحك المميز بين المردود والمقبول	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqynaqd01.lzma
-ibnqyrafc	رفع اليدين في الصلاة	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqyrafc01.lzma
-ibnqyamthal	الأمثال في القرآن الكريم	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqyamthal01.lzma
-ibnqyasrar	أسرار الصلاة	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqyasrar01.lzma
-ibnqymunaf	صفات المنافقين	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqymunaf01.lzma
-ibnqyasma	أسماء مؤلفات شيخ الإسلام ابن تيمية	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqyasma01.lzma
-ibnqyhamd	جواب في صيغ الحمد	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqyhamd01.lzma
-ibnqyfutya	فتيا في صيغة الحمد	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqyfutya01.lzma
-ibnqyikhwan	رسالة ابن القيم إلى أحد إخوانه	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqyikhwan01.lzma
-ibnqyjalila	فائدة جليلة في قواعد الأسماء الحسنى	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ibnqyjalila01.lzma
-ojg	مروج الذهب	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ojg01.lzma
-ojk	تاريخ الخلفاء	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	ojk01.lzma
-olq	تاريخ بغداد	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	olq01.lzma
-olr	تاريخ الإسلام ووفيات المشاهير والأعلام	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	olr01.lzma
-mizan	ميزان الاعتدال في نقد الرجال	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	mizan01.lzma
-oumd	عمدة القاري شرح صحيح البخاري للعيني	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	oumd01.lzma
+# سجل الصفوف المخفية في oi_books.json — كل صف مخفي بسببِه المكتوب ودليله.
+# البوابة tools/gate_hidden.py بتقراه: صف مخفي بلا سبب مكتوب = FAIL.
+# reason: alias · second-copy · screen · corpus-only · archive-only · unverified-source · shown (حالة: مش مخفي)
+key	name	reason	reason_source	content	content_files	note
 data:أسباب النزول	أسباب النزول	second-copy	note	yes	vol/data/asbab.js
-tqrb	تقريب التهذيب لابن حجر	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/dp/rijal_taqrib_1.js;vol/data/dp/rijal_taqrib_2.js;vol/data/dp/rijal_taqrib_3.js
 data:الأربعون النووية	الأربعون النووية	second-copy	note	yes	vol/data/had_arbaeen.js
 data:المقدمة الجزرية في التجويد لابن الجزري (المتوفى ٨٣٣هـ)	المقدمة الجزرية في التجويد لابن الجزري (المتوفى ٨٣٣هـ)	second-copy	note	yes	vol/data/jazariyya.js
 data:متون الحفظ: الأربعون النووية وتحفة الأطفال	متون الحفظ: الأربعون النووية وتحفة الأطفال	second-copy	note	yes	vol/data/mutun.js
 data:أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمية (ت ٧٢٨هـ	أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمية (ت ٧٢٨هـ	second-copy	note	yes	vol/data/omda.js
-data:تفسير الجلالين لجلال الدين المحلي (ت ٨٦٤هـ) وجلال الدين السيوطي (ت ٩١١	تفسير الجلالين	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/tafsir_jalalayn.js
-taht	تهذيب التهذيب لابن حجر	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/dp/rijal_tahdhib_1.js;vol/data/dp/rijal_tahdhib_2.js;vol/data/dp/rijal_tahdhib_3.js;vol/data/dp/rijal_tahdhib_4.js
-data/omda	أبواب الطهارة من «شرح العمدة في الفقه»	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/omda.js
-data/qis	قصص الأنبياء — ابن كثير	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/qis.js
-data/mutun	متون الحفظ: الأربعون النووية وتحفة الأطفال	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/mutun.js
-data/arbaeen_sharh	شروح الأربعين النووية (٤٢ شرحًا)	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/arbaeen_sharh.js
-data/jazariyya	المقدمة الجزرية في التجويد	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/jazariyya.js
-data/dp/burda_busiri	الكواكب الدرية في مدح خير البرية (البردة) — البوصيري	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/dp/burda_busiri.js
-oir_hilal	سيرة بني هلال	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	oir_hilal01.lzma
-oir_tabacina	سيرة الملوك التَّبَاعِنَة	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	oir_tabacina01.lzma
-mkht	المختصر في التفسير	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/tafsir_mokhtasar.js
-mysr	التفسير الميسر	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/tafsir_muyassar.js
-hisn	حصن المسلم	rule-1e3b072	commit 1e3b072: rule only checks oi_lz	yes	vol/data/hisn106.js
+oir_hilal	سيرة بني هلال	copyright	شوقي عبد الحكيم (ت ١٤٢٣هـ) — مؤسسة هنداوي؛ عمل حديث مش ملك عام	yes	oir_hilal01.lzma	قرار حقوق مكتوب — مش قاعدة آلية.
+oir_tabacina	سيرة الملوك التَّبَاعِنَة	copyright	شوقي عبد الحكيم (ت ١٤٢٣هـ) — مؤسسة هنداوي؛ عمل حديث مش ملك عام	yes	oir_tabacina01.lzma	قرار حقوق مكتوب — مش قاعدة آلية.
