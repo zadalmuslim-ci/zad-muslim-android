@@ -84,6 +84,8 @@
 ## ٩) التوافق
 
 `minSdk = 33` (أندرويد ١٣، قرار الوكيل 2026-12-11) · `targetSdk = 36` · `compileSdk = 36`.
+
+**السبب النهائى لـ`minSdk = 33` (main، ٢١ ديسمبر ٢٠٢٦):** شرط محمد إن **الأذان والتنبيهات تضرب دايمًا**. على أندرويد ١٣+ الإذن `USE_EXACT_ALARM` **بيتمنح تلقائيًا**، وتحت ١٣ المسار الدقيق بيحتاج مطالبة يدوية من المستخدم (`SCHEDULE_EXACT_ALARM` محدود بـ`maxSdkVersion=32` فى المانيفست). **النزول لـ٢٦ يوسّع الأجهزة وبيكسر أهم شرط عنده — مرفوض.** أرضية الكود نفسها ٢٦ (`java.time` · `java.nio.file` · `Notification.Builder(ctx, channelId)` بلا desugaring)، والفرق بين ٢٦ و٣٣ هو ضمان الأذان، مش الكود.
 **ليه ٣٣ وليس ٢٤:** الكود بيستخدم `java.time` و`java.nio.file` (API 26) و`Notification.Builder(ctx, channelId)` (26) بلا core-library desugaring، فكان مكسورًا فعليًا تحت ٢٦، و٢٤ كان رقمًا مكتوبًا في gradle ومش مغطي بأي فحص. الأرضية دلوقتي محمية ببندين في `tools/power_audit.py`: `compat_min_sdk_covers_apis` (minSdk ≥ أعلى API مستعمل) و`compat_sdk_levels`.
 **الحد:** `SCHEDULE_EXACT_ALARM` بيتطلب من المستخدم يفعّله على أندرويد ١٢ و١٢L فقط (المانيفست بيحده بـ`maxSdkVersion=32`)؛ من أندرويد ١٣ التطبيق بيعلن `USE_EXACT_ALARM` اللي بتتمنح تلقائيًا، فالمسار الدقيق مضمون على ١٣+. التطبيق لسه بيفحص `canScheduleExactAlarms` قبل كل مسار دقيق، وبيعيد التسليح عند منح الإذن (2026-12-11).
 
