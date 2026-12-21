@@ -174,24 +174,46 @@ jobs:
         fi
     # 2026-12-21 (قرار main): الكوربس دايماً. كان مشروطًا بـ`embed_corpus == 'YES'`، والرن
     # 50733062868 طلّع APK فيه صفر كتاب من ١٠٢٨ — الترجمة عدّت والبوابة وحدها هي اللي مسكتته.
-    - name: Fetch the corpus pack (always — the APK always ships the corpus)
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: 'set -euo pipefail
-
+    # 2026-12-21 (قرار main): الحزمة تتولّد من الشجرة، مش تتنزّل من release على main.
+    # المقيس: ريلز corpus-v2 اتبنى من main (نشر 2026-12-20T18:35:10Z · 248,910,141 بايت ·
+    # sha256 b71eec5e…)، فكل تغيير محتوى على integration/fix-all مكانش بيوصل، وgenScreensSnap رفض
+    # 69 من 77 شاشة (رن 50757822991) لأن الحزمة القديمة مش فيها محتوى الشاشات الجديدة.
+    - name: Build the corpus pack from the tree
+      run: |
+        set -euo pipefail
         mkdir -p final_pack
-
-        gh release download corpus-v2 --pattern zad_corpus.pack --dir final_pack --clobber
-
-        WANT=$(grep -oE ''EXPECTED_SHA = "[0-9a-f]{64}"'' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | grep -oE ''[0-9a-f]{64}'')
-
-        GOT=$(sha256sum final_pack/zad_corpus.pack | cut -d'' '' -f1)
-
-        echo "CORPUS_BYTES=$(stat -c%s final_pack/zad_corpus.pack) CORPUS_SHA256=$GOT"
-
-        test "$GOT" = "$WANT" || { echo "::error::الحزمة المنزّلة مش هي اللي الكود بيتوقعها: الكود=$WANT والمنزّل=$GOT"; exit 1; }
-
-        '
+        CORPUS_TREE_SHA=$(find corpus -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+        echo "CORPUS_TREE_SHA=$CORPUS_TREE_SHA" >> "$GITHUB_ENV"
+        if [ ! -f final_pack/zad_corpus.pack ]; then
+          python3 tools/build_pack.py --keys tools/KEYS_corpus.txt --src corpus \
+            --out final_pack/zad_corpus.pack --manifest-out final_pack/zad_corpus.manifest
+        else
+          echo "الحزمة جه من الكاش (مفتاحه CORPUS_TREE_SHA=$CORPUS_TREE_SHA)"
+        fi
+        GOT=$(sha256sum final_pack/zad_corpus.pack | cut -d' ' -f1)
+        BYTES=$(stat -c%s final_pack/zad_corpus.pack)
+        echo "CORPUS_BYTES=$BYTES CORPUS_SHA256=$GOT"
+        test "$BYTES" -gt 200000000 || { echo "::error::الحزمة أصغر من أي حد معقول: $BYTES"; exit 1; }
+        sed -i -E 's/EXPECTED_SHA = "[0-9a-f]{64}"/EXPECTED_SHA = "'"$GOT"'"/' \
+          app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
+        grep -n 'EXPECTED_SHA' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | head -2
+    # 2026-12-21 (main): هل الكتب موجودة مرتين؟ vol/ + zad_corpus.pack. تقرير نصي صغير.
+    - name: pack vs vol — إثبات التكرار بالبصمة
+      run: |
+        set -euo pipefail
+        python3 tools/pack_vs_vol.py final_pack/zad_corpus.pack app/src/main/assets/vol pack_vs_vol.txt
+    - name: Upload pack-vs-vol report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: pack-vs-vol
+        path: pack_vs_vol.txt
+        if-no-files-found: warn
+    - name: Cache the corpus pack (key = content of corpus/, not a release name)
+      uses: actions/cache@v4
+      with:
+        path: final_pack/zad_corpus.pack
+        key: corpus-pack-tree-${{ env.CORPUS_TREE_SHA }}
     # 2026-12-14: البصمة في Integrity.kt كانت بتشاور على حجم فهرس من بناء قديم (10,164,314) والملف
     # اللي بيتشحن 36,731,579 — والعطل ده عدّى خمس رنات لأن محدش قارن الرقم بالملف الناتج. الخطوة دي
     # بتفشل البناء وبتطبع الرقمين جنب بعض.
@@ -257,6 +279,39 @@ jobs:
         \ اسمه `verify-debug-apk` من بناء أحمر بيخلّي أي حد يفترض\n# إن البناء سليم. الـAPK بيتنشر على بناء أخضر بس، والفشل بينشر اللوج.\nif [ \"$rc\" = 0 ]; then echo \"BUILD_OK=1\" >> \"$GITHUB_ENV\"\
         ; else echo \"BUILD_OK=0\" >> \"$GITHUB_ENV\"; fi\n# 2026-12-11: الخطوة كانت بترجع 0 دايمًا، فالـjob بيطلع «success» وهو مش بيكومبايل،\n# وإشارة الكومبايل الحقيقية كانت بتضيع. دلوقتي الفشل بيطلع\
         \ فشل.\nexit \"$rc\"\n"
+    # 2026-12-21 (قرار main): ولا workflow كان بينادي assembleRelease — يعني الـAPK اللي بيتسلّم
+    # عمره ما اتبني في CI. R8 وshrinkResources والتوقيع كله في الـrelease بس، فالخطوة دي أرخص تأمين.
+    - name: assembleRelease (قياس — مفيش تسليم من غيره)
+      run: |
+        set -euo pipefail
+        gradle :app:assembleRelease --no-daemon --stacktrace
+        APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+        BYTES=$(stat -c%s "$APK")
+        VOL=$(find app/src/main/assets/vol -type f 2>/dev/null | wc -l)
+        HAD=$(ls app/src/main/assets/data/had_*.js 2>/dev/null | wc -l)
+        echo "RELEASE_APK=$APK RELEASE_BYTES=$BYTES ASSETS_VOL_FILES=$VOL HAD_JS_FILES=$HAD"
+        echo "RELEASE_APK_BYTES=$BYTES" >> "$GITHUB_ENV"
+        # 2026-12-21 (main): ship بيشيل المحتوى مرتين — vol/ و zad_corpus.pack. القياس ده لإثبات
+        # التكرار: نفس الكتب في الاتنين. خطوة لوج مش بوابة.
+        {
+          echo "== أول ٣٠٠ ملف من assets/vol =="
+          find app/src/main/assets/vol -type f 2>/dev/null | sort | head -300
+          echo "== أول ٣٠٠ مفتاح من zad_corpus.manifest =="
+          head -300 final_pack/zad_corpus.manifest 2>/dev/null || echo "(مفيش manifest)"
+          echo "== الأعداد والأحجام =="
+          echo "VOL_FILES=$VOL"
+          echo "HAD_JS_FILES=$HAD"
+          echo "PACK_BYTES=$(stat -c%s final_pack/zad_corpus.pack 2>/dev/null || echo 0)"
+          echo "APK_BYTES=$BYTES"
+        } > dup_content_report.txt
+        wc -l dup_content_report.txt
+    - name: Upload the duplicate-content report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: dup-content-report
+        path: dup_content_report.txt
+        if-no-files-found: warn
     - name: Gate — the APK really exists and carries the assets (a build that produced nothing is not a build)
       run: |
         set -euo pipefail
