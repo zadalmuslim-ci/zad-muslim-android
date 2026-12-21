@@ -454,6 +454,11 @@ jobs:
         run: |
           python3 tools/gate_catalogue_corpus.py --canary
           python3 tools/gate_catalogue_corpus.py --tree . --baseline tools/CATALOGUE_BASELINE.json
+          # 2026-12-21 (DEC-2066): ترويسة رخصة مكتوبة عندنا = ادعاء مخترع. ٢٢ ملف كانوا بيدّعوا
+          # CC BY-NC-SA 4.0 ومصادرهم مفيهاش بيان. البوابة بتفشل على الرخصة المحفوظة/غير التجارية،
+          # وبتعدّي ملفنا المولّد (ترويسة «تطبيق زاد المسلم» + سطر مصدر يشاور على tools/).
+          python3 tools/gate_rights_headers.py --canary
+          python3 tools/gate_rights_headers.py --tree .
 
       - name: Gate — no failed-patch leftovers (.rej/.orig)
         run: |
