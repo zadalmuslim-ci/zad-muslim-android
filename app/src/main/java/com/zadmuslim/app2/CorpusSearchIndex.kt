@@ -2,6 +2,7 @@
 package com.zadmuslim.app2
 
 import zadcore.ReadFail
+import zadcore.LibSearch
 import zadcore.DisplayText
 
 import androidx.compose.runtime.getValue
