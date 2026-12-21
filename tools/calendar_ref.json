@@ -1,5 +1,5 @@
 {
- "measured_at": "2026-12-10",
+ "measured_at": "2026-12-21",
  "counts": {
   "HIJRI": {
    "ok": 1080,
@@ -33,7 +33,7 @@
  "files": {
   "Coptic.kt": {
    "path": "core/src/main/kotlin/zadcore/Coptic.kt",
-   "sha256": "7b24aae2e55b59411e3776e8001145c9539b3ee9bd12a705f31266c3840ce12a"
+   "sha256": "6ef88e0391afe1c08967438d55c9579673ca2817a358a942444a920285b77552"
   },
   "Egyptian.kt": {
    "path": "core/src/main/kotlin/zadcore/Egyptian.kt",

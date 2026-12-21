@@ -38,7 +38,10 @@ fun main(args: Array<String>) {
     var tOk = 0; var tBad = 0
     for (gy in 1900..2099) {
         // 2026-12-21 (main): نيروز بيبقى ١٢ سبتمبر فى السنة اللى قبل الكبيسة، مش ١١ دايماً.
-        val nayrouz = if ((gy - 283) % 4 == 3) LocalDate.of(gy, 9, 12) else LocalDate.of(gy, 9, 11)
+        // 2026-12-21 (قياس): النيروز بيقع ١٢ سبتمبر فى السنة اللى **قبلها** سنة كبيسة قبطية.
+        // cy = gy-283، والسنة الكبيسة cy%4==3 ⇒ (cy-1)%4==3 ⇒ cy%4==0 ⇒ (gy-283)%4==0.
+        // كان `% 4 == 3` (نفس باريتى السنة الغلط) ⇒ ١٠٠/٢٠٠ فشل.
+        val nayrouz = if ((gy - 283) % 4 == 0) LocalDate.of(gy, 9, 12) else LocalDate.of(gy, 9, 11)
         val c = Coptic.fromGregorian(nayrouz)
         if (c[0] == gy - 283 && c[1] == 1 && c[2] == 1) tOk++ else tBad++
     }
@@ -46,7 +49,9 @@ fun main(args: Array<String>) {
     var xOk = 0; var xBad = 0
     for (gy in 1901..2100) {
         // 2026-12-21 (main): ٢٩ كيهك = ٨ يناير فى السنة اللى قبل الكبيسة، مش ٧ دايماً.
-        val xmas = if ((gy - 283) % 4 == 3) LocalDate.of(gy, 1, 8) else LocalDate.of(gy, 1, 7)
+        // 2026-12-21 (قياس): كيهك ٢٩ = ٨ يناير لما سنة الكريسماس القبطية (cy = gy-284)
+        // تبقى اللى قبلها كبيسة ⇒ (gy-284)%4==0. كان بيستخدم (gy-283)%4==3 — سنة زيادة وباريتى مقلوبة.
+        val xmas = if ((gy - 284) % 4 == 0) LocalDate.of(gy, 1, 8) else LocalDate.of(gy, 1, 7)
         val c = Coptic.fromGregorian(xmas)
         if (c[1] == 4 && c[2] == 29) xOk++ else xBad++
     }
