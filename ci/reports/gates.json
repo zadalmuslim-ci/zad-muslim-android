@@ -1,0 +1,21 @@
+{
+ "generated_by": "gate-ledger.yml",
+ "sha": "fc928806ad0d3dcf86bc993420890744ffaf8a0a",
+ "gates": {
+  "gate_ledger": {
+   "exit": 0,
+   "not_measured": true,
+   "lines": 8
+  },
+  "gate_governance": {
+   "exit": 2,
+   "not_measured": false,
+   "lines": 7
+  },
+  "gate_delivery": {
+   "exit": 2,
+   "not_measured": false,
+   "lines": 8
+  }
+ }
+}

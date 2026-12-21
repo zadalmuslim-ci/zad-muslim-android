@@ -1,0 +1,8 @@
+FAIL D1_ci_green      CI record unreadable: Expecting value: line 1 column 1 (char 0)
+FAIL D2_truth_fresh   TRUTH.json is for 7da12e2c, delivering fc928806
+FAIL D3_consumer      fatal: ambiguous argument 'HEAD~1..fc928806ad0d3dcf86bc993420890744ffaf8a0a': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+PASS D4_numbers       20 TRUTH lines re-validated through measure.py
+gate_delivery = 1 — 1/4 — delivery proof: CI + TRUTH + consumer + numbers — @fc928806ad0d3dcf86bc993420890744ffaf8a0a — measured
+EXIT=2
