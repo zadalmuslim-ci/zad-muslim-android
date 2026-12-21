@@ -80,7 +80,7 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
         Text(title, style = SkinC.style(SkinC.Role.TITLE, p.ink, fonts), maxLines = 1)
         Spacer(Modifier.height(SkinC.S.g4))
         Text(
-            SkinC.num(TopicIndex.topicCount()) + " موضوع",
+            Digits.num(TopicIndex.topicCount()) + " موضوع",
             style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts),
             maxLines = 1,
             modifier = Modifier.testTag("topic_status"),
@@ -184,7 +184,7 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                 // أرقام الملف المقيسة مرة واحدة فوق — مفيش رقم دقة بلا سند في الكود.
                 item(key = "counts") {
                     Text(
-                        SkinC.num(TopicIndex.topicCount()) + " موضوعًا · " + SkinC.num(TopicIndex.postings()) + " موضعًا",
+                        Digits.num(TopicIndex.topicCount()) + " موضوعًا · " + Digits.num(TopicIndex.postings()) + " موضعًا",
                         style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 1,
                         modifier = Modifier.padding(top = SkinC.S.g8).testTag("topic_counts"),
                     )
@@ -192,7 +192,7 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                 // الغياب بيتقال: الأبواب اللي اتشالت لأن كتابها مش مشحون بتتعدّ للمستخدم، ما تختفيش.
                 if (r.droppedAbwab > 0) item(key = "dropped") {
                     Text(
-                        SkinC.num(r.droppedAbwab) + " بابًا في كتب مش مشحونة — مش معروضة",
+                        Digits.num(r.droppedAbwab) + " بابًا في كتب مش مشحونة — مش معروضة",
                         style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 2,
                         modifier = Modifier.padding(top = SkinC.S.g4).testTag("topic_dropped"),
                     )
@@ -213,7 +213,7 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                         // المقيس على الملف أصغر raw = ٠ وفيه ٤ مواضع بـraw = ٠، فالتعليق القديم («١-based ومفيش صفر»)
                         // كان بيوصف ملف أقدم — لو حد «صلّح» الكود على كلامه كان زحزح كل أرقام الآيات واحد.
                         Text(
-                            SkinC.num(h.index),
+                            Digits.num(h.index),
                             style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts),
                             maxLines = 1,
                             modifier = Modifier.testTag("topic_ayah_num_$i"),
@@ -232,7 +232,7 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                     val hadName = TakhrijIndex.READABLE.firstOrNull { it.id == h.book }?.label ?: "—"
                     Text(
                         // رقم الحديث في مجموعته ١-based في الفهرس ⇒ يتعرض زي ما هو.
-                        hadName + " · " + SkinC.num(h.index),
+                        hadName + " · " + Digits.num(h.index),
                         style = SkinC.style(SkinC.Role.BODY, p.ink, fonts), maxLines = 2,
                         modifier = Modifier.testTag("topic_hadith_$i"),
                     )
@@ -247,7 +247,7 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                     val babName = TopicIndex.bookName(h.book, lib)
                     Text(
                         // فهرس القسم في الكتاب ٠-based ⇒ +1 للعرض.
-                        babName + " · " + SkinC.num(h.index + 1),
+                        babName + " · " + Digits.num(h.index + 1),
                         style = SkinC.style(SkinC.Role.BODY, p.ink, fonts), maxLines = 2,
                         modifier = Modifier.testTag("topic_bab_$i"),
                     )
@@ -257,7 +257,7 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                     Column(Modifier.fillMaxWidth().padding(top = SkinC.S.g16).testTag("topic_more_wrap")) {
                         ZadTextButton({ wide = true }, Modifier.testTag("topic_more")) { Text("وسّع البحث") }
                         Text(
-                            "نتايج أقل صلة · " + SkinC.num(hiddenThird),
+                            "نتايج أقل صلة · " + Digits.num(hiddenThird),
                             style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 1,
                             modifier = Modifier.testTag("topic_more_hint"),
                         )
@@ -265,7 +265,7 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
                 }
                 if (hiddenThird > 0 && wideNow) item(key = "more_on") {
                     Text(
-                        "النتايج الأقل صلة معروضة · " + SkinC.num(hiddenThird),
+                        "النتايج الأقل صلة معروضة · " + Digits.num(hiddenThird),
                         style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 1,
                         modifier = Modifier.padding(top = SkinC.S.g16).testTag("topic_more_on"),
                     )
@@ -284,7 +284,7 @@ fun TopicIndexScreen(dark: Boolean, fonts: SkinCFonts, title: String, hint: Stri
 private fun CuratedHead(count: Int, p: SkinC.Pal, fonts: SkinCFonts) {
     Column(Modifier.fillMaxWidth().padding(top = SkinC.S.g8).testTag("topic_curated_head")) {
         Text(
-            "مختار بيد · " + SkinC.num(count),
+            "مختار بيد · " + Digits.num(count),
             style = SkinC.style(SkinC.Role.TITLE, p.ink, fonts), maxLines = 1,
         )
         Text(
@@ -303,15 +303,15 @@ private fun GroupHead(
 ) {
     Column(Modifier.fillMaxWidth().padding(top = SkinC.S.g16).testTag("topic_group_" + tag)) {
         Text(
-            label + " · " + SkinC.num(total),
+            label + " · " + Digits.num(total),
             style = SkinC.style(SkinC.Role.TITLE, p.ink, fonts), maxLines = 1,
         )
         // العدّاد الصفري ما يتكتبش: «ط١ ٠» تحت الأحاديث ضجيج مش معلومة.
         val parts = ArrayList<String>(4)
-        if (tier1 > 0) parts.add("ط١ " + SkinC.num(tier1))
-        if (tier2 > 0) parts.add("ط٢ " + SkinC.num(tier2))
-        parts.add("معروض " + SkinC.num(shown) + " من " + SkinC.num(total))
-        if (hidden > 0) parts.add("ط٣ مخفي " + SkinC.num(hidden))
+        if (tier1 > 0) parts.add("ط١ " + Digits.num(tier1))
+        if (tier2 > 0) parts.add("ط٢ " + Digits.num(tier2))
+        parts.add("معروض " + Digits.num(shown) + " من " + Digits.num(total))
+        if (hidden > 0) parts.add("ط٣ مخفي " + Digits.num(hidden))
         Text(
             parts.joinToString(" · "),
             style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 2,

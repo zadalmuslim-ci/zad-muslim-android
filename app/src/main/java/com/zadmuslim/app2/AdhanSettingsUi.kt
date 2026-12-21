@@ -150,7 +150,7 @@ fun ZadAdhanSection(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                if (m == 0) "بدون" else SkinC.num(m) + " د",
+                                if (m == 0) "بدون" else Digits.num(m) + " د",
                                 style = SkinC.style(SkinC.Role.CAPTION, if (on) p.gold else p.inkSoft, fonts),
                                 maxLines = 1,
                             )

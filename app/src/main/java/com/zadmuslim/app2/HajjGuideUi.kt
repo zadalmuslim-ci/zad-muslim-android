@@ -153,7 +153,7 @@ fun HajjGuideScreen(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                SkinC.num(i + 1),
+                                Digits.num(i + 1),
                                 style = SkinC.style(SkinC.Role.LABEL, if (on) p.bg else p.inkSoft, fonts),
                                 maxLines = 1,
                             )

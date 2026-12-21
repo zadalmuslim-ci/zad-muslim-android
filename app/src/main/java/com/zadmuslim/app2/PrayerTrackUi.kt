@@ -212,7 +212,7 @@ fun PrayerWeekScreen(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             PrayerTracker.Prayer.values().forEachIndexed { i, pr ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(SkinC.num(month[i]), style = SkinC.style(SkinC.Role.TITLE, p.ink, fonts))
+                    Text(Digits.num(month[i]), style = SkinC.style(SkinC.Role.TITLE, p.ink, fonts))
                     Spacer(Modifier.height(SkinC.S.g2))
                     Text(pr.label, style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts), maxLines = 1)
                 }

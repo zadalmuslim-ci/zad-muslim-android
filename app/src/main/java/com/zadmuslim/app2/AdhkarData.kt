@@ -39,7 +39,7 @@ object AdhkarData {
         /** نص العدد للعرض، أو فاضي. مش بيخترع «١» لما الأصل يقول `null`. */
         fun countLabel(): String {
             val c = count ?: return ""
-            return if (c <= 0) "" else SkinC.num(c)
+            return if (c <= 0) "" else Digits.num(c)
         }
     }
 

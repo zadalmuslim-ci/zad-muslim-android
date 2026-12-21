@@ -121,7 +121,7 @@ fun ZadReadingSection(
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(SkinC.num(sp), style = SkinC.style(SkinC.Role.LABEL, if (on) p.gold else p.inkSoft, fonts))
+                    Text(Digits.num(sp), style = SkinC.style(SkinC.Role.LABEL, if (on) p.gold else p.inkSoft, fonts))
                 }
             }
         }

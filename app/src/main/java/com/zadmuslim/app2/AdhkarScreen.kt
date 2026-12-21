@@ -139,7 +139,7 @@ fun AdhkarScreen(
                             )
                             Spacer(Modifier.width(SkinC.S.g8))
                             Text(
-                                SkinC.num(ch.second.size),
+                                Digits.num(ch.second.size),
                                 style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts),
                                 maxLines = 1,
                             )

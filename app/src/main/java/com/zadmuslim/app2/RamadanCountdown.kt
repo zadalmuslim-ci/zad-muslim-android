@@ -37,7 +37,7 @@ object RamadanCountdown {
     /** «٥:٣٠:٠٧» — ساعات:دقايق:ثواني، وبأرقام عربية. الوقت السالب بيرجع صفر. */
     fun remaining(ms: Long): String {
         val t = if (ms < 0) 0L else ms / 1000L
-        return SkinC.num((t / 3600).toInt()) + ":" + pad((t % 3600) / 60) + ":" + pad(t % 60)
+        return Digits.num((t / 3600).toInt()) + ":" + pad((t % 3600) / 60) + ":" + pad(t % 60)
     }
 
     /** خانة بخانتين بأرقام عربية — «٠٧» مش «٧» (الساعات بتفضل بلا صفر). */

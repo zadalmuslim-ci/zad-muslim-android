@@ -79,6 +79,6 @@ object HajjGuide {
     /** «٣ من ٧» — العدد من القائمة، مش مكتوب. */
     fun counter(track: Track): String {
         val n = rites(track).size
-        return if (n == 0) "" else SkinC.num(position(track) + 1) + " من " + SkinC.num(n)
+        return if (n == 0) "" else Digits.num(position(track) + 1) + " من " + Digits.num(n)
     }
 }

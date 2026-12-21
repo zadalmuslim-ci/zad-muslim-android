@@ -67,7 +67,7 @@ fun HifzDueToday(
                 Text(title, style = SkinC.style(SkinC.Role.TITLE, p.ink, fonts), maxLines = 1)
                 Spacer(Modifier.height(SkinC.S.g2))
                 Text(
-                    "مستحق: " + SkinC.num(due.size) + " · محفوظ: " + SkinC.num(deck.size),
+                    "مستحق: " + Digits.num(due.size) + " · محفوظ: " + Digits.num(deck.size),
                     style = SkinC.style(SkinC.Role.CAPTION, p.inkSoft, fonts),
                     maxLines = 1,
                 )
