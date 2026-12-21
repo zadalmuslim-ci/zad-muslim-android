@@ -862,7 +862,15 @@ if (embedCorpus) {
     // 2026-12-13 (تجربة main): تستات الوحدة بتشتغل على variant الـdebug، والكوربس مش في `main/assets`
     // (بيتولّد في build dir). فتجربة «هل بوابة المحتوى هي السبب المشترك في ٣٣٥ فشل؟» محتاجة الكوربس
     // في `debug` كمان، وإلا التجربة بتقيس نفس الحالة القديمة.
-    android.sourceSets.getByName("debug").assets.srcDir(layout.buildDirectory.dir("generated/corpusAssets"))
+    // 2026-12-21 (قرار main · مقاس على 50734761847): الكوربس كان بيتشحن **مرتين** في نفس الـAPK —
+    // ملفات `assets/vol/data/oi_lz/*.lzma` (٣٠٤٬٧٧٠٬١١٢ بايت، اللي القارئ بيفتحها بـpreferVol=true)
+    // **و**`zad_corpus.pack` (٢٤٨٬٩١٠٬١٤١). الحساب: ١٤٢٬٧٦١٬٨٥٢ + ٣٠٤٬٧٧٠٬١١٢ + ٢٤٨٬٩١٠٬١٤١ = ٦٩٦٬٤٤٢٬١٠٥
+    // والمقيس ٦٩٦٬٥٩٣٬٠٣٠ (فرق ٠٫٠٢٪). القاعدة: اللي القارئ بيفتحه هو اللي يتشحن.
+    // والقارئ بيفتح `vol/<path>` (AssetPaths.variants preferVol=true · AssetSource:17 · Guard:339).
+    // فالباك بقى **مدخل بناء** (verifyCorpusSha · contentPack · screens_snap) مش أصل في الـAPK.
+    // والاستيراد مش هيتقفل: CorpusImportPolicy.importNeeded = !corpusReady && volumesInTree <= 0،
+    // والملفات السايبة بتخلي volumesInTree > 0.
+    // البوابة: tools/gate_single_corpus.py
     // 2026-12-13: الرسالة القديمة كانت بتقول «الكوربس جوّه APK» بمجرد وجود الخاصية، ولو الـvariant
     // مش من الاتنين دول يبقى كلامها مش صحيح. بقت تقول: أنهي variant، والملف المصدر وحجمه الحقيقي.
     val stagedBytes = if (corpusSource.exists()) corpusSource.length() else -1L

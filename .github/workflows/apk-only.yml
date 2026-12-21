@@ -246,6 +246,13 @@ jobs:
         unzip -l "$APK" | grep -q 'assets/quran.js' || { echo "::error::APK مفيهوش assets/quran.js"; exit 1; }
         unzip -l "$APK" | grep -q 'classes.dex' || { echo "::error::APK مفيهوش classes.dex"; exit 1; }
 
+    # 2026-12-21 (مقاس · 50734761847): الكوربس كان مشحون مرتين (oi_lz + zad_corpus.pack) = ٦٩٦ م.ب.
+    - name: Gate — الكوربس مرة واحدة جوّه الـAPK
+      run: |
+        set -euo pipefail
+        APK="$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1 || true)"
+        python3 tools/gate_single_corpus.py "$APK"
+
     # 2026-12-21 (قرار main): رقم ثابت مش بيقول إيه الناقص. المقارنة: كتب الـAPK = كتب الشجرة.
     - name: Gate — كتب الـAPK لازم تساوي كتب الشجرة (عدد + بايتات)
       run: |
