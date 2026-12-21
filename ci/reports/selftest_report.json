@@ -1,15 +1,8 @@
 {
- "buckets": {
-  "allowed_miss": 0,
-  "always_red": "SKIPPED",
-  "broken": 0,
-  "missed": 0,
-  "shard": "3/12"
- },
  "job": "publish-report",
  "kind": "selftest",
- "run_id": "50900065105",
- "sha": "23c49719eebb8a83e7436b66ce3e01464c16136f",
+ "run_id": "50914424674",
+ "sha": "7334af8c846f157a7ac0651e45f8dac8c7232058",
  "workflow": "gate-selftest",
- "written_at": "2026-12-21T22:25:57.609453+00:00"
+ "written_at": "2026-12-21T22:30:43.878411+00:00"
 }
