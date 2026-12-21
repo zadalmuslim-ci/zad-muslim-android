@@ -920,12 +920,20 @@ jobs:
           for n in range(1, announced + 1):
               d = "shards/app-shard-%d" % n
               xmls = sorted(glob.glob(os.path.join(d, "**", "*.xml"), recursive=True))
-              tc = 0
+              tc = fails = errs = skips = 0
               for f in xmls:
                   try:
-                      tc += sum(1 for _ in ET.parse(f).getroot().iter("testcase"))
+                      root = ET.parse(f).getroot()
                   except Exception as e:
-                      print("::warning::XML مش مقروء %s (%s)" % (f, e.__class__.__name__))
+                      print("::warning::XML مش مقروء %s (%s)" % (f, e.__class__.__name__)); continue
+                  for c in root.iter("testcase"):
+                      tc += 1
+                      if c.findall("failure"):
+                          fails += 1
+                      if c.findall("error"):
+                          errs += 1
+                      if c.findall("skipped"):
+                          skips += 1
               size = sum(os.path.getsize(f) for f in xmls)
               # PROBE_UNVERIFIED: القايمة الكاملة من أي لوج الشارد، بلا قصّ
               for f in glob.glob(os.path.join(d, "**", "*"), recursive=True):
@@ -937,12 +945,27 @@ jobs:
                       continue
                   for m in re.finditer(r"PROBE_UNVERIFIED[^\n]*", txt):
                       probe.extend(re.findall(r"[A-Za-z_][A-Za-z0-9_]{2,}", m.group(0)))
+              # exit_code: لو الشارد كتب ملف exit، نقراه؛ غير كده null صريح (مش صفر مخترع)
+              ec = None
+              for cand in ("exit_code", "exit", "shard.exit"):
+                  fp = os.path.join(d, cand)
+                  if os.path.isfile(fp):
+                      try:
+                          ec = int(open(fp).read().strip() or "0")
+                      except Exception:
+                          ec = None
+                      break
               shards.append({"n": n, "reported": os.path.isdir(d), "xml_files": len(xmls),
-                             "testcases": tc, "xml_bytes": size})
+                             "testcases": tc, "failures": fails, "errors": errs, "skipped": skips,
+                             "xml_bytes": size, "exit_code": ec})
           rec = {"kind": "shards", "total_shards": announced, "sha": os.environ.get("GITHUB_SHA", ""),
                  "run_id": os.environ.get("GITHUB_RUN_ID", ""),
                  "shards_with_xml": sum(1 for s in shards if s["xml_files"]),
                  "testcases_total": sum(s["testcases"] for s in shards),
+                 "failures_total": sum(s["failures"] for s in shards),
+                 "errors_total": sum(s["errors"] for s in shards),
+                 "skipped_total": sum(s["skipped"] for s in shards),
+                 "missing_xml": [s["n"] for s in shards if not s["xml_files"]],
                  "probe_unverified": sorted(set(p for p in probe if p != "PROBE_UNVERIFIED")),
                  "shards": shards}
           json.dump(rec, open("ci/reports/shards.json", "w"), ensure_ascii=False, indent=1)
