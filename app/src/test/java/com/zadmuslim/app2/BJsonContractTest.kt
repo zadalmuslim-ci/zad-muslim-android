@@ -51,6 +51,14 @@ class BJsonContractTest {
     }
 
     @Test fun aValidValueStillParses() {
-        assertEquals(5, BJson.parse("5"))
+        // 2026-12-21: `BJson.parse` بترجّع `BVal` (شجرة)، مش رقم Kotlin. التست كان بيقارن Int
+        // بـ`BVal.Num("5")` ⇒ فشل دايمًا حتى والقراءة صح. المقارنة بقت على القيمة نفسها:
+        // الرقم ٥ لازم يطلع ٥، والنص «٥» لازم يفضل نص (مش يتحوّل لرقم).
+        val five = BJson.parse("5")
+        assertTrue("5 لازم يتقرا رقم", five is BVal.Num)
+        assertEquals("قيمة الرقم", 5L, five.asLong())
+        val text = BJson.parse("\"5\"")
+        assertTrue("النص «٥» لازم يفضل نص", text is BVal.Str)
+        assertEquals("قيمة النص", "5", text.asStr())
     }
 }
