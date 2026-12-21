@@ -36,7 +36,9 @@ import kotlinx.coroutines.withContext
 /** The OpenITI library (252 books + 32 aliases = 284 catalogue rows), metadata from the derived oi_books.json asset, texts as lzma in the pack. FailClosed throughout. */
 class OiBook(val key: String, val cat: String, val name: String, val note: String, val flag: String, val lic: String, val n: Int, val idxGroup: String?,
              val src: String = "oi", val shape: String = "", val glob: String = "", val files: List<String> = emptyList(),
-             val ed: String = "", val parts: List<String> = emptyList(), val aka: List<String> = emptyList())
+             val ed: String = "", val parts: List<String> = emptyList(), val aka: List<String> = emptyList(),
+             /** 2026-12-21: اسم المؤلف الصريح من الكتالوج (`author_ar`). كان بيتكتب في الملف ومحدش بيقراه. */
+             val authorAr: String = "")
 class OiLib(val cats: List<Pair<String, String>>, val catOrder: List<String>, val tibbStrip: String, val books: List<OiBook>,
             /** alias key -> the key of the book that stays in the library. A saved bookmark or a search hit on an old name still lands. */
             val aliases: Map<String, String> = emptyMap()) {
@@ -122,7 +124,7 @@ object Oi {
                    for a group that cannot exist. A placeholder string is not a group name. */
                 if (idx is String && idx != "None" && idx != "null") idx else null, str(x["src"]) ?: "oi", str(x["shape"]) ?: "", str(x["glob"]) ?: "",
                 files, str(x["ed"]) ?: "", zadcore.Jx.strings(x["parts"]) ?: emptyList(),
-                zadcore.Jx.strings(x["aka"]) ?: emptyList()))
+                zadcore.Jx.strings(x["aka"]) ?: emptyList(), str(x["author_ar"]) ?: ""))
         }
         // التصنيفات الغايبة بتتشتق من الكتب نفسها، بنفس ترتيب ظهورها في الملف — والاتنين (catOrder وcatPairs)
         // بيتبنوا مع بعض عشان `cats[i]` يفضل مطابق لـ`catOrder[i]` في `OiLib.kt:468`.
