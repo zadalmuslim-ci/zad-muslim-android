@@ -37,7 +37,7 @@ class EmergencyV3Test {
         assertEquals("مستبعد", 25, EmergencyV3.excludedCount(all))
         assertTrue("صف بلا مصدر نصّي وصل للعرض", shown.none { it.imageOnly })
         assertTrue("رقم متعارض وصل للعرض", shown.none { it.number in EmergencyV3.CONFLICT_NUMBERS })
-        assertEquals("بلا زرار اتصال", 2, shown.count { !it.dialSafe })
+        assertEquals("بلا زرار اتصال", 85, shown.count { !it.dialSafe })
         println("EMERGENCY_SHOWN=${shown.size} SECTIONS=${shown.map { it.section }.toSet().size} EXCLUDED=${EmergencyV3.excludedCount(all)}")
     }
 

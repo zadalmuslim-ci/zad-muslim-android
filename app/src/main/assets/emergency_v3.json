@@ -6,13 +6,18 @@
   "sections": 24,
   "numbers": 143,
   "emails": 22,
-  "dial_safe_true": 139,
-  "dial_safe_false": 4,
+  "dial_safe_true": 33,
+  "dial_safe_false": 110,
   "duplicates_merged": 4,
   "no_source": 23,
   "ambiguous": 4,
   "needs_confirmation": 24,
-  "verified_machine": 92
+  "verified_machine": 92,
+  "verified_by_source_check": 33,
+  "unverified_but_official_page_open": 87,
+  "unverified_page_unreachable": 23,
+  "unverified_no_source": 0,
+  "unverified_ambiguous": 0
  },
  "sections": [
   {
@@ -33,7 +38,12 @@
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "123",
@@ -41,14 +51,19 @@
      "section": "أرقام الطوارئ الأساسية",
      "source_url": "http://www.alexandria.gov.eg/services/Urgent.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "عموم الجمهورية",
      "status": "مصدران رسميان",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "أيضًا giza.gov.eg (الإسعاف 123 – 35770018) · رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "180",
@@ -63,7 +78,12 @@
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "أيضًا giza.gov.eg و alexandria.gov.eg · رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "115",
@@ -78,7 +98,12 @@
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "108",
@@ -93,7 +118,12 @@
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "أيضًا cpa.gov.eg · رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "126",
@@ -101,14 +131,19 @@
      "section": "أرقام الطوارئ الأساسية",
      "source_url": "https://cpa.gov.eg/ar-eg/أرقام-تهمك",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "عموم الجمهورية",
      "status": "مصدران رسميان",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "أيضًا giza.gov.eg (نجدة السياحة) · رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "01221110000",
@@ -123,7 +158,12 @@
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "أيضًا cpa.gov.eg · رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "112",
@@ -131,14 +171,19 @@
      "section": "أرقام الطوارئ الأساسية",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "عموم الجمهورية",
      "status": "يحتاج تأكيد",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "ورد في الصورة فقط، ولم يوجد على أي موقع رسمي · رقم من دليل المستخدم",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     },
     {
      "number": "128",
@@ -146,14 +191,19 @@
      "section": "أرقام الطوارئ الأساسية",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "عموم الجمهورية",
      "status": "يحتاج تأكيد",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "ورد في الصورة فقط؛ الموقع الرسمي يذكر 01221110000 · رقم من دليل المستخدم",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     },
     {
      "number": "114",
@@ -168,7 +218,12 @@
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "القاهرة تذكره كخط ساخن للمحافظة · رقم من دليل المستخدم · يخدم أيضًا: القاهرة",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "145",
@@ -176,14 +231,19 @@
      "section": "أرقام الطوارئ الأساسية",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "عموم الجمهورية",
      "status": "يحتاج تأكيد",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "من الصورة فقط · رقم من دليل المستخدم",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     }
    ]
   },
@@ -198,14 +258,19 @@
      "section": "الصحة والإسعاف والدواء",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "عموم الجمهورية",
      "status": "يحتاج تأكيد",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "من الصورة فقط · رقم من دليل المستخدم",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     },
     {
      "number": "16474",
@@ -213,14 +278,19 @@
      "section": "الصحة والإسعاف والدواء",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "عموم الجمهورية",
      "status": "يحتاج تأكيد",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "من الصورة فقط · رقم من دليل المستخدم",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     },
     {
      "number": "105",
@@ -228,14 +298,19 @@
      "section": "الصحة والإسعاف والدواء",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "عموم الجمهورية",
      "status": "يحتاج تأكيد",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "من الصورة؛ موقع الصحة يعرض الأرقام في صورة غير مقروءة آليًا · رقم من دليل المستخدم",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     },
     {
      "number": "15335",
@@ -243,14 +318,19 @@
      "section": "الصحة والإسعاف والدواء",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "عموم الجمهورية",
      "status": "يحتاج تأكيد",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "من الصورة فقط · رقم من دليل المستخدم",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     },
     {
      "number": "106",
@@ -258,14 +338,19 @@
      "section": "الصحة والإسعاف والدواء",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "عموم الجمهورية",
      "status": "يحتاج تأكيد",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "من الصورة فقط · رقم من دليل المستخدم",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     },
     {
      "number": "15301",
@@ -280,7 +365,12 @@
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "02237484989",
@@ -295,7 +385,12 @@
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0225354100",
@@ -303,14 +398,19 @@
      "section": "الصحة والإسعاف والدواء",
      "source_url": "https://edaegypt.gov.eg/ar/عن-الهيئة/تواصل-معنا/",
      "verified_how": "وقت الجمع",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "القاهرة",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "19562",
@@ -318,14 +418,19 @@
      "section": "الصحة والإسعاف والدواء",
      "source_url": "https://cpa.gov.eg/ar-eg/أرقام-تهمك",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "عموم الجمهورية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "16023",
@@ -340,7 +445,12 @@
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "أيضًا moss.gov.eg · رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "034862244",
@@ -348,14 +458,19 @@
      "section": "الصحة والإسعاف والدواء",
      "source_url": "http://www.alexandria.gov.eg/services/Urgent.aspx",
      "verified_how": "وقت الجمع",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "الإسكندرية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "034282885",
@@ -363,14 +478,19 @@
      "section": "الصحة والإسعاف والدواء",
      "source_url": "http://www.alexandria.gov.eg/services/Urgent.aspx",
      "verified_how": "وقت الجمع",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "الإسكندرية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "و4282886/4282887/4282888",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     }
    ]
   },
@@ -392,7 +512,12 @@
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "أيضًا apa.gov.eg و sharkia.gov.eg · رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "01555516528",
@@ -407,7 +532,12 @@
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "16100",
@@ -422,7 +552,12 @@
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "0222902728",
@@ -430,14 +565,19 @@
      "section": "مجلس الوزراء والشكاوى الحكومية وحماية المستهلك",
      "source_url": "https://aca.gov.eg/News/1647.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "عموم الجمهورية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0222915403",
@@ -445,14 +585,19 @@
      "section": "مجلس الوزراء والشكاوى الحكومية وحماية المستهلك",
      "source_url": "https://aca.gov.eg/News/1647.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "فاكس",
      "scope": "عموم الجمهورية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "16177",
@@ -460,14 +605,19 @@
      "section": "مجلس الوزراء والشكاوى الحكومية وحماية المستهلك",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "عموم الجمهورية",
      "status": "يحتاج تأكيد",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "من الصورة فقط · رقم من دليل المستخدم",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     },
     {
      "number": "19588",
@@ -475,14 +625,19 @@
      "section": "مجلس الوزراء والشكاوى الحكومية وحماية المستهلك",
      "source_url": "https://cpa.gov.eg/ar-eg/أرقام-تهمك",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "عموم الجمهورية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0227953194",
@@ -490,14 +645,19 @@
      "section": "مجلس الوزراء والشكاوى الحكومية وحماية المستهلك",
      "source_url": "https://cpa.gov.eg/ar-eg/أرقام-تهمك",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "عموم الجمهورية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "و0227958039",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "15999",
@@ -505,14 +665,19 @@
      "section": "مجلس الوزراء والشكاوى الحكومية وحماية المستهلك",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "عموم الجمهورية",
      "status": "يحتاج تأكيد",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "من الصورة؛ لم يظهر على msit.gov.eg · رقم من دليل المستخدم",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     },
     {
      "number": "16439",
@@ -527,7 +692,12 @@
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "16000",
@@ -535,14 +705,19 @@
      "section": "مجلس الوزراء والشكاوى الحكومية وحماية المستهلك",
      "source_url": "http://www.alexandria.gov.eg/services/Urgent.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "عموم الجمهورية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "اللجنة العامة لحماية الطفولة · رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "16021",
@@ -550,14 +725,19 @@
      "section": "مجلس الوزراء والشكاوى الحكومية وحماية المستهلك",
      "source_url": "http://www.alexandria.gov.eg/services/Urgent.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "عموم الجمهورية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "15115",
@@ -565,14 +745,19 @@
      "section": "مجلس الوزراء والشكاوى الحكومية وحماية المستهلك",
      "source_url": "https://ncw.gov.eg/Page/385/مكتب-شكاوى-المرأة",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "عموم الجمهورية",
      "status": "مصدران رسميان",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "أيضًا الصورة · رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0223490060",
@@ -580,14 +765,19 @@
      "section": "مجلس الوزراء والشكاوى الحكومية وحماية المستهلك",
      "source_url": "https://ncw.gov.eg/Page/385/مكتب-شكاوى-المرأة",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "عموم الجمهورية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "و0223490065",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "01007525600",
@@ -595,14 +785,19 @@
      "section": "مجلس الوزراء والشكاوى الحكومية وحماية المستهلك",
      "source_url": "https://ncw.gov.eg/Page/385/مكتب-شكاوى-المرأة",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "عموم الجمهورية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "19468",
@@ -610,14 +805,19 @@
      "section": "مجلس الوزراء والشكاوى الحكومية وحماية المستهلك",
      "source_url": "https://www.manpower.gov.eg/OfficesAddress.html",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "عموم الجمهورية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "16044",
@@ -625,14 +825,19 @@
      "section": "مجلس الوزراء والشكاوى الحكومية وحماية المستهلك",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "الحماية الاجتماعية والجهات الخدمية",
      "status": "من دليل المستخدم",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "من صورة المستخدم؛ لم يوجد له مصدر رسمي إلكتروني",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     },
     {
      "number": "15044",
@@ -640,14 +845,19 @@
      "section": "مجلس الوزراء والشكاوى الحكومية وحماية المستهلك",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "الحماية الاجتماعية والجهات الخدمية",
      "status": "من دليل المستخدم",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "من صورة المستخدم؛ لم يوجد له مصدر رسمي إلكتروني",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     },
     {
      "number": "19805",
@@ -655,14 +865,19 @@
      "section": "مجلس الوزراء والشكاوى الحكومية وحماية المستهلك",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "الحماية الاجتماعية والجهات الخدمية",
      "status": "من دليل المستخدم",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "من صورة المستخدم؛ لم يوجد له مصدر رسمي إلكتروني",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     },
     {
      "number": "19379",
@@ -670,14 +885,19 @@
      "section": "مجلس الوزراء والشكاوى الحكومية وحماية المستهلك",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "الحماية الاجتماعية والجهات الخدمية",
      "status": "من دليل المستخدم",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "من صورة المستخدم؛ لم يوجد له مصدر رسمي إلكتروني",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     }
    ]
   },
@@ -692,14 +912,19 @@
      "section": "الكهرباء",
      "source_url": "https://eservices.eehc.gov.eg/",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "عموم الجمهورية",
      "status": "مصدران رسميان",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "أيضًا ncedc.gov.eg و giza.gov.eg و alexandria.gov.eg · رقم من دليل المستخدم · يخدم أيضًا: الإسكندرية",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "185",
@@ -714,7 +939,12 @@
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "تعارض مع 121 — مصدر رسمي واحد",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "01034942060",
@@ -722,14 +952,19 @@
      "section": "الكهرباء",
      "source_url": "https://eservices.eehc.gov.eg/",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "عموم الجمهورية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "01070204082",
@@ -737,14 +972,19 @@
      "section": "الكهرباء",
      "source_url": "https://eservices.eehc.gov.eg/",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "عموم الجمهورية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0226718795",
@@ -752,14 +992,19 @@
      "section": "الكهرباء",
      "source_url": "https://ncedc.gov.eg/Home/complaints",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "القاهرة",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "و0226721272",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     }
    ]
   },
@@ -781,7 +1026,12 @@
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "أيضًا cpa.gov.eg و cairo.gov.eg و alexandria.gov.eg · رقم من دليل المستخدم · يخدم أيضًا: الإسكندرية",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "175",
@@ -796,7 +1046,12 @@
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "أيضًا alexandria.gov.eg · رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "0224583591",
@@ -804,14 +1059,19 @@
      "section": "المياه والصرف الصحي",
      "source_url": "https://www.hcww.com.eg/أتصل-بنا/",
      "verified_how": "وقت الجمع",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "عموم الجمهورية",
      "status": "مصدران رسميان",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "أيضًا ewra.gov.eg",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0224583596",
@@ -819,14 +1079,19 @@
      "section": "المياه والصرف الصحي",
      "source_url": "https://www.hcww.com.eg/أتصل-بنا/",
      "verified_how": "وقت الجمع",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "عموم الجمهورية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0224583884",
@@ -834,14 +1099,19 @@
      "section": "المياه والصرف الصحي",
      "source_url": "https://www.hcww.com.eg/أتصل-بنا/",
      "verified_how": "وقت الجمع",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "فاكس",
      "scope": "عموم الجمهورية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0220545720",
@@ -856,7 +1126,12 @@
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "01205502060",
@@ -864,14 +1139,19 @@
      "section": "المياه والصرف الصحي",
      "source_url": "https://shapwasco.com.eg/?page_id=240",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "الشرقية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     }
    ]
   },
@@ -886,14 +1166,19 @@
      "section": "الغاز",
      "source_url": "https://cpa.gov.eg/ar-eg/أرقام-تهمك",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "عموم الجمهورية",
      "status": "مصدران رسميان",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "أيضًا giza.gov.eg · رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "19220",
@@ -908,7 +1193,12 @@
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "149",
@@ -923,7 +1213,12 @@
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "الخانة مقطوعة في الصورة (ظهر «:49»)",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     }
    ]
   },
@@ -938,14 +1233,19 @@
      "section": "الاتصالات والبريد",
      "source_url": "https://cpa.gov.eg/ar-eg/أرقام-تهمك",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "عموم الجمهورية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "111",
@@ -953,14 +1253,19 @@
      "section": "الاتصالات والبريد",
      "source_url": "https://cpa.gov.eg/ar-eg/أرقام-تهمك",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "عموم الجمهورية",
      "status": "مصدران رسميان",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "أيضًا alexandria.gov.eg (استفسارات عامة)",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "140",
@@ -968,14 +1273,19 @@
      "section": "الاتصالات والبريد",
      "source_url": "http://www.alexandria.gov.eg/services/Urgent.aspx",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "عموم الجمهورية",
      "status": "مصدران رسميان",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "أيضًا giza.gov.eg؛ و141 · رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "090070000",
@@ -990,7 +1300,12 @@
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "· يخدم أيضًا: عموم الجمهورية",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "124",
@@ -998,14 +1313,19 @@
      "section": "الاتصالات والبريد",
      "source_url": "http://www.alexandria.gov.eg/services/Urgent.aspx",
      "verified_how": "وقت الجمع",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "عموم الجمهورية",
      "status": "مصدران رسميان",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "أيضًا giza.gov.eg",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "16789",
@@ -1020,7 +1340,12 @@
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     }
    ]
   },
@@ -1042,7 +1367,12 @@
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "19493",
@@ -1057,7 +1387,12 @@
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "نفس الرقم على صفحة مجمع البحوث",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "19151",
@@ -1065,14 +1400,19 @@
      "section": "التعليم والأزهر",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "عموم الجمهورية",
      "status": "يحتاج تأكيد",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "من الصورة فقط · رقم من دليل المستخدم",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     }
    ]
   },
@@ -1087,14 +1427,19 @@
      "section": "البيئة",
      "source_url": "https://www.eeaa.gov.eg/ContactUs/Index",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "عموم الجمهورية",
      "status": "مصدران رسميان",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "أيضًا giza.gov.eg و cabinet.gov.eg/Hierarchy/Profile/33 · رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0225256470",
@@ -1109,7 +1454,12 @@
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "0220532599",
@@ -1117,14 +1467,19 @@
      "section": "البيئة",
      "source_url": "https://www.eeaa.gov.eg/ContactUs/Index",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "عموم الجمهورية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     }
    ]
   },
@@ -1146,7 +1501,12 @@
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "0225748353",
@@ -1154,14 +1514,19 @@
      "section": "النقل والسكة الحديد والمترو والطرق",
      "source_url": "https://cairometro.gov.eg/contact",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "القاهرة الكبرى",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "15047",
@@ -1169,14 +1534,19 @@
      "section": "النقل والسكة الحديد والمترو والطرق",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "عموم الجمهورية",
      "status": "يحتاج تأكيد",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "من الصورة فقط · رقم من دليل المستخدم",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     },
     {
      "number": "19487",
@@ -1184,14 +1554,19 @@
      "section": "النقل والسكة الحديد والمترو والطرق",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "عموم الجمهورية",
      "status": "يحتاج تأكيد",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "من الصورة فقط · رقم من دليل المستخدم",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     },
     {
      "number": "136",
@@ -1199,14 +1574,19 @@
      "section": "النقل والسكة الحديد والمترو والطرق",
      "source_url": "https://www.giza.gov.eg/Services/Emergency%20services.aspx",
      "verified_how": "وقت الجمع",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "عموم الجمهورية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     }
    ]
   },
@@ -1221,14 +1601,19 @@
      "section": "الطيران المدني",
      "source_url": "https://www.civilaviation.gov.eg/Home/Moca_Contact_US",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "عموم الجمهورية",
      "status": "مصدران رسميان",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "أيضًا cabinet.gov.eg/Hierarchy/Profile/40",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0222679470",
@@ -1236,14 +1621,19 @@
      "section": "الطيران المدني",
      "source_url": "https://www.civilaviation.gov.eg/Home/Moca_Contact_US",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "فاكس",
      "scope": "عموم الجمهورية",
      "status": "مصدران رسميان",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     }
    ]
   },
@@ -1258,14 +1648,19 @@
      "section": "السياحة والآثار",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "عموم الجمهورية",
      "status": "يحتاج تأكيد",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "من الصورة فقط · رقم من دليل المستخدم",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     }
    ]
   },
@@ -1280,14 +1675,19 @@
      "section": "الأوقاف والجهات الدينية",
      "source_url": "https://www.dar-alifta.org/ar/services/Details/1/الفتوى-الهاتفية",
      "verified_how": "وقت الجمع",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "عموم الجمهورية",
      "status": "مصدران رسميان",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "حتى 0225970430",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "107",
@@ -1302,7 +1702,12 @@
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "الأوقاف لا تذكر 107 على منصتها الرسمية (فحص 2026-12-05) · رقم من دليل المستخدم",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "0225926143",
@@ -1317,7 +1722,12 @@
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "01284297924",
@@ -1332,7 +1742,12 @@
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "0225912999",
@@ -1347,7 +1762,12 @@
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "بريد cairo@awkaf.gov.eg",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "0233466092",
@@ -1362,7 +1782,12 @@
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "بريد Giza@awkaf.gov.eg",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     }
    ]
   },
@@ -1384,7 +1809,12 @@
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     }
    ]
   },
@@ -1399,14 +1829,19 @@
      "section": "الصحة الحيوانية",
      "source_url": "https://www.govs.gov.eg/frontend/ar/General_Governorate.aspx?id=42734",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "عموم الجمهورية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     }
    ]
   },
@@ -1421,14 +1856,19 @@
      "section": "التخطيط",
      "source_url": "https://mped.gov.eg/ContactUs",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "عموم الجمهورية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     }
    ]
   },
@@ -1443,14 +1883,19 @@
      "section": "محافظة القاهرة",
      "source_url": "https://www.cairo.gov.eg/ar/panorama/contact-us/",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "القاهرة",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0223917157",
@@ -1458,14 +1903,19 @@
      "section": "محافظة القاهرة",
      "source_url": "https://www.cairo.gov.eg/ar/panorama/contact-us/",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "القاهرة",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0223919834",
@@ -1480,7 +1930,12 @@
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "و0223907147 و01205734449",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     }
    ]
   },
@@ -1495,14 +1950,19 @@
      "section": "محافظة الجيزة",
      "source_url": "https://www.giza.gov.eg/Services/Emergency%20services.aspx",
      "verified_how": "وقت الجمع",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "الجيزة",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "ربط الخانة بهذا الرقم يحتاج تأكيد بصري",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0233371055",
@@ -1510,14 +1970,19 @@
      "section": "محافظة الجيزة",
      "source_url": "https://www.giza.gov.eg/Services/Emergency%20services.aspx",
      "verified_how": "وقت الجمع",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "الجيزة",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0235721136",
@@ -1525,14 +1990,19 @@
      "section": "محافظة الجيزة",
      "source_url": "https://www.giza.gov.eg/Services/Emergency%20services.aspx",
      "verified_how": "وقت الجمع",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "الجيزة",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0233850400",
@@ -1540,14 +2010,19 @@
      "section": "محافظة الجيزة",
      "source_url": "https://www.giza.gov.eg/Services/Emergency%20services.aspx",
      "verified_how": "وقت الجمع",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "الجيزة",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "و0233850500",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     }
    ]
   },
@@ -1562,14 +2037,19 @@
      "section": "محافظة الشرقية",
      "source_url": "http://www.sharkia.gov.eg/ContactUs.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "الشرقية",
      "status": "مصدران رسميان",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "أيضًا دليل التليفونات",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0552303693",
@@ -1577,14 +2057,19 @@
      "section": "محافظة الشرقية",
      "source_url": "http://www.sharkia.gov.eg/ContactUs.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "الشرقية",
      "status": "مصدران رسميان",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "الأزمات والكوارث",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0552304077",
@@ -1592,14 +2077,19 @@
      "section": "محافظة الشرقية",
      "source_url": "http://sharkia.gov.eg/services/phones/default.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "الشرقية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0552344784",
@@ -1607,14 +2097,19 @@
      "section": "محافظة الشرقية",
      "source_url": "http://www.sharkia.gov.eg/ContactUs.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "الشرقية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "و0552314343",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0552369134",
@@ -1622,14 +2117,19 @@
      "section": "محافظة الشرقية",
      "source_url": "http://www.sharkia.gov.eg/ContactUs.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "فاكس",
      "scope": "الشرقية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "01270664666",
@@ -1644,7 +2144,12 @@
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "0553188887",
@@ -1659,7 +2164,12 @@
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     }
    ]
   },
@@ -1674,14 +2184,19 @@
      "section": "محافظة الإسكندرية",
      "source_url": "http://www.alexandria.gov.eg/services/Urgent.aspx",
      "verified_how": "وقت الجمع",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "الإسكندرية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "034858303",
@@ -1689,14 +2204,19 @@
      "section": "محافظة الإسكندرية",
      "source_url": "http://www.alexandria.gov.eg/services/Urgent.aspx",
      "verified_how": "وقت الجمع",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "الإسكندرية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "و175 و5911905 و5911843 و5934965",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "034595671",
@@ -1704,14 +2224,19 @@
      "section": "محافظة الإسكندرية",
      "source_url": "http://www.alexandria.gov.eg/services/Urgent.aspx",
      "verified_how": "وقت الجمع",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "الإسكندرية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "و4591487/4591486/4631010",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "034885001",
@@ -1719,14 +2244,19 @@
      "section": "محافظة الإسكندرية",
      "source_url": "http://www.alexandria.gov.eg/services/Urgent.aspx",
      "verified_how": "وقت الجمع",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "مطروح",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "حتى 4885004",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     }
    ]
   },
@@ -1741,14 +2271,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "https://shapwasco.com.eg/?page_id=240",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "الشرقية — الزقازيق",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0553765261",
@@ -1756,14 +2291,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "https://shapwasco.com.eg/?page_id=240",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "الشرقية — ديرب نجم",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0552590096",
@@ -1771,14 +2311,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "https://shapwasco.com.eg/?page_id=240",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "الشرقية — الإبراهيمية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0552569313",
@@ -1786,14 +2331,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "https://shapwasco.com.eg/?page_id=240",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "الشرقية — ههيا",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0553510401",
@@ -1801,14 +2351,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "https://shapwasco.com.eg/?page_id=240",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "الشرقية — أبو كبير",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0553167134",
@@ -1816,14 +2371,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "https://shapwasco.com.eg/?page_id=240",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "الشرقية — أبو حماد",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0552850189",
@@ -1831,14 +2391,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "https://shapwasco.com.eg/?page_id=240",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "الشرقية — بلبيس",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0552576866",
@@ -1846,14 +2411,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "https://shapwasco.com.eg/?page_id=240",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "الشرقية — مشتول السوق",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0553656272",
@@ -1861,14 +2431,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "https://shapwasco.com.eg/?page_id=240",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "الشرقية — منيا القمح",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0553187125",
@@ -1876,14 +2451,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "https://shapwasco.com.eg/?page_id=240",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "الشرقية — كفر صقر",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0553460039",
@@ -1891,14 +2471,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "https://shapwasco.com.eg/?page_id=240",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "الشرقية — أولاد صقر",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0553407740",
@@ -1906,14 +2491,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "http://www.sharkia.gov.eg/areas/abo_hmad/default.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "الشرقية — أبو حماد",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0553186117",
@@ -1928,7 +2518,12 @@
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "0553460490",
@@ -1943,7 +2538,12 @@
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "0552776317",
@@ -1951,14 +2551,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "http://www.sharkia.gov.eg/areas/hosinia/default.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "الشرقية — الحسينية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0553760401",
@@ -1966,14 +2571,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "http://www.sharkia.gov.eg/areas/dyarb/default.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "الشرقية — ديرب نجم",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0553500167",
@@ -1981,14 +2591,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "http://www.sharkia.gov.eg/areas/abo_kbeer/default.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "الشرقية — أبو كبير",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0552564801",
@@ -1996,14 +2611,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "http://www.sharkia.gov.eg/areas/hehia/default.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "الشرقية — ههيا",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0552590552",
@@ -2011,14 +2631,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "http://www.sharkia.gov.eg/areas/ebrahemia/default.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "الشرقية — الإبراهيمية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0553654542",
@@ -2026,14 +2651,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "http://www.sharkia.gov.eg/areas/menia/default.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "الشرقية — منيا القمح",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0552850019",
@@ -2041,14 +2671,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "http://www.sharkia.gov.eg/areas/belbes/default.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "الشرقية — بلبيس",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0552570306",
@@ -2056,14 +2691,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "http://www.sharkia.gov.eg/areas/mashtol/default.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "الشرقية — مشتول السوق",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0552333700",
@@ -2071,14 +2711,19 @@
      "section": "مراكز الشرقية — مياه الشرب والصرف",
      "source_url": "http://www.sharkia.gov.eg/areas/zagazig/default.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "استعلام",
      "scope": "الشرقية — الزقازيق",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     }
    ]
   },
@@ -2093,14 +2738,19 @@
      "section": "شركات توزيع الكهرباء بالمحافظات",
      "source_url": "http://www.moee.gov.eg/test_new/dalil2.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "الإسماعيلية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0403455519",
@@ -2108,14 +2758,19 @@
      "section": "شركات توزيع الكهرباء بالمحافظات",
      "source_url": "http://www.moee.gov.eg/test_new/dalil2.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "طنطا",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "033911967",
@@ -2123,14 +2778,19 @@
      "section": "شركات توزيع الكهرباء بالمحافظات",
      "source_url": "http://www.moee.gov.eg/test_new/dalil2.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "الإسكندرية",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0502304186",
@@ -2138,14 +2798,19 @@
      "section": "شركات توزيع الكهرباء بالمحافظات",
      "source_url": "http://www.moee.gov.eg/test_new/dalil2.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "المنصورة",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0453318030",
@@ -2153,14 +2818,19 @@
      "section": "شركات توزيع الكهرباء بالمحافظات",
      "source_url": "http://www.moee.gov.eg/test_new/dalil2.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "دمنهور",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0222724409",
@@ -2168,14 +2838,19 @@
      "section": "شركات توزيع الكهرباء بالمحافظات",
      "source_url": "http://www.moee.gov.eg/test_new/dalil2.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "مدينة نصر",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0225766612",
@@ -2183,14 +2858,19 @@
      "section": "شركات توزيع الكهرباء بالمحافظات",
      "source_url": "http://www.moee.gov.eg/test_new/dalil2.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "القاهرة",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0862346733",
@@ -2198,14 +2878,19 @@
      "section": "شركات توزيع الكهرباء بالمحافظات",
      "source_url": "http://www.moee.gov.eg/test_new/dalil2.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "المنيا",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     },
     {
      "number": "0973482615",
@@ -2213,14 +2898,19 @@
      "section": "شركات توزيع الكهرباء بالمحافظات",
      "source_url": "http://www.moee.gov.eg/test_new/dalil2.aspx",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "أسوان",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     }
    ]
   },
@@ -2242,7 +2932,12 @@
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "و0553972433",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "verified",
+      "reason": "number appears verbatim in its official source page",
+      "verified_at": "2026-12-21"
+     }
     },
     {
      "number": "0553945201",
@@ -2250,14 +2945,19 @@
      "section": "مدينة فاقوس ومركزها",
      "source_url": "https://shapwasco.com.eg/?page_id=240",
      "verified_how": "آلي",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "شكاوى",
      "scope": "فاقوس",
      "status": "مصدر رسمي واحد",
      "verified_at": "2026-12-05",
      "in_image": false,
      "note": "و0553980731",
-     "source_is_image_only": false
+     "source_is_image_only": false,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page open, number not in its page text (table or image)",
+      "verified_at": null
+     }
     }
    ]
   },
@@ -2272,14 +2972,19 @@
      "section": "أرقام محافظة أسيوط ومنفلوط",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "أرقام محافظة أسيوط ومنفلوط",
      "status": "من دليل المستخدم",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "من صورة المستخدم؛ لم يوجد له مصدر رسمي إلكتروني",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     },
     {
      "number": "0882135727",
@@ -2287,14 +2992,19 @@
      "section": "أرقام محافظة أسيوط ومنفلوط",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "أرقام محافظة أسيوط ومنفلوط",
      "status": "من دليل المستخدم",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "من صورة المستخدم؛ لم يوجد له مصدر رسمي إلكتروني",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     },
     {
      "number": "0882135670",
@@ -2302,14 +3012,19 @@
      "section": "أرقام محافظة أسيوط ومنفلوط",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "أرقام محافظة أسيوط ومنفلوط",
      "status": "من دليل المستخدم",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "من صورة المستخدم؛ لم يوجد له مصدر رسمي إلكتروني",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     },
     {
      "number": "01066628906",
@@ -2317,14 +3032,19 @@
      "section": "أرقام محافظة أسيوط ومنفلوط",
      "source_url": "صورة محمد — دليل أرقام الطوارئ",
      "verified_how": "صورة المصدر",
-     "dial_safe": true,
+     "dial_safe": false,
      "kind": "طوارئ",
      "scope": "أرقام محافظة أسيوط ومنفلوط",
      "status": "من دليل المستخدم",
      "verified_at": "2026-12-05",
      "in_image": true,
      "note": "من صورة المستخدم؛ لم يوجد له مصدر رسمي إلكتروني",
-     "source_is_image_only": true
+     "source_is_image_only": true,
+     "verify": {
+      "status": "unverified",
+      "reason": "official page unreachable (403/400/timeout)",
+      "verified_at": null
+     }
     }
    ]
   }
@@ -3972,5 +4692,7 @@
    "source": "http://www.sharkia.gov.eg/areas/faqos/default.aspx",
    "verified_at": "2026-12-05"
   }
- ]
+ ],
+ "verify_note": "٢١ ديسمبر ٢٠٢٦: كل صف اتفحص على صفحة مصدره. dial_safe=true فقط للرقم اللي ظهر نصًّا في صفحة مصدره الرسمي. الباقي dial_safe=false — منهم 87 صفحتهم الرسمية مفتوحة بس الرقم مش ظاهر في نصّها (جدول بيتحمّل بطلب تاني أو صورة)، وده **مش** «بلا مصدر»؛ و23 صفحتهم ما اتفتحتش. الأرقام اللي في صور ما اتخمّنش ومسجّلة «مقروءة-مش».",
+ "verify_generated_at": "2026-12-21"
 }
