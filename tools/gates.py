@@ -9847,8 +9847,10 @@ CANARY["G671"] = ("__files__", [
     ("app/src/main/assets/vol/data/oi_lz/clean01.lzma", "x"),
 ])
 CANARY["G670"] = ("__files__", [
-    ("gradle.properties", "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g\n"),
-    (".github/workflows/ci.yml", 'env:\n  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g"\nsteps:\n  - run: gradle :app:assembleCiTest\n'),
+    # 2026-12-21 (أمر main): كاناري بيزرع القيمة اللي البوابة المفروض ترفضها. قبل كده كان بيزرع
+    # `-Xmx4g` — وهي القيمة **المقبولة** — فمستحيل يمسك حاجة والنتيجة MISSED دايمًا.
+    ("gradle.properties", "org.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g\n"),
+    (".github/workflows/ci.yml", 'env:\n  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx8g"\nsteps:\n  - run: gradle :app:assembleCiTest\n'),
 ])
 CANARY["G191"] = ("__files__", [
     ("app/src/main/assets/basmala.txt", "بسم الله\n"),

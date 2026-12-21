@@ -426,8 +426,13 @@ def write(out, summary, prefix):
                 metrics.append(_measure.render(_m))
             except Exception:
                 continue
+    # 2026-12-21 (أمر main): الـ٢٥ مفتاح في `summary` خمسة منهم **نص مش رقم** (أساس العدّ، وقت
+    # التوليد، شجرة المصدر، أساس in_pack). سطر مقياس بلا رقم مش مقياس، فدول بيتحوّلوا بلوك `meta`
+    # في الجذر — منفصلين عن `metrics`، ومحدش بيخلط الاتنين.
+    _META_KEYS = ('generated_by', 'generated_at', 'tree_sha', 'gates_basis', 'in_pack_basis')
+    meta = {k: summary[k] for k in _META_KEYS if k in summary}
     json.dump({'generated_by': 'truth.py', 'sha': head_sha, 'metrics': metrics,
-               'summary': summary, 'files': out}, open(js, 'w', encoding='utf-8'),
+               'meta': meta, 'summary': summary, 'files': out}, open(js, 'w', encoding='utf-8'),
               ensure_ascii=False, sort_keys=True, indent=0)
     return tsv, js
 

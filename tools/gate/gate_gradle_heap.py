@@ -25,7 +25,8 @@ import sys
 import tempfile
 
 NAME = "كل workflow فيه Gradle بيحدّد GRADLE_OPTS + gradle.properties هو الأرضية"
-MIN_HEAP_GB = 4
+MIN_HEAP_GB = 2   # 2026-12-21 (أمر main): أقل من ٢g ⇒ R8/dex بيموت OOM
+MAX_HEAP_GB = 4   # وأعلى من ٤g بيجوّع الـrunner (٧ جيجا، نواتين)
 GRADLE_CALL = re.compile(r'(^|[\s;&|(])\.?/?gradlew?\b', re.M)
 OPTS = 'GRADLE_OPTS'
 
@@ -62,15 +63,17 @@ def gate(root='.'):
         return False, 'صفر workflow بينادي Gradle — الفحص مش قايس حاجة (FAIL مش PASS)'
 
     problems = []
-    if floor < MIN_HEAP_GB:
-        problems.append('gradle.properties org.gradle.jvmargs=%sx (المطلوب ≥ %dg)' % (floor, MIN_HEAP_GB))
+    # 2026-12-21 (أمر main): مدى، مش أرضية. ٤g نفسه عدّى (البناء نجح عليه فعلًا @bb354cb7).
+    if floor < MIN_HEAP_GB or floor > MAX_HEAP_GB:
+        problems.append('gradle.properties org.gradle.jvmargs=%sg خارج المدى (%dg ≤ X ≤ %dg)'
+                        % (floor, MIN_HEAP_GB, MAX_HEAP_GB))
     if missing:
         problems.append('%d/%d workflow بـGradle بلا %s: %s'
                         % (len(missing), len(gradle_wf), OPTS, ' · '.join(missing)))
     if problems:
         return False, 'FAIL — ' + ' | '.join(problems)
-    return True, ('أرضية %dg في gradle.properties · %d/%d workflow بـGradle فيهم %s'
-                  % (MIN_HEAP_GB, len(gradle_wf), len(gradle_wf), OPTS))
+    return True, ('مدى %d–%dg في gradle.properties (القياس %sg) · %d/%d workflow بـGradle فيهم %s'
+                  % (MIN_HEAP_GB, MAX_HEAP_GB, floor, len(gradle_wf), len(gradle_wf), OPTS))
 
 
 def selftest():
@@ -91,11 +94,19 @@ def selftest():
         bad_wf = build('org.gradle.jvmargs=-Xmx4g\n',
                        'steps:\n  - run: gradle :app:testDebugUnitTest\n')
         empty = build('org.gradle.jvmargs=-Xmx4g\n', 'steps:\n  - run: echo hi\n')
-        ok = good[0] and not bad_floor[0] and not bad_wf[0] and not empty[0]
+        # 2026-12-21: الكاناري بيزرع القيمة اللي البوابة المفروض ترفضها — ٨g فوق السقف و١g تحت الأرضية.
+        bad_high = build('org.gradle.jvmargs=-Xmx8g\n',
+                         'env:\n  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g"\nsteps:\n  - run: gradle :app:assembleCiTest\n')
+        bad_low = build('org.gradle.jvmargs=-Xmx1g\n',
+                        'env:\n  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g"\nsteps:\n  - run: gradle :app:assembleCiTest\n')
+        ok = (good[0] and not bad_floor[0] and not bad_wf[0] and not empty[0]
+              and not bad_high[0] and not bad_low[0])
         print('  سليم: %s — %s' % ('PASS' if good[0] else 'FAIL (غلط!)', good[1]))
         print('  أرضية ١١٠٠م: %s — %s' % ('FAIL (المطلوب)' if not bad_floor[0] else 'PASS (غلط!)', bad_floor[1]))
         print('  workflow بلا GRADLE_OPTS: %s — %s' % ('FAIL (المطلوب)' if not bad_wf[0] else 'PASS (غلط!)', bad_wf[1]))
         print('  صفر Gradle: %s — %s' % ('FAIL (المطلوب)' if not empty[0] else 'PASS (غلط!)', empty[1]))
+        print('  سقف ٨g: %s — %s' % ('FAIL (المطلوب)' if not bad_high[0] else 'PASS (غلط!)', bad_high[1]))
+        print('  أرضية ١g: %s — %s' % ('FAIL (المطلوب)' if not bad_low[0] else 'PASS (غلط!)', bad_low[1]))
         print('CANARY %s' % ('PASS' if ok else 'FAIL'))
         return 0 if ok else 1
     finally:
