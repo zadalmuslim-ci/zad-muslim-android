@@ -32,6 +32,9 @@ import re
 import sys
 
 BASELINE = "tools/FAKE_ZERO_BASELINE.tsv"
+# 2026-12-21 (أمر main): مفيش أساس بالعدد. أي ملف جديد فيه display default بيفشل،
+# إلا لو مسجّل بالمسار والسبب والتاريخ هنا. الهوية، مش العدد.
+ALLOWLIST = "tools/fake_zero_allowlist.tsv"
 SRC = "app/src/main/java/com/zadmuslim/app2"
 
 DEFAULT_RE = re.compile(r"\?\:\s*(0\b|-1\b|\"\"|emptyList\(\)|emptyMap\(\))")
@@ -100,9 +103,25 @@ def report(rows, root, out=sys.stdout):
     for k, v, got in bad:
         out.write("REGRESSED\t%s\tdisplay defaults %d -> %d\n" % (k, v, got))
     new_files = sorted(set(r[0] for r in disp) - set(want))
+    allowed = {}
+    ap = os.path.join(root, ALLOWLIST)
+    if os.path.isfile(ap):
+        for raw in io.open(ap, encoding="utf-8"):
+            if not raw.strip() or raw.startswith("#"):
+                continue
+            q = raw.rstrip("\n").split("\t")
+            if len(q) >= 2 and q[1].strip():
+                allowed[q[0]] = q[1].strip()
+    unallowed = []
     for k in new_files:
-        out.write("NEW\t%s\t%d display defaults (nothing to compare against)\n" % (k, len([r for r in disp if r[0] == k])))
-    ok = not bad
+        if k in allowed:
+            out.write("NEW-ALLOWED\t%s\t%s\n" % (k, allowed[k][:90]))
+        else:
+            out.write("NEW\t%s\t%d display defaults (nothing to compare against)\n" % (k, len([r for r in disp if r[0] == k])))
+            unallowed.append(k)
+    ok = not bad and not unallowed
+    if unallowed:
+        out.write("NEW_UNALLOWED=%d %s\n" % (len(unallowed), ",".join(unallowed)))
     out.write("FAKE-ZERO: %s\n" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 
