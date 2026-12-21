@@ -16,6 +16,7 @@
 import argparse
 import hashlib
 import json
+import datetime
 import os
 import re
 import shutil
@@ -385,6 +386,13 @@ def write(out, summary, prefix):
         f.write('\t'.join(cols) + '\n')
         for r in out:
             f.write('\t'.join('' if r[c] is None else str(r[c]) for c in cols) + '\n')
+    # 2026-12-21 (main): الملف لازم يقول مصدره. لقطة محلية ما تكتبش hash محلي —
+    # ده رقم كدّاب بيتقرا كأنه حقيقي. الـCI هو اللي بيكتب الـhash الحقيقي وقت التوليد.
+    _ci_sha = os.environ.get('TRUTH_TREE_SHA', '').strip()
+    summary['tree_sha'] = _ci_sha or 'generated-in-ci'
+    summary['generated_by'] = 'ci' if _ci_sha else 'snapshot'
+    summary['generated_at'] = os.environ.get('TRUTH_GENERATED_AT', '').strip() or \
+        datetime.datetime.now().astimezone().isoformat(timespec='seconds')
     json.dump({'summary': summary, 'files': out}, open(js, 'w', encoding='utf-8'),
               ensure_ascii=False, sort_keys=True, indent=0)
     return tsv, js
