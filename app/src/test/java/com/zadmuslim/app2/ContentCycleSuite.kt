@@ -133,6 +133,15 @@ class ContentCycleSuite {
 
     // ───── تحميل وتحليل ─────
     /** يجرّب الاسم كما هو، ثم تحت vol/، ثم تحت data/ (سواء كانت الأصول مجلدة أو مفكوكة من الباك). */
+    /** وجود الملف بالبايت — مش بقراءته كنص. ملفات `.lzma` بايناري، وقراءتها كنص كانت بتخليها «ناقصة». */
+    private fun assetBytes(name: String, root: File = assetsDir): ByteArray? {
+        for (cand in listOf(name, "vol/$name", "data/$name", name.removePrefix("vol/"))) {
+            val f = File(root, cand)
+            if (f.isFile) return f.readBytes()
+        }
+        return null
+    }
+
     private fun readAsset(name: String): String {
         // 2026-12-21: `assetPathOf` بيحط `vol/` قدام كل مسار، وبعض ملفات الكتالوج (riyad.js) ساكنة
         // في جذر assets مش تحت vol/ — فكانت بتتحسب «missing» وهي موجودة.
@@ -145,7 +154,9 @@ class ContentCycleSuite {
 
     // 2026-12-21: ملفات `DB.dp["rijal_taqrib_1"]=` بمفتاح **نصي** كانت مش داخلة التحليل خالص،
     // فـ11 ملفًا في الكتالوج كانوا بيتقرأوا «unparsed» وهم موجودين وسليمين. النمط بقى يقبل المفتاح النصي.
-    private val assign = Regex("DB\\.[A-Za-z_][A-Za-z0-9_.]*(\\[[0-9]+\\]|\\[\"[^\"]+\"\\])?\\s*=")
+    // 2026-12-21: `had_arbaeen.js` مكتوب `window.HAD_ARBAEEN={…}` مش `DB.…`، فكان بيتحسب unparsed
+    // وهو سليم. النمط بقى يقبل البادئتين، والمفتاح بيتكوّن من المجموعتين مش من طول بادئة ثابت.
+    private val assign = Regex("(?:DB|window)\\.([A-Za-z_][A-Za-z0-9_.]*)(\\[[0-9]+\\]|\\[\"[^\"]+\"\\])?\\s*=")
 
     /** يرجّع خريطة: اسم المسار (بعد DB.) → القيمة المحللة. */
     private fun parseAssignments(text: String): Map<String, Any?> {
@@ -157,7 +168,7 @@ class ContentCycleSuite {
             var body = text.substring(start, end).trim()
             body = body.removeSuffix(";").trim()
             if (body.isEmpty()) continue
-            val key = text.substring(m.range.first + 3, m.range.last).trim().trimEnd('=').trim()
+            val key = m.groupValues[1] + m.groupValues[2]
             val v = try { parseJson(body) } catch (t: Throwable) { null }
             if (v != null) out[key] = v
         }
@@ -720,7 +731,8 @@ class ContentCycleSuite {
     }
 
     /** هل الملف موجود في الأصول؟ (للتفريق بين ملف غائب وملف لا يُحلَّل) */
-    private fun assetExists(name: String): Boolean = try { readAsset(name); true } catch (t: Throwable) { false }
+    // 2026-12-21 (main): الوجود بالبايت مش بالنص. `had_arbaeen.js` في جذر assets وكان بيتحسب absent.
+    private fun assetExists(name: String): Boolean = assetBytes(name)?.isNotEmpty() == true
 
     private val textCache = HashMap<String, List<String>>()
 
@@ -805,9 +817,14 @@ class ContentCycleSuite {
             val fs = FileStat(file)
             st.files.add(fs)
             val asset = assetPathOf(file)
-            val text = try { readAsset(asset) } catch (t: Throwable) { null }
-            if (text == null) { st.missing.add(file); continue }
+            // 2026-12-21 (main): الحضور = وجود بايت، مش تحليل نص. `.lzma` بايناري وقراءته كنص
+            // كانت بتطلع «missing» وهو موجود — 198 ملفًا اتحسبوا ناقصين وهم في الشجرة.
+            val bytes = assetBytes(asset)
+            if (bytes == null || bytes.isEmpty()) { st.missing.add(file); continue }
             fs.present = true
+            if (!file.endsWith(".js")) continue          // .lzma: حاضر بالبايت، ومفيش تحليل نصي ليه
+            val text = try { String(bytes, Charsets.UTF_8) } catch (t: Throwable) { null }
+            if (text == null) { st.parseEmpty.add(file); continue }
             val map = try { parseAssignments(text) } catch (t: Throwable) { emptyMap() }
             if (map.isEmpty()) { st.parseEmpty.add(file); continue }
             val titleSeen = HashSet<String>()
@@ -1361,5 +1378,27 @@ class ContentCycleSuite {
         val canaryGood = "شرح (ت ٧٢٨هـ)".replace(hijri, "").contains('\u0640')
         if (!canaryBad || canaryGood) { fail++; bad.add("CANARY") }
         report(75, "catalogue_names_no_tatweel", ok, fail, "bad=${bad}")
+    }
+
+    // ═══════ كاناري: الحضور بالبايت والتحليل بالنص (main · 2026-12-21) ═══════
+    // السبب المقيس: `buildStats` كان بيقرا `.lzma` كنص، فـ198 ملفًا موجودًا اتحسب «missing»،
+    // و`had_arbaeen.js` (window.X=) اتحسب unparsed. الكاناري بيثبت التلاتة قبل أي رقم.
+    @Test
+    fun k900_bytePresenceCanary() {
+        val d = java.io.File(System.getProperty("java.io.tmpdir"), "ccs-canary-900")
+        d.mkdirs()
+        // (١) بايناري سليم (ترويسة LZMA-alone) لازم يتحسب حاضر
+        java.io.File(d, "ok.lzma").writeBytes(byteArrayOf(0x5D, 0x00, 0x00, 0x80.toByte(), 0x00, 0x7F))
+        val binPresent = assetBytes("ok.lzma", d)?.isNotEmpty() == true
+        // (٢) ملف غايب لازم يرجّع null (مش استثناء ولا «حاضر»)
+        val absentNull = assetBytes("nope.lzma", d) == null
+        // (٣) نص تالف لازم ما يطلعش خريطة — والنص السليم بـwindow. لازم يطلع
+        java.io.File(d, "corrupt.js").writeText("this is not an assignment at all")
+        java.io.File(d, "win.js").writeText("window.X={\"a\":[1,2]};")
+        val corruptEmpty = parseAssignments(java.io.File(d, "corrupt.js").readText()).isEmpty()
+        val windowParsed = parseAssignments(java.io.File(d, "win.js").readText()).isNotEmpty()
+        val good = binPresent && absentNull && corruptEmpty && windowParsed
+        report(900, "byte_presence_canary", if (good) 1 else 0, if (good) 0 else 1,
+            "bin=$binPresent absent=$absentNull corruptEmpty=$corruptEmpty windowParsed=$windowParsed")
     }
 }
