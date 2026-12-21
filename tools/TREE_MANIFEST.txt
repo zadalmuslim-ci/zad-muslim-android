@@ -361,7 +361,7 @@ e86135e1d26619f50a47e191f7848b14354822499631ea0c9a2bcb5c52540c5a  ./app/src/main
 da91cc419cd9bbfd250009919c07d6021aafd863453001eb155810b463e0ddce  ./app/src/main/assets/vol/data/dp/rijal_taqrib_2.js
 0470a027f3da2f597c794b77da7e3b6808c6dc5cdc5925a19d4897a9f6c800d4  ./app/src/main/assets/vol/data/dp/rijal_taqrib_3.js
 58b24d94f2ed43174a92a7da6807017d53c19dc811c3db31a323b91e787f6f72  ./app/src/main/assets/vol/data/had_arbaeen.js
-d6b523861f083101c3569291ea8d4ef8415677d9408379a03e4c83b93693ff59  ./app/src/main/assets/vol/data/hisn106.js
+e9cec6bc14fadb5edafb00853d55275b970b25c7c76730c799a9c701b9bf6d57  ./app/src/main/assets/vol/data/hisn106.js
 1af6b255a883c362d5dd55b271e44ad7f9759746e5ceda4cad804a80f36bf8c2  ./app/src/main/assets/vol/data/jazariyya.js
 65fd279684c134c325e3a5dbeca5eb96af95493a6d0e6bd73beae88764e04b7e  ./app/src/main/assets/vol/data/kalila.js
 95c1f2d011261fea1f8674dfce0d6c203c1797180d38e566326bc3754e8cc528  ./app/src/main/assets/vol/data/mutun.js
