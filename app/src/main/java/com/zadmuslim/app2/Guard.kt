@@ -631,6 +631,7 @@ object SelfCheck {
     private fun packReader(name: String): Any? = when (name) {
         "oi_new6.pack" -> BookPack.newReader
         "fatawa_plain.pack" -> BookPack.fatawaReader
+        // zad_corpus.pack no longer shipped (2026-12-21)
         "zad_corpus.pack" -> BookPack.corpusReader
         else -> null
     }

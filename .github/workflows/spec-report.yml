@@ -1,0 +1,47 @@
+name: Spec inventory
+
+# جرد المواصفة: كل بند ليه سطر باسمه، والأرقام تتقرا من ملف على فرع ci/reports
+# بـ GITHUB_TOKEN الافتراضي — مش بتوكن شخصي ومش من اللوج.
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  spec-report:
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+
+      - name: جرد المواصفة (exit 0 = نضيف · exit 2 = فيه مشاكل، والملف بيتكتب في الحالتين)
+        run: |
+          set -uo pipefail
+          python3 tools/spec_report.py --root . --csv docs/spec-vs-built.csv --json-out ci/reports/spec.json
+
+      - name: انشره على فرع ci/reports
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -f ci/reports/spec.json || { echo "::error::spec.json ما اتكتبش"; exit 1; }
+          git config user.name "ci-reports"
+          git config user.email "ci-reports@users.noreply.github.com"
+          mkdir -p /tmp/reports && cp ci/reports/spec.json /tmp/reports/
+          if git fetch origin ci/reports --depth=1 2>/dev/null; then
+            git checkout -B ci/reports origin/ci/reports
+          else
+            git checkout --orphan ci/reports
+            git rm -rf . --quiet || true
+          fi
+          mkdir -p ci/reports && cp /tmp/reports/*.json ci/reports/
+          git add ci/reports
+          git commit -m "spec report ${GITHUB_SHA}" || echo "مفيش تغيير"
+          git push origin ci/reports
