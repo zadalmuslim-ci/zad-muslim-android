@@ -70,7 +70,7 @@ fun ListTemplate(
     emptyTitle = emptyTitle,
     emptyBody = emptyBody,
     emptyActionLabel = "رجوع للرئيسية",
-    emptyAction = { Nav.go("home", 1) },
+    emptyAction = { Nav.target = null },
 ) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = dockReserve())) {
         // 2026-12-13 (قرار main): المفتاح كان `rows[i].title` — أي عنوان مكرر بيوقع الشاشة.
@@ -103,7 +103,7 @@ fun CategoryTemplate(
             emptyBody = "الشاشة دي ملهاش أقسام في البيانات المشحونة.",
             modifier = if (tag.isEmpty()) Modifier else Modifier.testTag(tag),
             emptyActionLabel = "رجوع للرئيسية",
-            emptyAction = { Nav.go("home", 1) },
+            emptyAction = { Nav.target = null },
         ) { LazyColumn(
             if (tag.isEmpty()) Modifier.fillMaxSize() else Modifier.fillMaxSize().testTag(tag),
             contentPadding = PaddingValues(bottom = dockReserve()),
