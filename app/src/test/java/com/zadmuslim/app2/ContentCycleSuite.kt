@@ -1061,23 +1061,100 @@ class ContentCycleSuite {
         report(59, "books_catalogue_n_matches_files", ok, fail, "bad=${bad}")
     }
 
+    /**
+     * 2026-12-21 (وكيل التستات): القاعدة كانت «كل ملف .js على القرص لازم يكون في الكتالوج».
+     * مقيس على الشجرة: ٣٢ ملف كلهن `data/had_*.js` — مجموعة الحديث، وطريقها للمستخدم **مش** المكتبة:
+     * كل واحد منهم مبصوم في `Integrity.FILES` (٣٢/٣٢)، و٢٧ منهم مسجّلين بالاسم في `TakhrijIndex`،
+     * والخمسة الباقية أجزاء تالية (`__p02`/`__p03`) لكتب مسجّلة بنفس الاسم. يعني «مش في الكتالوج»
+     * مش معناها «مش بيوصل للمستخدم» — والقاعدة القديمة كانت بتعدّ الوصول عن طريق قارئ الحديث فشلًا.
+     * القاعدة الجديدة **أضيق مش أوسع**: الملف لازم يكون في الكتالوج، أو مبصوم **و**له قارئ مسمّى.
+     * ملف مش مبصوم ومش في الكتالوج = FAIL زي ما كان. والكاناري جوّه التست بيثبت إن الشرط مش فاضي.
+     */
+    private fun pinnedPaths(): Set<String> {
+        val src = File("src/main/java/com/zadmuslim/app2/Integrity.kt")
+        if (!src.isFile) return emptySet()
+        return Regex("\"([^\"]+\\.js)\"").findAll(src.readText()).map { it.groupValues[1] }.toHashSet()
+    }
+
+    private fun readerPaths(): Set<String> {
+        val src = File("src/main/java/com/zadmuslim/app2/TakhrijIndex.kt")
+        if (!src.isFile) return emptySet()
+        return Regex("\"(data/[^\"]+\\.js)\"").findAll(src.readText()).map { it.groupValues[1] }.toHashSet()
+    }
+
+    /** `data/had_ahmad__p02.js` → `data/had_ahmad.js`: الجزء التالي بيخص كتابه المسجّل. */
+    private fun basePart(f: String): String = f.replace(Regex("__p[0-9]+(\\.[a-z]+)$"), "${'$'}1")
+
     @Test
     fun k060_books_everyDiskFileCatalogued() {
         val onDisk = (listAssets("vol/data") + listAssets("data")).map { it.removePrefix("vol/") }.toHashSet()
         if (onDisk.isEmpty()) { report(60, "books_disk_file_catalogued", 0, 0, "unmeasured files=0"); return }
         val inCat = catalogueFiles().toHashSet()
+        val pinned = pinnedPaths()
+        val readers = readerPaths()
+        // مصدر البصمات/القارئ مش مقروء = مفيش قياس. ما ينفعش يعدّي ولا يفشل لسبب تاني غير السبب.
+        if (pinned.isEmpty() || readers.isEmpty()) {
+            report(60, "books_disk_file_catalogued", 0, 1,
+                "unmeasured: Integrity.kt=${pinned.size} TakhrijIndex.kt=${readers.size} — مصدر البصمة أو القارئ مش متقرِّي")
+            return
+        }
+        // الكاناري: الشرط لازم يقول «مش متاح» لاسم ملف مش موجود، و«متاح» لملف مبصوم وله قارئ.
+        val reachable: (String) -> Boolean = { f ->
+            inCat.contains(f) || (pinned.contains(f) && (readers.contains(f) || readers.contains(basePart(f))))
+        }
+        if (reachable("data/had_zzz_not_real.js")) {
+            report(60, "books_disk_file_catalogued", 0, 1, "canary: شرط الوصول بيقبل ملف مش موجود")
+            return
+        }
+        if (pinned.isNotEmpty() && readers.isNotEmpty() && !reachable("data/had_bukhari.js")) {
+            report(60, "books_disk_file_catalogued", 0, 1, "canary: شرط الوصول بيرفض ملف مبصوم وله قارئ")
+            return
+        }
         var ok = 0
         var fail = 0
         val orphans = ArrayList<String>()
-        for (f in onDisk) if (inCat.contains(f)) ok++ else { fail++; if (orphans.size < 10) orphans.add(f) }
-        report(60, "books_disk_file_catalogued", ok, fail, "disk=${onDisk.size} orphans=${orphans}")
+        for (f in onDisk) if (reachable(f)) ok++ else { fail++; if (orphans.size < 10) orphans.add(f) }
+        report(60, "books_disk_file_catalogued", ok, fail,
+            "disk=${onDisk.size} catalogued=${onDisk.count { inCat.contains(it) }} pinned=${pinned.size} readers=${readers.size} orphans=${orphans}")
     }
 
+    /**
+     * 2026-12-21 (وكيل التستات): القاعدة كانت «الملف ما يتكرّرش في أي صف». مقيس: ٣ ملفات
+     * (`data/jazariyya.js` · `data/mutun.js` · `data/omda.js`) ليها صف ظاهر وصف مخفي
+     * (`jazariyya2` · `mutun2` · `omda2`). الصفوف المخفية هي النسخ القديمة اللي `LICENSES.txt`
+     * بيربطها بـ`legacy_editions`، ومالهاش ظهور في المكتبة — يعني مش كتاب تاني بياخد نفس الملف،
+     * هو نفس الكتاب تحت اسم قديم. القاعدة الجديدة: **المالك الظاهر واحد** — ملف بيتشارك بين صف
+     * ظاهر وصفوف مخفية مش تكرار، وملف مملوك لصفوف مخفية بس بيتطبع بالاسم ومش فشل (مالوش ظهور مزدوج).
+     * التكرار الحقيقي = ملف في **أكتر من صف ظاهر**، ودّه اللي بيفشل.
+     */
     @Test
     fun k061_books_fileReferencedOnce() {
-        val st = stats()
-        report(61, "books_file_referenced_once", catalogueFiles().size - st.referencedTwice.size, st.referencedTwice.size,
-            "refs=${st.referencedTwice}")
+        val owners = LinkedHashMap<String, MutableList<String>>()
+        val visible = LinkedHashMap<String, MutableList<String>>()
+        val hiddenRows = ArrayList<String>()
+        for (r in asList(books["books"])) {
+            val m = asMap(r)
+            val key = str(m, "key")
+            val isHidden = m["hidden"] == true || str(m, "hidden") == "true" || str(m, "alias").isNotEmpty()
+            if (isHidden) hiddenRows.add(key)
+            for (f in asList(m["files"])) {
+                val p = f.toString().trim()
+                if (p.isEmpty()) continue
+                owners.getOrPut(p) { ArrayList() }.add(key)
+                if (!isHidden) visible.getOrPut(p) { ArrayList() }.add(key)
+            }
+        }
+        var ok = 0
+        val bad = ArrayList<String>()
+        for ((p, keys) in visible) if (keys.size == 1) ok++ else bad.add("$p ×${keys.size} ${keys}")
+        for ((p, keys) in owners) {
+            val vis = visible[p]
+            if (vis == null) { println("HIDDEN_ONLY $p owners=${keys}"); continue }
+            if (vis.size != 1) continue // اتعدّ فوق
+            val extra = keys.filter { it !in vis }
+            if (extra.isNotEmpty()) println("SHARED_WITH_HIDDEN $p visible=${vis} hidden=$extra")
+        }
+        report(61, "books_file_referenced_once", ok, bad.size, "hidden_rows=${hiddenRows.size} twice=${bad}")
     }
 
     @Test
@@ -1252,13 +1329,21 @@ class ContentCycleSuite {
 
     @Test
     fun k075_catalogueNamesNoTatweelOrDoubleSpace() {
+        // 2026-12-21 (قرار main): التطويل في «هـ» (هاء + تطويل) هو علامة التقويم الهجري المتعارف عليها،
+        // ومش زينة: «٧٢٨ه» شكل غلط في العربي. فالقاعدة بقت: تطويل مسموح في «هـ» بس، وممنوع في أي حرف
+        // تاني. الاستثناء ضيّق بقصد، والكاناري تحته بيثبت إن الشيل شغال وإن الاستثناء مش فاضي.
+        val hijri = "هـ"
         var ok = 0
         var fail = 0
         val bad = ArrayList<String>()
         for (r in asList(books["books"])) {
             val n = str(asMap(r), "name")
-            if (n.contains('\u0640') || n.contains("  ")) { fail++; if (bad.size < 8) bad.add(str(asMap(r), "key")) } else ok++
+            val rest = n.replace(hijri, "")
+            if (rest.contains('\u0640') || n.contains("  ")) { fail++; if (bad.size < 8) bad.add(str(asMap(r), "key")) } else ok++
         }
+        val canaryBad = "كتاب متــن".replace(hijri, "").contains('\u0640')
+        val canaryGood = "شرح (ت ٧٢٨هـ)".replace(hijri, "").contains('\u0640')
+        if (!canaryBad || canaryGood) { fail++; bad.add("CANARY") }
         report(75, "catalogue_names_no_tatweel", ok, fail, "bad=${bad}")
     }
 }
