@@ -947,6 +947,15 @@ val pngToWebp = tasks.register<Exec>("pngToWebp") {
 }
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Res") }.configureEach { dependsOn(pngToWebp) }
 
+// 2026-12-21 (قرار main): ShippedArchive كان بيعدّد R.drawable بالانعكاس — الانعكاس ممنوع وبيتكسر مع R8.
+// الأسماء بتتولّد من res/drawable* قبل دمج الأصول، والتطبيق بيقراها كأصل عادي (drawable_names.txt).
+val drawableNames = tasks.register<Exec>("drawableNames") {
+  workingDir = rootProject.projectDir
+  commandLine("python3", "tools/gen_drawable_names.py", "--res", "app/src/main/res",
+              "--out", "app/src/main/assets/drawable_names.txt")
+}
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach { dependsOn(drawableNames) }
+
 // الرخص والنسبة (AboutLibraries 11.6.3): بلوك منفصل عن بلوك الاعتماديات الأساسي عشان الپاتش
 // يتطبق لوحده. 12.2.4 بتطلب androidx.core 1.16.0 اللي عايز AGP 8.6+.
 dependencies {

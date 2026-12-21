@@ -30,14 +30,18 @@ object ShippedArchive {
     /** فهرس الصور المشحونة: drawable في الـAPK + مشاهد المصحف. أسماء ملفات، مفيش وصف مؤلَّف. */
     fun images(ctx: Context?): List<String> {
         val out = LinkedHashSet<String>()
-        // res/drawable: الأسماء من R نفسه، مش من قايمة مكتوبة بإيد.
-        try {
-            val r = Class.forName("com.zadmuslim.app2.R\$drawable")
-            for (f in r.fields) {
-                if (!f.name.contains('$') && !f.name.startsWith("Companion")) out.add(f.name + ".png")
+        // 2026-12-21 (قرار main): كان بيعدّد R.drawable بالانعكاس (Class.forName) — الانعكاس ممنوع في
+        // المصدر الأساسي (AtomicIoTest.sourceHasNoBannedApis) وبيتكسر مع R8/obfuscation. الأسماء بقت
+        // من أصل مولّد وقت البناء من `res/drawable*` نفسه (tools/gen_drawable_names.py) ⇒ مش قايمة
+        // مكتوبة بالإيد، وبتتقادم مع الشجرة تلقائيًا. الأصل اسمه drawable_names.txt في assets.
+        if (ctx != null) {
+            try {
+                ctx.assets.open("drawable_names.txt").bufferedReader().useLines { lines ->
+                    lines.forEach { n -> if (n.isNotBlank()) out.add(n.trim() + ".png") }
+                }
+            } catch (t: Throwable) {
+                ErrLog.log("ARCHIVE", "drawable_names.txt مش مقروء: " + t.javaClass.simpleName)
             }
-        } catch (t: Throwable) {
-            ErrLog.log("ARCHIVE", "R.drawable مش مقروء: " + t.javaClass.simpleName)
         }
         if (ctx != null) {
             try {
