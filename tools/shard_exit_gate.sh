@@ -14,8 +14,8 @@ if [ ! -f "$F" ]; then
   echo "::error::shard_numbers.txt مفقود في $DIR — صفر قياس مش صفر فشل."
   exit 1
 fi
-FAILN=$(sed -n 's/.*FAIL=\([0-9]*\).*/\1/p' "$F" | head -1)
-NOXMLN=$(sed -n 's/.*NO_XML=\([0-9]*\).*/\1/p' "$F" | head -1)
+FAILN=$(sed -n 's/.*FAIL=\([0-9]*\).*/\1/p' "$F"); FAILN="${FAILN%%$'\n'*}"
+NOXMLN=$(sed -n 's/.*NO_XML=\([0-9]*\).*/\1/p' "$F"); NOXMLN="${NOXMLN%%$'\n'*}"
 echo "SHARD_GATE FAIL=${FAILN:-?} NO_XML=${NOXMLN:-?}"
 if [ -z "${FAILN:-}" ]; then
   echo "::error::$F بلا FAIL= — صفر قياس مش صفر فشل."

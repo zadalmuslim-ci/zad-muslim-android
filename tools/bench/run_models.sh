@@ -8,7 +8,7 @@ WORK="${WORK:-$HOME/arabic-bench}"; mkdir -p "$WORK/models"; cd "$WORK"
 if [ ! -f ./.srv ]; then
   curl -sL -o llama.tar.gz https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-ubuntu-x64.tar.gz
   mkdir -p lcpp && tar xzf llama.tar.gz -C lcpp
-  SRV="$(find "$WORK/lcpp" -name llama-server -type f | head -1)"
+  SRV="$(find "$WORK/lcpp" -name llama-server -type f -print -quit)"
   [ -n "$SRV" ] || { echo "llama-server not found in tarball"; exit 1; }
   printf '%s\n' "$SRV" > ./.srv
 fi

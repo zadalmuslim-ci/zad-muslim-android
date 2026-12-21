@@ -54,7 +54,8 @@ tap_text() {
       # الساعة واللمس في **نفس** نداء adb: لو أخدت الوقت في نداء منفصل، الفرق بين النداءين
       # (٥٠-١٥٠ مللي) بيتحسب على إنه زمن فتح، والرقم يطلع أكبر من الحقيقة.
       local stamp
-      stamp="$(adb shell "cat /proc/uptime; input tap $xy" 2>/dev/null | head -1)"
+      stamp="$(adb shell "cat /proc/uptime; input tap $xy" 2>/dev/null)"
+      stamp="${stamp%%$'\n'*}"
       LAST_TAP_NS="$(printf '%s' "$stamp" | awk '{printf "%d", $1*1000000000}')"
       sleep 1
       return 0

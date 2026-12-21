@@ -81,7 +81,7 @@ fi
 # A pack found lying around is not evidence of what ships: it counts only when its size is the pinned
 # CorpusImport.BYTES. Measured 2026-12-10: /downloads had two zad_corpus.pack files (291,924,634 = pinned,
 # 1724 entries; and a 339,132,509 candidate, 1759 entries) and they disagree by 37 entries.
-PIN_BYTES=$(sed -n 's/.*const val BYTES *= *\([0-9_]\{1,\}\)L.*/\1/p' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt 2>/dev/null | head -1 | tr -d '_')
+PIN_BYTES=$(sed -n 's/.*const val BYTES *= *\([0-9_]\{1,\}\)L.*/\1/p' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt 2>/dev/null | sed -n 1p | tr -d '_')
 CORPUS_PACK=${ZAD_CORPUS:-}
 if [ -z "$CORPUS_PACK" ] && [ -n "$PIN_BYTES" ]; then
   for c in app/build/outputs/content/zad_corpus.pack /downloads/zad_corpus.pack; do

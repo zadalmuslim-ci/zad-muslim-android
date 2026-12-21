@@ -7,7 +7,9 @@ adb devices -l
 echo 0 > /tmp/booted; for i in $(seq 1 120); do b="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"; if [ "$b" = "1" ]; then echo 1 > /tmp/booted; break; fi; sleep 5; done; echo "BOOT_COMPLETED=$(cat /tmp/booted) after $((i*5))s"
 adb devices -l
 if [ "$(cat /tmp/booted)" != "1" ]; then echo "EMULATOR_NOT_BOOTED — لا قياس، الأجهزة فوق"; exit 1; fi
-APK="$(ls out/zad-ciTest-*.apk | head -1)"
+APK=""; APK_N=0; for f in out/zad-ciTest-*.apk; do [ -f "$f" ] || continue; APK_N=$((APK_N+1)); [ -n "$APK" ] || APK="$f"; done
+echo "APK_CANDIDATES=$APK_N APK=$APK"
+[ -n "$APK" ] || { echo "::error::مفيش APK في out/"; exit 1; }
 adb install -r "$APK" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r "$APK"; }
 adb shell pm list packages | grep "$APP_ID"
 

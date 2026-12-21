@@ -81,7 +81,7 @@ wait_text_any() {  # $@ = أنماط grep
     for p in "${pats[@]}"; do
       echo "$d" | grep -q -- "$p" && { echo $(( $(now_ms) - t0 )); return 0; }
     done
-    [ $(( $(now_ms) - t0 )) -gt "$WAIT_MS" ] && { echo "$d" | head -c 400 >&2; return 1; }
+    [ $(( $(now_ms) - t0 )) -gt "$WAIT_MS" ] && { printf '%s' "${d:0:400}" >&2; return 1; }
     sleep 0.5
   done
 }

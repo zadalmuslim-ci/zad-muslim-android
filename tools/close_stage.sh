@@ -19,7 +19,7 @@ case "$CHUNK" in
  *) echo "unknown chunk $CHUNK"; exit 2 ;;
 esac
 echo "== $STAGE chunk $CHUNK =="
-$G $TASKS $FILTER --offline 2>&1 | tee "$OUT/chunk$CHUNK.log" | grep -E 'FAILED|BUILD|tests completed' | head -20
+$G $TASKS $FILTER --offline 2>&1 | tee "$OUT/chunk$CHUNK.log" | grep -m20 -E 'FAILED|BUILD|tests completed'
 rc=${PIPESTATUS[0]}
 cp -v app/build/test-results/testDebugUnitTest/*.xml "$OUT/" 2>/dev/null | tail -1
 echo "chunk$CHUNK rc=$rc xml=$(ls "$OUT"/*.xml 2>/dev/null | wc -l)"
