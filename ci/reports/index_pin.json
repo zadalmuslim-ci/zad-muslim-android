@@ -1,10 +1,29 @@
 {
  "kind": "index_pin",
- "file": "app/src/main/assets/oi_search.idx.gz",
- "size": 11637635,
- "sha256": "e308f1e9a711a3118985124494ddd374154b0d78e8fff00827145bef35627859",
- "md5": "3c8b3edc98eaf41eb6f7e03c1d71e130",
- "run_id": "50875065384",
- "sha": "acc2cc70d5cd2fe62909f2324e27591f9906a432",
- "workflow": "apk-only"
+ "run_id": "50876223723",
+ "sha": "97c081ca536637adae1312c9f3cc65afe367f5b4",
+ "workflow": "apk-only",
+ "files": [
+  {
+   "path": "app/src/main/assets/oi_search.idx.gz",
+   "present": true,
+   "size": 11637635,
+   "md5": "3c8b3edc98eaf41eb6f7e03c1d71e130",
+   "sha256": "e308f1e9a711a3118985124494ddd374154b0d78e8fff00827145bef35627859"
+  },
+  {
+   "path": "build/search_index/oi_search.idx",
+   "present": true,
+   "size": 44505698,
+   "md5": "80071d59f332a78211e2331949b7c4ba",
+   "sha256": "9736f1ee66d393dad4e6dd3f5c7fb8ad6b37ed19d8302990a3418925818eecf6"
+  },
+  {
+   "path": "build/search_index/docs.tsv",
+   "present": true,
+   "size": 1738339140,
+   "md5": "7c8474949adfea3bd7c4c5f96755dc95",
+   "sha256": "bd31e285c581ecc2309369c7dace92e08ce644fba2b535e716ab06485618d53d"
+  }
+ ]
 }
