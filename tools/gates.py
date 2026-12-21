@@ -2010,11 +2010,6 @@ def build(base):
     _plant_file(base, ".github/workflows/apk-only.yml",
                 "name: apk-only\njobs:\n  build:\n    steps:\n"
                 "    - name: البصمة في Integrity.kt لازم تطابق فهرس البحث الناتج\n      run: echo ok\n")
-    # 2026-12-21 (نفس القاعدة): G329 بتقرا `tools/gate_quran_source.py` من **جذر الشجرة**؛ من غيره
-    # بترجع MISSING، والكاناري بيدوّر على مصحف والبوابة مش شايفاه ⇒ MISSED وهو ميت. الموديول بيتزرع.
-    _qsrc = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate_quran_source.py")
-    if os.path.isfile(_qsrc):
-        _plant_file(base, "tools/gate_quran_source.py", open(_qsrc, encoding="utf-8").read())
     # 2026-12-21 (أمر main): G1000 كانت N/A لأن الشجرة المصنوعة مفيهاش screensSnapConsumers —
     # فالبوابة بتقيس ملف ناقص، والكاناري بيدوّر على نص مش موجود ويعدّي من غير ما يزرع.
     # السطر ده بيخلي الاتنين قابلين للقياس، والقيمة السليمة هي اللي البوابة بتقبلها.
@@ -2594,6 +2589,12 @@ def selftest():
         # من غير الأرشيف بترجع MISSING، والكاناري بيعدّي ⇒ MISSED. الأرشيف بيتنسخ للحالة دي بس
         # (٨٢٨ كيلو) عشان ميتنسخش ٢٤٥ مرة مع كل حالة.
         if gid == "G329":
+            # 2026-12-21: البوابة بتقرا `tools/gate_quran_source.py` من جذر الشجرة، ومن غيره بترجع
+            # MISSING والكاناري يموت. بيتزرع **للحالة دي بس** — لو اتزرع لكل الشجرة، G672 هتشوف
+            # أداة بوابة بلا مستدعٍ وتحمر على الشجرة النظيفة (انحدار).
+            _qsrc = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate_quran_source.py")
+            if os.path.isfile(_qsrc):
+                _plant_file(b2, "tools/gate_quran_source.py", open(_qsrc, encoding="utf-8").read())
             import shutil as _shq
             _zsrc = os.path.join(os.path.dirname(os.path.abspath(__file__)), "quran_source", "hafs-3.0.zip")
             if os.path.isfile(_zsrc):
@@ -2605,7 +2606,24 @@ def selftest():
             if fname == "__topicpages__":
                 # 2026-12-12: كاناري G144 — بيعيد زرع محتوى صفحة السورة بعطل واحد.
                 _plant_topic_pages(b2, text)
-            if fname == "__lzma__":
+            if fname == "__atpath__":
+                # 2026-12-21: `__files__` بيمرّر المسار على `_plant_file` اللي بيوجّه أي `.py` لمجلد
+                # java/pkg — فكاناري G672 كان بيزرع `tools/gate/gate_called.py` **في المكان الغلط**،
+                # والبوابة مش شايفاه ⇒ MISSED. الهاندلر ده بيكتب على المسار النسبي بالحرف.
+                for _rel, _txt in text:
+                    _fp = os.path.join(b2, _rel)
+                    os.makedirs(os.path.dirname(_fp), exist_ok=True)
+                    open(_fp, "w", encoding="utf-8").write(_txt)
+            elif fname == "__lzmamark__":
+                # 2026-12-21: G671 بتفك ضغط الـ`.lzma` قبل ما تدوّر على العلامة. كاناري بيكتب نص
+                # خام في ملف `.lzma` مستحيل يتقري (فك الضغط بيرمي) فالبوابة بتتخطاه ⇒ MISSED.
+                # الهاندلر ده بيكتب ملف **مضغوط فعلًا** فيه العلامة.
+                import lzma as _lzm
+                _rel, _payload = text
+                _fp = os.path.join(b2, _rel)
+                os.makedirs(os.path.dirname(_fp), exist_ok=True)
+                open(_fp, "wb").write(_lzm.compress(_payload.encode("utf-8"), format=_lzm.FORMAT_ALONE))
+            elif fname == "__lzma__":
                 _plant_bad_lzma(b2, text)
             elif fname == "__newlzma__":
                 _plant_new_lzma(b2, text)
@@ -9008,8 +9026,10 @@ def _g165(root):
 
 GATES.append(("G165", "صفر عنوان قسم رقم صفحة فوق الأساس المسجّل", _g165))
 CANARY["G165"] = ("__files__", [
-    ("app/src/main/assets/vol/data/oi_lz/usul01.lzma",
-     'DB.oi["usul"]=[["ص: 12]","متن تجريبي"]];'),
+    # 2026-12-21 (نفس عيب G161): كان `usul01.lzma` بمفتاح `usul`، و`usul` **مش في الكتالوج
+    # المصنوع**، فالبوابة كانت بتتخطى الملف والكاناري يعدّي ⇒ MISSED دايمًا. بقى على كتاب ظاهر.
+    ("app/src/main/assets/vol/data/oi_lz/kitab_oi01.lzma",
+     'DB.oi["kitab_oi"]=[["ص: 12]","متن تجريبي"]];'),
 ])
 CANARY["G161"] = ("__files__", [
     # 2026-12-12: كان `usul02.lzma` — و`usul` مش في الكتالوج المصنوع، فالبوابة كانت بتتخطاه،
@@ -9834,8 +9854,10 @@ GATES.append(("G670", _g670.NAME, _g670.gate))
 # سطر ويرجع ٠ من غير ما ينفّذ فحص، ومفيش workflow بيناديه. البوابة اللي محدش بينفّذها مش بوابة.
 import gate_harness_called as _g672
 GATES.append(("G672", _g672.NAME, _g672.gate))
-CANARY["G672"] = ("__files__", [
-    ("tools/gates.py", 'import gate_called as _x\nGATES = [("G1", "x", _x.gate)]\n'),
+CANARY["G672"] = ("__atpath__", [
+    # 2026-12-21: الكاناري كان بيزرع **أداة + سجل بيستوردها**، فالاستيراد المزروع نفسه كان بيخلّي
+    # الأداة «ليها مستدعٍ» والبوابة تعدّي ⇒ MISSED. الكاناري لازم يزرع **الأداة وحدها** — أداة
+    # مالهاش مستدعٍ هي العطل اللي البوابة اتعملت عشانه.
     ("tools/gate/gate_called.py", "def gate(root='.'):\n    return True, 'ok'\n\nif __name__ == '__main__':\n    print(gate())\n"),
 ])
 # ================= G671: صفر علامة ميتاداتا/ناشر في أي متن مشحون =================
@@ -9843,9 +9865,9 @@ CANARY["G672"] = ("__files__", [
 # masaha.org / URI# جوّه المتن — منهم صحيح البخاري وصحيح مسلم. المستخدم بيفتح الكتاب فيلاقي نص خام.
 import gate_text_markers as _g671
 GATES.append(("G671", _g671.NAME, _g671.gate))
-CANARY["G671"] = ("__files__", [
-    ("app/src/main/assets/vol/data/oi_lz/clean01.lzma", "x"),
-])
+CANARY["G671"] = ("__lzmamark__",
+    ("app/src/main/assets/vol/data/oi_lz/kitab_oi01.lzma",
+     'DB.oi["kitab_oi"]=[["#VERS# 1","متن تجريبي"]];'))
 CANARY["G670"] = ("__files__", [
     # 2026-12-21 (أمر main): كاناري بيزرع القيمة اللي البوابة المفروض ترفضها. قبل كده كان بيزرع
     # `-Xmx4g` — وهي القيمة **المقبولة** — فمستحيل يمسك حاجة والنتيجة MISSED دايمًا.
@@ -12080,7 +12102,10 @@ def _g709(root):
 
 GATES.append(("G709", "بصمات Integrity.kt تطابق البايتات والحجم · المولَّد UNMEASURED بالاسم · SCANNED", _g709))
 # كاناري G709: بايت زايد في ملف مثبَّت ⇒ لازم FAIL باسمه. لو عدّى، البوابة مش موجودة.
-CANARY["G709"] = ("__append__", ("app/src/main/assets/oi_search.stamp", "x"))
+# 2026-12-21: كان بيزوّد بايت في `oi_search.stamp` — والملف ده **مش من اللي البوابة بتعدّه**
+# (بتقرا المثبَّت في Integrity.kt المصنوع، وهو `data/had_fixture.js`)، فالبوابة كانت تقول
+# «SCANNED=2 من 2 كلها مطابقة» والكاناري يعدّي ⇒ MISSED. الهدف بقى ملف **مثبَّت فعلًا**.
+CANARY["G709"] = ("__append__", ("app/src/main/assets/data/had_fixture.js", "x"))
 
 
 
