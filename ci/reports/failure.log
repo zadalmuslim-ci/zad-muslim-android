@@ -1,0 +1,9 @@
+# failure.log — آخر 50 سطر من لوج جوب فشل
+sha: 642b49be40d56f59299182867ff615217fd1f95a
+run_id: 50864216003
+workflow: APK only (build, no tests, no gates)
+job: apk
+step: assembleDebug
+log: build.log
+
+FAILURE_LOG_ERROR: مفيش لوج على المسار build.log — الفشل حصل قبل ما اللوج يتكتب
