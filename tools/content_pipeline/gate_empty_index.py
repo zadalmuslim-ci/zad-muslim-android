@@ -64,9 +64,23 @@ def audit(root):
     if os.path.isdir(lz):
         files = {f[:-len('.lzma')] for f in os.listdir(lz) if f.endswith('.lzma') and not f.endswith('_idx.lzma')}
 
+    cat_files = {}
+    for b in cat:
+        k = b.get('key')
+        if k:
+            cat_files[k] = [x for x in (b.get('files') or []) if isinstance(x, str)]
+    assets = os.path.join(root, 'app/src/main/assets')
+
     def has_text(key):
-        # ملفات المتن مسمّاة <key><رقم الجزء>.lzma — فالبادئة هي المفتاح.
-        return any(f == key or (f.startswith(key) and f[len(key):].isdigit()) for f in files)
+        # 2026-12-21 (main): المتن مش دايماً .lzma. ست كتب طلعت «فاضية» ومتنها موجود:
+        # hisn106.js · tafsir_jalalayn.js · kalila.js · tafsir_mokhtasar.js · tafsir_muyassar.js · riyad.js.
+        # المصدر الرابع: مسارات الكتالوج نفسه (files)، بتتحل من assets/ أو assets/vol/.
+        if any(f == key or (f.startswith(key) and f[len(key):].isdigit()) for f in files):
+            return True
+        for rel in cat_files.get(key, []):
+            if os.path.isfile(os.path.join(assets, rel)) or os.path.isfile(os.path.join(assets, 'vol', rel)):
+                return True
+        return False
 
     no_index = sorted(k for k in shown if not nonempty(bundle.get(k)))
     no_text = sorted(k for k in no_index if not has_text(k))
