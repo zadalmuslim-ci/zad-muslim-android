@@ -141,6 +141,8 @@ jobs:
     # المكتوبة في الريبو، والملف ده بيخلّي الرقم الحقيقي مقروء بلا توكن بدل ما نطلب من حد ينزّل أرتفاكت.
     - name: انشر بصمة فهرس البحث على ci/reports (تقرير للقراية، مش مصدر بوابة)
       if: always()
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         set +e
         F=app/src/main/assets/oi_search.idx.gz

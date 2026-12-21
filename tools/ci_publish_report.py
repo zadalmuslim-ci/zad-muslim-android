@@ -23,9 +23,36 @@ import tempfile
 import time
 
 
+def _token():
+    return os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN') or ''
+
+
+def _repo_url():
+    """رابط الريبو بالتوكن جوه الـURL.
+
+    2026-12-21 (مقاس): `actions/checkout` بيحط بيانات الاعتماد في `.git/config` بتاع
+    مساحة العمل بس. الـclone المؤقت هنا مش وارثها، فالدفع كان بيفشل ٣ مرات بلا اعتماد
+    والستيب تطلع success. التوكن لازم يبقى جوه الـURL نفسه.
+    """
+    server = os.environ.get('GITHUB_SERVER_URL', 'https://github.com').rstrip('/')
+    repo = os.environ.get('GITHUB_REPOSITORY', '')
+    tok = _token()
+    if tok:
+        scheme, _, host = server.partition('://')
+        return '%s://x-access-token:%s@%s/%s' % (scheme or 'https', tok, host or 'github.com', repo)
+    return '%s/%s' % (server, repo)
+
+
+def redact(s):
+    tok = _token()
+    if tok and len(tok) > 6:
+        s = s.replace(tok, '***')
+    return s
+
+
 def run(cmd, cwd=None):
     p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
-    return p.returncode, (p.stdout or '') + (p.stderr or '')
+    return p.returncode, redact((p.stdout or '') + (p.stderr or ''))
 
 
 def err(msg):
@@ -44,14 +71,14 @@ def publish(files, branch, retries, label):
 
     tmp = tempfile.mkdtemp(prefix='ci-reports-')
     wt = os.path.join(tmp, 'wt')
-    rc, out = run(['git', 'clone', '--depth=1', '--branch', branch, '--single-branch',
-                   os.environ.get('GITHUB_SERVER_URL', 'https://github.com') + '/' +
-                   os.environ.get('GITHUB_REPOSITORY', ''), wt])
+    url = _repo_url()
+    if not _token():
+        warn('%s: مفيش GH_TOKEN/GITHUB_TOKEN في البيئة — الدفع غالبًا هيفشل' % label)
+    rc, out = run(['git', 'clone', '--depth=1', '--branch', branch, '--single-branch', url, wt])
     if rc != 0:
         # الفرع مش موجود؟ نعمله orphan من الصفر.
         warn('%s: استنساخ %s فشل، هحاول أعمله فرع جديد (%s)' % (label, branch, out.strip().splitlines()[-1:]))
         os.makedirs(wt, exist_ok=True)
-        url = os.environ.get('GITHUB_SERVER_URL', 'https://github.com') + '/' + os.environ.get('GITHUB_REPOSITORY', '')
         for c in (['git', 'init', '-q'], ['git', 'checkout', '-q', '-b', branch],
                   ['git', 'remote', 'add', 'origin', url]):
             rc, out = run(c, cwd=wt)
@@ -88,7 +115,19 @@ def publish(files, branch, retries, label):
     for attempt in range(1, retries + 1):
         rc, out = run(['git', 'push', 'origin', 'HEAD:%s' % branch], cwd=wt)
         if rc == 0:
-            print('%s: اتنشر على %s (محاولة %d)' % (label, branch, attempt))
+            # 2026-12-21 (أمر main): «اتنشر» من غير ما نتأكد إنه موجود = نفس عيب || echo.
+            rc2, _ = run(['git', 'fetch', '--depth=1', 'origin', branch], cwd=wt)
+            absent = []
+            for f in files:
+                rc3, _ = run(['git', 'cat-file', '-e', 'FETCH_HEAD:ci/reports/%s' % os.path.basename(f)], cwd=wt)
+                if rc3 != 0:
+                    absent.append(os.path.basename(f))
+            if absent:
+                err('%s: الدفع رجع ٠ بس الملفات دي مش على %s: %s' % (label, branch, ', '.join(absent)))
+                shutil.rmtree(tmp, ignore_errors=True)
+                return False
+            print('%s: اتنشر على %s (محاولة %d) — متأكد: %s' % (
+                label, branch, attempt, ', '.join(os.path.basename(f) for f in files)))
             shutil.rmtree(tmp, ignore_errors=True)
             return True
         last = out.strip()
