@@ -13,6 +13,7 @@
 
 rc: 0 = PASS · 1 = FAIL · 2 = NOT_MEASURED
 """
+import hashlib
 import os
 import sys
 import tempfile
@@ -22,31 +23,46 @@ LOOSE = 'assets/vol/data/oi_lz/'
 TREE = 'app/src/main/assets/vol/data/oi_lz'
 DEF_FILES = 1028
 DEF_BYTES = 304770112
+DEF_IDENTITY = 'e2d3cb89c4b0a8d873701fbbc7a7e671a15195a4e03c327480f69e0d37be074c'
 
 
 def expected():
     f = int(os.environ.get('EXPECTED_CORPUS_FILES', DEF_FILES))
     b = int(os.environ.get('EXPECTED_CORPUS_BYTES', DEF_BYTES))
-    return f, b
+    i = os.environ.get('EXPECTED_CORPUS_IDENTITY', DEF_IDENTITY).strip()
+    return f, b, i
+
+
+def identity(rows):
+    """sha256 على قايمة مرتّبة (اسم · حجم · sha256) — بتمسك تبديل محتوى بنفس الحجم."""
+    payload = ''.join('%s\t%d\t%s\n' % r for r in sorted(rows)).encode('utf-8')
+    return hashlib.sha256(payload).hexdigest()
 
 
 def measure_tree(root):
     d = os.path.join(root, TREE)
     if not os.path.isdir(d):
         return None
-    n = s = 0
-    for name in os.listdir(d):
+    rows = []
+    for name in sorted(os.listdir(d)):
         if not name.endswith('.lzma'):
             continue
-        n += 1
-        s += os.path.getsize(os.path.join(d, name))
-    return n, s
+        fp = os.path.join(d, name)
+        h = hashlib.sha256()
+        with open(fp, 'rb') as f:
+            for chunk in iter(lambda: f.read(1 << 20), b''):
+                h.update(chunk)
+        rows.append((name, os.path.getsize(fp), h.hexdigest()))
+    return len(rows), sum(r[1] for r in rows), identity(rows)
 
 
 def measure_apk(path):
     with zipfile.ZipFile(path) as z:
-        infos = [i for i in z.infolist() if i.filename.startswith(LOOSE)]
-    return len(infos), sum(i.file_size for i in infos)
+        rows = [(i.filename.rsplit('/', 1)[1], i.file_size,
+                 hashlib.sha256(z.read(i.filename)).hexdigest())
+                for i in z.infolist()
+                if i.filename.startswith(LOOSE) and i.filename.endswith('.lzma')]
+    return len(rows), sum(r[1] for r in rows), identity(rows)
 
 
 def verdict(got, want):
@@ -57,7 +73,7 @@ def verdict(got, want):
 
 def canary():
     ok = True
-    want = (3, 30)
+    want = (3, 30, identity([('x0.lzma', 10, hashlib.sha256(b'x'*10).hexdigest()), ('x1.lzma', 10, hashlib.sha256(b'x'*10).hexdigest()), ('x2.lzma', 10, hashlib.sha256(b'x'*10).hexdigest())]))
     with tempfile.TemporaryDirectory() as d:
         oi = os.path.join(d, TREE)
         os.makedirs(oi)
@@ -72,6 +88,11 @@ def canary():
         defect = measure_tree(d) != want
         print(('PASS' if defect else 'FAIL'), 'CANARY DEFECT — بايت زيادة ⇒ FAIL')
         ok &= defect
+        # DEFECT-SAMESIZE: بايت واحد اتغيّر بنفس الحجم — لازم FAIL (الحجم لوحده مش بيمسكها)
+        open(os.path.join(oi, 'x2.lzma'), 'wb').write(b'y' * 10)
+        samesize = measure_tree(d) != want
+        print(('PASS' if samesize else 'FAIL'), 'CANARY DEFECT-SAMESIZE — بايت اتغيّر بنفس الحجم ⇒ FAIL')
+        ok &= samesize
         # NOISE: ملف بره oi_lz اتضاف — لازم يفضل PASS
         open(os.path.join(oi, 'x2.lzma'), 'wb').write(b'x' * 10)
         os.makedirs(os.path.join(d, 'app/src/main/assets/other'))
@@ -98,10 +119,11 @@ def main():
     if v == 'NOT_MEASURED':
         print('NOT_MEASURED — مجلد الكوربس مش موجود تحت %s' % os.path.join(root, TREE))
         return 2
-    print('CORPUS_IDENTITY want=%d/%d got=%s — %s' % (want[0], want[1], '%d/%d' % got if got else '-', v))
+    print('CORPUS_IDENTITY want=%d/%d/%s got=%s — %s'
+          % (want[0], want[1], want[2][:12], '%d/%d/%s' % (got[0], got[1], got[2][:12]) if got else '-', v))
     if v == 'FAIL':
-        print('::error::هوية الكوربس اتغيّرت — الثابت في الـworkflow: %d ملف / %d بايت · الشجرة: %d / %d'
-              % (want[0], want[1], got[0], got[1]))
+        print('::error::هوية الكوربس اتغيّرت — الثابت في الـworkflow: %d ملف / %d بايت / %s · الشجرة: %d / %d / %s'
+              % (want[0], want[1], want[2], got[0], got[1], got[2]))
         return 1
     return 0
 
