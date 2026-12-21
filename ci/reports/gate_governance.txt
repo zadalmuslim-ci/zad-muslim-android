@@ -1,7 +1,7 @@
-PASS G1_branch          on integration/fix-all
+NOT_MEASURED G1_branch        NOT_MEASURED: on 'feat/gates-fixes4' — not a delivery branch, so the delivery-branch rule does not apply here
 PASS G2_corpus_lock     gate_corpus_lock green
 PASS G3_patch_canary    3/3 patches have a canary
-PASS G4_state_fresh     STATE.md 0.0h old, TRUTH.json at d3ea4c1f
+PASS G4_state_fresh     STATE.md 0.0h old, TRUTH.json at bf6906e3
 PASS G5_canary_coverage measure.py canary green; gate_delivery canary green; gate_ledger canary green
-gate_governance = 5 — 5/5 — five governance rules checked mechanically, one pass per rule — @d3ea4c1f82bf8a0cef9060b03504c404b65d7619 — measured
-EXIT=0
+gate_governance = 4 — 4/4 — five governance rules checked mechanically, one pass per rule — @bf6906e327f7eb41b28d54d007f1e171eda2ad8f — measured
+EXIT=2
