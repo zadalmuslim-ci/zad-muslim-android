@@ -16,7 +16,7 @@ cities.js	7518	b2a2ef3fde58fb751689c5c91103c2e86f18d3f4dcf0391a7477d0f98c961944	
 content1.js	82096	652a9a6904f69da6d61c31c876b8d343d193bd672792d775af6db53fa4c87428	text			app/src/main/java/com/zadmuslim/app2/Guard.kt:393			True
 content2.js	50625	9f9787b60c4c5b4366b74d15c2fb01c4f1b1a92169c27824859042080364a800	text			app/src/main/java/com/zadmuslim/app2/Guard.kt:393			True
 content3.js	5572943	c73e120e766e27d5dd78bbbc4cf763554f0540dae011e5ce84e7a672fbe17e07	text			app/src/main/java/com/zadmuslim/app2/Guard.kt:393			True
-content_manifest.txt	183952	c6550dfb94a27e0d28d3955c4b4075a5549cbd9a0f73d609b7c96a63af711510	text			app/src/main/java/com/zadmuslim/app2/ContentCheck.kt:20			False
+content_manifest.txt	183952	5151934bd762933e02860ec85a77f984917018de13dc29bdfaa03f73f8423568	text			app/src/main/java/com/zadmuslim/app2/ContentCheck.kt:20			False
 daily_hadith.json	143487	66e71ada33bf589b7657c5828a73ed3b7d2f0d6c6f744d9e9e16dc0f6b73c08b	text			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:37			True
 dua_jami107.js	38812	920319fc855f96b7931c254f7397f46cf96b2945f73e88921d29ca8be02fa973	text			app/src/main/java/com/zadmuslim/app2/Guard.kt:391			True
 emergency_v3.json	167761	1a12ab08160660a8fec1f75cee5c09175ec4e5e8a33539368af7b6e660b9fe9b	text			app/src/main/java/com/zadmuslim/app2/EmergencyCorner.kt:70			True
@@ -38,7 +38,7 @@ maqam_words.tsv.lzma	492781	35e260778ea34aeb7e0102baf095386368c17ab8fafc4cc28897
 mosques_eg.tsv.gz.bin	26707	d5999ca5bbaa1d5abdb43bbf11e8c13acdbcf201a5c6dab74e877aa637f4c482	other						True
 mushaf_pages.pack	44495963	2a9feae29aceb1b166482660474ab79c9fb5f20e3941bf26cb34bde6af0405b8	pack			app/src/main/java/com/zadmuslim/app2/Guard.kt:385			False
 oem_autostart.json	11513	cc7121945f7fbc6e9cb44cb3dd5db5dec079ded0092e4639871594a5112523ca	text			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:81			True
-oi_books.json	142878	436e93cc4961415cafe100627d016f26b12a4950dc0dc0efb782c625f56e9d60	text			app/src/main/java/com/zadmuslim/app2/Guard.kt:389			True
+oi_books.json	251805	931617544eeecf82c37e73587bae309524512007a76f5abdb89228ecee3617f1	text			app/src/main/java/com/zadmuslim/app2/Guard.kt:389			True
 oi_index.js	19211805	bbdd87d962425d9d8e831280ec517edcf544e9174c30bba09a07e7ae0a6ca9bf	text			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:83			True
 oi_new6.manifest	532	4fafc04791496934a17f175142096c88501179a4aff02da4b497c86804cdbb4c	other						False
 oi_new6.pack	2542145	901e7315f3fb5587e874180316fdb1f7f356050dc800cfbd618dc0df23b96dd5	pack			app/src/main/java/com/zadmuslim/app2/Guard.kt:389			False
@@ -257,8 +257,8 @@ vol/data/dp/rijal_taqrib_2.js	701892	da91cc419cd9bbfd250009919c07d6021aafd863453
 vol/data/dp/rijal_taqrib_3.js	583070	0470a027f3da2f597c794b77da7e3b6808c6dc5cdc5925a19d4897a9f6c800d4	text			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:241			False
 vol/data/oi_lz/admuf01.lzma	118604	c01f83aa7809809c1c516956bb0c2315adc3643f14cec75593b61a6f650101f4	volume	admuf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:247	629	True	True
 vol/data/oi_lz/admuf_idx.lzma	6966	f91da2da3eb9b85314fd6483ba99b7e83194fc19c036dd2e6cd17decccd3948c	index	admuf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:248		True	True
-vol/data/oi_lz/ansab01.lzma	1085042	4d715ba1f0c993fa73b9c98c31414f260f85ddc6e9aa9fec3a163c6d729502f9	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:249	4458		True
-vol/data/oi_lz/ansab_idx.lzma	14503	f77d26773544e5509c64a13dc23af8bdbb6cbe2a594b8170332767489c283d6d	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:250			True
+vol/data/oi_lz/ansab01.lzma	1085042	4d715ba1f0c993fa73b9c98c31414f260f85ddc6e9aa9fec3a163c6d729502f9	volume	ansab	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:249	4458	True	True
+vol/data/oi_lz/ansab_idx.lzma	14503	f77d26773544e5509c64a13dc23af8bdbb6cbe2a594b8170332767489c283d6d	index	ansab	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:250		True	True
 vol/data/oi_lz/arb4001.lzma	15632	1550f6281c3c554785e982524d176457047c88d9d3eb52f3a1f5a15a7814aea1	volume	arb40	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:251	67	True	True
 vol/data/oi_lz/arb40_idx.lzma	1414	cf1e511c9e31b9be39f59bff8e5738cffe4d2c1e3dc1a84b41f28821f728bf39	index	arb40	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:252		True	True
 vol/data/oi_lz/arb_idx.lzma	1411	f563aaa1b961669f9051816c8232279b925b261a091ae247a3b754a6211a8d50	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:253			True
@@ -266,12 +266,12 @@ vol/data/oi_lz/arbasharh01.lzma	47167	0eaa8645501738842c3d2ff273a739895683242389
 vol/data/oi_lz/arbasharh_idx.lzma	856	e0045e10320df1ac2c6264fdbc32b110bd878b1c3237a62a4ed6fe67a19bfc2d	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:255			True
 vol/data/oi_lz/asbab01.lzma	154370	e338605bee695a8fa1cc948c355fc93fa0d138619fa2a0baaf821631411efd8e	volume	asbab	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:256	86	True	True
 vol/data/oi_lz/asbab_idx.lzma	650	f5cb1d9b254a21a29f7df2803fcb7f15bb3d0aee4b6d5005547c40a8200c8f4a	index	asbab	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:257		True	True
-vol/data/oi_lz/asbahan01.lzma	316860	e5d2210a9057b307cc2d123ee2c5a84423f45ebc429c11f7b64de7cc819a69ff	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:258	1764		True
-vol/data/oi_lz/asbahan_idx.lzma	21314	63044cdecb634226e6a7a77e7a05916d7af59af573a34bc325e15e2fb37a54a5	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:259			True
-vol/data/oi_lz/bagh01.lzma	1495034	1b8a48fc3f53897ffdca390a752fe0e3fec8dba43ada9defc84b463d579ae078	volume	bagh	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:260	2147	True	True
+vol/data/oi_lz/asbahan01.lzma	316860	e5d2210a9057b307cc2d123ee2c5a84423f45ebc429c11f7b64de7cc819a69ff	volume	asbahan	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:258	1764	True	True
+vol/data/oi_lz/asbahan_idx.lzma	21314	63044cdecb634226e6a7a77e7a05916d7af59af573a34bc325e15e2fb37a54a5	index	asbahan	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:259		True	True
+vol/data/oi_lz/bagh01.lzma	1495034	1b8a48fc3f53897ffdca390a752fe0e3fec8dba43ada9defc84b463d579ae078	volume	bagh01	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:260	2147	False	True
 vol/data/oi_lz/bagh_idx.lzma	52906	19d8dc4dccbfa00add0b6c7f9edc0521ae15d05100d117dea86b617fac6d766e	index	bagh	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:261		True	True
-vol/data/oi_lz/bayan01.lzma	363325	4271faba2daadfe23ebd7a568e7e59582f3bc45580220a7952748fff9bfbc981	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:262	187		True
-vol/data/oi_lz/bayan_idx.lzma	2554	d1e5af4ad3a62bc41474fe473b90d320c9796ea4505fb3c8e2eedebe7bf0c567	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:263			True
+vol/data/oi_lz/bayan01.lzma	363325	4271faba2daadfe23ebd7a568e7e59582f3bc45580220a7952748fff9bfbc981	volume	bayan	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:262	187	True	True
+vol/data/oi_lz/bayan_idx.lzma	2554	d1e5af4ad3a62bc41474fe473b90d320c9796ea4505fb3c8e2eedebe7bf0c567	index	bayan	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:263		True	True
 vol/data/oi_lz/bidaya01.lzma	477009	1cbf9fe4d88c4904a3afff1281abd6a6db7523172ab18ecfaf2efbcc082873cf	volume	bidaya	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:264	432	True	True
 vol/data/oi_lz/bidaya_idx.lzma	10959	cffff300d8de32c787f6fcab2069c3093124b18e9d816f98d2470f28e416d051	index	bidaya	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:265		True	True
 vol/data/oi_lz/bidayan01.lzma	676	dd2abec7b8874cc90db631a6a833e14487946dd005b70bf6828a28e228db6a2f	volume	bidayan	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:266	1	True	True
@@ -303,23 +303,23 @@ vol/data/oi_lz/bk11004.lzma	168644	f37c80816ada8adc44c4635562e98d3236ba9a3adf379
 vol/data/oi_lz/bk11005.lzma	154908	ae155945eb68bf954592dba16c877219d71a08607ceb759c9b1dfcccac7a7b7e	volume	bk110	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:292	1185	True	True
 vol/data/oi_lz/bk11006.lzma	115916	3eb45a1c5fe3457141eb9e7f3eba94a95349e65540b7fcc13868c67d84a0e4ca	volume	bk110	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:293	652	True	True
 vol/data/oi_lz/bk110_idx.lzma	82370	154e647dc9890b1ebc6c676c03bb4f0ac5723da19af96a88c8c164c348bdc28b	index	bk110	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:294		True	True
-vol/data/oi_lz/bk168101.lzma	103049	cbbbc126c82ee48b4bfdd832535d48f5ab3e0c04fd6e97a74792a47fb16f72ed	volume	bk1681	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:295	1115	True	True
-vol/data/oi_lz/bk168102.lzma	96595	a67b6b26fe6b39f986555e946c82e848fe6a7ef062d8dc78366c3859944261ca	volume	bk1681	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:296	1116	True	True
-vol/data/oi_lz/bk168103.lzma	100231	6218df0de874c4f836aa97e68849227915e98fdbc661fdb7a785031e3fe27573	volume	bk1681	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:297	1115	True	True
-vol/data/oi_lz/bk168104.lzma	117286	b1e7060490d8e70406147d7c6ffcb7f26315664b0c08dd2cd966a9bc5ced25df	volume	bk1681	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:298	1115	True	True
-vol/data/oi_lz/bk168105.lzma	127239	ff81bb585527be04e5f46e48e12dc892d8e233c7bcbace7040cb724feef838fe	volume	bk1681	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:299	1116	True	True
-vol/data/oi_lz/bk168106.lzma	149374	0be1fed68e2eb7a073f8236dcfda1ae907d612dcab3743dd550b6134a6d5f48c	volume	bk1681	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:300	1115	True	True
-vol/data/oi_lz/bk168107.lzma	99780	d6343d43ff05e9a89525dba55ad0abd1b4aa7e361aaf8ef71f6dee683fecc528	volume	bk1681	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:301	1115	True	True
-vol/data/oi_lz/bk168108.lzma	95289	e9798d791ca53a5f9b58d45e7f5e113c6526b3a3fe3f434066337d92c77537d0	volume	bk1681	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:302	1116	True	True
-vol/data/oi_lz/bk168109.lzma	112065	5e4a639157953abbb6c0edf8fa321d984496d5cf1fb4f2a998db8e10a3c58f7f	volume	bk1681	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:303	1115	True	True
+vol/data/oi_lz/bk168101.lzma	103049	cbbbc126c82ee48b4bfdd832535d48f5ab3e0c04fd6e97a74792a47fb16f72ed	volume	bk168101	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:295	1115	False	True
+vol/data/oi_lz/bk168102.lzma	96595	a67b6b26fe6b39f986555e946c82e848fe6a7ef062d8dc78366c3859944261ca	volume	bk168102	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:296	1116	False	True
+vol/data/oi_lz/bk168103.lzma	100231	6218df0de874c4f836aa97e68849227915e98fdbc661fdb7a785031e3fe27573	volume	bk168103	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:297	1115	False	True
+vol/data/oi_lz/bk168104.lzma	117286	b1e7060490d8e70406147d7c6ffcb7f26315664b0c08dd2cd966a9bc5ced25df	volume	bk168104	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:298	1115	False	True
+vol/data/oi_lz/bk168105.lzma	127239	ff81bb585527be04e5f46e48e12dc892d8e233c7bcbace7040cb724feef838fe	volume	bk168105	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:299	1116	False	True
+vol/data/oi_lz/bk168106.lzma	149374	0be1fed68e2eb7a073f8236dcfda1ae907d612dcab3743dd550b6134a6d5f48c	volume	bk168106	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:300	1115	False	True
+vol/data/oi_lz/bk168107.lzma	99780	d6343d43ff05e9a89525dba55ad0abd1b4aa7e361aaf8ef71f6dee683fecc528	volume	bk168107	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:301	1115	False	True
+vol/data/oi_lz/bk168108.lzma	95289	e9798d791ca53a5f9b58d45e7f5e113c6526b3a3fe3f434066337d92c77537d0	volume	bk168108	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:302	1116	False	True
+vol/data/oi_lz/bk168109.lzma	112065	5e4a639157953abbb6c0edf8fa321d984496d5cf1fb4f2a998db8e10a3c58f7f	volume	bk168109	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:303	1115	False	True
 vol/data/oi_lz/bk1681_idx.lzma	67915	c26fb5cf378aac5b339ee1e207d4bfdd6ed7504e88ea4f70912c80fd5795e35f	index	bk1681	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:304		True	True
 vol/data/oi_lz/bk_idx.lzma	144816	acea2e04d21ccef50c542d4254cd399b6e63ee625cfd890445df3273dfd0b634	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:305			True
-vol/data/oi_lz/buld01.lzma	1796058	d85a400197c8727c05f2ee59d696cd91419450d73f946ff6f752d78955482b34	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:306	586		True
-vol/data/oi_lz/buld02.lzma	431957	5588e1fa59c01a79fd6c6ff83bb6e2ff36e2578208f49ec7187080e36fd830bb	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:307	132		True
-vol/data/oi_lz/buld03.lzma	374264	bea202e35ba2d196389146bd74214ba5f5d246d01f6860dc31cd81f3942844a3	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:308	137		True
-vol/data/oi_lz/buld04.lzma	402073	809ac6bd06565eae8f40a072044c60275024e947d21e1bce1e7c4c634a40a30a	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:309	134		True
-vol/data/oi_lz/buld05.lzma	374289	4bf3f33cb0dface57b7eefe522d694ad02cd12a66d063e048dac96380e2dc183	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:310	139		True
-vol/data/oi_lz/buld_idx.lzma	1340	14967fbeb3bca4127e5aa1e56dc35d5a49e2f168355a7efc6b38372897d44cc1	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:311			True
+vol/data/oi_lz/buld01.lzma	1796058	d85a400197c8727c05f2ee59d696cd91419450d73f946ff6f752d78955482b34	volume	buld	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:306	586	True	True
+vol/data/oi_lz/buld02.lzma	431957	5588e1fa59c01a79fd6c6ff83bb6e2ff36e2578208f49ec7187080e36fd830bb	volume	buld	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:307	132	True	True
+vol/data/oi_lz/buld03.lzma	374264	bea202e35ba2d196389146bd74214ba5f5d246d01f6860dc31cd81f3942844a3	volume	buld	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:308	137	True	True
+vol/data/oi_lz/buld04.lzma	402073	809ac6bd06565eae8f40a072044c60275024e947d21e1bce1e7c4c634a40a30a	volume	buld	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:309	134	True	True
+vol/data/oi_lz/buld05.lzma	374289	4bf3f33cb0dface57b7eefe522d694ad02cd12a66d063e048dac96380e2dc183	volume	buld	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:310	139	True	True
+vol/data/oi_lz/buld_idx.lzma	1340	14967fbeb3bca4127e5aa1e56dc35d5a49e2f168355a7efc6b38372897d44cc1	index	buld	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:311		True	True
 vol/data/oi_lz/dalayl01.lzma	1232040	967b4504669b07d4154532413491ec8278006c1aefa116e18e28daefce7499d1	volume	dalayl	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:312	505	True	True
 vol/data/oi_lz/dalayl_idx.lzma	14444	0f53a6c3d7711c734290c6b1ff3e956877e633b6b107edba733338cf92860c4a	index	dalayl	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:313		True	True
 vol/data/oi_lz/dalil14001.lzma	164121	1500ac24ac053ea4044b50761e4928b3d90853a58dc3bde9f051f5e5e34a50af	volume	dalil140	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:314	77	True	True
@@ -340,9 +340,9 @@ vol/data/oi_lz/daud02.lzma	127626	bd81ce5c82a49d1b934c6a781c55e4f7d340838b085d21
 vol/data/oi_lz/daud03.lzma	136828	14940d2f1ca19e5847dbf04d6b5535f53207d627b809e99afb9f7cc770642e25	volume	daud	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:329	628	True	True
 vol/data/oi_lz/daud04.lzma	137157	8f170a014cb748b4646b4ef190429a07cc11478ee178d835c335ccf23b6a2502	volume	daud	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:330	439	True	True
 vol/data/oi_lz/daud_idx.lzma	21172	cc85c0d2139bbbb213b3c751d0da756ead0e1f0ce0f1732ee562004927c2645a	index	daud	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:331		True	True
-vol/data/oi_lz/dimashq01.lzma	5418555	cfb6a97f03f5a402cccd621c11ce3a389fff7e029b3989d039bb5fb665010775	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:332	4934		True
-vol/data/oi_lz/dimashq02.lzma	4277196	4cf1b10cd499f836006b956250dde6e4c0277923cdbb204fafb9af1b6441ba3b	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:333	4935		True
-vol/data/oi_lz/dimashq_idx.lzma	110940	52d693979ca4204d035eb47062a32876282b59641ede733be4473d0b0c54c100	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:334			True
+vol/data/oi_lz/dimashq01.lzma	5418555	cfb6a97f03f5a402cccd621c11ce3a389fff7e029b3989d039bb5fb665010775	volume	dimashq	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:332	4934	True	True
+vol/data/oi_lz/dimashq02.lzma	4277196	4cf1b10cd499f836006b956250dde6e4c0277923cdbb204fafb9af1b6441ba3b	volume	dimashq	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:333	4935	True	True
+vol/data/oi_lz/dimashq_idx.lzma	110940	52d693979ca4204d035eb47062a32876282b59641ede733be4473d0b0c54c100	index	dimashq	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:334		True	True
 vol/data/oi_lz/dshf01.lzma	12972	bd7a173169a14feebf0655bb206bfa79fc75d3649d257a0cea1efc4a0bb43da5	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:335	411		True
 vol/data/oi_lz/dshf_idx.lzma	12562	15c002b327a0108c5260bdbdd4d3732768e6ec05f3ff52b570b961af414deaaf	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:336			True
 vol/data/oi_lz/dthw01.lzma	33384	6e79000b3bc91302b546c533cdc223a0694028b364ded38f03fe76cbce801d58	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:337	1199		True
@@ -389,18 +389,18 @@ vol/data/oi_lz/fb166_idx.lzma	45675	e2ce9fb28f184d1c4ca4ab1aa44997fdf8b46665f6f6
 vol/data/oi_lz/fb_idx.lzma	46195	234305943ac755d5d6d5c3ce5845a10374698101c34510892614c09a7867f6ca	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:378			True
 vol/data/oi_lz/fbari01.lzma	5046781	e8de561337fb6b71bef38e674e33feac95244012d723152c42b0d69310fef48b	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:379	3809		True
 vol/data/oi_lz/fbari_idx.lzma	45395	23ab4c6a37727fe5aa96f789cb9c48f598877a146d654c4c7cc589646f8fb62a	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:380			True
-vol/data/oi_lz/fbmq01.lzma	412810	3c3335512868a2c19bccc4078373db5fbb7a43f2094e20be761fea403b46d4bd	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:381	579		True
-vol/data/oi_lz/fbmq_idx.lzma	8328	6c6bcfd060775c49a0128cce5421716c08946d799603b7b323dd037a01d9a8ab	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:382			True
-vol/data/oi_lz/fitan01.lzma	172264	0e3c89139892b19d1a78607782713ac9050e2d72818b7dab8f547cbc1f2609cd	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:383	77		True
-vol/data/oi_lz/fitan_idx.lzma	1577	aa4744ce4225e778d465fafbeaec28bc8c0dcf133dc7515ac3ff7b4260fbfe66	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:384			True
+vol/data/oi_lz/fbmq01.lzma	412810	3c3335512868a2c19bccc4078373db5fbb7a43f2094e20be761fea403b46d4bd	volume	fbmq	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:381	579	True	True
+vol/data/oi_lz/fbmq_idx.lzma	8328	6c6bcfd060775c49a0128cce5421716c08946d799603b7b323dd037a01d9a8ab	index	fbmq	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:382		True	True
+vol/data/oi_lz/fitan01.lzma	172264	0e3c89139892b19d1a78607782713ac9050e2d72818b7dab8f547cbc1f2609cd	volume	fitan	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:383	77	True	True
+vol/data/oi_lz/fitan_idx.lzma	1577	aa4744ce4225e778d465fafbeaec28bc8c0dcf133dc7515ac3ff7b4260fbfe66	index	fitan	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:384		True	True
 vol/data/oi_lz/fmughith01.lzma	570008	c678aec6d1f3b812b8fbc739f1245a544091cfbd378dbf726c11e8ad80434970	volume	fmughith	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:385	832	True	True
 vol/data/oi_lz/fmughith_idx.lzma	3590	bf8e34303632b3d0a17b4f6a9fdb78726bf8d4cce15fb594e336d2d168a61b16	index	fmughith	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:386		True	True
 vol/data/oi_lz/frq01.lzma	142178	eafaa7c613068e0eba2050f738e1de127eeef318e1da2786d232703c001e8ea6	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:387	1006		True
 vol/data/oi_lz/frq_idx.lzma	8929	8f268af2cd212ca012515920f8d1141e1aff207aa680803338a1773525cf6f7b	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:388			True
 vol/data/oi_lz/ghrb01.lzma	145159	3fff3ba6061ea70e9f3cfac51fb8d788b26902d8a2e0bc53b85aa03b573e4b41	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:389	2498		True
 vol/data/oi_lz/ghrb_idx.lzma	2962	823d93d948d77bc5a1e216776a8f18ddc8ad46fa5915527231e0e2bc8313aee6	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:390			True
-vol/data/oi_lz/hmsa01.lzma	710163	a1c5fdb2d77bb6b441d626cbfd71e9b3598750fca92f99abe9622adf9f1d3edd	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:391	883		True
-vol/data/oi_lz/hmsa_idx.lzma	5757	b64d34733d1d1c3c46dd4aa78f08484cf39d3076333cfa993fad1b548c408dd0	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:392			True
+vol/data/oi_lz/hmsa01.lzma	710163	a1c5fdb2d77bb6b441d626cbfd71e9b3598750fca92f99abe9622adf9f1d3edd	volume	hmsa	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:391	883	True	True
+vol/data/oi_lz/hmsa_idx.lzma	5757	b64d34733d1d1c3c46dd4aa78f08484cf39d3076333cfa993fad1b548c408dd0	index	hmsa	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:392		True	True
 vol/data/oi_lz/ibnhs01.lzma	490795	d6857375dab332d15fffec381b1057b7a0f9d6e487f9e270fb8d79cc5eac5118	volume	ibnhs	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:393	2164	True	True
 vol/data/oi_lz/ibnhs_idx.lzma	53075	ea3c7d448855974b902a67fca25a3617105b6e27444191adbcb988d184c763e6	index	ibnhs	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:394		True	True
 vol/data/oi_lz/ibnqyaclam01.lzma	34883	4c2068b55d19b82687638704b2ef94950e23f9a01affaed39dadb034d5d282f1	volume	ibnqyaclam	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:395	25	True	True
@@ -410,7 +410,7 @@ vol/data/oi_lz/ibnqyaclam04.lzma	121997	4f89c4fcc06839f68a11e2d45fa91f509706c672
 vol/data/oi_lz/ibnqyaclam_idx.lzma	10054	883a6509fc922bb1eee1150148ef8b49b24ca993a6ba31f060d9bd37907683b7	index	ibnqyaclam	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:399		True	True
 vol/data/oi_lz/ibnqyamthal01.lzma	23795	fd53759d5cd0f1628a892145795ddf7b0b699ee37e395a7f894bc70a1623d93e	volume	ibnqyamthal	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:400	24	True	True
 vol/data/oi_lz/ibnqyamthal_idx.lzma	996	bbeee962499b35307536a8c02970b7ec29b32bdd8f6957204e0a9cbc228557ae	index	ibnqyamthal	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:401		True	True
-vol/data/oi_lz/ibnqyasma01.lzma	7415	e9ab84386f86b4969badc354a1c134f01ff727ff813bb83d9053fef7b0eb6d95	volume	ibnqyasma	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:402	2	True	True
+vol/data/oi_lz/ibnqyasma01.lzma	7415	e9ab84386f86b4969badc354a1c134f01ff727ff813bb83d9053fef7b0eb6d95	volume	ibnqyasma01	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:402	2	False	True
 vol/data/oi_lz/ibnqyasma_idx.lzma	135	4825dbb1f800f654310ef0a7b89e15fb8d449075ac2da69341e954a5089f58d9	index	ibnqyasma	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:403		True	True
 vol/data/oi_lz/ibnqyasrar01.lzma	24600	b7f7321916911cd0ab88211ae9315b4ee0b7c0c6de709688cf423f253db196b2	volume	ibnqyasrar	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:404	232	True	True
 vol/data/oi_lz/ibnqyasrar_idx.lzma	6461	d2dfff09f89ec0b0ee803e9fc6ef703cc4f37929069f4787866e287d7bde1cf2	index	ibnqyasrar	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:405		True	True
@@ -419,16 +419,16 @@ vol/data/oi_lz/ibnqybadai02.lzma	156979	8490089f5507fdcd77ea240db63c88f450e84765
 vol/data/oi_lz/ibnqybadai03.lzma	161561	0450ea273550a8df53ed1e021312cb5f4ee1e7451a0fa8296637ef8b6e31d4f5	volume	ibnqybadai	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:408	21	True	True
 vol/data/oi_lz/ibnqybadai04.lzma	120595	6dffd5b5c374392f61881770f5e4213859829567d0039611f10366899e20f4c8	volume	ibnqybadai	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:409	16	True	True
 vol/data/oi_lz/ibnqybadai_idx.lzma	1907	6deec38cc4952a97bf4d171a0815918cfe152ac1caa3f483158a9909fc9af0d0	index	ibnqybadai	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:410		True	True
-vol/data/oi_lz/ibnqydawa01.lzma	143371	73029befbe1cde13103b1bf77d2b76dbdad2f65d6021358fee13bd5cef331f42	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:411	23		True
-vol/data/oi_lz/ibnqydawa_idx.lzma	1053	42426393e6b547e166b81a5257fa4e93a07191fc5fd9ed46904dfa0cc9919909	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:412			True
+vol/data/oi_lz/ibnqydawa01.lzma	143371	73029befbe1cde13103b1bf77d2b76dbdad2f65d6021358fee13bd5cef331f42	volume	ibnqydawa	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:411	23	True	True
+vol/data/oi_lz/ibnqydawa_idx.lzma	1053	42426393e6b547e166b81a5257fa4e93a07191fc5fd9ed46904dfa0cc9919909	index	ibnqydawa	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:412		True	True
 vol/data/oi_lz/ibnqydhimma01.lzma	115954	6f83341c44f7da9678ee7d0d59a87d5d5da6df0410844c04cf1ce11b31b07039	volume	ibnqydhimma	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:413	132	True	True
 vol/data/oi_lz/ibnqydhimma02.lzma	120356	1ac8a2aefb1d36091d441c7bc2a6c7f8d9d7d6f0d25b2c22ba06cc2f9417bc33	volume	ibnqydhimma	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:414	103	True	True
 vol/data/oi_lz/ibnqydhimma03.lzma	69439	29071b03bfc7124a3bd0b49a112094fccfaade1fdbe03597ccaf2296fb1c5293	volume	ibnqydhimma	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:415	88	True	True
 vol/data/oi_lz/ibnqydhimma_idx.lzma	5298	2fee772ed450e9c8d935bbc9f45869b0c8722bc7f309f3b322b72fc3c3de9426	index	ibnqydhimma	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:416		True	True
 vol/data/oi_lz/ibnqyfawaid01.lzma	122411	85ee791ce835be8cf74d451acc68fb0914d82b243fd5e9ac1530cd71aab3fa01	volume	ibnqyfawaid	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:417	124	True	True
 vol/data/oi_lz/ibnqyfawaid_idx.lzma	4090	6fbf0c3fb5dbe904e67cfe4eb02790e8a1eb529c6fc563164371ce6890cb2a49	index	ibnqyfawaid	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:418		True	True
-vol/data/oi_lz/ibnqyfawhad01.lzma	25275	e364418fd966840b6c42bd58459f1816b4b562a246f7c93f73beeb81c6168f46	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:419	32		True
-vol/data/oi_lz/ibnqyfawhad_idx.lzma	878	2543c2c47d6b95bb6846ac56f3e035e3dd0d20bad3b223824525a86526cc640f	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:420			True
+vol/data/oi_lz/ibnqyfawhad01.lzma	25275	e364418fd966840b6c42bd58459f1816b4b562a246f7c93f73beeb81c6168f46	volume	ibnqyfawhad	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:419	32	True	True
+vol/data/oi_lz/ibnqyfawhad_idx.lzma	878	2543c2c47d6b95bb6846ac56f3e035e3dd0d20bad3b223824525a86526cc640f	index	ibnqyfawhad	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:420		True	True
 vol/data/oi_lz/ibnqyfurus01.lzma	111581	435be64e5c997c931da2abb60b01986143f1fd298589a64b7026bc1e74d12325	volume	ibnqyfurus	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:421	133	True	True
 vol/data/oi_lz/ibnqyfurus_idx.lzma	1586	59fcf5f5386907880ca0fb8ee4c367bcbef2c8fa475e9535ba9b3c8e9f0a5139	index	ibnqyfurus	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:422		True	True
 vol/data/oi_lz/ibnqyfutya01.lzma	20863	c9410eb373cd307327943a6f2a27d90d646348d64e7c22346e27738913720ade	volume	ibnqyfutya	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:423	2	True	True
@@ -437,8 +437,8 @@ vol/data/oi_lz/ibnqyhadi01.lzma	184130	b5fb438b7422524e3cb5374b2e573bc034035f523
 vol/data/oi_lz/ibnqyhadi_idx.lzma	1927	7c62794d6dc57ff238e37afbca1fec2b230a67ecae5f98d40cfcc23df9aa2dd7	index	ibnqyhadi	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:426		True	True
 vol/data/oi_lz/ibnqyhamd01.lzma	8887	a71ccfd53f3bacdae89f4862d44c5a177a9cdeb7e9735ab9915f943db64923df	volume	ibnqyhamd	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:427	43	True	True
 vol/data/oi_lz/ibnqyhamd_idx.lzma	277	0022794f1a71b5e58146de6d181ecfb06115792f3792c5a78f901fb4f77473f9	index	ibnqyhamd	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:428		True	True
-vol/data/oi_lz/ibnqyhashiya01.lzma	289423	020f4f630dfb455bb32d05e1d35b612414905563b3ed8553bc8577d5ab1d0b0b	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:429	25		True
-vol/data/oi_lz/ibnqyhashiya_idx.lzma	614	546ae08939b95421c488293eaa8b32bf413593f0fbc28121b6cb8cd4422b7e93	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:430			True
+vol/data/oi_lz/ibnqyhashiya01.lzma	289423	020f4f630dfb455bb32d05e1d35b612414905563b3ed8553bc8577d5ab1d0b0b	volume	ibnqyhashiya	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:429	25	True	True
+vol/data/oi_lz/ibnqyhashiya_idx.lzma	614	546ae08939b95421c488293eaa8b32bf413593f0fbc28121b6cb8cd4422b7e93	index	ibnqyhashiya	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:430		True	True
 vol/data/oi_lz/ibnqyhayara01.lzma	148716	ac4236e0183cf5f6f635a5c93b95a8027af5300b8f7902a8010d366213a6242d	volume	ibnqyhayara	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:431	104	True	True
 vol/data/oi_lz/ibnqyhayara_idx.lzma	2880	b4a94429516004d5efe8892a6be80c7eaafe46394f18fd0579080a60186abcfd	index	ibnqyhayara	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:432		True	True
 vol/data/oi_lz/ibnqyhijratayn01.lzma	270490	a928c92953bb663632cf7454b0349a56c9284ab2f8d44d9f3e90f05b2e9c339a	volume	ibnqyhijratayn	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:433	28	True	True
@@ -524,16 +524,16 @@ vol/data/oi_lz/ihkam08.lzma	71234	d40eaf47fced80791e5b00ff0ebec5fe54b9ccdf2b7208
 vol/data/oi_lz/ihkam_idx.lzma	2866	8b17fda322abd02b5ef593bec15d1c40060e9a4b4f7cadd7bdc4a6a069ff4795	index	ihkam	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:513		True	True
 vol/data/oi_lz/ikmal01.lzma	2050940	64c66b7ff1ae57433a9881ca3615bc32e80500530dd7ccf0f7b2b451b8664a9b	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:514	1442		True
 vol/data/oi_lz/ikmal_idx.lzma	27400	15842d2dc1a26d5f90396628e5ddee9a7d67abf20e3823d10bd7ec4254ac6d10	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:515			True
-vol/data/oi_lz/iqd01.lzma	1135711	2f6e04fdb835c0f3e99ed4820011a2ef4d6f4696d9b7ad799c65e1259bfb935d	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:516	3344		True
-vol/data/oi_lz/iqd_idx.lzma	29168	5a2bfe7e71fb8e165326e16ef5139ca0ada1c6755f0ca252ece2034f85b2e807	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:517			True
-vol/data/oi_lz/ishaa01.lzma	169312	e8655278ecb9a59ead0714b414e42bc31d14f5a1cd9c68418ba8361a312b391a	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:518	220		True
-vol/data/oi_lz/ishaa_idx.lzma	4953	edca406a38c9e55f66b4b33cbddc595ec39ad0a5dff3dd58020bd487cf9e7f6f	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:519			True
-vol/data/oi_lz/ishq01.lzma	87125	9b46fad98bbf1000db28b14a29b7f5d40263ee75954830a9ba4e4e8165dfe87e	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:520	35		True
-vol/data/oi_lz/ishq_idx.lzma	658	a70663bb34922568039aa30a8e075285ecc278b634f5499b7a99cc079997b3ce	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:521			True
+vol/data/oi_lz/iqd01.lzma	1135711	2f6e04fdb835c0f3e99ed4820011a2ef4d6f4696d9b7ad799c65e1259bfb935d	volume	iqd	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:516	3344	True	True
+vol/data/oi_lz/iqd_idx.lzma	29168	5a2bfe7e71fb8e165326e16ef5139ca0ada1c6755f0ca252ece2034f85b2e807	index	iqd	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:517		True	True
+vol/data/oi_lz/ishaa01.lzma	169312	e8655278ecb9a59ead0714b414e42bc31d14f5a1cd9c68418ba8361a312b391a	volume	ishaa	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:518	220	True	True
+vol/data/oi_lz/ishaa_idx.lzma	4953	edca406a38c9e55f66b4b33cbddc595ec39ad0a5dff3dd58020bd487cf9e7f6f	index	ishaa	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:519		True	True
+vol/data/oi_lz/ishq01.lzma	87125	9b46fad98bbf1000db28b14a29b7f5d40263ee75954830a9ba4e4e8165dfe87e	volume	ishq	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:520	35	True	True
+vol/data/oi_lz/ishq_idx.lzma	658	a70663bb34922568039aa30a8e075285ecc278b634f5499b7a99cc079997b3ce	index	ishq	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:521		True	True
 vol/data/oi_lz/jarh01.lzma	957595	66ed4d5c03e80eaa2ba16c5887ae1dc1da5b0ed100f859c049e44a5400702aa0	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:522	3549		True
 vol/data/oi_lz/jarh_idx.lzma	21500	d8ebc7eea72a4aabeed6f4a3735e47b28f4812dbb539dbedae5ec1b3eb080b9c	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:523			True
-vol/data/oi_lz/kaml01.lzma	410319	fe61aa6f90f3f678d21236a91548ab99e065dcda2b46421843229e9cecfe1b8b	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:524	550		True
-vol/data/oi_lz/kaml_idx.lzma	7269	1a1bc09b5e1670bf6955499291f76d0d554bb590af93f3c0e585b5d79ed6488d	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:525			True
+vol/data/oi_lz/kaml01.lzma	410319	fe61aa6f90f3f678d21236a91548ab99e065dcda2b46421843229e9cecfe1b8b	volume	kaml	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:524	550	True	True
+vol/data/oi_lz/kaml_idx.lzma	7269	1a1bc09b5e1670bf6955499291f76d0d554bb590af93f3c0e585b5d79ed6488d	index	kaml	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:525		True	True
 vol/data/oi_lz/kash01.lzma	344072	cb5913923f965f28dd9ad60bd83eacf35bc09d54bbbdb91f9f1676d8fb3b4b41	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:526	7586		True
 vol/data/oi_lz/kash_idx.lzma	3944	ea0d518e10a21cf954c1492c2cbe6f7e705f0bf246b6feedb4b0ff422b66072c	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:527			True
 vol/data/oi_lz/kath01.lzma	601991	88d8e2de97722693720f15c3a095bd7d5d3e502508c1b6f1c4100e5b257d979b	volume	kath	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:528	318	True	True
@@ -548,10 +548,10 @@ vol/data/oi_lz/khuz02.lzma	102738	1a0cd37ec7c455dc7e5193d9af664a151e898558395d5f
 vol/data/oi_lz/khuz03.lzma	106653	6520d086296cc880e09d014e74000625f3e76fa0de39d1ade4cbc44cf7b26410	volume	khuz	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:537	585	True	True
 vol/data/oi_lz/khuz04.lzma	120464	e151269fafb387048c60bf5f33cd89e6edb8f08612bc50f8a7b54cad0c97c4a8	volume	khuz	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:538	620	True	True
 vol/data/oi_lz/khuz_idx.lzma	39430	986a4f2936855656c1b8e186396775d4a85a9f8d3be672618d964beb079b8088	index	khuz	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:539		True	True
-vol/data/oi_lz/kitsunna01.lzma	124199	9ded42b13dac442971661b4c5763f67de1955a60ef72854e2959a39e8e1da7e3	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:540	2132		True
-vol/data/oi_lz/kitsunna_idx.lzma	45119	9ae08bb9c38fdf74640638b974cd833bb08226757ea4948307e0fdaec86b1c75	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:541			True
-vol/data/oi_lz/lisan01.lzma	5882094	a9507d69d51ed8f72f2b0374f80f0631784d9c0d98c8c8368c6d53c16e8911cb	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:542	8564		True
-vol/data/oi_lz/lisan_idx.lzma	231059	da04cceca25df122e59e930facc29903e7b25a6dab3bf4dd9698edea3c18365a	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:543			True
+vol/data/oi_lz/kitsunna01.lzma	124199	9ded42b13dac442971661b4c5763f67de1955a60ef72854e2959a39e8e1da7e3	volume	kitsunna	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:540	2132	True	True
+vol/data/oi_lz/kitsunna_idx.lzma	45119	9ae08bb9c38fdf74640638b974cd833bb08226757ea4948307e0fdaec86b1c75	index	kitsunna	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:541		True	True
+vol/data/oi_lz/lisan01.lzma	5882094	a9507d69d51ed8f72f2b0374f80f0631784d9c0d98c8c8368c6d53c16e8911cb	volume	lisan	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:542	8564	True	True
+vol/data/oi_lz/lisan_idx.lzma	231059	da04cceca25df122e59e930facc29903e7b25a6dab3bf4dd9698edea3c18365a	index	lisan	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:543		True	True
 vol/data/oi_lz/maja01.lzma	162655	15d6307691d4acba10ade5c32b672df7a99692e90249733d92b7e556cdf505ab	volume	maja	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:544	725	True	True
 vol/data/oi_lz/maja02.lzma	183752	e4f29041afbf48c6d4530610f3b900ed5b588e36fe7f2a8f8600e4c5c1029244	volume	maja	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:545	851	True	True
 vol/data/oi_lz/maja_idx.lzma	18280	b781d851a5a6403a3602cc1e912557c28cc63be5aa146e3b8565c42ca9658512	index	maja	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:546		True	True
@@ -593,29 +593,29 @@ vol/data/oi_lz/majmuc35.lzma	149297	f7a79ba3d9a4a7a6cb14348688c4763cec87215d4152
 vol/data/oi_lz/majmuc_idx.lzma	12782	a76d2dd64a3208c238017a122bc34374003adf5ffd7b50eeb8ed0cfd17eab45f	index	majmuc	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:582		True	True
 vol/data/oi_lz/masabih01.lzma	324958	3f51e2890dde29cd2cad7414a4292bcbabc2d44eb76e1023bc0bed14b877e31f	volume	masabih	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:583	325	True	True
 vol/data/oi_lz/masabih_idx.lzma	3398	897a3f93399a03b29db6b724a284e5a17ddfb0a22cbd6e22336a7affc96b65d3	index	masabih	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:584		True	True
-vol/data/oi_lz/miraat01.lzma	4476965	d7a3f4bd287e1f0cdf6670ebb9b7d7455a551c87e3b2358667c6fe91f7d29661	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:585	5492		True
-vol/data/oi_lz/miraat02.lzma	297629	dd861819234a81cb0192c92e4bb4680493711db4835c1179e0afbfe12de8b331	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:586	282		True
-vol/data/oi_lz/miraat03.lzma	239273	c64eee4b62c1bca3c1a36e94d4b4053ed53bad94fa797cbb8e6c05a906f0ca14	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:587	282		True
-vol/data/oi_lz/miraat04.lzma	260076	3d3a34ed0477f075cb4b14de28a3d4a4d91729f0fb9caa3805720c21c7dbae2b	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:588	282		True
-vol/data/oi_lz/miraat05.lzma	338574	e64d55ddebae1cc6c97979735f143fd3842cae25f30908301ee73b87c9520a4f	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:589	282		True
-vol/data/oi_lz/miraat06.lzma	313653	929269d54de70bab28832667b4e222c2a35840b13c0a4dcbd9535e3c86272d86	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:590	282		True
-vol/data/oi_lz/miraat07.lzma	303562	c458fce2301d0ab9c592d3f92e80fcb19cbfc2d4f23b4b71bfb1921b7999d698	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:591	282		True
-vol/data/oi_lz/miraat08.lzma	298760	23074ca5cb6f7a979b2eb24cbb9460968e8ccae6ef02942107e8118e12c1ed83	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:592	282		True
-vol/data/oi_lz/miraat09.lzma	247037	c8be77dd96d643e6bcb141ace9ca02da3e67ca415aba9d861f79f8213d54f20e	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:593	282		True
-vol/data/oi_lz/miraat10.lzma	282796	05fbb534af2fcdc94e455dc7301074b248437fbd4caeb53ef5c737c3ecf9a264	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:594	282		True
-vol/data/oi_lz/miraat11.lzma	278831	3f17de8ac8e6fbae9756d1b39a5466470b3955bc66825b7aa5855967d37e0cff	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:595	282		True
-vol/data/oi_lz/miraat12.lzma	200990	7b8208302668469038326052bf314dbe6a3eee36d07c6af66ae3860070111b22	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:596	282		True
-vol/data/oi_lz/miraat13.lzma	191250	8b1f05ef632d49324b957c1f84240b4334dcd9eb5cd2f0a8f97e2f950061a895	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:597	282		True
-vol/data/oi_lz/miraat14.lzma	172695	6f6b4e2ede1dbc965a298475d0a86ecf37187b8573ccaaf62e703df63e9b8891	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:598	282		True
-vol/data/oi_lz/miraat15.lzma	151015	6f6d445b85f0605b2718cd19f67b11975d44dccae6c5dd24525fcbbb140094dd	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:599	281		True
-vol/data/oi_lz/miraat16.lzma	165748	a1795521d7ad9e8bd86734eb3df2888d843f5b28b964b5c98108de1871a5730d	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:600	281		True
-vol/data/oi_lz/miraat17.lzma	223291	59e288a77757b357ad69ecb1ec6dee5476d76212d133fcb3f0215531553d18dc	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:601	281		True
-vol/data/oi_lz/miraat18.lzma	179819	a7c50cca637ef1674d8b78ede06d9d09de52f1355092ce6abba77117699e64db	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:602	281		True
-vol/data/oi_lz/miraat19.lzma	126324	e6a4b43283b24cee11066df9e1142ce9adf49eadaabe4725afc7b4a7bd053ca7	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:603	281		True
-vol/data/oi_lz/miraat20.lzma	192848	3d849bc84fcb83f5b800daa1337dbe244f7e7be63a608798c70f6328754a3846	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:604	281		True
-vol/data/oi_lz/miraat21.lzma	176564	f487840c1bb7b71cb3a6fbc0f52e3d5b0bd0bbfe9984bc3bcd725e4d61fe7108	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:605	281		True
-vol/data/oi_lz/miraat22.lzma	120934	0db2220df544aab223b220fed32825cd0a23e548478f0e17e08cc97bcc09be46	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:606	281		True
-vol/data/oi_lz/miraat_idx.lzma	40920	b5cc8536956ba76bd7769e7eede6cd7feb4293ffe574e8be4c04e59f39924b47	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:607			True
+vol/data/oi_lz/miraat01.lzma	4476965	d7a3f4bd287e1f0cdf6670ebb9b7d7455a551c87e3b2358667c6fe91f7d29661	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:585	5492	True	True
+vol/data/oi_lz/miraat02.lzma	297629	dd861819234a81cb0192c92e4bb4680493711db4835c1179e0afbfe12de8b331	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:586	282	True	True
+vol/data/oi_lz/miraat03.lzma	239273	c64eee4b62c1bca3c1a36e94d4b4053ed53bad94fa797cbb8e6c05a906f0ca14	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:587	282	True	True
+vol/data/oi_lz/miraat04.lzma	260076	3d3a34ed0477f075cb4b14de28a3d4a4d91729f0fb9caa3805720c21c7dbae2b	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:588	282	True	True
+vol/data/oi_lz/miraat05.lzma	338574	e64d55ddebae1cc6c97979735f143fd3842cae25f30908301ee73b87c9520a4f	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:589	282	True	True
+vol/data/oi_lz/miraat06.lzma	313653	929269d54de70bab28832667b4e222c2a35840b13c0a4dcbd9535e3c86272d86	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:590	282	True	True
+vol/data/oi_lz/miraat07.lzma	303562	c458fce2301d0ab9c592d3f92e80fcb19cbfc2d4f23b4b71bfb1921b7999d698	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:591	282	True	True
+vol/data/oi_lz/miraat08.lzma	298760	23074ca5cb6f7a979b2eb24cbb9460968e8ccae6ef02942107e8118e12c1ed83	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:592	282	True	True
+vol/data/oi_lz/miraat09.lzma	247037	c8be77dd96d643e6bcb141ace9ca02da3e67ca415aba9d861f79f8213d54f20e	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:593	282	True	True
+vol/data/oi_lz/miraat10.lzma	282796	05fbb534af2fcdc94e455dc7301074b248437fbd4caeb53ef5c737c3ecf9a264	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:594	282	True	True
+vol/data/oi_lz/miraat11.lzma	278831	3f17de8ac8e6fbae9756d1b39a5466470b3955bc66825b7aa5855967d37e0cff	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:595	282	True	True
+vol/data/oi_lz/miraat12.lzma	200990	7b8208302668469038326052bf314dbe6a3eee36d07c6af66ae3860070111b22	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:596	282	True	True
+vol/data/oi_lz/miraat13.lzma	191250	8b1f05ef632d49324b957c1f84240b4334dcd9eb5cd2f0a8f97e2f950061a895	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:597	282	True	True
+vol/data/oi_lz/miraat14.lzma	172695	6f6b4e2ede1dbc965a298475d0a86ecf37187b8573ccaaf62e703df63e9b8891	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:598	282	True	True
+vol/data/oi_lz/miraat15.lzma	151015	6f6d445b85f0605b2718cd19f67b11975d44dccae6c5dd24525fcbbb140094dd	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:599	281	True	True
+vol/data/oi_lz/miraat16.lzma	165748	a1795521d7ad9e8bd86734eb3df2888d843f5b28b964b5c98108de1871a5730d	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:600	281	True	True
+vol/data/oi_lz/miraat17.lzma	223291	59e288a77757b357ad69ecb1ec6dee5476d76212d133fcb3f0215531553d18dc	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:601	281	True	True
+vol/data/oi_lz/miraat18.lzma	179819	a7c50cca637ef1674d8b78ede06d9d09de52f1355092ce6abba77117699e64db	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:602	281	True	True
+vol/data/oi_lz/miraat19.lzma	126324	e6a4b43283b24cee11066df9e1142ce9adf49eadaabe4725afc7b4a7bd053ca7	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:603	281	True	True
+vol/data/oi_lz/miraat20.lzma	192848	3d849bc84fcb83f5b800daa1337dbe244f7e7be63a608798c70f6328754a3846	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:604	281	True	True
+vol/data/oi_lz/miraat21.lzma	176564	f487840c1bb7b71cb3a6fbc0f52e3d5b0bd0bbfe9984bc3bcd725e4d61fe7108	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:605	281	True	True
+vol/data/oi_lz/miraat22.lzma	120934	0db2220df544aab223b220fed32825cd0a23e548478f0e17e08cc97bcc09be46	volume	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:606	281	True	True
+vol/data/oi_lz/miraat_idx.lzma	40920	b5cc8536956ba76bd7769e7eede6cd7feb4293ffe574e8be4c04e59f39924b47	index	miraat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:607		True	True
 vol/data/oi_lz/misbah01.lzma	227294	f07f8b3b2abfad2ccf79778af586f0c02f0b4d856a976f02580ecae83ec9da41	volume	misbah	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:608	15	True	True
 vol/data/oi_lz/misbah02.lzma	236078	44d96a72421f76c1673bdc344f0b6e23133a2975a0bdfa1f3def11786cffb364	volume	misbah	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:609	16	True	True
 vol/data/oi_lz/misbah_idx.lzma	322	59e6582588014029059959dd52c2aa2aaf1383fbe67bfb83bb3d281b1f52d877	index	misbah	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:610		True	True
@@ -625,8 +625,8 @@ vol/data/oi_lz/mishk03.lzma	151093	c20e38643d6d94ae6932ca2b1b4c746f289e55d7df672
 vol/data/oi_lz/mishk_idx.lzma	4215	7e69180bc456c510b664e605ef94155adcc979165e9a97a17b08b368a615875f	index	mishk	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:614		True	True
 vol/data/oi_lz/mizan01.lzma	861193	39e8c3dbc6241733cbe4159871b711ed8681e977b71ced8b9a4196e359caf8dd	volume	mizan	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:615	9603	True	True
 vol/data/oi_lz/mizan_idx.lzma	166623	7ce4ba490650eb5e65146caef5ef9c37a69f530b308c1faea4ffd3d0aaf90340	index	mizan	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:616		True	True
-vol/data/oi_lz/mqys01.lzma	748735	b4d9a7a733c4319544b40f938a1e67fc696da308855b1cdcec2ecaf1d1bcd770	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:617	1880		True
-vol/data/oi_lz/mqys_idx.lzma	31174	8598782cac07224baca93e2dc4bb9fe344e51506b439750ced35a9733dac4701	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:618			True
+vol/data/oi_lz/mqys01.lzma	748735	b4d9a7a733c4319544b40f938a1e67fc696da308855b1cdcec2ecaf1d1bcd770	volume	mqys	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:617	1880	True	True
+vol/data/oi_lz/mqys_idx.lzma	31174	8598782cac07224baca93e2dc4bb9fe344e51506b439750ced35a9733dac4701	index	mqys	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:618		True	True
 vol/data/oi_lz/ms10901.lzma	166712	5fe872646f2a1a5154ee2708c72a5cf13ac9abb919ce18eaaba09f24d6979ede	volume	ms109	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:619	635	True	True
 vol/data/oi_lz/ms10902.lzma	153954	3c3060f1150517ec7bafc6385345106f4f2a7d9b40c2c6f38b90bdd86aad3642	volume	ms109	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:620	623	True	True
 vol/data/oi_lz/ms10903.lzma	148155	3574d731704eba64c030fba004dc37dabd0aec70c8076793f7d74e9a7f726eec	volume	ms109	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:621	621	True	True
@@ -637,14 +637,14 @@ vol/data/oi_lz/ms1727_idx.lzma	25496	7ce4469489e063a2baebd92bb4f3d992bd6995ea8f6
 vol/data/oi_lz/ms_idx.lzma	167801	4f0c982524aa148c3e986553aaa86d8a353a50e0a4356e28a9269e34cfef6909	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:626			True
 vol/data/oi_lz/mtah01.lzma	6190	6d625a479e59d5f5faca3e6112a58f643d1a302329460a0aa395ba8d04a1eaca	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:627	106		True
 vol/data/oi_lz/mtah_idx.lzma	3323	7e194e0d4266c852a4a34319ddfaabe60af5943cc3d5b8d1528a4af95887b3cd	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:628			True
-vol/data/oi_lz/mtb01.lzma	520369	f83b9199b1aac231ceb7b6981b5cbf6be157b35d6419569466d5f0f467b38d7d	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:629	3		True
-vol/data/oi_lz/mtb_idx.lzma	191	7339a2e1e3a3abfc9b2152c4a6865265d5df33e1e7f7d3f019853201fca339ea	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:630			True
+vol/data/oi_lz/mtb01.lzma	520369	f83b9199b1aac231ceb7b6981b5cbf6be157b35d6419569466d5f0f467b38d7d	volume	mtb	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:629	3	True	True
+vol/data/oi_lz/mtb_idx.lzma	191	7339a2e1e3a3abfc9b2152c4a6865265d5df33e1e7f7d3f019853201fca339ea	index	mtb	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:630		True	True
 vol/data/oi_lz/mufhim01.lzma	1675767	62df2dd725dea5b2d821a4b8f05d30a7f56b01ef8cf8985b1e7d11ff9fd10cdc	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:631	1154		True
 vol/data/oi_lz/mufhim_idx.lzma	21527	931ff32ac6b3fa50ca15418010ada3b13da8fc17c06b0342a494efbcf6043737	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:632			True
 vol/data/oi_lz/mukhtar01.lzma	329215	307080274899620cd13e63b761bb82c325a757a88b4bff602dd803058cda940c	volume	mukhtar	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:633	25	True	True
 vol/data/oi_lz/mukhtar_idx.lzma	214	2a6709b9c7e0b561351b593ffeed8fdea2d6798211418c62c815928591770e35	index	mukhtar	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:634		True	True
-vol/data/oi_lz/muntazam01.lzma	2314432	a442bb261c64e60111fece74446f95c60853a250dad41014d9fdbf73f78c0789	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:635	6391		True
-vol/data/oi_lz/muntazam_idx.lzma	80147	edc52df189ff2856d1d3405edcaf1d0b96257f187cecb4ef8a1b77f1d36f72d2	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:636			True
+vol/data/oi_lz/muntazam01.lzma	2314432	a442bb261c64e60111fece74446f95c60853a250dad41014d9fdbf73f78c0789	volume	muntazam	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:635	6391	True	True
+vol/data/oi_lz/muntazam_idx.lzma	80147	edc52df189ff2856d1d3405edcaf1d0b96257f187cecb4ef8a1b77f1d36f72d2	index	muntazam	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:636		True	True
 vol/data/oi_lz/muwafaqat01.lzma	131530	a51918d73343a4fbca90018d03fe38839aa43cf4b54f40b62a4c3cf170a64ec0	volume	muwafaqat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:637	121	True	True
 vol/data/oi_lz/muwafaqat02.lzma	159746	4e9f2e9965828e82c298cc25c50f3ce26e2ae8c90bbdc590a909b38f9696d58a	volume	muwafaqat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:638	126	True	True
 vol/data/oi_lz/muwafaqat03.lzma	138189	badd1dff55a5b105b93a740897a5e1e8b66b35fae2f7a2795a67fb203864f912	volume	muwafaqat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:639	133	True	True
@@ -662,18 +662,18 @@ vol/data/oi_lz/nasi06.lzma	61788	04ae11442dfeab057f2e6d561c2863d296acc31fc01cfbd
 vol/data/oi_lz/nasi07.lzma	75045	a889c206c8a011cd6aafa2375c8195cc7b8aa7d87d69bf11cff657e21727e3c2	volume	nasi	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:651	507	True	True
 vol/data/oi_lz/nasi08.lzma	75460	b28b51efc21f7416d02b76335896ca2efdcdf39ec66c800ac81b40aa6250d2d0	volume	nasi	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:652	575	True	True
 vol/data/oi_lz/nasi_idx.lzma	29564	490f787a9488acf4fa7c8d150dafafeb057e570f40175bb2823c1c1ccafaeba4	index	nasi	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:653		True	True
-vol/data/oi_lz/nihaya01.lzma	253381	55f69586f59d1f3a34f4fe51727e03f2cb99bee0365bb88bf1d733deb18d2cb4	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:654	600		True
-vol/data/oi_lz/nihaya_idx.lzma	10047	f034b89ea3b1fa30705b2795ae9b4f495a081cf0257ecc0c4a752e20425eb6f2	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:655			True
+vol/data/oi_lz/nihaya01.lzma	253381	55f69586f59d1f3a34f4fe51727e03f2cb99bee0365bb88bf1d733deb18d2cb4	volume	nihaya	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:654	600	True	True
+vol/data/oi_lz/nihaya_idx.lzma	10047	f034b89ea3b1fa30705b2795ae9b4f495a081cf0257ecc0c4a752e20425eb6f2	index	nihaya	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:655		True	True
 vol/data/oi_lz/nihayatsul01.lzma	134520	154083c1b38da984ddb98380d4f85af6b81f529b0543f736b3a14860f9367cde	volume	nihayatsul	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:656	345	True	True
 vol/data/oi_lz/nihayatsul02.lzma	130566	ab09b63b51665bd939fd5d095761c70071dbd699d70ac20fef3e319c0a68c949	volume	nihayatsul	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:657	285	True	True
 vol/data/oi_lz/nihayatsul_idx.lzma	10017	2c7c56c90d5f1222359b82606c65f504b312714cb0d4fb83b93d267e18ff8356	index	nihayatsul	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:658		True	True
-vol/data/oi_lz/nuryaq01.lzma	146391	e25009a22da0bf31cc677a40d16e90eb5190935a98c3af0124bd2dc6019d4552	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:659	246		True
-vol/data/oi_lz/nuryaq_idx.lzma	2373	de908e2e0f780d29860bbd4568b672eb27878b8bb60a177c0b48e8bd98da1929	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:660			True
+vol/data/oi_lz/nuryaq01.lzma	146391	e25009a22da0bf31cc677a40d16e90eb5190935a98c3af0124bd2dc6019d4552	volume	nuryaq	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:659	246	True	True
+vol/data/oi_lz/nuryaq_idx.lzma	2373	de908e2e0f780d29860bbd4568b672eb27878b8bb60a177c0b48e8bd98da1929	index	nuryaq	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:660		True	True
 vol/data/oi_lz/nuzha01.lzma	42854	7a3e284bf1485dc79c021f5af9b6ddffe6a24089c2a1722afa8dafb8d957d9ea	volume	nuzha	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:661	84	True	True
 vol/data/oi_lz/nuzha_idx.lzma	884	2bf2b6c9402260496e2593ce10e99d41f419f7626cab7f7e3079887165add808	index	nuzha	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:662		True	True
 vol/data/oi_lz/oib_idx.lzma	80257	68e082e4704b15863d6d29c5717819bbd80f8ab61eed19289dce1e05de2e48c7	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:663			True
-vol/data/oi_lz/oih01.lzma	466023	89885126e2d92d2903187989586184227aaa56e8fbbb62405a406acb17355f51	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:664	197		True
-vol/data/oi_lz/oih_idx.lzma	3493	51c12b37fddc29a32fe9845af72d922972203e8eddbead464264b2021f1e39d4	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:665			True
+vol/data/oi_lz/oih01.lzma	466023	89885126e2d92d2903187989586184227aaa56e8fbbb62405a406acb17355f51	volume	oih	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:664	197	True	True
+vol/data/oi_lz/oih_idx.lzma	3493	51c12b37fddc29a32fe9845af72d922972203e8eddbead464264b2021f1e39d4	index	oih	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:665		True	True
 vol/data/oi_lz/oim01.lzma	133092	e2546808dc016bab5d30e8295add750ddf88097f620b9735576689e884cfda04	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:666	199		True
 vol/data/oi_lz/oim_idx.lzma	2184	fa673f19f3eb291169fe251922929d7486e3252900ccd0cedacf04de90d634a5	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:667			True
 vol/data/oi_lz/oiq01.lzma	321976	ae93c763e1d98908f7cd38a0d0af74538db7060b523182e22a55186781f40707	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:668	65		True
@@ -684,17 +684,17 @@ vol/data/oi_lz/oir_tabacina01.lzma	126624	e281b315afb7be19119e0448338b4130d3a6f1
 vol/data/oi_lz/oir_tabacina_idx.lzma	719	43a5bda7a66dbbf0e4e16a2e35cf4bf158494df08e03686d58da40b61733ce28	index	oir_tabacina	False	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:673		True	True
 vol/data/oi_lz/oiu01.lzma	59377	33925791a8ee809a93dfed883f8f40f4abff4dee70ce2f166fdf4ad662a18b14	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:674	223		True
 vol/data/oi_lz/oiu_idx.lzma	4128	c7d8145127e399c27fb870096210bad71724d99b249e2ab8d37eaee5b96e0548	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:675			True
-vol/data/oi_lz/oja01.lzma	237868	2782a7817e450c59eb14d89d0bbd12a59c623f2dd1dbac4f82277fefdcc65a18	volume	oja	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:676	453	True	True
-vol/data/oi_lz/oja02.lzma	198414	45cba9e07db0880f0d4201b16a18d1547375de7a4c63d0d3ef4984b359656118	volume	oja	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:677	453	True	True
-vol/data/oi_lz/oja03.lzma	236833	0420626539364fc2c3fbb39246fa71b99aaf1c6714f54bf48230cc7a82365961	volume	oja	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:678	452	True	True
-vol/data/oi_lz/oja04.lzma	213081	7f225363c533a0a09891d04209d8eb59d9c9c22ff0c199f4bc570c9860a3dc33	volume	oja	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:679	453	True	True
-vol/data/oi_lz/oja05.lzma	107362	914bb3ee53ee13376e2ccd16fd1edcefd9861915908ed42ef16f6b2a9d5ed4c8	volume	oja	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:680	453	True	True
-vol/data/oi_lz/oja06.lzma	104354	562b133ee0b9f177eb1583d456fec8eb3f8ef0ce662e4301571e2dcd05fddc26	volume	oja	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:681	452	True	True
-vol/data/oi_lz/oja07.lzma	76606	a1c9707067b43c35840de7f90ec62adda0bae425d999c395b8dfddfff86c089e	volume	oja	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:682	453	True	True
-vol/data/oi_lz/oja08.lzma	164588	9c2d520dfdee274c0349cfc67c93ffec7886a2e8338beecf321471c46fd86fbc	volume	oja	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:683	453	True	True
+vol/data/oi_lz/oja01.lzma	237868	2782a7817e450c59eb14d89d0bbd12a59c623f2dd1dbac4f82277fefdcc65a18	volume	oja01	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:676	453	False	True
+vol/data/oi_lz/oja02.lzma	198414	45cba9e07db0880f0d4201b16a18d1547375de7a4c63d0d3ef4984b359656118	volume	oja02	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:677	453	False	True
+vol/data/oi_lz/oja03.lzma	236833	0420626539364fc2c3fbb39246fa71b99aaf1c6714f54bf48230cc7a82365961	volume	oja03	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:678	452	False	True
+vol/data/oi_lz/oja04.lzma	213081	7f225363c533a0a09891d04209d8eb59d9c9c22ff0c199f4bc570c9860a3dc33	volume	oja04	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:679	453	False	True
+vol/data/oi_lz/oja05.lzma	107362	914bb3ee53ee13376e2ccd16fd1edcefd9861915908ed42ef16f6b2a9d5ed4c8	volume	oja05	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:680	453	False	True
+vol/data/oi_lz/oja06.lzma	104354	562b133ee0b9f177eb1583d456fec8eb3f8ef0ce662e4301571e2dcd05fddc26	volume	oja06	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:681	452	False	True
+vol/data/oi_lz/oja07.lzma	76606	a1c9707067b43c35840de7f90ec62adda0bae425d999c395b8dfddfff86c089e	volume	oja07	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:682	453	False	True
+vol/data/oi_lz/oja08.lzma	164588	9c2d520dfdee274c0349cfc67c93ffec7886a2e8338beecf321471c46fd86fbc	volume	oja08	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:683	453	False	True
 vol/data/oi_lz/oja_idx.lzma	74552	fffcdaae4da311314321547e1df18380c4ca444f094eba0d7bbf18b5aa32ce88	index	oja	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:684		True	True
-vol/data/oi_lz/ojb01.lzma	1160920	8d7d169cdb8413fdc85627d34079979b0fde9e42de63d5a72d85473776c78d33	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:685	124		True
-vol/data/oi_lz/ojb_idx.lzma	1377	c09f6239daa822b3bb90ec51a87349b6df2d5815969719174da7dc8c12f1da29	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:686			True
+vol/data/oi_lz/ojb01.lzma	1160920	8d7d169cdb8413fdc85627d34079979b0fde9e42de63d5a72d85473776c78d33	volume	ojb	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:685	124	True	True
+vol/data/oi_lz/ojb_idx.lzma	1377	c09f6239daa822b3bb90ec51a87349b6df2d5815969719174da7dc8c12f1da29	index	ojb	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:686		True	True
 vol/data/oi_lz/ojc01.lzma	261718	4a36af4b74720f36d7a59009f55c37f84e9bece8f6c305877442f2163a4f7b99	volume	ojc	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:687	755	True	True
 vol/data/oi_lz/ojc02.lzma	249953	368c2d23beaacc2ad7726355682e07f76925aad76c6deab2a4fcb827bf26ce2e	volume	ojc	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:688	758	True	True
 vol/data/oi_lz/ojc03.lzma	262722	746ad6e503904958fa75198915b121e0f61d2a85a929d902cd4b23a2fb1becea	volume	ojc	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:689	743	True	True
@@ -719,21 +719,21 @@ vol/data/oi_lz/ojc21.lzma	261304	0e335016e31030c55ba77d54017368fd896914b8d8cf5c3
 vol/data/oi_lz/ojc22.lzma	252389	3984e6a88bf58ca62af1ea450b8d1e8245948bf5fe6391c912866ff4597ffbc6	volume	ojc	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:708	1272	True	True
 vol/data/oi_lz/ojc23.lzma	242571	dd55fb11b64130dcd4edeb3838687c2fee93a07b630f72b0d7b6c25ea5858148	volume	ojc	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:709	1325	True	True
 vol/data/oi_lz/ojc_idx.lzma	499154	574cbeb51a9859cc274a6ab14086e0fa5922289dcc9bcc0b21cbfda55aff13a6	index	ojc	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:710		True	True
-vol/data/oi_lz/ojd01.lzma	1056043	3c6c88f20230dd08ea97a29724355a2b69fe91ee8002441c72dd4bdec3a0af03	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:711	60		True
-vol/data/oi_lz/ojd_idx.lzma	1597	b2b2c802ea6c97738ba87e451f60ea6f9d09609b589909f00b0f65df508974b1	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:712			True
-vol/data/oi_lz/oje01.lzma	212657	d2d06b433fa66bd7f00fcaed1001852ba9f9c8ca8c96fc9ad88f853019e97304	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:713	90		True
-vol/data/oi_lz/oje_idx.lzma	1308	34d5d7868ba3c58fb8df26df75671d432cb25f6ed0595f4086ac6f56b1d2b47f	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:714			True
-vol/data/oi_lz/ojf01.lzma	2385254	5c29a6241d8f9eb2af5253c76c5b37a3eaa273d41e63305d1496b39a3daf878a	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:715	1102		True
-vol/data/oi_lz/ojf_idx.lzma	14825	4f44f952df50fa76a6b94f85aed0fb5e3c15ee1598ca67e621d3f721ecc2ba2a	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:716			True
+vol/data/oi_lz/ojd01.lzma	1056043	3c6c88f20230dd08ea97a29724355a2b69fe91ee8002441c72dd4bdec3a0af03	volume	ojd	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:711	60	True	True
+vol/data/oi_lz/ojd_idx.lzma	1597	b2b2c802ea6c97738ba87e451f60ea6f9d09609b589909f00b0f65df508974b1	index	ojd	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:712		True	True
+vol/data/oi_lz/oje01.lzma	212657	d2d06b433fa66bd7f00fcaed1001852ba9f9c8ca8c96fc9ad88f853019e97304	volume	oje	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:713	90	True	True
+vol/data/oi_lz/oje_idx.lzma	1308	34d5d7868ba3c58fb8df26df75671d432cb25f6ed0595f4086ac6f56b1d2b47f	index	oje	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:714		True	True
+vol/data/oi_lz/ojf01.lzma	2385254	5c29a6241d8f9eb2af5253c76c5b37a3eaa273d41e63305d1496b39a3daf878a	volume	ojf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:715	1102	True	True
+vol/data/oi_lz/ojf_idx.lzma	14825	4f44f952df50fa76a6b94f85aed0fb5e3c15ee1598ca67e621d3f721ecc2ba2a	index	ojf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:716		True	True
 vol/data/oi_lz/ojg01.lzma	765769	c5398dfe9053da6fcedd3927890beba0a9592a17f937ffe0825039f636bac564	volume	ojg	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:717	1606	True	True
 vol/data/oi_lz/ojg_idx.lzma	42616	7b947dab10252998f728e061c000341120fba7bb554f4b282bf5f460c70a1a40	index	ojg	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:718		True	True
-vol/data/oi_lz/ojh01.lzma	2426990	d2cbf059bd40b5ebae0ef5514ae82a2298baaafbb2e75c3a9c6b149f31e06fd7	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:719	3863		True
-vol/data/oi_lz/ojh_idx.lzma	37262	7039e416112a815c7342db50d823a62b61e3da5d171347be3897a2664128f5a3	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:720			True
-vol/data/oi_lz/oji01.lzma	393738	e5207f584dc34691db5ca807270bac5ed96c40980e6618db22661d8760a5c90b	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:721	545		True
-vol/data/oi_lz/oji_idx.lzma	1747	fb964ccd7762cf795b22230dee0670cd0a81d73637779cb173a5c33d9f1483da	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:722			True
-vol/data/oi_lz/ojj01.lzma	386783	e263cacb5fb8e463022073364c6a07e5068f1391b67af0d6b7e81be686f18f8c	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:723	178		True
-vol/data/oi_lz/ojj_idx.lzma	1860	c57541d1188739281a172618ca30856c1e55863c391f6e34bccd5c5bbeea8a0e	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:724			True
-vol/data/oi_lz/ojk01.lzma	255568	ca058052baac2369358de294c37f215ae891f4477cc8dac1d0ebefc20b3bd392	volume	ojk	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:725	146	True	True
+vol/data/oi_lz/ojh01.lzma	2426990	d2cbf059bd40b5ebae0ef5514ae82a2298baaafbb2e75c3a9c6b149f31e06fd7	volume	ojh	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:719	3863	True	True
+vol/data/oi_lz/ojh_idx.lzma	37262	7039e416112a815c7342db50d823a62b61e3da5d171347be3897a2664128f5a3	index	ojh	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:720		True	True
+vol/data/oi_lz/oji01.lzma	393738	e5207f584dc34691db5ca807270bac5ed96c40980e6618db22661d8760a5c90b	volume	oji	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:721	545	True	True
+vol/data/oi_lz/oji_idx.lzma	1747	fb964ccd7762cf795b22230dee0670cd0a81d73637779cb173a5c33d9f1483da	index	oji	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:722		True	True
+vol/data/oi_lz/ojj01.lzma	386783	e263cacb5fb8e463022073364c6a07e5068f1391b67af0d6b7e81be686f18f8c	volume	ojj	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:723	178	True	True
+vol/data/oi_lz/ojj_idx.lzma	1860	c57541d1188739281a172618ca30856c1e55863c391f6e34bccd5c5bbeea8a0e	index	ojj	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:724		True	True
+vol/data/oi_lz/ojk01.lzma	255568	ca058052baac2369358de294c37f215ae891f4477cc8dac1d0ebefc20b3bd392	volume	ojk01	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:725	146	False	True
 vol/data/oi_lz/ojk_idx.lzma	4361	36eb9efd109b53231a30c72cc54c8a2828217ca872687e82ed5d382b50b5e33b	index	ojk	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:726		True	True
 vol/data/oi_lz/ojl01.lzma	221846	26e13654e39a47b4d717528482db384750bdce190070868e8b46821422b16daf	volume	ojl	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:727	325	True	True
 vol/data/oi_lz/ojl02.lzma	226181	6725eaf93fcabb167e2d824abb62c5b460747bfa699ff442f6ae77e8217bedb1	volume	ojl	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:728	307	True	True
@@ -744,18 +744,18 @@ vol/data/oi_lz/ojl06.lzma	246243	226d7660bc7283c208735317853c5b335d65fb85da1e04c
 vol/data/oi_lz/ojl07.lzma	332448	c2735acb1448fb16718b605a021177eca023f5f60f42a668cc420428ed1ffebc	volume	ojl	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:733	289	True	True
 vol/data/oi_lz/ojl08.lzma	80226	cd9cb6e3ad1a7e9cfe19a9fe7e5685cbf52fd17015e5ac8d0e57c8f4c045f9d3	volume	ojl	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:734	91	True	True
 vol/data/oi_lz/ojl_idx.lzma	19305	1d9eea597d99b4bcc6ed15205d119b02cd48e3b83bfcf53b60e437260420e79f	index	ojl	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:735		True	True
-vol/data/oi_lz/ojm01.lzma	80305	a997a10eec07ca248117c7f9485e011374e8918f5b54285e3877c408d54bfe04	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:736	119		True
-vol/data/oi_lz/ojm_idx.lzma	1055	5fb1c8a24bac3d2f90bd830b6cd973abe3e9ea3ba7a4514bd67396fcfe6d43c7	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:737			True
-vol/data/oi_lz/ojn01.lzma	161244	b56995bab8c853d4f562d1c3f1d58e3d854a178b646ab7f4714baeb413641021	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:738	30		True
-vol/data/oi_lz/ojn_idx.lzma	567	f86fee0843d60b758e3b8af0595a56372e430e95ab658d1eefc3266e5db7b418	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:739			True
-vol/data/oi_lz/ojo01.lzma	136139	6ef3a8a70eeed7af85617c89661ab3e34fd1b1ed3ba50099ce4ca88da27b85d4	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:740	8		True
-vol/data/oi_lz/ojo_idx.lzma	483	dd2ece8dfc1115d55a1c82dc4abe5cd5c3156a7fc151eea83eb614733e08d520	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:741			True
-vol/data/oi_lz/ojp01.lzma	157975	a8a7019b4d365230b2bf55862a0371d8808858488325f4e7f06792a1f2f684f8	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:742	219		True
-vol/data/oi_lz/ojp_idx.lzma	1449	bcac6f3dd233b68f4378d8031a4d624f5a2ccc83aa90497e00735f289bce7bec	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:743			True
-vol/data/oi_lz/ojq01.lzma	129381	a38d2ad43119487eff8b66beeb5aff546423d713e067c812225c5ca3301adf49	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:744	114		True
-vol/data/oi_lz/ojq_idx.lzma	1347	d195837324de025ab1983eff0dd2553fa30ef63ff1a9dd115eeed7f4742e0cf6	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:745			True
-vol/data/oi_lz/ojr01.lzma	64772	6f2aaf0b7cfaf674a69284139b0329286fbe3286dea2623591b5ff1dc50893e1	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:746	3		True
-vol/data/oi_lz/ojr_idx.lzma	145	f5de917111925e290a0ce9479f0207f45a7a8d7a5dce7dec3bdc316dcebc2e75	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:747			True
+vol/data/oi_lz/ojm01.lzma	80305	a997a10eec07ca248117c7f9485e011374e8918f5b54285e3877c408d54bfe04	volume	ojm	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:736	119	True	True
+vol/data/oi_lz/ojm_idx.lzma	1055	5fb1c8a24bac3d2f90bd830b6cd973abe3e9ea3ba7a4514bd67396fcfe6d43c7	index	ojm	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:737		True	True
+vol/data/oi_lz/ojn01.lzma	161244	b56995bab8c853d4f562d1c3f1d58e3d854a178b646ab7f4714baeb413641021	volume	ojn	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:738	30	True	True
+vol/data/oi_lz/ojn_idx.lzma	567	f86fee0843d60b758e3b8af0595a56372e430e95ab658d1eefc3266e5db7b418	index	ojn	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:739		True	True
+vol/data/oi_lz/ojo01.lzma	136139	6ef3a8a70eeed7af85617c89661ab3e34fd1b1ed3ba50099ce4ca88da27b85d4	volume	ojo	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:740	8	True	True
+vol/data/oi_lz/ojo_idx.lzma	483	dd2ece8dfc1115d55a1c82dc4abe5cd5c3156a7fc151eea83eb614733e08d520	index	ojo	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:741		True	True
+vol/data/oi_lz/ojp01.lzma	157975	a8a7019b4d365230b2bf55862a0371d8808858488325f4e7f06792a1f2f684f8	volume	ojp	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:742	219	True	True
+vol/data/oi_lz/ojp_idx.lzma	1449	bcac6f3dd233b68f4378d8031a4d624f5a2ccc83aa90497e00735f289bce7bec	index	ojp	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:743		True	True
+vol/data/oi_lz/ojq01.lzma	129381	a38d2ad43119487eff8b66beeb5aff546423d713e067c812225c5ca3301adf49	volume	ojq	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:744	114	True	True
+vol/data/oi_lz/ojq_idx.lzma	1347	d195837324de025ab1983eff0dd2553fa30ef63ff1a9dd115eeed7f4742e0cf6	index	ojq	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:745		True	True
+vol/data/oi_lz/ojr01.lzma	64772	6f2aaf0b7cfaf674a69284139b0329286fbe3286dea2623591b5ff1dc50893e1	volume	ojr	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:746	3	True	True
+vol/data/oi_lz/ojr_idx.lzma	145	f5de917111925e290a0ce9479f0207f45a7a8d7a5dce7dec3bdc316dcebc2e75	index	ojr	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:747		True	True
 vol/data/oi_lz/ojs01.lzma	153992	a3723532ded049fc32367a21093807e897a3890f67edd0eb9cbfd4ff9ce13782	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:748	76		True
 vol/data/oi_lz/ojs_idx.lzma	1181	2cd591965e25c1ef943990500ec17d09a710fc55533bcecc891c5eea8d4250bc	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:749			True
 vol/data/oi_lz/ojt01.lzma	81103	1578bf1ac1c7f9e3c49c1e58e6a8f6214ece38f5abfd7a0bdbf675b57bc0a72f	volume	ojt	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:750	101	True	True
@@ -790,46 +790,46 @@ vol/data/oi_lz/okh01.lzma	81843	9efaedfa90d2dbdce172cb54af93d54390d62b4ce5e2d414
 vol/data/oi_lz/okh_idx.lzma	2125	6dc8667511a0edc1846f8788b6b8b9d505b09b7377e07f2dd1def40a69f6b435	index	okh	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:779		True	True
 vol/data/oi_lz/ola01.lzma	1884193	217fc76fb7b31fb1fb83c4a52dcc24232ede1463c46cb402b43d70f2d425b474	volume	ola	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:780	28261	True	True
 vol/data/oi_lz/ola_idx.lzma	123841	4d81b9e43a09acbee40ab7a0cdf9e78f3d27a1320bc7ab610b96ee90235e4c8a	index	ola	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:781		True	True
-vol/data/oi_lz/olb01.lzma	2229273	918b91515c5e5021761c30a6bdbcd33ea39354813ecb643b02b72c19a80953b5	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:782	4299		True
-vol/data/oi_lz/olb_idx.lzma	69685	18af04fd85a4d342ec5365f2891653596c17c530eccde2be3851a095203b4a8f	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:783			True
+vol/data/oi_lz/olb01.lzma	2229273	918b91515c5e5021761c30a6bdbcd33ea39354813ecb643b02b72c19a80953b5	volume	olb	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:782	4299	True	True
+vol/data/oi_lz/olb_idx.lzma	69685	18af04fd85a4d342ec5365f2891653596c17c530eccde2be3851a095203b4a8f	index	olb	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:783		True	True
 vol/data/oi_lz/olc01.lzma	956803	e2e162c1eb622ad10bab1ac10c2d1e25c700f28d0367d592f1305c30245bd14f	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:784	609		True
 vol/data/oi_lz/olc_idx.lzma	8003	89c7260c2e63f1c598e85af8d621fd38f3f1aba7db56b69c669406f611458e42	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:785			True
-vol/data/oi_lz/old01.lzma	1149196	c439560505e2a297d77087ebfdd25dd1003125226367d9a02400b504212fa3e0	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:786	2507		True
-vol/data/oi_lz/old_idx.lzma	25663	546320fa718ac582bc5b007bfa04667aa52185b99b9da01fc864a79816284f7e	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:787			True
+vol/data/oi_lz/old01.lzma	1149196	c439560505e2a297d77087ebfdd25dd1003125226367d9a02400b504212fa3e0	volume	old	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:786	2507	True	True
+vol/data/oi_lz/old_idx.lzma	25663	546320fa718ac582bc5b007bfa04667aa52185b99b9da01fc864a79816284f7e	index	old	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:787		True	True
 vol/data/oi_lz/ole01.lzma	1669691	5452c6cae9a43397b440ebc1c31363c44ad518c85058bd776c65e094df5b8eb4	volume	ole	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:788	39262	True	True
 vol/data/oi_lz/ole_idx.lzma	398683	b43f9dbe8592a2cdc5fc8d345bc0a17cff9ca81b3d91c09009e3125d5e6a7c74	index	ole	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:789		True	True
-vol/data/oi_lz/olf01.lzma	101634	91845bbc630d0bfe984678030520cc777ff8f206c46e14936ea6637f2a4a06d8	volume	olf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:790	480	True	True
-vol/data/oi_lz/olf02.lzma	62510	e8a336a1df64cbe6a796da4378e0a7de4ded15d44a0279d1552c8b2e095c5e91	volume	olf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:791	480	True	True
-vol/data/oi_lz/olf03.lzma	63538	53065586c82dbdc2cd600cbc48e4559df9ba029bb3a5ebeb607dc21ac2017aec	volume	olf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:792	480	True	True
-vol/data/oi_lz/olf04.lzma	70779	4887f503def700ce45560d12764b526e2cf0d5a159150b71b56b5d48bad15ed6	volume	olf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:793	480	True	True
-vol/data/oi_lz/olf05.lzma	70894	f9fae140c55d6c66ee4e6392d34df6b30517926f1fbc9eaa10978a03793e3ca7	volume	olf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:794	480	True	True
-vol/data/oi_lz/olf06.lzma	63924	f8a0f08e555217e0347ffd0de133e078efec91eddac40da2d46d7245eb1e9f4d	volume	olf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:795	480	True	True
-vol/data/oi_lz/olf07.lzma	66544	78ea035de2789c0c01256f36fedaa2b8f7a58d6f5094deeb72e767c6fa80836d	volume	olf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:796	480	True	True
-vol/data/oi_lz/olf08.lzma	56082	8daf35c8981798512d75fe0226f6c091df59ae07f7852ded87aeda3f54e527ff	volume	olf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:797	480	True	True
-vol/data/oi_lz/olf09.lzma	59983	a3d6cd5779d928926f589408ec0bb50cb37d3ad1a55cc573f890c5c7e64c0a4e	volume	olf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:798	480	True	True
-vol/data/oi_lz/olf10.lzma	84351	05d5528dbacb815edf9cba438c1d459552c7b2054829026ed558c2e4de40ebe1	volume	olf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:799	480	True	True
-vol/data/oi_lz/olf11.lzma	77859	c94924338c178d48b8d9ff91917a40d7ec35977c3d5e1a2e6cdd7997af1d7677	volume	olf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:800	480	True	True
-vol/data/oi_lz/olf12.lzma	65019	07f0aa2d39189ee881cd34ad83c803f0940fbde74f64790583a00b95dc23000c	volume	olf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:801	480	True	True
-vol/data/oi_lz/olf13.lzma	68893	da060afe770fe5e3b6c0d91b969c8e65ec35d198886abda385f6334233c8c023	volume	olf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:802	480	True	True
-vol/data/oi_lz/olf14.lzma	93146	6a950069fefff93cf42f0fa5a5408bfb107a4dee8ea9c33b06fc50e407d4735e	volume	olf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:803	480	True	True
-vol/data/oi_lz/olf15.lzma	74164	6917e2f10916951cb7fb89e370cd268eff215b4131b8fa587e62aee57fecdf88	volume	olf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:804	480	True	True
-vol/data/oi_lz/olf16.lzma	87234	37f95f3ff00a147408ec0ce0c7dc038bff1c1a87bf893bacd3f7f53142067584	volume	olf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:805	475	True	True
+vol/data/oi_lz/olf01.lzma	101634	91845bbc630d0bfe984678030520cc777ff8f206c46e14936ea6637f2a4a06d8	volume	olf01	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:790	480	False	True
+vol/data/oi_lz/olf02.lzma	62510	e8a336a1df64cbe6a796da4378e0a7de4ded15d44a0279d1552c8b2e095c5e91	volume	olf02	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:791	480	False	True
+vol/data/oi_lz/olf03.lzma	63538	53065586c82dbdc2cd600cbc48e4559df9ba029bb3a5ebeb607dc21ac2017aec	volume	olf03	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:792	480	False	True
+vol/data/oi_lz/olf04.lzma	70779	4887f503def700ce45560d12764b526e2cf0d5a159150b71b56b5d48bad15ed6	volume	olf04	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:793	480	False	True
+vol/data/oi_lz/olf05.lzma	70894	f9fae140c55d6c66ee4e6392d34df6b30517926f1fbc9eaa10978a03793e3ca7	volume	olf05	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:794	480	False	True
+vol/data/oi_lz/olf06.lzma	63924	f8a0f08e555217e0347ffd0de133e078efec91eddac40da2d46d7245eb1e9f4d	volume	olf06	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:795	480	False	True
+vol/data/oi_lz/olf07.lzma	66544	78ea035de2789c0c01256f36fedaa2b8f7a58d6f5094deeb72e767c6fa80836d	volume	olf07	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:796	480	False	True
+vol/data/oi_lz/olf08.lzma	56082	8daf35c8981798512d75fe0226f6c091df59ae07f7852ded87aeda3f54e527ff	volume	olf08	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:797	480	False	True
+vol/data/oi_lz/olf09.lzma	59983	a3d6cd5779d928926f589408ec0bb50cb37d3ad1a55cc573f890c5c7e64c0a4e	volume	olf09	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:798	480	False	True
+vol/data/oi_lz/olf10.lzma	84351	05d5528dbacb815edf9cba438c1d459552c7b2054829026ed558c2e4de40ebe1	volume	olf10	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:799	480	False	True
+vol/data/oi_lz/olf11.lzma	77859	c94924338c178d48b8d9ff91917a40d7ec35977c3d5e1a2e6cdd7997af1d7677	volume	olf11	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:800	480	False	True
+vol/data/oi_lz/olf12.lzma	65019	07f0aa2d39189ee881cd34ad83c803f0940fbde74f64790583a00b95dc23000c	volume	olf12	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:801	480	False	True
+vol/data/oi_lz/olf13.lzma	68893	da060afe770fe5e3b6c0d91b969c8e65ec35d198886abda385f6334233c8c023	volume	olf13	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:802	480	False	True
+vol/data/oi_lz/olf14.lzma	93146	6a950069fefff93cf42f0fa5a5408bfb107a4dee8ea9c33b06fc50e407d4735e	volume	olf14	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:803	480	False	True
+vol/data/oi_lz/olf15.lzma	74164	6917e2f10916951cb7fb89e370cd268eff215b4131b8fa587e62aee57fecdf88	volume	olf15	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:804	480	False	True
+vol/data/oi_lz/olf16.lzma	87234	37f95f3ff00a147408ec0ce0c7dc038bff1c1a87bf893bacd3f7f53142067584	volume	olf16	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:805	475	False	True
 vol/data/oi_lz/olf_idx.lzma	125804	218fc88c49fd9fafa42db1acb7b336b150626932cd3e869a8b9a163faaf9a829	index	olf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:806		True	True
 vol/data/oi_lz/olg01.lzma	132925	ecbe4935e24bc748795026102ab9390bb3706c18fb5e0f1df5fb3c8fa4b4cf08	volume	olg	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:807	9	True	True
 vol/data/oi_lz/olg02.lzma	157594	8ea2b5435931dc77bbbd5359de744d7b565007b6ca3bfba620cd610b31329cfb	volume	olg	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:808	8	True	True
 vol/data/oi_lz/olg03.lzma	152141	7836d88315a8c48726619a865d36bcff3efcc1c63c1e3a3e6a0cca3314e22554	volume	olg	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:809	9	True	True
 vol/data/oi_lz/olg04.lzma	142534	a3ae3ef368f80e9df77375888ab9ce3134f1159821698553c1b6bc104a87b44f	volume	olg	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:810	39	True	True
 vol/data/oi_lz/olg_idx.lzma	1353	11d974cf7d0c92c83f7df2daedba9f4402e4c263dc05800db305f887f396e867	index	olg	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:811		True	True
-vol/data/oi_lz/olh01.lzma	220335	1cfaabf469a227de60b8513a4ddfbfe1dc121a8814931a65a4aca1c90b7657d7	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:812	561		True
-vol/data/oi_lz/olh_idx.lzma	6209	1ab0eb61c010f375aba70ddb224796a51a94a5423457d87a67981b05060eafdd	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:813			True
-vol/data/oi_lz/oli01.lzma	115398	216608f14d4067a9cb39c710f440070152a3b4b031e1016ff944daed612e8ab2	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:814	188		True
-vol/data/oi_lz/oli_idx.lzma	2218	8d3c31322f8063d1bfc0171af3e30da294d7c502f9343e750b7ffb84c5735d19	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:815			True
-vol/data/oi_lz/olj01.lzma	101772	9bac03e07df2f7af0f083e73f539c1aa90469fee4e774a1ec9feb84772caca04	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:816	167		True
-vol/data/oi_lz/olj_idx.lzma	2437	c4dac1cb2305d1421c7592feb727c485ae0b3f782298c6e83b52c551f9841f45	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:817			True
-vol/data/oi_lz/olk01.lzma	677698	eb43d8dd83b823092126a7eaf845d783093fbc76083538b3b71324993ad211a0	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:818	338		True
-vol/data/oi_lz/olk_idx.lzma	6303	d595a89935421499ddbe0e1d2e5ef629dd403f8508589dd39417dbba4fec4b7b	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:819			True
-vol/data/oi_lz/oll01.lzma	343814	6aabf35b728bf65bfe1d8aa298cda8d5f770422acc64afeb1e15dc1ed2b0e2b1	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:820	263		True
-vol/data/oi_lz/oll_idx.lzma	4715	c4c2ef6ab47698dda1ae8a2a9188f65763b044e5cc5f9e9e611b1e7eee393aeb	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:821			True
+vol/data/oi_lz/olh01.lzma	220335	1cfaabf469a227de60b8513a4ddfbfe1dc121a8814931a65a4aca1c90b7657d7	volume	olh	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:812	561	True	True
+vol/data/oi_lz/olh_idx.lzma	6209	1ab0eb61c010f375aba70ddb224796a51a94a5423457d87a67981b05060eafdd	index	olh	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:813		True	True
+vol/data/oi_lz/oli01.lzma	115398	216608f14d4067a9cb39c710f440070152a3b4b031e1016ff944daed612e8ab2	volume	oli	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:814	188	True	True
+vol/data/oi_lz/oli_idx.lzma	2218	8d3c31322f8063d1bfc0171af3e30da294d7c502f9343e750b7ffb84c5735d19	index	oli	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:815		True	True
+vol/data/oi_lz/olj01.lzma	101772	9bac03e07df2f7af0f083e73f539c1aa90469fee4e774a1ec9feb84772caca04	volume	olj	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:816	167	True	True
+vol/data/oi_lz/olj_idx.lzma	2437	c4dac1cb2305d1421c7592feb727c485ae0b3f782298c6e83b52c551f9841f45	index	olj	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:817		True	True
+vol/data/oi_lz/olk01.lzma	677698	eb43d8dd83b823092126a7eaf845d783093fbc76083538b3b71324993ad211a0	volume	olk	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:818	338	True	True
+vol/data/oi_lz/olk_idx.lzma	6303	d595a89935421499ddbe0e1d2e5ef629dd403f8508589dd39417dbba4fec4b7b	index	olk	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:819		True	True
+vol/data/oi_lz/oll01.lzma	343814	6aabf35b728bf65bfe1d8aa298cda8d5f770422acc64afeb1e15dc1ed2b0e2b1	volume	oll	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:820	263	True	True
+vol/data/oi_lz/oll_idx.lzma	4715	c4c2ef6ab47698dda1ae8a2a9188f65763b044e5cc5f9e9e611b1e7eee393aeb	index	oll	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:821		True	True
 vol/data/oi_lz/olm01.lzma	90707	19229a4c41501e29a1c06d58e535023b388a133084617037bad08b0459c4f954	volume	olm	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:822	1869	True	True
 vol/data/oi_lz/olm_idx.lzma	5552	3877199aa2db9ef56c540c0875f9d3235c87273efaddce12c2786cc1f938089a	index	olm	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:823		True	True
 vol/data/oi_lz/oln01.lzma	173201	93805cb4b0bc36b63a28fa08220d80f633d192e9ac59e9da5ae31df4e0af3504	volume	oln	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:824	22	True	True
@@ -847,16 +847,16 @@ vol/data/oi_lz/olo07.lzma	227958	005b09abee03ed7dd6eac8c62b3de0844c15db262982305
 vol/data/oi_lz/olo08.lzma	185387	fffc4e5dfa6b4bf5a509936212d9151f8bd124a766f739f4e743631169bc7e62	volume	olo	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:836	90	True	True
 vol/data/oi_lz/olo09.lzma	145742	9875563688ab1b7c566e9c525dfe096b8240a78aea35ab4962f8560fe61a4f81	volume	olo	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:837	80	True	True
 vol/data/oi_lz/olo_idx.lzma	19395	5542146bba0af4b042f1fe1d583113d15da90cee6a3a901d0ab20ec58c596935	index	olo	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:838		True	True
-vol/data/oi_lz/olp01.lzma	364716	fa574821314361c58054f921e77ff6728c59d09e884be3bbbed86c8eeeabc7e5	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:839	146		True
-vol/data/oi_lz/olp_idx.lzma	1610	e6c9482ba7e5afd74767e1b584f84b3116a6cbdaf482a2bf07844d424165be39	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:840			True
+vol/data/oi_lz/olp01.lzma	364716	fa574821314361c58054f921e77ff6728c59d09e884be3bbbed86c8eeeabc7e5	volume	olp	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:839	146	True	True
+vol/data/oi_lz/olp_idx.lzma	1610	e6c9482ba7e5afd74767e1b584f84b3116a6cbdaf482a2bf07844d424165be39	index	olp	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:840		True	True
 vol/data/oi_lz/olq01.lzma	2290738	50ceca2735eab10e3ce35fac272370b884e85cc51e46383f49e230467ab0c16d	volume	olq	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:841	7897	True	True
 vol/data/oi_lz/olq_idx.lzma	127280	c96de013a4831290802b944344673538eec6e9748c54baeb153da335f5be8c20	index	olq	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:842		True	True
 vol/data/oi_lz/olr01.lzma	5359248	225b75c92130bcb163c9faad8bbd03e3c206bbbf4cacc37aed9ff1e047841bc5	volume	olr	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:843	31946	True	True
 vol/data/oi_lz/olr_idx.lzma	353428	63d79ae14d9ed93685e91949287332419e2778ab8bedc118170053de611e5887	index	olr	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:844		True	True
-vol/data/oi_lz/ols01.lzma	1380460	3ee5a15c32aa431e4cfbc17c9d03f9372919713ab1487782a474e11e0b33d0ab	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:845	182		True
-vol/data/oi_lz/ols_idx.lzma	1951	5bdc32277ab8349cbd7221b2a6bd1056b1d918918028f70485ab4a5857ef4387	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:846			True
-vol/data/oi_lz/olt01.lzma	1815657	04099f018d836eecf58ef408ffce3964dfe1b9e476a86b0412c39a8a59316285	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:847	1046		True
-vol/data/oi_lz/olt_idx.lzma	9485	8d46b9391043fa4c38224272b49a13ac942fac0bfc96e3e9ee5efbe26c370a33	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:848			True
+vol/data/oi_lz/ols01.lzma	1380460	3ee5a15c32aa431e4cfbc17c9d03f9372919713ab1487782a474e11e0b33d0ab	volume	ols	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:845	182	True	True
+vol/data/oi_lz/ols_idx.lzma	1951	5bdc32277ab8349cbd7221b2a6bd1056b1d918918028f70485ab4a5857ef4387	index	ols	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:846		True	True
+vol/data/oi_lz/olt01.lzma	1815657	04099f018d836eecf58ef408ffce3964dfe1b9e476a86b0412c39a8a59316285	volume	olt	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:847	1046	True	True
+vol/data/oi_lz/olt_idx.lzma	9485	8d46b9391043fa4c38224272b49a13ac942fac0bfc96e3e9ee5efbe26c370a33	index	olt	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:848		True	True
 vol/data/oi_lz/olu01.lzma	111291	dc0b4f64eef3bdb9cc3c9e6d24217023445fa7685b844879a383f1cbbb49a5bd	volume	olu	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:849	233	True	True
 vol/data/oi_lz/olu02.lzma	122904	8a3c5c8a17442056e97180557cbd21c9db0a4fbc717389669df5ccdc9a07d159	volume	olu	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:850	226	True	True
 vol/data/oi_lz/olu03.lzma	72764	a5546a859327394de38ca0e3e7235ab4e2666fadef63d34a023cecea0d03dde6	volume	olu	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:851	125	True	True
@@ -874,22 +874,22 @@ vol/data/oi_lz/olu14.lzma	108934	b567dee2d6690464f3b517dc74ba615544e0251e3a3b5e1
 vol/data/oi_lz/olu15.lzma	92599	8cf8811d3c1829c8db32df21791034345bf9d49ebc49d6d0762c30c7e03da7cc	volume	olu	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:863	289	True	True
 vol/data/oi_lz/olu16.lzma	119270	e4b150299d59f5bedb654b5510ff48f7a53754816205df052c24d5abc872b03c	volume	olu	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:864	274	True	True
 vol/data/oi_lz/olu_idx.lzma	42603	91674f4d9d4884844d062f032a199a9946027c20614b7b03ee73a34222d19789	index	olu	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:865		True	True
-vol/data/oi_lz/olv01.lzma	305533	38f495c02bd8134a60f546615c64295fad47b804ce957cad067d27596128f57a	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:866	28		True
-vol/data/oi_lz/olv_idx.lzma	848	088dcc6c240b3ed5dc28996f768e87d10cabf121cc8914f06714e9148a80762d	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:867			True
-vol/data/oi_lz/olw01.lzma	51590	de63cc08823cb1701a6dc24640b8cd007fda01f8b3a9d32c492d2d08ed1412ec	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:868	46		True
-vol/data/oi_lz/olw_idx.lzma	1068	3a29a7828cf42a3d71181e43fc9e3f33e2b99bef445d7887624b95344ebaf24c	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:869			True
-vol/data/oi_lz/olx01.lzma	338942	195cf17fc5603bae528320aa7711f2b5d9c668134336194fa3489c63409c1610	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:870	365		True
-vol/data/oi_lz/olx_idx.lzma	4854	5a62aa3115982e93baa5ab82eb2cad2dab36f7acabfe30f53401420d5495442b	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:871			True
-vol/data/oi_lz/oly01.lzma	731788	8504fd878dbdf0405799fe6ce085abadee35bd45e78f04faebe68fe3310b1b72	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:872	2966		True
-vol/data/oi_lz/oly_idx.lzma	40082	0c39c04f7104ec187817aa0be62a3ec6d138b7d29f2cfae2906e44ea149443e0	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:873			True
-vol/data/oi_lz/olz01.lzma	187990	5859caedd4ba917c8bc71ed0f4907d4d2042c234a5812172aae11f241740645d	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:874	156		True
-vol/data/oi_lz/olz_idx.lzma	3570	c67728957c7aecc040b392f9786ff58b715fdd241aef5c3a84a67aea99e7eae9	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:875			True
-vol/data/oi_lz/oma01.lzma	587158	f3ffe0f565f0624e52d2eadf6cba89a715c298e216459d97289e7174f0d69c4c	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:876	226		True
-vol/data/oi_lz/oma_idx.lzma	2212	64be002ddecdacb13a957c06bf5ae2560e452d929685e4d1399489f2ea451fde	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:877			True
-vol/data/oi_lz/omb01.lzma	60062	8a854838c183322a54e92553c130be40c627dc778df295f303a4094f40d7cce4	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:878	200		True
-vol/data/oi_lz/omb_idx.lzma	1453	6e83722a89035f426bb8cbee5595d18f7faea3d06d336c153482520cd25b14b2	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:879			True
-vol/data/oi_lz/omc01.lzma	697149	c703b46442a3fa2d970763fae0ecb38306aba8d00b92f14fb6dd83f9a120d6f2	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:880	2683		True
-vol/data/oi_lz/omc_idx.lzma	3566	3ea5930cc005de6ff1dbb60ab3d8fbfef68d41fb97cb9c254e8d136f47e8b6a1	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:881			True
+vol/data/oi_lz/olv01.lzma	305533	38f495c02bd8134a60f546615c64295fad47b804ce957cad067d27596128f57a	volume	olv	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:866	28	True	True
+vol/data/oi_lz/olv_idx.lzma	848	088dcc6c240b3ed5dc28996f768e87d10cabf121cc8914f06714e9148a80762d	index	olv	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:867		True	True
+vol/data/oi_lz/olw01.lzma	51590	de63cc08823cb1701a6dc24640b8cd007fda01f8b3a9d32c492d2d08ed1412ec	volume	olw	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:868	46	True	True
+vol/data/oi_lz/olw_idx.lzma	1068	3a29a7828cf42a3d71181e43fc9e3f33e2b99bef445d7887624b95344ebaf24c	index	olw	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:869		True	True
+vol/data/oi_lz/olx01.lzma	338942	195cf17fc5603bae528320aa7711f2b5d9c668134336194fa3489c63409c1610	volume	olx	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:870	365	True	True
+vol/data/oi_lz/olx_idx.lzma	4854	5a62aa3115982e93baa5ab82eb2cad2dab36f7acabfe30f53401420d5495442b	index	olx	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:871		True	True
+vol/data/oi_lz/oly01.lzma	731788	8504fd878dbdf0405799fe6ce085abadee35bd45e78f04faebe68fe3310b1b72	volume	oly	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:872	2966	True	True
+vol/data/oi_lz/oly_idx.lzma	40082	0c39c04f7104ec187817aa0be62a3ec6d138b7d29f2cfae2906e44ea149443e0	index	oly	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:873		True	True
+vol/data/oi_lz/olz01.lzma	187990	5859caedd4ba917c8bc71ed0f4907d4d2042c234a5812172aae11f241740645d	volume	olz	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:874	156	True	True
+vol/data/oi_lz/olz_idx.lzma	3570	c67728957c7aecc040b392f9786ff58b715fdd241aef5c3a84a67aea99e7eae9	index	olz	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:875		True	True
+vol/data/oi_lz/oma01.lzma	587158	f3ffe0f565f0624e52d2eadf6cba89a715c298e216459d97289e7174f0d69c4c	volume	oma	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:876	226	True	True
+vol/data/oi_lz/oma_idx.lzma	2212	64be002ddecdacb13a957c06bf5ae2560e452d929685e4d1399489f2ea451fde	index	oma	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:877		True	True
+vol/data/oi_lz/omb01.lzma	60062	8a854838c183322a54e92553c130be40c627dc778df295f303a4094f40d7cce4	volume	omb	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:878	200	True	True
+vol/data/oi_lz/omb_idx.lzma	1453	6e83722a89035f426bb8cbee5595d18f7faea3d06d336c153482520cd25b14b2	index	omb	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:879		True	True
+vol/data/oi_lz/omc01.lzma	697149	c703b46442a3fa2d970763fae0ecb38306aba8d00b92f14fb6dd83f9a120d6f2	volume	omc	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:880	2683	True	True
+vol/data/oi_lz/omc_idx.lzma	3566	3ea5930cc005de6ff1dbb60ab3d8fbfef68d41fb97cb9c254e8d136f47e8b6a1	index	omc	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:881		True	True
 vol/data/oi_lz/omd01.lzma	327667	076495f958c60831f8b7862aeb63cc56b0fa3bd6d452713ce3a2ba3870d4c011	volume	omd	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:882	279	True	True
 vol/data/oi_lz/omd02.lzma	279160	48cf925be85e7839405cef683f26b2a49e1bc0037a769d44d07d0d0d9e0e7915	volume	omd	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:883	255	True	True
 vol/data/oi_lz/omd03.lzma	217337	24533e0cd99204f4c0e870d4c39b4a833c6716d0ab5953acd52fca5c816ce5d3	volume	omd	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:884	236	True	True
@@ -914,10 +914,10 @@ vol/data/oi_lz/ome10.lzma	170038	6df98d1666c4d1615fc9cb01a76cdbddf22f362b6bae288
 vol/data/oi_lz/ome11.lzma	133084	1a5426a7c1f0046809ce19e27bc2de8f3a994238509c4d870be00efd66e5af39	volume	ome	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:903	242	True	True
 vol/data/oi_lz/ome12.lzma	125107	8f9628fa281f86d0c2c9431b6e578caaf9f30035cab76656256a781ceee01758	volume	ome	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:904	203	True	True
 vol/data/oi_lz/ome_idx.lzma	98048	0c4fca1e92bdd32e973d06215cb0616605eda07bc092cd48130a27198e2dd369	index	ome	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:905		True	True
-vol/data/oi_lz/omf01.lzma	646055	cdc6bf7d23c4fc19ac3e3ca001209abdf3b7355a7e0660f115e523997d011633	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:906	778		True
-vol/data/oi_lz/omf_idx.lzma	12230	2bf245226648355ba1a9fe36234d74fbf806bd95909cbe080b997e8e2c9d4df0	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:907			True
-vol/data/oi_lz/omg01.lzma	882596	9169579c1df6111b2d3234aebcf7fc4f323c1a4b26d19c16fe327047a24d8da0	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:908	112		True
-vol/data/oi_lz/omg_idx.lzma	1677	cee5dfcb853c3b3757865722a1a7c471d5f3257f21c028eb30b2a8894d976eb0	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:909			True
+vol/data/oi_lz/omf01.lzma	646055	cdc6bf7d23c4fc19ac3e3ca001209abdf3b7355a7e0660f115e523997d011633	volume	omf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:906	778	True	True
+vol/data/oi_lz/omf_idx.lzma	12230	2bf245226648355ba1a9fe36234d74fbf806bd95909cbe080b997e8e2c9d4df0	index	omf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:907		True	True
+vol/data/oi_lz/omg01.lzma	882596	9169579c1df6111b2d3234aebcf7fc4f323c1a4b26d19c16fe327047a24d8da0	volume	omg	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:908	112	True	True
+vol/data/oi_lz/omg_idx.lzma	1677	cee5dfcb853c3b3757865722a1a7c471d5f3257f21c028eb30b2a8894d976eb0	index	omg	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:909		True	True
 vol/data/oi_lz/omh01.lzma	198644	93c112d3d5015ebb9224d136cca16cbfcb5ad6351a1b72531ba7e2904b52e5f4	volume	omh	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:910	269	True	True
 vol/data/oi_lz/omh02.lzma	150837	20dbe60282b9cdd92e991b2b26b40489f35ab971f1cb8429619183c9a7641af0	volume	omh	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:911	170	True	True
 vol/data/oi_lz/omh03.lzma	173805	d323efb867296b0376501e10c8c217ce808bf4b67d0313165d5fa447783030bd	volume	omh	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:912	203	True	True
@@ -941,12 +941,12 @@ vol/data/oi_lz/omi07.lzma	224241	2ede56ab20060cd30cf29fd205e7eb8e78332a812ec64a1
 vol/data/oi_lz/omi08.lzma	224018	3da26c950ad02a29debbbb51c35d9d51915a6c22acedf1adf0e9a517737eaf71	volume	omi	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:930	2	True	True
 vol/data/oi_lz/omi09.lzma	230877	6e765ac00f85311f29a48798c45295a20bf7c32c899ec591eb3aa16992004d72	volume	omi	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:931	4	True	True
 vol/data/oi_lz/omi_idx.lzma	1158	0fd91df59aa3f572c32f076f4cd390877d26198d05a550526f0ccc9812eab2ef	index	omi	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:932		True	True
-vol/data/oi_lz/omjsn01.lzma	735125	785e157c6c6e08ff4acb376a3f08f07f51286a46c43c513ff02663a072410e05	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:933	2147		True
-vol/data/oi_lz/omjsn_idx.lzma	20605	bfe8d8a168c04a40ba63778efaa2853becf0efbaab263bbdd6d65850b203f0f3	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:934			True
-vol/data/oi_lz/omk01.lzma	3519058	8d0a605419b961c60fd9689b059ca3f0e648bd28a7714896a391676127c5ccad	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:935	801		True
-vol/data/oi_lz/omk_idx.lzma	7228	02bc278296adabb053a73b2d9f7d5cd6b2d6bd01f21bb7f6b4ac9cb170237ae3	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:936			True
-vol/data/oi_lz/oml01.lzma	4350974	72b5025e5b1dce16fa97b49807ce7cc45d340d827a132a58ba2f894e786b9aea	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:937	12746		True
-vol/data/oi_lz/oml_idx.lzma	106246	3e7c11b62fcc32ded739638893db14132f2ddbe7871e22fefcf4d43f3bf873ff	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:938			True
+vol/data/oi_lz/omjsn01.lzma	735125	785e157c6c6e08ff4acb376a3f08f07f51286a46c43c513ff02663a072410e05	volume	omjsn	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:933	2147	True	True
+vol/data/oi_lz/omjsn_idx.lzma	20605	bfe8d8a168c04a40ba63778efaa2853becf0efbaab263bbdd6d65850b203f0f3	index	omjsn	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:934		True	True
+vol/data/oi_lz/omk01.lzma	3519058	8d0a605419b961c60fd9689b059ca3f0e648bd28a7714896a391676127c5ccad	volume	omk	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:935	801	True	True
+vol/data/oi_lz/omk_idx.lzma	7228	02bc278296adabb053a73b2d9f7d5cd6b2d6bd01f21bb7f6b4ac9cb170237ae3	index	omk	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:936		True	True
+vol/data/oi_lz/oml01.lzma	4350974	72b5025e5b1dce16fa97b49807ce7cc45d340d827a132a58ba2f894e786b9aea	volume	oml	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:937	12746	True	True
+vol/data/oi_lz/oml_idx.lzma	106246	3e7c11b62fcc32ded739638893db14132f2ddbe7871e22fefcf4d43f3bf873ff	index	oml	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:938		True	True
 vol/data/oi_lz/omm01.lzma	1610645	4168aac4bb57265035bc4d6248e0f2085af468e53ad4a5678b407ad02da284b2	volume	omm	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:939	680	True	True
 vol/data/oi_lz/omm02.lzma	178104	2ae7cc0dffcc07b1a75487ffa03bac66253d1179e99659ea82f6b775e232e2ed	volume	omm	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:940	3	True	True
 vol/data/oi_lz/omm03.lzma	164219	c2114863b0ea68109e1c58e04f2464cde1d61a427203c8d2a41071b46b84e576	volume	omm	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:941	1	True	True
@@ -1002,8 +1002,8 @@ vol/data/oi_lz/omq35.lzma	110111	e3b329656a42cdecef9ae54122fe69b6fbbf23d7ae5d019
 vol/data/oi_lz/omq_idx.lzma	144565	2ca2f618203354130c30bb49b6f53fb196f8fc61606b3ade7d44ed215a9f6640	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:991			True
 vol/data/oi_lz/omr01.lzma	98906	022416d2acd808f9353416932c30ff31dc56890377fe94213ee3863a39af52cb	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:992	20		True
 vol/data/oi_lz/omr_idx.lzma	448	c025663bea80dbad5b47be708abb6932ce7cf63532251a90cd637a7ed9b38c53	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:993			True
-vol/data/oi_lz/onaw01.lzma	1265396	afe7fc09e894033d12f855f320edc460d4854799090b50407fec63e633ce2355	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:994	1130		True
-vol/data/oi_lz/onaw_idx.lzma	18253	86d5f0e4c74c8b331284b617c00eebc59e1317db65fef0d74591928325d47656	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:995			True
+vol/data/oi_lz/onaw01.lzma	1265396	afe7fc09e894033d12f855f320edc460d4854799090b50407fec63e633ce2355	volume	onaw	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:994	1130	True	True
+vol/data/oi_lz/onaw_idx.lzma	18253	86d5f0e4c74c8b331284b617c00eebc59e1317db65fef0d74591928325d47656	index	onaw	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:995		True	True
 vol/data/oi_lz/osndn01.lzma	399193	fc8839c12f1ebaf703e3da7eed8ba378084d07a473bb75741e6363b85d23c772	volume	osndn	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:996	2213	True	True
 vol/data/oi_lz/osndn02.lzma	46567	15637e4572464fb852927dea8da176d8c1770c2a2882d892bc604eb496ff0bca	volume	osndn	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:997	13	True	True
 vol/data/oi_lz/osndn03.lzma	53824	d54eda4931d838cfb3c3d5e958aa7c8f887cab0ca20d97dea5d96cc17f8fb7f0	volume	osndn	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:998	15	True	True
@@ -1022,8 +1022,8 @@ vol/data/oi_lz/osndn15.lzma	679	fbfffe03a797e17bacf7318a724f810a5ae04586c91a6115
 vol/data/oi_lz/osndn16.lzma	958	50307349e58b4cf51b8e8ab7c51e7d515fc75157444158674c97f4a3a696806f	volume	osndn	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1011	5	True	True
 vol/data/oi_lz/osndn17.lzma	745	1893b5ee9a52e3c212c83c160ef7440aff3ecc9b4f117b03c17d6c780e2a3e7b	volume	osndn	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1012	4	True	True
 vol/data/oi_lz/osndn_idx.lzma	223	bde36d15933b2fdef30bc0d263431e73aac8ae4ac6dd042160b44771ff42ebe5	index	osndn	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1013		True	True
-vol/data/oi_lz/otuhf01.lzma	2123487	a8f9df6a2b46c8fd98a6cce4758284ca4d6f7f0720c4b74d39588ac4447a4794	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1014	2236		True
-vol/data/oi_lz/otuhf_idx.lzma	20220	3cb7a614d7be3ed6a30e22bd3a8aa09f8e136bca9adad0eaf9eaf51863b5b9bd	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1015			True
+vol/data/oi_lz/otuhf01.lzma	2123487	a8f9df6a2b46c8fd98a6cce4758284ca4d6f7f0720c4b74d39588ac4447a4794	volume	otuhf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1014	2236	True	True
+vol/data/oi_lz/otuhf_idx.lzma	20220	3cb7a614d7be3ed6a30e22bd3a8aa09f8e136bca9adad0eaf9eaf51863b5b9bd	index	otuhf	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1015		True	True
 vol/data/oi_lz/oumd01.lzma	7043205	acbcb818bc74f2c68703708b086d6fa24bebd70c80037851b33455b29b688de6	volume	oumd	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1016	4069	True	True
 vol/data/oi_lz/oumd_idx.lzma	85261	fc1a5de14bc265cce63f98ce575af75edb02883a3d06cd41090aa7aa7e7ba74e	index	oumd	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1017		True	True
 vol/data/oi_lz/qurt01.lzma	3363444	f46f334f9de1d4d4ac6276e4c90793b8eac2177fc03633feded35d56f2962780	volume	qurt	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1018	3250	True	True
@@ -1059,8 +1059,8 @@ vol/data/oi_lz/shamjk01.lzma	37705	4d0a755c6bb69882c40c6b0929c627ef756c64d9b61b9
 vol/data/oi_lz/shamjk_idx.lzma	871	0773afe7298e6ff16fb180d07520aa6dbbf8068c0134c94c8e220bc5f278ec2a	index	shamjk	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1048		True	True
 vol/data/oi_lz/shifa01.lzma	322942	aec66d8ecfdb5ec61912a1989dffb0766d2b9440f63bdfefba221d107f80e25d	volume	shifa	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1049	10016	True	True
 vol/data/oi_lz/shifa_idx.lzma	187180	73a7b8c22e50246a21cd10a05cd0fa992c00346da105a68ef3ccfc6c018f95c9	index	shifa	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1050		True	True
-vol/data/oi_lz/tabaqat_huffaz01.lzma	114849	5f3fdee37600da37ade80a93aaaaa2b41f61f4ecbd62870747f30a5102811908	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1051	1169		True
-vol/data/oi_lz/tabaqat_huffaz_idx.lzma	17663	3a57a9f11fc1ffff52c1f17610f2a09036c942db7f76ad04714495e767445b0d	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1052			True
+vol/data/oi_lz/tabaqat_huffaz01.lzma	114849	5f3fdee37600da37ade80a93aaaaa2b41f61f4ecbd62870747f30a5102811908	volume	tabaqat_huffaz	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1051	1169	True	True
+vol/data/oi_lz/tabaqat_huffaz_idx.lzma	17663	3a57a9f11fc1ffff52c1f17610f2a09036c942db7f76ad04714495e767445b0d	index	tabaqat_huffaz	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1052		True	True
 vol/data/oi_lz/tabt01.lzma	348035	b3acef031ea1476ff4937cf7dbb6cad4795c7f0da7e02048ed2a382981b93edb	volume	tabt	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1053	228	True	True
 vol/data/oi_lz/tabt02.lzma	330757	afb5bc91c62aa9d0f7269509f6df1ede997e2757e234ef66a8812291f1a15021	volume	tabt	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1054	111	True	True
 vol/data/oi_lz/tabt03.lzma	189717	b5a83431e5d8d8765e5f9d7d97ecb2c8a387ecc5b311cbeba095e58edac3cdd7	volume	tabt	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1055	118	True	True
@@ -1092,10 +1092,10 @@ vol/data/oi_lz/tabt28.lzma	87114	0b0e64ae0a51c3d7026bf598065122d58c6b729f9e1e965
 vol/data/oi_lz/tabt29.lzma	102351	26056603fdaf527bb6beba3ffd1fe2aaee371ec2954ab040121e6d1995cd11bd	volume	tabt	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1081	133	True	True
 vol/data/oi_lz/tabt30.lzma	146411	e3efcbab9cc6c1f59075d3eb3baeabe845b4f61fcaa514a8e57c0b3bd6871b49	volume	tabt	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1082	108	True	True
 vol/data/oi_lz/tabt_idx.lzma	39890	759cfef85cf4d2e425b875b1e9b5e230868544089baf67e5a444cb8a2b0c524a	index	tabt	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1083		True	True
-vol/data/oi_lz/tadhkira01.lzma	409027	826e8eb6cbbaf1bef99d806d4b0984e1b95fe15a95a2af934d07348bfb8db3c9	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1084	280		True
-vol/data/oi_lz/tadhkira_idx.lzma	6159	0ca0654e1db768597735500744e61e920d7e44cc935846005cda3b7a38ae990e	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1085			True
-vol/data/oi_lz/tadhkirat01.lzma	497607	2e3061fc74ed15f1dc142204f365b5f6ea8030ec5b5892d108812198ceb17334	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1086	1186		True
-vol/data/oi_lz/tadhkirat_idx.lzma	22496	e0ce54071c8827017a2ba3c71bb8c10acd08183dc5eeb4bc3b92c169931d083a	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1087			True
+vol/data/oi_lz/tadhkira01.lzma	409027	826e8eb6cbbaf1bef99d806d4b0984e1b95fe15a95a2af934d07348bfb8db3c9	volume	tadhkira	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1084	280	True	True
+vol/data/oi_lz/tadhkira_idx.lzma	6159	0ca0654e1db768597735500744e61e920d7e44cc935846005cda3b7a38ae990e	index	tadhkira	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1085		True	True
+vol/data/oi_lz/tadhkirat01.lzma	497607	2e3061fc74ed15f1dc142204f365b5f6ea8030ec5b5892d108812198ceb17334	volume	tadhkirat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1086	1186	True	True
+vol/data/oi_lz/tadhkirat_idx.lzma	22496	e0ce54071c8827017a2ba3c71bb8c10acd08183dc5eeb4bc3b92c169931d083a	index	tadhkirat	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1087		True	True
 vol/data/oi_lz/tadrib01.lzma	115312	7311806828a8c5fb7ec922cb3b41cbfa1ea154ae20b5d7d4296fe09dc86896b6	volume	tadrib	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1088	33	True	True
 vol/data/oi_lz/tadrib02.lzma	154379	cc662a5d98e2c8dee8c72af5bda6091507149061a4ab3c41a6bec6096c60b719	volume	tadrib	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1089	42	True	True
 vol/data/oi_lz/tadrib_idx.lzma	1478	f6faddc52127ddbfdbac6cde55f6e1657e62dc633dacbe2fe9573951a8dff191	index	tadrib	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1090		True	True
@@ -1118,48 +1118,48 @@ vol/data/oi_lz/umm_idx.lzma	19263	d61aa5bf84ebf73b6e6bc652126f0129780b99d2deb54e
 vol/data/oi_lz/usdg_idx.lzma	39193	d6f701002cfb36be2f494bf63f7a2ef23c16c381a29b12a60264d0d23bbdc5ee	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1107			True
 vol/data/oi_lz/usul01.lzma	6334	92c9dee684f231a24d31a72c124ee57d8d51f1b069f36ccdd86c49d92d73f9a3	volume	usul	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1108	4	True	True
 vol/data/oi_lz/usul_idx.lzma	280	60452e6b1893468705826cc093df36a9f0afa2cea801ccbd7e17a4eef94cd895	index	usul	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1109		True	True
-vol/data/oi_lz/uyun01.lzma	382342	6bb39a968a43cb75b2755505a97070e3ab406557688bced31d789f9d7954424f	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1110	275		True
-vol/data/oi_lz/uyun_idx.lzma	3773	2fad6dc47a2f4add18cc2d0bfced693767099077d87ab2e2924fcc089a85b8d4	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1111			True
-vol/data/oi_lz/wqdy01.lzma	430758	e260cc7b6ab0de2d1ffef2bea20a99ae714732c1f30a640119d6cafc1d17af49	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1112	123		True
-vol/data/oi_lz/wqdy_idx.lzma	1803	cb826969a77a236770eecdc7559fc4b6e4ad58bb7ed86b265f8130ceb3ea9828	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1113			True
-vol/data/oi_lz/x01401.lzma	621609	dcc02698a323841ffd2f1bb0296603604bdb81b1095b77f22f4b2040336c85cf	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1114	2621		True
-vol/data/oi_lz/x014_idx.lzma	4440	c61d72c3ce5b37c1d20bef89a0a372b67a8cd9de9dd514b2b39c255f658146fa	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1115			True
-vol/data/oi_lz/x01601.lzma	1702390	69bba8116320afe9ef0acd49aba0ea296780da7ace24b765a55f39f32449eda3	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1116	19432		True
-vol/data/oi_lz/x016_idx.lzma	57438	a6fee61c3232f854f0aa213816dc68bbaf54130e3c368c08b3e3510ac591b219	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1117			True
-vol/data/oi_lz/x01701.lzma	3067759	13067d61c64e174baa6a76fced57da09bc318e6adfb85659d521e51271d6464e	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1118	12665		True
-vol/data/oi_lz/x017_idx.lzma	14484	1095bb5235d88f02e7870b64c950be8c72196bc1ea9b06ac1d56c89ebc4c7a10	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1119			True
-vol/data/oi_lz/x01801.lzma	2441052	c0f71d8c8dce53038246ffcd762dbd0969852d716e3f71769b15c791c0a5c5ba	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1120	41996		True
-vol/data/oi_lz/x018_idx.lzma	34783	65ff62bce6ee3c390d0f7340e2a699a2a4e257d1d0473d8d588f4db1625e97eb	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1121			True
+vol/data/oi_lz/uyun01.lzma	382342	6bb39a968a43cb75b2755505a97070e3ab406557688bced31d789f9d7954424f	volume	uyun	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1110	275	True	True
+vol/data/oi_lz/uyun_idx.lzma	3773	2fad6dc47a2f4add18cc2d0bfced693767099077d87ab2e2924fcc089a85b8d4	index	uyun	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1111		True	True
+vol/data/oi_lz/wqdy01.lzma	430758	e260cc7b6ab0de2d1ffef2bea20a99ae714732c1f30a640119d6cafc1d17af49	volume	wqdy	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1112	123	True	True
+vol/data/oi_lz/wqdy_idx.lzma	1803	cb826969a77a236770eecdc7559fc4b6e4ad58bb7ed86b265f8130ceb3ea9828	index	wqdy	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1113		True	True
+vol/data/oi_lz/x01401.lzma	621609	dcc02698a323841ffd2f1bb0296603604bdb81b1095b77f22f4b2040336c85cf	volume	x014	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1114	2621	True	True
+vol/data/oi_lz/x014_idx.lzma	4440	c61d72c3ce5b37c1d20bef89a0a372b67a8cd9de9dd514b2b39c255f658146fa	index	x014	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1115		True	True
+vol/data/oi_lz/x01601.lzma	1702390	69bba8116320afe9ef0acd49aba0ea296780da7ace24b765a55f39f32449eda3	volume	x016	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1116	19432	True	True
+vol/data/oi_lz/x016_idx.lzma	57438	a6fee61c3232f854f0aa213816dc68bbaf54130e3c368c08b3e3510ac591b219	index	x016	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1117		True	True
+vol/data/oi_lz/x01701.lzma	3067759	13067d61c64e174baa6a76fced57da09bc318e6adfb85659d521e51271d6464e	volume	x017	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1118	12665	True	True
+vol/data/oi_lz/x017_idx.lzma	14484	1095bb5235d88f02e7870b64c950be8c72196bc1ea9b06ac1d56c89ebc4c7a10	index	x017	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1119		True	True
+vol/data/oi_lz/x01801.lzma	2441052	c0f71d8c8dce53038246ffcd762dbd0969852d716e3f71769b15c791c0a5c5ba	volume	x018	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1120	41996	True	True
+vol/data/oi_lz/x018_idx.lzma	34783	65ff62bce6ee3c390d0f7340e2a699a2a4e257d1d0473d8d588f4db1625e97eb	index	x018	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1121		True	True
 vol/data/oi_lz/x01901.lzma	163058	052885a09d6f77f2cd01c474b2732030af09cb9cd70629a498e48825b9efccd5	volume	x019	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1122	25	True	True
 vol/data/oi_lz/x01902.lzma	189729	b03b3a6a311376b9e173431ab3a0b23ef38600072e25042a86171d2a260331e9	volume	x019	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1123	28	True	True
 vol/data/oi_lz/x019_idx.lzma	1759	64a9ef636239edd3f553386a5f9f5f1b42d5d2cdb71608a309fbfbe98df6808f	index	x019	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1124		True	True
-vol/data/oi_lz/x02001.lzma	1260874	754cd9eddb0dddf9f20e04634e226a16c3ccae0e9bee4c697d2849c63d46effe	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1125	15189		True
-vol/data/oi_lz/x020_idx.lzma	18960	b836eed209bc7b8c97e0ef7de4dbb223f89be27e06f99e3949f58036bd8f45ea	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1126			True
-vol/data/oi_lz/x02201.lzma	84466	76ef12c26ddf795429b05668990e4f61229f49047249092e9fa3f3afb68628c7	volume	x022	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1127	1035	True	True
-vol/data/oi_lz/x02202.lzma	130194	29ed5ad0c3e2e960a238e6a680c82fec02af1593230db8581b0b676331de2394	volume	x022	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1128	1035	True	True
+vol/data/oi_lz/x02001.lzma	1260874	754cd9eddb0dddf9f20e04634e226a16c3ccae0e9bee4c697d2849c63d46effe	volume	x020	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1125	15189	True	True
+vol/data/oi_lz/x020_idx.lzma	18960	b836eed209bc7b8c97e0ef7de4dbb223f89be27e06f99e3949f58036bd8f45ea	index	x020	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1126		True	True
+vol/data/oi_lz/x02201.lzma	84466	76ef12c26ddf795429b05668990e4f61229f49047249092e9fa3f3afb68628c7	volume	x02201	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1127	1035	False	True
+vol/data/oi_lz/x02202.lzma	130194	29ed5ad0c3e2e960a238e6a680c82fec02af1593230db8581b0b676331de2394	volume	x02202	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1128	1035	False	True
 vol/data/oi_lz/x022_idx.lzma	3026	f4a5f6c42b839f74aefff6f0c93753ced4d3248d66799e29864eff050bdb444f	index	x022	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1129		True	True
-vol/data/oi_lz/x02501.lzma	1305801	10cc18338431e38486c05a519f3256b799eb7702c337883c3009e4f01b4e26a1	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1130	2379		True
-vol/data/oi_lz/x025_idx.lzma	7706	273b0a0aef6220797e8b5e27924df5c4edb82a608708744ce4217e7441a7771c	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1131			True
-vol/data/oi_lz/x02601.lzma	2429049	027abf175bdbfaf52929ebe68123869dbfc112e81717e1dca7684b74e3bde2f2	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1132	2275		True
-vol/data/oi_lz/x026_idx.lzma	8443	d40a813b31b06f197896e9b47a6f46a7ba98de50c86a26aacd80c91c42fab93e	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1133			True
-vol/data/oi_lz/x02701.lzma	6210175	b7d314d67c14cfbff520a6135e833a85fc2e91bd50a7a6c4270f5c52651982c9	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1134	118		True
-vol/data/oi_lz/x027_idx.lzma	754	3330346ce6c749882677495e1629ea2dee9ec1ddf9c7b2468560fc54383c0759	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1135			True
-vol/data/oi_lz/x02801.lzma	4862670	2a6c7f1a30a2279f1144181bc34a4e4f390ad82925f23ea210a1c4798e2330f6	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1136	3697		True
-vol/data/oi_lz/x028_idx.lzma	12651	a005089019445e4c8565d5b3bdba24257daf2f8b549ca938dac1d6d463b8b2a1	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1137			True
-vol/data/oi_lz/x02901.lzma	3781123	b140bdcb595640f5e96d72f4e256a63ee288ed1f6c3418ece2dd936c640433f5	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1138	3507		True
-vol/data/oi_lz/x029_idx.lzma	33934	e41d0309c3420d93216211e3d4f0eeb66c197c993bc94abf0bc55efa626d849c	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1139			True
-vol/data/oi_lz/x03001.lzma	1061783	72ef99757aad7e11c884712d976845780bba8363b2462f1adcbcaa085f6768ce	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1140	3528		True
-vol/data/oi_lz/x030_idx.lzma	12223	fba3b8e23ea9ca204eee1c7be7bc8da57a9aa31d8df081b2795c05ce13a7ff2f	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1141			True
-vol/data/oi_lz/x03101.lzma	1045881	7aa8c937fefee0f166f90c0a309b7ca3fe5f0cc198dd068cce2bd2caefb26ebf	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1142	75		True
-vol/data/oi_lz/x031_idx.lzma	488	51fff44f72a42fd55ecf8d9b33292da89c150fbe897ef677044b491c209aa0b2	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1143			True
-vol/data/oi_lz/x03201.lzma	1911142	cb58a45521cfb49ddd35cfd63ed2a99217890a9b82cffa13b02917868d460cfc	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1144	5248		True
-vol/data/oi_lz/x032_idx.lzma	49423	20079026fc1f1214d9055a7f6429567d56251b45fe6380252f40d7995c28711d	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1145			True
-vol/data/oi_lz/x03301.lzma	920059	b080cf1bc2258d1673d2bec5eb65e643d1027a47cc9928a3a511d9cdbe324bad	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1146	81		True
-vol/data/oi_lz/x033_idx.lzma	444	8daa573ae88bdec63a8d4b1ed7862190e3581eb56c6f76e9eb0e8056be040b80	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1147			True
-vol/data/oi_lz/x03401.lzma	2624772	0e3e3708edb749801ab2a7df537d85001e6060579894a4da535d852f52b5fba7	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1148	5559		True
-vol/data/oi_lz/x034_idx.lzma	21174	a6198ad6edcaad1f9a8c38da1a1db0c7e664d12087a247346f498f19a2656e0f	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1149			True
-vol/data/oi_lz/x03501.lzma	1507917	3e7b1cd9bedc1bff1e259b11ac9c247a7eb7beee8d664cdb90e63f81edd669b4	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1150	3141		True
-vol/data/oi_lz/x035_idx.lzma	10404	a83588f76a7c5c58fcf92ee559b832add8111f58d14bfe3d6470a3c19ce558f9	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1151			True
+vol/data/oi_lz/x02501.lzma	1305801	10cc18338431e38486c05a519f3256b799eb7702c337883c3009e4f01b4e26a1	volume	x025	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1130	2379	True	True
+vol/data/oi_lz/x025_idx.lzma	7706	273b0a0aef6220797e8b5e27924df5c4edb82a608708744ce4217e7441a7771c	index	x025	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1131		True	True
+vol/data/oi_lz/x02601.lzma	2429049	027abf175bdbfaf52929ebe68123869dbfc112e81717e1dca7684b74e3bde2f2	volume	x026	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1132	2275	True	True
+vol/data/oi_lz/x026_idx.lzma	8443	d40a813b31b06f197896e9b47a6f46a7ba98de50c86a26aacd80c91c42fab93e	index	x026	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1133		True	True
+vol/data/oi_lz/x02701.lzma	6210175	b7d314d67c14cfbff520a6135e833a85fc2e91bd50a7a6c4270f5c52651982c9	volume	x027	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1134	118	True	True
+vol/data/oi_lz/x027_idx.lzma	754	3330346ce6c749882677495e1629ea2dee9ec1ddf9c7b2468560fc54383c0759	index	x027	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1135		True	True
+vol/data/oi_lz/x02801.lzma	4862670	2a6c7f1a30a2279f1144181bc34a4e4f390ad82925f23ea210a1c4798e2330f6	volume	x028	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1136	3697	True	True
+vol/data/oi_lz/x028_idx.lzma	12651	a005089019445e4c8565d5b3bdba24257daf2f8b549ca938dac1d6d463b8b2a1	index	x028	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1137		True	True
+vol/data/oi_lz/x02901.lzma	3781123	b140bdcb595640f5e96d72f4e256a63ee288ed1f6c3418ece2dd936c640433f5	volume	x029	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1138	3507	True	True
+vol/data/oi_lz/x029_idx.lzma	33934	e41d0309c3420d93216211e3d4f0eeb66c197c993bc94abf0bc55efa626d849c	index	x029	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1139		True	True
+vol/data/oi_lz/x03001.lzma	1061783	72ef99757aad7e11c884712d976845780bba8363b2462f1adcbcaa085f6768ce	volume	x030	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1140	3528	True	True
+vol/data/oi_lz/x030_idx.lzma	12223	fba3b8e23ea9ca204eee1c7be7bc8da57a9aa31d8df081b2795c05ce13a7ff2f	index	x030	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1141		True	True
+vol/data/oi_lz/x03101.lzma	1045881	7aa8c937fefee0f166f90c0a309b7ca3fe5f0cc198dd068cce2bd2caefb26ebf	volume	x031	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1142	75	True	True
+vol/data/oi_lz/x031_idx.lzma	488	51fff44f72a42fd55ecf8d9b33292da89c150fbe897ef677044b491c209aa0b2	index	x031	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1143		True	True
+vol/data/oi_lz/x03201.lzma	1911142	cb58a45521cfb49ddd35cfd63ed2a99217890a9b82cffa13b02917868d460cfc	volume	x032	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1144	5248	True	True
+vol/data/oi_lz/x032_idx.lzma	49423	20079026fc1f1214d9055a7f6429567d56251b45fe6380252f40d7995c28711d	index	x032	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1145		True	True
+vol/data/oi_lz/x03301.lzma	920059	b080cf1bc2258d1673d2bec5eb65e643d1027a47cc9928a3a511d9cdbe324bad	volume	x033	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1146	81	True	True
+vol/data/oi_lz/x033_idx.lzma	444	8daa573ae88bdec63a8d4b1ed7862190e3581eb56c6f76e9eb0e8056be040b80	index	x033	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1147		True	True
+vol/data/oi_lz/x03401.lzma	2624772	0e3e3708edb749801ab2a7df537d85001e6060579894a4da535d852f52b5fba7	volume	x034	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1148	5559	True	True
+vol/data/oi_lz/x034_idx.lzma	21174	a6198ad6edcaad1f9a8c38da1a1db0c7e664d12087a247346f498f19a2656e0f	index	x034	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1149		True	True
+vol/data/oi_lz/x03501.lzma	1507917	3e7b1cd9bedc1bff1e259b11ac9c247a7eb7beee8d664cdb90e63f81edd669b4	volume	x035	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1150	3141	True	True
+vol/data/oi_lz/x035_idx.lzma	10404	a83588f76a7c5c58fcf92ee559b832add8111f58d14bfe3d6470a3c19ce558f9	index	x035	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1151		True	True
 vol/data/oi_lz/x03601.lzma	465745	8aa68021974e99ac420685a33135f9c900b247bd2dcf6c1efebec682503f7a5c	volume	x036	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1152	116	True	True
 vol/data/oi_lz/x03602.lzma	199427	a1d5f88511045a4cf202531af31b6790bb079f13ea6886f1e68e122017cd9fc4	volume	x036	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1153	31	True	True
 vol/data/oi_lz/x03603.lzma	146698	dffda305299a175007f45b7faae70d0ea639c80b6b46969396f07b28f762b7b7	volume	x036	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1154	23	True	True
@@ -1172,14 +1172,14 @@ vol/data/oi_lz/x03704.lzma	438363	d31b0b7504d6916dd69a56a739abf8b69622842e5faeb5
 vol/data/oi_lz/x037_idx.lzma	1311	b1bf82d8d70f9e4ca37dd4b95f9f90b2c742cae331736ab7b785ee85732a2a52	index	x037	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1161		True	True
 vol/data/oi_lz/x03901.lzma	463009	d21f4a52563a57d8e51ef8417ee78f429b0f062060d6414a4b1ee97b994eecf8	volume	x039	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1162	2363	True	True
 vol/data/oi_lz/x039_idx.lzma	4763	3178bc384d803646829e64e6d99c1eccf24e0806b06295cb079eb7a6df945604	index	x039	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1163		True	True
-vol/data/oi_lz/x04901.lzma	4029573	6cd48716c58d1b71dfcd87ae586d36855cbcbc8240000353826d32ebbe10f9a5	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1164	4934		True
-vol/data/oi_lz/x049_idx.lzma	11145	c9462d8daa64b902c34d960ddd9da1ae3c965f2d22fd0ca4d9c3687d30f14350	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1165			True
-vol/data/oi_lz/x05201.lzma	347237	4d4f4c4285754442867726d0c56fe8dd13041cac035b30aef83c2ffb438c92ea	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1166	250		True
-vol/data/oi_lz/x052_idx.lzma	4868	e0cb16cee526fcf3ec2b3aeef1f1705e70289e67979ce5409d507befb4ba800a	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1167			True
-vol/data/oi_lz/x05301.lzma	192865	2453b3d1ed275c6be1c9fe073dda0d8ddb5d5078d06e80809eb5c6b4258e9501	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1168	562		True
-vol/data/oi_lz/x053_idx.lzma	3471	d23d22d93eed82b279f3bd553dc065514868131442875f72bc7612deb82b75db	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1169			True
-vol/data/oi_lz/x05401.lzma	4649529	6abb0d1ba82e0c8dc7ebcfb6fa26f25e05644970ec39b3a2b4fff720b5b21593	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1170	824		True
-vol/data/oi_lz/x054_idx.lzma	7798	ef25abf9efff9ae0bcb0bc5401bd7e7ce14d5b0b58b39543e10da9ca1243f9b9	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1171			True
+vol/data/oi_lz/x04901.lzma	4029573	6cd48716c58d1b71dfcd87ae586d36855cbcbc8240000353826d32ebbe10f9a5	volume	x049	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1164	4934	True	True
+vol/data/oi_lz/x049_idx.lzma	11145	c9462d8daa64b902c34d960ddd9da1ae3c965f2d22fd0ca4d9c3687d30f14350	index	x049	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1165		True	True
+vol/data/oi_lz/x05201.lzma	347237	4d4f4c4285754442867726d0c56fe8dd13041cac035b30aef83c2ffb438c92ea	volume	x052	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1166	250	True	True
+vol/data/oi_lz/x052_idx.lzma	4868	e0cb16cee526fcf3ec2b3aeef1f1705e70289e67979ce5409d507befb4ba800a	index	x052	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1167		True	True
+vol/data/oi_lz/x05301.lzma	192865	2453b3d1ed275c6be1c9fe073dda0d8ddb5d5078d06e80809eb5c6b4258e9501	volume	x053	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1168	562	True	True
+vol/data/oi_lz/x053_idx.lzma	3471	d23d22d93eed82b279f3bd553dc065514868131442875f72bc7612deb82b75db	index	x053	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1169		True	True
+vol/data/oi_lz/x05401.lzma	4649529	6abb0d1ba82e0c8dc7ebcfb6fa26f25e05644970ec39b3a2b4fff720b5b21593	volume	x054	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1170	824	True	True
+vol/data/oi_lz/x054_idx.lzma	7798	ef25abf9efff9ae0bcb0bc5401bd7e7ce14d5b0b58b39543e10da9ca1243f9b9	index	x054	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1171		True	True
 vol/data/oi_lz/x05701.lzma	15777	ff6d67e4b14f64f5a7f4977a08fdb32379186e28a34932279d7d59290dc4f11a	volume	x057	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1172	434	True	True
 vol/data/oi_lz/x057_idx.lzma	2209	73e63647e417af33abe8c7806c282b58dc336cfb6deb1a01885be81fa2c4ed1d	index	x057	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1173		True	True
 vol/data/oi_lz/x05801.lzma	72302	9d69ee5bbac222dea155714433a023539d83b75401b4577f503687d0cf37319c	volume	x058	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1174	429	True	True
@@ -1197,73 +1197,73 @@ vol/data/oi_lz/x06005.lzma	24163	1026134651bf512534df5e8563d2778eeb44d307e972456
 vol/data/oi_lz/x060_idx.lzma	17595	e96ce356dc5c625064c1116a776a65072d10270ad403038b87ec765cfc855376	index	x060	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1186		True	True
 vol/data/oi_lz/x06201.lzma	9297	2b3241d32a1f406c292c1f1076e3a8f96bad4aebf26f469f003cb472db11a3e4	volume	x062	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1187	15	True	True
 vol/data/oi_lz/x062_idx.lzma	497	46e52c9cc5eea782b4f3f3625807aecaa05c26dbd190b8b62b2f89c792bddd9d	index	x062	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1188		True	True
-vol/data/oi_lz/x06301.lzma	4383	199dcd202dadfa8952d42af1fe693a8719f186bc60a9b8a626021d97b66e0081	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1189	27		True
-vol/data/oi_lz/x063_idx.lzma	535	fa896613df68cd91b1659ba40cda82769f9ba43c1bcb685c6d34ef5a13a21f2c	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1190			True
-vol/data/oi_lz/x06401.lzma	1105604	fa5f4087fac9ffcb360565a2b7632d001bb50a5f7ad2c30fe9dbc817b3c522be	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1191	1100		True
-vol/data/oi_lz/x064_idx.lzma	7309	60f4c2e799404f6e58c1526ff09f788983db1f124ced47ed5c072df7e2a413f3	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1192			True
-vol/data/oi_lz/x06601.lzma	245811	73e152bbfdadfda06c9a4d279a39be46c6a8586cf436acaa53713101000ca2d2	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1193	611		True
-vol/data/oi_lz/x066_idx.lzma	10416	51a341218994dc2efa9fe1292111c7d2cda6148987a41caf8c1cdf09a350cad7	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1194			True
-vol/data/oi_lz/x07301.lzma	1503164	3a9727eec55de7bd8f9fd39609596d6eab2e2ed675f560ffaab9bf03d9d140fe	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1195	905		True
-vol/data/oi_lz/x073_idx.lzma	14631	42f9a04628b9200e9bd81e81e43f07af81aa51455a8c5c73404f09921fc620e1	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1196			True
-vol/data/oi_lz/x07401.lzma	630405	3401443f6a856c46d7e1be3aee6d6d5ea308800bd5c74fa1f45986ef674e38f5	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1197	3605		True
-vol/data/oi_lz/x074_idx.lzma	39187	8a89c36af26978034c2894fe71f9901bcf921d70038b5e22f57063e24da354c7	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1198			True
+vol/data/oi_lz/x06301.lzma	4383	199dcd202dadfa8952d42af1fe693a8719f186bc60a9b8a626021d97b66e0081	volume	x063	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1189	27	True	True
+vol/data/oi_lz/x063_idx.lzma	535	fa896613df68cd91b1659ba40cda82769f9ba43c1bcb685c6d34ef5a13a21f2c	index	x063	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1190		True	True
+vol/data/oi_lz/x06401.lzma	1105604	fa5f4087fac9ffcb360565a2b7632d001bb50a5f7ad2c30fe9dbc817b3c522be	volume	x064	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1191	1100	True	True
+vol/data/oi_lz/x064_idx.lzma	7309	60f4c2e799404f6e58c1526ff09f788983db1f124ced47ed5c072df7e2a413f3	index	x064	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1192		True	True
+vol/data/oi_lz/x06601.lzma	245811	73e152bbfdadfda06c9a4d279a39be46c6a8586cf436acaa53713101000ca2d2	volume	x066	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1193	611	True	True
+vol/data/oi_lz/x066_idx.lzma	10416	51a341218994dc2efa9fe1292111c7d2cda6148987a41caf8c1cdf09a350cad7	index	x066	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1194		True	True
+vol/data/oi_lz/x07301.lzma	1503164	3a9727eec55de7bd8f9fd39609596d6eab2e2ed675f560ffaab9bf03d9d140fe	volume	x073	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1195	905	True	True
+vol/data/oi_lz/x073_idx.lzma	14631	42f9a04628b9200e9bd81e81e43f07af81aa51455a8c5c73404f09921fc620e1	index	x073	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1196		True	True
+vol/data/oi_lz/x07401.lzma	630405	3401443f6a856c46d7e1be3aee6d6d5ea308800bd5c74fa1f45986ef674e38f5	volume	x074	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1197	3605	True	True
+vol/data/oi_lz/x074_idx.lzma	39187	8a89c36af26978034c2894fe71f9901bcf921d70038b5e22f57063e24da354c7	index	x074	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1198		True	True
 vol/data/oi_lz/x08501.lzma	382477	6841fe6faf22ada454434a9cf2f6ba5406dc7b161a13a6d66b24a9c9616e4145	volume	x085	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1199	86	True	True
 vol/data/oi_lz/x08502.lzma	415109	754df0e46b9a4336c2a82734077ab0201994a14d7dcbf644a26ef2c5783570be	volume	x085	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1200	102	True	True
 vol/data/oi_lz/x08503.lzma	434411	57113aafe22424441a85f6feb7b7dace5b68fe14e7978aeb5546a2b69cc0aee0	volume	x085	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1201	128	True	True
 vol/data/oi_lz/x08504.lzma	575476	0b1b530d97d499eb0f66ac49ac8b53b8eb6813091cf15c1aa33705c2d39a667d	volume	x085	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1202	136	True	True
 vol/data/oi_lz/x085_idx.lzma	8265	71cda142577a8dff68d664c60d51c1315b57376ecb4a45429ed1746252524cf6	index	x085	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1203		True	True
-vol/data/oi_lz/x08601.lzma	192061	d7d0861420a4de7d85667a8ac11ea55c40a2459dc7dad66546b10fc5b2cc96e9	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1204	27		True
-vol/data/oi_lz/x086_idx.lzma	513	37f057476c2130ed7217de96ba87feebd46c79fb2803d6f83af360f56fe3efa0	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1205			True
-vol/data/oi_lz/x08701.lzma	386302	e850ca17b8bee3007519299831b6dacf715dd29abe7c27fed4279a848e3873b4	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1206	3622		True
-vol/data/oi_lz/x087_idx.lzma	96872	ff49ac673416afc62de8b33bb572dab417158865b94770bd357b1c751bbbe34c	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1207			True
-vol/data/oi_lz/x09001.lzma	880444	4333c65bb6d812d00dab6e2a3036766e3fc7e84357125475a6af3502fe6c6782	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1208	2182		True
-vol/data/oi_lz/x090_idx.lzma	7542	6bcf81d9ffa616cbed455b7fe95a6ffcae19dba4e2258c5b2241fba254c1f323	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1209			True
-vol/data/oi_lz/x09101.lzma	219082	a82fb07ce1390ff56b911b3dfbaf011559aa84671e7dee65131dd6462e9489d8	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1210	2013		True
-vol/data/oi_lz/x091_idx.lzma	7584	5190b3894818e435a898f27d18348a71abe6fc505544703e7f449f21c1d2118b	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1211			True
-vol/data/oi_lz/x09201.lzma	645354	b0fbcb352bab59c49e8c7b465a7444e38e749ff284987cd6e6bdead9ff9255f5	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1212	507		True
-vol/data/oi_lz/x092_idx.lzma	10179	86da4fd3eb2465b4deb226c2928cbf1dd9d336861de1fc2ddd5cf72d7e555bc0	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1213			True
-vol/data/oi_lz/x09301.lzma	1165128	b4be5cb7c6b66ef88e64d1938c0dcd8478044be4f611b504e2e90d781a719e52	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1214	5808		True
-vol/data/oi_lz/x093_idx.lzma	10288	63d99c9c4107a5ca0aef27015698555a7389a7d1d6c00d919cb288dea7dee2eb	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1215			True
-vol/data/oi_lz/x09401.lzma	1361551	3ae1fccb5fc003f9d1479c39faf1ab7b6050246654b670eef2a79ef57855f42e	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1216	700		True
-vol/data/oi_lz/x094_idx.lzma	628	6c686e25f432424db4cb03ed106c188550da58e42c109d926632cb3403494198	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1217			True
-vol/data/oi_lz/x09501.lzma	8021236	1065d2bd8269be00dcc7d2a2fe5afeba2fb82d5507ca39ab23585f33e1d481a7	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1218	12436		True
-vol/data/oi_lz/x095_idx.lzma	23981	c9fd46112594056998dcc4d404148d29b694194ed45455978354fe52e20836a3	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1219			True
-vol/data/oi_lz/x09601.lzma	2678377	dc265f106176e2dc170ab810777566bb5499c48da6f6fdfc2696dd0925af081d	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1220	1391		True
-vol/data/oi_lz/x096_idx.lzma	5113	2ccb6ed856d0b88ba96873c5df0e23d1dc56cd0c480e7630ced20e222d86c1fb	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1221			True
-vol/data/oi_lz/x09701.lzma	1003190	4db5ff65ed9f1504f14abfbc7611feb5446f25fcad66b883f80511e4b5d0ad00	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1222	4482		True
-vol/data/oi_lz/x097_idx.lzma	9567	cee3c517af0fe3bfea4941599f2bf4f27899d7fd1e2ea3bbed33d91d0602e737	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1223			True
-vol/data/oi_lz/x09801.lzma	4446	4fca73fe8df2e5380c709e10065cfb50f6b4f6bd5df2efc5a45b87cfa665f8c8	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1224	25		True
-vol/data/oi_lz/x098_idx.lzma	350	d23ccda1d9843845d0c27d143a7571adf29f674565a24b9feff6106adb0e0aa8	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1225			True
-vol/data/oi_lz/x09901.lzma	190607	7a3fba8ebdc418dce20b7e08a84e131b82ba474f5e46664076793bea3689aa46	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1226	401		True
-vol/data/oi_lz/x099_idx.lzma	1459	aaa715939348545fc69e6678a253a713952f62d91433b78313c4c8f39d94558a	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1227			True
-vol/data/oi_lz/x10001.lzma	11177	4da4ce2923178dfec0ded2da7ebb36d92a2367ede413784317b4a025611dcf8a	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1228	22		True
-vol/data/oi_lz/x100_idx.lzma	401	373c0cffe557c70fe94f65a853b142f3dde7a67a4ffb5885a8225c620ef479cf	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1229			True
-vol/data/oi_lz/x10101.lzma	297626	d4e1d1d20a6e6a35612a61e9c0b25dc7181f6d2c6999a217608f1607a8f6424c	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1230	1372		True
-vol/data/oi_lz/x101_idx.lzma	1657	b04680f0f6c699c9d16230392aca8fa6755997e40045442fea9bdc99e0b671f6	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1231			True
-vol/data/oi_lz/x10201.lzma	10060	661f89c1a4eb85aa271b43ce90e54691b93bfc1e08cffe9e1deb911a19d655c8	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1232	61		True
-vol/data/oi_lz/x102_idx.lzma	678	4c078077040796ceb4845684474406a80af31eb4c2332bba94946177874bb3c3	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1233			True
-vol/data/oi_lz/x10301.lzma	238323	5345ce421b30b33d8bf88e2c7baedcb76f4d63ccf0bd7bbde9bd98c89ee9db63	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1234	1033		True
-vol/data/oi_lz/x103_idx.lzma	2238	7f5662b56dac65d76f6aa41daedef12133ebef6b4462e85e5141f2648bf5b69e	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1235			True
+vol/data/oi_lz/x08601.lzma	192061	d7d0861420a4de7d85667a8ac11ea55c40a2459dc7dad66546b10fc5b2cc96e9	volume	x086	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1204	27	True	True
+vol/data/oi_lz/x086_idx.lzma	513	37f057476c2130ed7217de96ba87feebd46c79fb2803d6f83af360f56fe3efa0	index	x086	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1205		True	True
+vol/data/oi_lz/x08701.lzma	386302	e850ca17b8bee3007519299831b6dacf715dd29abe7c27fed4279a848e3873b4	volume	x087	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1206	3622	True	True
+vol/data/oi_lz/x087_idx.lzma	96872	ff49ac673416afc62de8b33bb572dab417158865b94770bd357b1c751bbbe34c	index	x087	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1207		True	True
+vol/data/oi_lz/x09001.lzma	880444	4333c65bb6d812d00dab6e2a3036766e3fc7e84357125475a6af3502fe6c6782	volume	x090	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1208	2182	True	True
+vol/data/oi_lz/x090_idx.lzma	7542	6bcf81d9ffa616cbed455b7fe95a6ffcae19dba4e2258c5b2241fba254c1f323	index	x090	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1209		True	True
+vol/data/oi_lz/x09101.lzma	219082	a82fb07ce1390ff56b911b3dfbaf011559aa84671e7dee65131dd6462e9489d8	volume	x091	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1210	2013	True	True
+vol/data/oi_lz/x091_idx.lzma	7584	5190b3894818e435a898f27d18348a71abe6fc505544703e7f449f21c1d2118b	index	x091	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1211		True	True
+vol/data/oi_lz/x09201.lzma	645354	b0fbcb352bab59c49e8c7b465a7444e38e749ff284987cd6e6bdead9ff9255f5	volume	x092	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1212	507	True	True
+vol/data/oi_lz/x092_idx.lzma	10179	86da4fd3eb2465b4deb226c2928cbf1dd9d336861de1fc2ddd5cf72d7e555bc0	index	x092	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1213		True	True
+vol/data/oi_lz/x09301.lzma	1165128	b4be5cb7c6b66ef88e64d1938c0dcd8478044be4f611b504e2e90d781a719e52	volume	x093	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1214	5808	True	True
+vol/data/oi_lz/x093_idx.lzma	10288	63d99c9c4107a5ca0aef27015698555a7389a7d1d6c00d919cb288dea7dee2eb	index	x093	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1215		True	True
+vol/data/oi_lz/x09401.lzma	1361551	3ae1fccb5fc003f9d1479c39faf1ab7b6050246654b670eef2a79ef57855f42e	volume	x094	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1216	700	True	True
+vol/data/oi_lz/x094_idx.lzma	628	6c686e25f432424db4cb03ed106c188550da58e42c109d926632cb3403494198	index	x094	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1217		True	True
+vol/data/oi_lz/x09501.lzma	8021236	1065d2bd8269be00dcc7d2a2fe5afeba2fb82d5507ca39ab23585f33e1d481a7	volume	x095	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1218	12436	True	True
+vol/data/oi_lz/x095_idx.lzma	23981	c9fd46112594056998dcc4d404148d29b694194ed45455978354fe52e20836a3	index	x095	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1219		True	True
+vol/data/oi_lz/x09601.lzma	2678377	dc265f106176e2dc170ab810777566bb5499c48da6f6fdfc2696dd0925af081d	volume	x096	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1220	1391	True	True
+vol/data/oi_lz/x096_idx.lzma	5113	2ccb6ed856d0b88ba96873c5df0e23d1dc56cd0c480e7630ced20e222d86c1fb	index	x096	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1221		True	True
+vol/data/oi_lz/x09701.lzma	1003190	4db5ff65ed9f1504f14abfbc7611feb5446f25fcad66b883f80511e4b5d0ad00	volume	x097	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1222	4482	True	True
+vol/data/oi_lz/x097_idx.lzma	9567	cee3c517af0fe3bfea4941599f2bf4f27899d7fd1e2ea3bbed33d91d0602e737	index	x097	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1223		True	True
+vol/data/oi_lz/x09801.lzma	4446	4fca73fe8df2e5380c709e10065cfb50f6b4f6bd5df2efc5a45b87cfa665f8c8	volume	x098	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1224	25	True	True
+vol/data/oi_lz/x098_idx.lzma	350	d23ccda1d9843845d0c27d143a7571adf29f674565a24b9feff6106adb0e0aa8	index	x098	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1225		True	True
+vol/data/oi_lz/x09901.lzma	190607	7a3fba8ebdc418dce20b7e08a84e131b82ba474f5e46664076793bea3689aa46	volume	x099	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1226	401	True	True
+vol/data/oi_lz/x099_idx.lzma	1459	aaa715939348545fc69e6678a253a713952f62d91433b78313c4c8f39d94558a	index	x099	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1227		True	True
+vol/data/oi_lz/x10001.lzma	11177	4da4ce2923178dfec0ded2da7ebb36d92a2367ede413784317b4a025611dcf8a	volume	x100	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1228	22	True	True
+vol/data/oi_lz/x100_idx.lzma	401	373c0cffe557c70fe94f65a853b142f3dde7a67a4ffb5885a8225c620ef479cf	index	x100	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1229		True	True
+vol/data/oi_lz/x10101.lzma	297626	d4e1d1d20a6e6a35612a61e9c0b25dc7181f6d2c6999a217608f1607a8f6424c	volume	x101	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1230	1372	True	True
+vol/data/oi_lz/x101_idx.lzma	1657	b04680f0f6c699c9d16230392aca8fa6755997e40045442fea9bdc99e0b671f6	index	x101	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1231		True	True
+vol/data/oi_lz/x10201.lzma	10060	661f89c1a4eb85aa271b43ce90e54691b93bfc1e08cffe9e1deb911a19d655c8	volume	x102	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1232	61	True	True
+vol/data/oi_lz/x102_idx.lzma	678	4c078077040796ceb4845684474406a80af31eb4c2332bba94946177874bb3c3	index	x102	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1233		True	True
+vol/data/oi_lz/x10301.lzma	238323	5345ce421b30b33d8bf88e2c7baedcb76f4d63ccf0bd7bbde9bd98c89ee9db63	volume	x103	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1234	1033	True	True
+vol/data/oi_lz/x103_idx.lzma	2238	7f5662b56dac65d76f6aa41daedef12133ebef6b4462e85e5141f2648bf5b69e	index	x103	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1235		True	True
 vol/data/oi_lz/x10401.lzma	195888	d02cb0e30dfc56d9025649bf42441ae3a9b3293dcfb91921ec9266b9b7c7d13c	volume	x104	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1236	1623	True	True
 vol/data/oi_lz/x104_idx.lzma	8616	9da20daba1fcde60fdda248543496f9ab8f8e98f4a59263773bac6a80b77492a	index	x104	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1237		True	True
-vol/data/oi_lz/x10801.lzma	2200	909f111ff95e612a12790ae02425d49d3aa13a2c3c24e25b1ce08036bc583b5f	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1238	11		True
-vol/data/oi_lz/x108_idx.lzma	244	2817e63cba4313bf69360433ac5463420dce6a995bda89e2bbda9e1b0e958055	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1239			True
-vol/data/oi_lz/x10901.lzma	3534	9068162a3be5ef207a72fc63d782d7dc67cd502e152c3c48dc4186f73ac9e0ba	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1240	19		True
-vol/data/oi_lz/x109_idx.lzma	325	50af2f558d15e13ba5e615d2bae1fecb19355f38728cebe20a0815b059fa46df	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1241			True
-vol/data/oi_lz/x11001.lzma	38918	4c59d546e907ba86a2f8d723893629babe81b2f0ab1568405a270af22f147de6	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1242	1251		True
-vol/data/oi_lz/x110_idx.lzma	2048	e453d7e8d8bba01d97b48736e9ef7307218e3228fbe40d8a79f4a87a46c74da4	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1243			True
-vol/data/oi_lz/x11101.lzma	30462	ef7954816f3e23e97a5ed3e1b29c19cef7be9c2b9dc841f9ddf77b33d5c4befd	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1244	1078		True
-vol/data/oi_lz/x111_idx.lzma	1683	8a6aea2018cf47f89c4bbacfb432c9a4f0d26371868215ff7ea2e05107d9b0d9	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1245			True
-vol/data/oi_lz/x11301.lzma	1350	576cb78bd9bb20fb4ed5499bc71f532c31b258fd4c85cb10f1770d40056a3d2f	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1246	34		True
-vol/data/oi_lz/x113_idx.lzma	209	dae1351f3ac218d3a2d50f74047fbbc6cbd545b82ff8c3f1db6b04b9ecb8b7e7	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1247			True
+vol/data/oi_lz/x10801.lzma	2200	909f111ff95e612a12790ae02425d49d3aa13a2c3c24e25b1ce08036bc583b5f	volume	x108	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1238	11	True	True
+vol/data/oi_lz/x108_idx.lzma	244	2817e63cba4313bf69360433ac5463420dce6a995bda89e2bbda9e1b0e958055	index	x108	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1239		True	True
+vol/data/oi_lz/x10901.lzma	3534	9068162a3be5ef207a72fc63d782d7dc67cd502e152c3c48dc4186f73ac9e0ba	volume	x109	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1240	19	True	True
+vol/data/oi_lz/x109_idx.lzma	325	50af2f558d15e13ba5e615d2bae1fecb19355f38728cebe20a0815b059fa46df	index	x109	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1241		True	True
+vol/data/oi_lz/x11001.lzma	38918	4c59d546e907ba86a2f8d723893629babe81b2f0ab1568405a270af22f147de6	volume	x110	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1242	1251	True	True
+vol/data/oi_lz/x110_idx.lzma	2048	e453d7e8d8bba01d97b48736e9ef7307218e3228fbe40d8a79f4a87a46c74da4	index	x110	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1243		True	True
+vol/data/oi_lz/x11101.lzma	30462	ef7954816f3e23e97a5ed3e1b29c19cef7be9c2b9dc841f9ddf77b33d5c4befd	volume	x111	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1244	1078	True	True
+vol/data/oi_lz/x111_idx.lzma	1683	8a6aea2018cf47f89c4bbacfb432c9a4f0d26371868215ff7ea2e05107d9b0d9	index	x111	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1245		True	True
+vol/data/oi_lz/x11301.lzma	1350	576cb78bd9bb20fb4ed5499bc71f532c31b258fd4c85cb10f1770d40056a3d2f	volume	x113	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1246	34	True	True
+vol/data/oi_lz/x113_idx.lzma	209	dae1351f3ac218d3a2d50f74047fbbc6cbd545b82ff8c3f1db6b04b9ecb8b7e7	index	x113	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1247		True	True
 vol/data/oi_lz/x_idx.lzma	715930	76607350b7f1764413f33317e3b199f1137fc6b85dbb12b71f10cee2c3a2c4cb	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1248			True
 vol/data/oi_lz/z00401.lzma	431145	628d9fcec3c47685a5f3e0496f98799912bddbf259cf719501e00b554f764b7a	volume	z004	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1249	153	True	True
 vol/data/oi_lz/z00402.lzma	261024	f7f92e6b4651f36621b3f7948dd8549fa033f54ffb59bfa7445c083d54374c21	volume	z004	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1250	152	True	True
 vol/data/oi_lz/z00403.lzma	299378	d55229e30060f4536e96140f92637cd5710a2834ac4a0285c17b93d9a9194179	volume	z004	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1251	337	True	True
 vol/data/oi_lz/z00404.lzma	261490	de16096e4041e513bc926ff5a108652b0102fd3f7bf9f864c94339d94af68f12	volume	z004	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1252	93	True	True
 vol/data/oi_lz/z004_idx.lzma	8019	c0bb10e962fd5963374bda12f0de373ca6e4401463b4ccacdb092c8f491df08a	index	z004	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1253		True	True
-vol/data/oi_lz/z04301.lzma	64774	28c3e3db5951cb62f18e152fc870a6983841003ccee8244ebf7bf3819a278caf	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1254	3		True
-vol/data/oi_lz/z043_idx.lzma	147	5595289d1e0e95a7196d51379d7f7d9b37b309de51f722f08198ac9a2d1bf298	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1255			True
+vol/data/oi_lz/z04301.lzma	64774	28c3e3db5951cb62f18e152fc870a6983841003ccee8244ebf7bf3819a278caf	volume	z043	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1254	3	True	True
+vol/data/oi_lz/z043_idx.lzma	147	5595289d1e0e95a7196d51379d7f7d9b37b309de51f722f08198ac9a2d1bf298	index	z043	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1255		True	True
 vol/data/oi_lz/z04801.lzma	352723	112fa940c7a4bc820415dcf0c67f72a1027b5095ea439fd17caa2154df269b4c	volume	z048	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1256	168	True	True
 vol/data/oi_lz/z04802.lzma	361571	b05bd77a1e0e97a7a64d37b02c368b7e0f0b32f3fa8b6be82cd70313c3d7fb28	volume	z048	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1257	207	True	True
 vol/data/oi_lz/z04803.lzma	221648	86dd944f0b5b9a23e998db83d9b30e4c3723a68a405c0a8bc4616265d0bd61ed	volume	z048	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1258	125	True	True
@@ -1272,30 +1272,30 @@ vol/data/oi_lz/z04805.lzma	331760	3329fea303fe1d39f0558c22637f15575afb0eeb3006cc
 vol/data/oi_lz/z04806.lzma	300365	ab0c96f6110ee05c3649c17be51d9f7ccbd598b82778b0f79796133174166e75	volume	z048	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1261	130	True	True
 vol/data/oi_lz/z04807.lzma	419048	e1b32a2d36c87980f9d1694586a1e5d529a3f3dd9e8a1e18c1ffbd0032b6a880	volume	z048	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1262	158	True	True
 vol/data/oi_lz/z048_idx.lzma	8037	19714b47b5eb5e16d0565ac593b3fb1a474761445b191935a44778420bf7165b	index	z048	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1263		True	True
-vol/data/oi_lz/z07701.lzma	1160307	23252f03728cb7916400174d83464229887fb2464567dd46924c4de463b752c1	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1264	124		True
-vol/data/oi_lz/z077_idx.lzma	1378	833f49a560ef4ba917c48401e64997834b883623ba3dde862629f4696a96677c	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1265			True
-vol/data/oi_lz/z10501.lzma	22975	28c8ce5f257d8110db06211f93dd8dcb98ab46a6d4cac494d3241ff4d15c2fb4	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1266	315		True
-vol/data/oi_lz/z105_idx.lzma	475	4d6812bdc9697e318577cb3f201ae88797fc17b28bd364acebe064f75be9edcf	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1267			True
-vol/data/oi_lz/z14301.lzma	302902	96f5dfed5bde6ff030f51d48b06fe0ab73f8f7ee68247ff458bcd159f976c950	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1268	282		True
-vol/data/oi_lz/z143_idx.lzma	2836	2ec34dfbf3ac674720678918c8f641598815e744cc02db69b85992a06bbfc6fa	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1269			True
-vol/data/oi_lz/z14401.lzma	74874	62b5f9acdba8d934a225994e10be31475d57cd605a6000ed467ae0f887eea55d	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1270	92		True
-vol/data/oi_lz/z144_idx.lzma	1210	24441913f9eea6e7498e2b50f53de9d5bc7c485fe6f733d2d17ce40b9a9ced95	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1271			True
-vol/data/oi_lz/z14501.lzma	102087	df62319795ab2c4ecb35d6df9067d7305afe93e0a07b3500fc7961618854efe8	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1272	1083		True
-vol/data/oi_lz/z145_idx.lzma	28950	d50cec760d7aaaad0bb2165a1108c3bde5d33aee275b0fb049da23a833034e2e	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1273			True
-vol/data/oi_lz/z14601.lzma	36266	4e9e53ce780deb5a27e8876e30285627b6749c48370eaeaadf767ae5207f526b	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1274	327		True
-vol/data/oi_lz/z146_idx.lzma	1727	3b5b32259059d8d0ad364ffa00d2f9985150e0b57b99ce80c5c742826ffa996c	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1275			True
-vol/data/oi_lz/z14701.lzma	38910	f3ef3308c720b5d068313ccc35009041ca6141f4d31173c9050af276ddc8a9c3	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1276	183		True
-vol/data/oi_lz/z147_idx.lzma	6415	471330b7a76238fd12d34975ba9688353051e085a692837b52c598ac121d6d4c	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1277			True
-vol/data/oi_lz/z14801.lzma	99254	a9e40f1150a14724bfefd1a88286c7d3fd16b7ef789af478d971b182f21fb254	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1278	69		True
-vol/data/oi_lz/z148_idx.lzma	2248	401f57dc2bea9bc6fc74d3519c812ba41dd82a32dd2ed0c6c3434d70c96de0cb	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1279			True
-vol/data/oi_lz/z14901.lzma	35984	23a552575cf6a430793be0632b44bd60bf41f614d1e9ca83043ae3e041885258	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1280	20		True
-vol/data/oi_lz/z149_idx.lzma	547	e96dffa5828dc2e3be1eb4ddc4c2dd92f40f5068a1fbd2ac2abd2a51e19daa57	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1281			True
+vol/data/oi_lz/z07701.lzma	1160307	23252f03728cb7916400174d83464229887fb2464567dd46924c4de463b752c1	volume	z077	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1264	124	True	True
+vol/data/oi_lz/z077_idx.lzma	1378	833f49a560ef4ba917c48401e64997834b883623ba3dde862629f4696a96677c	index	z077	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1265		True	True
+vol/data/oi_lz/z10501.lzma	22975	28c8ce5f257d8110db06211f93dd8dcb98ab46a6d4cac494d3241ff4d15c2fb4	volume	z105	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1266	315	True	True
+vol/data/oi_lz/z105_idx.lzma	475	4d6812bdc9697e318577cb3f201ae88797fc17b28bd364acebe064f75be9edcf	index	z105	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1267		True	True
+vol/data/oi_lz/z14301.lzma	302902	96f5dfed5bde6ff030f51d48b06fe0ab73f8f7ee68247ff458bcd159f976c950	volume	z143	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1268	282	True	True
+vol/data/oi_lz/z143_idx.lzma	2836	2ec34dfbf3ac674720678918c8f641598815e744cc02db69b85992a06bbfc6fa	index	z143	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1269		True	True
+vol/data/oi_lz/z14401.lzma	74874	62b5f9acdba8d934a225994e10be31475d57cd605a6000ed467ae0f887eea55d	volume	z144	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1270	92	True	True
+vol/data/oi_lz/z144_idx.lzma	1210	24441913f9eea6e7498e2b50f53de9d5bc7c485fe6f733d2d17ce40b9a9ced95	index	z144	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1271		True	True
+vol/data/oi_lz/z14501.lzma	102087	df62319795ab2c4ecb35d6df9067d7305afe93e0a07b3500fc7961618854efe8	volume	z145	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1272	1083	True	True
+vol/data/oi_lz/z145_idx.lzma	28950	d50cec760d7aaaad0bb2165a1108c3bde5d33aee275b0fb049da23a833034e2e	index	z145	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1273		True	True
+vol/data/oi_lz/z14601.lzma	36266	4e9e53ce780deb5a27e8876e30285627b6749c48370eaeaadf767ae5207f526b	volume	z146	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1274	327	True	True
+vol/data/oi_lz/z146_idx.lzma	1727	3b5b32259059d8d0ad364ffa00d2f9985150e0b57b99ce80c5c742826ffa996c	index	z146	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1275		True	True
+vol/data/oi_lz/z14701.lzma	38910	f3ef3308c720b5d068313ccc35009041ca6141f4d31173c9050af276ddc8a9c3	volume	z147	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1276	183	True	True
+vol/data/oi_lz/z147_idx.lzma	6415	471330b7a76238fd12d34975ba9688353051e085a692837b52c598ac121d6d4c	index	z147	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1277		True	True
+vol/data/oi_lz/z14801.lzma	99254	a9e40f1150a14724bfefd1a88286c7d3fd16b7ef789af478d971b182f21fb254	volume	z148	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1278	69	True	True
+vol/data/oi_lz/z148_idx.lzma	2248	401f57dc2bea9bc6fc74d3519c812ba41dd82a32dd2ed0c6c3434d70c96de0cb	index	z148	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1279		True	True
+vol/data/oi_lz/z14901.lzma	35984	23a552575cf6a430793be0632b44bd60bf41f614d1e9ca83043ae3e041885258	volume	z149	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1280	20	True	True
+vol/data/oi_lz/z149_idx.lzma	547	e96dffa5828dc2e3be1eb4ddc4c2dd92f40f5068a1fbd2ac2abd2a51e19daa57	index	z149	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1281		True	True
 vol/data/oi_lz/z15001.lzma	96196	0577b910fd2cc177b678ca42d2cf37c95f54664f2570d44d1b857dd42b7bd07a	volume	z150	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1282	18	True	True
 vol/data/oi_lz/z150_idx.lzma	682	b53de582d79cacdcd22519049ac70397ec3400c66b968a9c9bdd23d459d7d0dd	index	z150	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1283		True	True
-vol/data/oi_lz/z15101.lzma	178060	997ac5332095ba6d66fa9eaa5a96ad8641f19248b8951d36dd46ba51da652e70	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1284	359		True
-vol/data/oi_lz/z151_idx.lzma	5190	38d506e2e5fb8a2a475a67826849c704d02eb7b7d31b79abc7ebd63b9955fb92	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1285			True
-vol/data/oi_lz/z15201.lzma	92380	d38d06563ae640ec03b99d6d0682aa4ec906ffc4e4a1cf6bd267e0ed683a76c3	volume			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1286	74		True
-vol/data/oi_lz/z152_idx.lzma	1126	c0c02e5745bc5fdf9636bfdc2ec32a1edcaf8b4c4193b3118ad3f250bf61869d	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1287			True
+vol/data/oi_lz/z15101.lzma	178060	997ac5332095ba6d66fa9eaa5a96ad8641f19248b8951d36dd46ba51da652e70	volume	z151	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1284	359	True	True
+vol/data/oi_lz/z151_idx.lzma	5190	38d506e2e5fb8a2a475a67826849c704d02eb7b7d31b79abc7ebd63b9955fb92	index	z151	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1285		True	True
+vol/data/oi_lz/z15201.lzma	92380	d38d06563ae640ec03b99d6d0682aa4ec906ffc4e4a1cf6bd267e0ed683a76c3	volume	z152	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1286	74	True	True
+vol/data/oi_lz/z152_idx.lzma	1126	c0c02e5745bc5fdf9636bfdc2ec32a1edcaf8b4c4193b3118ad3f250bf61869d	index	z152	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1287		True	True
 vol/data/oi_lz/z15301.lzma	583389	faa38108554fa10cba02c0c8233a1b23babd7030d4eed8a093481972eeb11ca0	volume	z153	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1288	1240	True	True
 vol/data/oi_lz/z153_idx.lzma	28132	51a4814e725ca1ba4277aa06bc0b0c500df46e7e6e790c75d77517d000970d88	index	z153	True	pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1289		True	True
 vol/data/oi_lz/z_idx.lzma	251022	b965ac2ed707f35866591168ce7b7be9be9c74295aaaf6435e50cb1c169c2b05	index			pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1290			True
