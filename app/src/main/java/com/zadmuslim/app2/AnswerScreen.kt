@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import zadcore.AnswerEngine
 
 /**
  * اسأل التطبيق: موقف واحد بيرجع منه جوابين — آية من المصحف المشحون بتفسيرها، ونصوص من المكتبة
@@ -44,6 +45,7 @@ fun AnswerScreen() {
     var hits by remember { mutableStateOf(listOf<KBank.Hit>()) }
     var running by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<String?>(null) }
+    var ans by remember { mutableStateOf<AnswerEngine.Answer?>(null) }
 
     val ayah = remember(q) { zadAnswerSituation(q) }
 
@@ -56,23 +58,38 @@ fun AnswerScreen() {
         // باك مشحون (موجود بس في `gap252` المتقاعد، `LIMITS.md:126`)، فالقايمة كانت بتفضل فاضية على الجهاز
         // كمان. الفهرس المشحون فعلًا هو `CorpusSearchIndex` (ببصمة في Integrity)، وبيعطي نفس اللي الكارت
         // بيرسمه: مقتطف + اسم الكتاب + موضع. صفر بايت زيادة.
+        // 2026-12-21: الشاشة بقت بتنادي `zadcore.AnswerEngine` نفسه اللي `gate_answer_guard.py` بيختبره.
+        // قبل كده كانت بتعرض «أقرب نص» من غير شرط الجواب، فالأسئلة اللي مش في المكتبة كانت بتاخد
+        // ترجمة أو حديث في الإسناد كأنه جواب — والبوابة كانت خضرا لأنها بتختبر محرك الشاشة مش بتستدعيه.
         val r = withContext(Dispatchers.Default) {
-            try { CorpusSearchIndex.search(text, 12) } catch (e: Throwable) { null }
+            try {
+                AnswerEngine.ask(
+                    index = CorpusSearchIndex.searchIndex(),
+                    query = text,
+                    resolve = { k, o -> ZsiBooks.doc(k, o) },
+                    catOf = { k -> CorpusSearchIndex.catOf(k) },
+                )
+            } catch (e: Throwable) { null }
         }
         if (generation != my) return@LaunchedEffect
-        if (r == null) {
-            // مش «مفيش نتايج»: الفهرس نفسه مش متاح (لسه بيتحمّل، أو الكوربوس مش مستورد بعد).
-            note = "فهرس المكتبة مش متاح دلوقتي"
-        } else {
-            hits = r.hits.map { h ->
-                KBank.Hit(
-                    "lib",
-                    CorpusSearchIndex.hitBookName(h).ifBlank { CorpusSearchIndex.bookName(h.book) },
-                    CorpusSearchIndex.bookKey(h.book),
-                    h.volume, h.line, h.snippet,
-                )
+        ans = r
+        when {
+            r == null || r.status == AnswerEngine.Status.NO_INDEX ->
+                note = "فهرس المكتبة مش متاح دلوقتي"
+            r.status == AnswerEngine.Status.ANSWER -> { note = null; hits = emptyList() }
+            else -> {
+                note = "مفيش نص في المكتبة بكلامك ده"
+                hits = r.nearest.map { ref ->
+                    KBank.Hit(
+                        "lib",
+                        ref.bookName,
+                        ref.bookKey,
+                        ZsiBooks.volume(ref.bookKey),
+                        ref.ordinal,
+                        ref.title,
+                    )
+                }
             }
-            if (hits.isEmpty()) note = "مفيش نص في المكتبة بكلامك ده"
         }
         running = false
     }
@@ -116,6 +133,28 @@ fun AnswerScreen() {
                         V2.Role.CAPTION, p.inkMuted,
                         modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
                     )
+                }
+            }
+        }
+        val a2 = ans
+        if (a2 != null && a2.status == AnswerEngine.Status.ANSWER) {
+            item(key = "answer") {
+                Column(
+                    Modifier.fillMaxWidth()
+                        .padding(horizontal = dpx(V2.Space.S3.toFloat()), vertical = dpx(V2.Space.S1.toFloat()))
+                        .background(p.raised, V2.Shape.card())
+                        .border(dpx(V2.Shape.HAIRLINE.toFloat()), p.border, V2.Shape.card())
+                        .padding(dpx(V2.Space.S3.toFloat()))
+                        .testTag("answer_engine_card")
+                ) {
+                    V2Type(a2.sourceLine, V2.Role.LABEL, p.primary, tag = "answer_engine_src")
+                    Spacer(Modifier.height(dpx(V2.Space.S1.toFloat())))
+                    // نص الجواب بحروفه من القسم المشحون — مفيش توليد ومفيش صياغة من عند التطبيق.
+                    Text(a2.passage, color = p.ink, fontSize = spx(ZadIdentity.textSp(ZadIdentity.Role.BODY)), lineHeight = spx(ScreenTokens.SEARCH_BODY_LINE_SP))
+                    if (a2.truncated) {
+                        Spacer(Modifier.height(dpx(V2.Space.S1.toFloat())))
+                        V2Type("الجواب مقطع — النص كامل في «${a2.title}»", V2.Role.CAPTION, p.inkMuted)
+                    }
                 }
             }
         }

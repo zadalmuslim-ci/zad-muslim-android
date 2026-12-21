@@ -53,7 +53,11 @@ object AnswerEngine {
         /** ليه اترفض — للّوج وللتست، مش نص للمستخدم. */
         val why: String,
         val titleCover: Double = 0.0,
-        val bodyCover: Double = 0.0
+        val bodyCover: Double = 0.0,
+        /** نص المستند كامل — «النص كامل» بيفتحه. الجواب [passage] مقطع منه. */
+        val fullText: String = "",
+        /** هل الجواب مقطع من مستند أطول؟ */
+        val truncated: Boolean = false
     )
 
     /** كلمات سؤال مش محتوى: بتتشال قبل القياس عشان التغطية تبقى على الموضوع مش على الصيغة. */
@@ -91,6 +95,46 @@ object AnswerEngine {
         val b = SearchNorm.norm(body).trim()
         if (t.isEmpty() || b.isEmpty()) return true
         return b.length <= t.length + 8 && (b.startsWith(t) || t.startsWith(b))
+    }
+
+    /** أقصى طول لجواب معروض. أطول من كده بيتقص عند آخر جملة كاملة، مش وسط كلمة. */
+    const val MAX_ANSWER = 1200
+
+    private val SENT = Regex("(?<=[.!؟?!؛:\n])\\s+")
+
+    /** جمل من نص: القطع على علامات الوقف والسطور، مش على عدد حروف. */
+    private fun sentences(text: String): List<String> =
+        text.split(SENT).map { it.trim() }.filter { it.isNotEmpty() }
+
+    /**
+     * المقطع اللي بيتعرض كجواب: نافذة جمل متتالية فيها كلمات السؤال + صيغة حكم.
+     *
+     * **مستقل عن حبيبات الكوربوس:** لو المستند بقى فصل بـ٦٠٠٠ حرف، الجواب يفضل مقطع.
+     * ولو مفيش جملة فيها صيغة حكم، بنرجّع أول [MAX_ANSWER] حرف من المستند عند جملة كاملة
+     * — **مش فقرة ناقصة بتتلبّس على المستخدم إنها الجواب**.
+     */
+    private fun passageOf(body: String, terms: List<String>): Pair<String, Boolean> {
+        val cut = terms.map { cut(it) }.toSet()
+        val ss = sentences(body)
+        if (ss.isEmpty()) return Pair(body.take(MAX_ANSWER), body.length > MAX_ANSWER)
+        // كلمات كل جملة وصيغة الحكم فيها مرة واحدة — النافذة بتتوسّع بالضم، مش بإعادة تحليل.
+        val sWords = Array(ss.size) { SearchNorm.terms(ss[it]).map { w -> cut(w) }.toSet() }
+        val sRuling = BooleanArray(ss.size) { RULING.containsMatchIn(ss[it]) }
+        var bestStart = 0; var bestEnd = -1; var bestScore = -1.0
+        for (i in ss.indices) {
+            val words = HashSet<String>()
+            var ruling = false; var len = 0; var j = i
+            while (j < ss.size && len + ss[j].length + 1 <= MAX_ANSWER) {
+                words.addAll(sWords[j]); ruling = ruling || sRuling[j]; len += ss[j].length + 1
+                val cover = cut.count { it in words }.toDouble() / maxOf(1, cut.size)
+                val sc = cover * 3.0 + (if (ruling) 2.0 else 0.0) + (if (i == 0) 0.2 else 0.0)
+                if (cover > 0.0 && ruling && sc > bestScore) { bestScore = sc; bestStart = i; bestEnd = j }
+                j++
+            }
+        }
+        if (bestEnd < 0) return Pair(body.take(MAX_ANSWER).trim(), body.length > MAX_ANSWER)
+        val p = ss.subList(bestStart, bestEnd + 1).joinToString(" ").trim()
+        return Pair(p, bestStart > 0 || bestEnd < ss.size - 1)
     }
 
     /** صفحة مطبوعة لو النص فيها علامة `- ١٢٣ -` في أوله. */
@@ -160,8 +204,9 @@ object AnswerEngine {
                     append(" · القسم ").append(r.ordinal)
                     if (page != null) append(" · ص ").append(page)
                 }
-                return Answer(Status.ANSWER, body, r.title, r.bookKey, r.bookName, r.ordinal,
-                    src, nearest, "", tCover, bCover)
+                val (passage, truncated) = passageOf(body, terms)
+                return Answer(Status.ANSWER, passage, r.title, r.bookKey, r.bookName, r.ordinal,
+                    src, nearest, "", tCover, bCover, body, truncated)
             }
             if (reasons.size < 4) reasons.add(r.bookKey + "#" + r.ordinal + ":" + why)
             // أول قسم بيفشل في شرط = مفيش جواب منه؛ بنكمل على اللي بعده بس لو الفشل مش «عنوان بلا متن».

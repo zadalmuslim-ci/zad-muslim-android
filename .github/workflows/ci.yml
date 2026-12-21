@@ -343,6 +343,38 @@ jobs:
 
       # 2026-12-11: تستات الجهاز ما بتترجمش في :app:testDebugUnitTest، فخطأ فيها كان بيوقّف
       # المصفوفة عند البناء بعد ٣ دقايق من غير ما حد يشوف السطر. الخطوة دي بتصرّفها وبتطبع e: بالحرف.
+      # 2026-12-21 (قرار main): فهرس البحث كان بيتشحن من رن الساندبوكس، ومفيش خطوة في CI بتبنيه —
+      # فـ`gate_answer_guard.py` مكنش له مدخل (محتاج `build/oi_search.idx` + `docs.tsv` + `offsets.tsv`)،
+      # و`oi_search.idx.gz` مش في الشجرة أصلًا. الخطوة دي بتبنيه من الشجرة نفسها قبل التستات.
+      # الباني والهارنس Kotlin، فبننزّل المترجم هنا صراحة بدل ما نفترض إنه على الـrunner.
+      - name: Install the Kotlin compiler (the index builder and the answer bench are Kotlin)
+        timeout-minutes: 10
+        run: |
+          curl -fsSL -o /tmp/kotlin.zip https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip
+          unzip -q /tmp/kotlin.zip -d /opt
+          echo "KOTLINC=/opt/kotlinc/bin/kotlinc" >> "$GITHUB_ENV"
+          /opt/kotlinc/bin/kotlinc -version
+
+      - name: Build the search index from this tree (oi_search.idx · docs.tsv · offsets.tsv)
+        timeout-minutes: 25
+        run: |
+          python3 tools/search_index_build.py --tree . --work build/search_index --kotlinc "$KOTLINC"
+          ls -l build/search_index
+
+      # الحماية الأهم: التطبيق ما يجبش على سؤال مش في المكتبة. البوابة بتشغّل `tools/AnswerBench.kt`
+      # على `zadcore.AnswerEngine` — نفس المحرك اللي `AnswerScreen` بتنادي عليه.
+      - name: Gate — the app answers only from the shipped library (answer guard)
+        timeout-minutes: 20
+        run: |
+          python3 tools/gate_answer_guard.py \
+            --index build/search_index/oi_search.idx \
+            --docs build/search_index/docs.tsv \
+            --offsets build/search_index/offsets.tsv \
+            --kotlinc "$KOTLINC"
+
+      - name: Gate — the TRUTH numbers are generated from this tree
+        run: python3 tools/gate_truth_sync.py .
+
       - name: Compile the on-device tests (ciTest)
         run: |
           if ! gradle :app:compileCiTestAndroidTestKotlin -Pzad.testBuildType=ciTest \

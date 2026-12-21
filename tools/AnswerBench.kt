@@ -45,7 +45,7 @@ fun main(a: Array<String>) {
             LibSearch.Doc(bk, if (p.size > 3) p[3] else "", listOf(if (p.size > 4) p[4] else ""))
         }
     }
-    var n = 0; var ans = 0; var noText = 0
+    var n = 0; var ans = 0; var noText = 0; var ansChars = 0L; var fullChars = 0L
     val times = ArrayList<Long>()
     for (l in File(gold).readLines(Charsets.UTF_8)) {
         if (l.isBlank() || l.startsWith("#")) continue
@@ -56,11 +56,12 @@ fun main(a: Array<String>) {
         val r = AnswerEngine.ask(idx, q, resolve, { k -> cats[k] })
         val ms = (System.nanoTime() - t0) / 1_000_000
         times.add(ms)
-        if (r.status == AnswerEngine.Status.ANSWER) ans++ else noText++
+        if (r.status == AnswerEngine.Status.ANSWER) { ans++; ansChars += r.passage.length; fullChars += r.fullText.length } else noText++
         println("Q\t" + n + "\t" + r.status + "\t" + ms + "\t" + r.why + "\t" + r.bookKey + "#" + r.ordinal +
-            "\t" + r.sourceLine)
+            "\t" + r.sourceLine + "\t" + r.passage.length + "\t" + r.fullText.length + "\t" + (if (r.truncated) 1 else 0))
     }
     times.sort()
     println("RESULT n=" + n + " answer=" + ans + " no-text=" + noText +
-        " p50=" + times[times.size / 2] + " max=" + times.last())
+        " p50=" + times[times.size / 2] + " max=" + times.last() +
+        " answerChars=" + ansChars + " fullChars=" + fullChars)
 }
