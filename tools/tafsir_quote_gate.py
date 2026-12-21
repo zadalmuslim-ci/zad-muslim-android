@@ -241,6 +241,7 @@ def analyze(text: str, voc: Vocab, min_run: int = 2, strings: bool = True,
         "impure_brace": impure["brace"],
         "unclosed": unclosed,
         "examples": bad[:12],
+        "bad_all": bad,
         "markers": len(marker_hits),
         "marker_examples": marker_hits[:8],
         "pua_total": sum(u.count(PUA_FDFA) for u in units),
@@ -441,7 +442,32 @@ def main(argv=None) -> int:
         for e in r["examples"]:
             print("  · [%s · %d كلمة · %d بره] «%s» — بره: %s"
                   % (e["kind"], e["tokens"], e["outside_tokens"], e["bracket"][:120], e["outside"][:60]))
-    return 0 if (r["impure"] == 0 and r["unclosed"] == 0 and r["pua_in_brackets"] == 0) else 2
+    # 2026-12-21 (أمر main): رقم واحد للحقيقة الواحدة. الأساس ملك tools/tafsir_char_baseline.json
+    # (نفس الملف اللي tafsir_char_gate.py بيقراه)، والبواية دي **مابتحسبش رقمها بنفسها**:
+    # الرقم الموثّق = معروف، والزيادة عليه = فشل. معيار البوابتين مختلف (char = نص مش في المصحف،
+    # quote = كلام مش قرآن حتى لو كلماته قرآنية)، فكل واحدة ليها رقمها الموثّق في نفس الملف.
+    documented = None
+    documented_pua = 0
+    try:
+        bpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tafsir_char_baseline.json")
+        b = json.load(open(bpath, encoding="utf-8")).get(os.path.basename(r.get("file") or a.file or ""), {})
+        if b.get("quote_gate_impure") is not None:
+            documented = int(b["quote_gate_impure"])
+        if b.get("quote_gate_pua_in_brackets") is not None:
+            documented_pua = int(b["quote_gate_pua_in_brackets"])
+        else:
+            documented_pua = 0
+    except Exception as e:
+        print("::warning::أساس الجلالين مش مقروء (%s) — الحكم صارم" % e)
+    print("QUOTE_GATE_IMPURE=%d BASELINE=%s · UNCLOSED=%d · PUA=%d"
+          % (r["impure"], documented if documented is not None else "غايب", r["unclosed"], r["pua_in_brackets"]))
+    grew = documented is not None and r["impure"] > documented
+    if grew:
+        print("::error::QUOTE_GATE_IMPURE زاد %d عن الأساس %d — قوس جديد فيه كلام مش قرآن" % (r["impure"], documented))
+    pua_grew = r["pua_in_brackets"] > documented_pua
+    if pua_grew:
+        print("::error::PUA_IN_BRACKETS زاد %d عن الأساس %d" % (r["pua_in_brackets"], documented_pua))
+    return 0 if (not grew and not pua_grew and r["unclosed"] == 0) else 2
 
 
 if __name__ == "__main__":

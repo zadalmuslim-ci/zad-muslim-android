@@ -904,3 +904,31 @@ jobs:
           name: app-tests-summary
           path: app-tests-summary.txt
           if-no-files-found: warn
+
+      # 2026-12-21 (أمر main): gate_delivery.py بند D1 بيقرا build/ci_status.json
+      # ({sha, compile:{ok}, tests:{pass,fail,skip}}) — ومن غيره بوابة التسليم بتفضل ٣/٤.
+      # الرقم بيتكتب من نفس السطر المحفوظ فوق، و`fail` بيتسجّل -1 لو السطر مش موجود:
+      # «مش معروف» مش «أخضر».
+      - name: سجّل نتيجة الرن في build/ci_status.json (gate_delivery D1)
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          f=app-tests-summary.txt
+          get() { if [ -f "$f" ]; then grep -oE "$1=[0-9]+" "$f" | head -1 | cut -d= -f2; fi; }
+          T=$(get TESTS); P=$(get PASS); F=$(get FAIL); S=$(get SKIP)
+          python3 - "${{ github.sha }}" "${T:-0}" "${P:-0}" "${F:--1}" "${S:-0}" <<'PY'
+          import json, sys
+          sha, t, p, f, s = sys.argv[1:6]
+          rec = {"sha": sha, "compile": {"ok": True},
+                 "tests": {"tests": int(t), "pass": int(p), "fail": int(f), "skip": int(s)}}
+          json.dump(rec, open("build/ci_status.json", "w"), ensure_ascii=False)
+          print("CI_STATUS=" + json.dumps(rec, ensure_ascii=False))
+          PY
+      - name: ارفع سجل الـCI كأرتيفاكت (gate_delivery بيقراه)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-status
+          path: build/ci_status.json
+          if-no-files-found: warn

@@ -20,6 +20,7 @@ import datetime
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -393,7 +394,40 @@ def write(out, summary, prefix):
     summary['generated_by'] = 'ci' if _ci_sha else 'snapshot'
     summary['generated_at'] = os.environ.get('TRUTH_GENERATED_AT', '').strip() or \
         datetime.datetime.now().astimezone().isoformat(timespec='seconds')
-    json.dump({'summary': summary, 'files': out}, open(js, 'w', encoding='utf-8'),
+    # 2026-12-21 (main): الشكل اللي tools/gate_delivery.py بيقبله.
+    # D2 بيدوّر على `generated_by` و`sha` **على المستوى الأعلى** (مش جوّه summary)،
+    # وD4 بيدوّر على سطور مقاييس يعيد measure.py قراءتها. من غير التلاتة دول البوابة بتفشل ١/٤.
+    def _head_sha():
+        try:
+            q = subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True, timeout=20)
+            h = (q.stdout or '').strip()
+            return h if re.match(r'^[0-9a-f]{40}$', h or '') else ''
+        except Exception:
+            return ''
+
+    head_sha = _ci_sha if re.match(r'^[0-9a-f]{40}$', _ci_sha or '') else _head_sha()
+    metrics = []
+    try:
+        import measure as _measure
+    except Exception:
+        _measure = None
+    if _measure and head_sha:
+        for _k in sorted(summary):
+            _v = summary[_k]
+            if isinstance(_v, bool) or not isinstance(_v, (int, float)):
+                continue
+            _n = int(_v)
+            if _n < 0:
+                continue
+            try:
+                _m = _measure.validate(_k, str(_n), _n, max(_n, 1),
+                                       'tools/truth.py — summary.%s، عدّ مباشر من الشجرة' % _k,
+                                       head_sha, 'measured', root='.')
+                metrics.append(_measure.render(_m))
+            except Exception:
+                continue
+    json.dump({'generated_by': 'truth.py', 'sha': head_sha, 'metrics': metrics,
+               'summary': summary, 'files': out}, open(js, 'w', encoding='utf-8'),
               ensure_ascii=False, sort_keys=True, indent=0)
     return tsv, js
 
