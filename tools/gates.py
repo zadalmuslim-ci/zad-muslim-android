@@ -4816,7 +4816,6 @@ def _text_scan(assets_dir):
         "replacement_char": lambda t: t.count("\ufffd"),
         "control_char": lambda t: sum(1 for ch in t if (ch < " " and ch not in "\n\r\t") or ch == "\x7f"),
         "placeholder": lambda t: t.count("???"),
-        "non_arabic_letter": lambda t: sum(1 for ch in t if ch in "\u067e\u0686\u0698\u06af\u06a9\u06cb\u06d0\u06c0"),
     }
     total = _c.Counter(); per = {}
     for dp, _dn, names in _os.walk(assets_dir):
@@ -4835,6 +4834,19 @@ def _text_scan(assets_dir):
     return total, per
 
 
+# 2026-12-22 (قرار الأب): الحروف غير العربية بقت **بالكلمة** مش بالحرف.
+# السبب: `گورکانی` · `اورنگزیب` · `پادشاه` أسماء أعلام ونقل حرفي بالأردية/الفارسية داخل نص
+# عربي — الرسم من المصدر، وتغييره يغيّر الكلمة المنقولة مش يصلّح ترميز. القايمة **مولّدة**
+# من الأصل نفسه بـ`tools/gate/g70_words.py --write`، وأي كلمة جديدة بره القايمة = FAIL بالاسم.
+def _g70_words():
+    import importlib.util as _iu
+    _p = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "gate", "g70_words.py")
+    _spec = _iu.spec_from_file_location("g70_words", _p)
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    return _m
+
+
 def G70(root):
     # DENOM: ملفات assets المشحونة = 1242 — البوابة بتعدّ الشجرة كلها
     assets = _os.path.join(root, "app/src/main/assets")
@@ -4849,9 +4861,15 @@ def G70(root):
             if extra > 0: bad.append("%s: %s +%d" % (rel, k, extra))
     allowed = sum(v for d in _TEXT_ALLOW.values() for v in d.values())
     fatal = sum(total.values()) - allowed
+    _wok, _wmsg = _g70_words().check(root)
+    if _wok is False:
+        bad.append(_wmsg)
+    elif _wok is None:
+        return None, "قايمة سماح G70 مش موجودة — الحروف غير العربية مش مقيسة (%s)" % _wmsg
     if bad:
         return False, "ملفات_فيها_عيوب=%d · عيوب_غير_معروفة=%d · أولها: %s" % (len(per_file), fatal, " · ".join(bad[:4]))
-    return True, "ملفات_فيها_عيوب=%d · عيوب_قاتلة=%d (كلها من الأصل ومسجّلة)" % (len(per_file), max(fatal, 0))
+    return True, ("ملفات_فيها_عيوب=%d · عيوب_قاتلة=%d (كلها من الأصل ومسجّلة) · %s"
+                  % (len(per_file), max(fatal, 0), _wmsg))
 
 
 GATES.append(("G68", "كتلة المصحف ٨٤٪ والجدول ٦٠٤ صفحة", G68))
