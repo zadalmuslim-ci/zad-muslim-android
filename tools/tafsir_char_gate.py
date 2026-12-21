@@ -576,7 +576,16 @@ def run(path: str, quran: str, tsv: str | None = None, verbose: bool = True, par
                     r["diff"].replace("\t", " ")))
         if verbose:
             print("كتبت %d صف في %s" % (len(all_rows), tsv))
-    return 0 if not all_rows else 2
+    # 2026-12-21 (أمر main): نوعان مختلفان، مش نوع واحد.
+    #   فرق رسم/إملاء (اليل/الليل · هاذا/هذا) = كتابة الجلالين المطبوع نفسه ⇒ تحذير.
+    #   نص جوّه قوس آية ومش في المصحف = اللي بيخوّف القارئ ⇒ فشل.
+    # سبب التغيير: ٨٧ قوس في القاعدة، منهم ٥٨ فرق رسم و٢٩ نص مش قرآن — والحكم كان واحد عليهم.
+    hard = [r for r in all_rows if r["type"] == "مش موجود في المصحف"]
+    soft = [r for r in all_rows if r["type"] != "مش موجود في المصحف"]
+    if soft:
+        print("WARN_ORTHOGRAPHIC=%d — فرق رسم/إملاء بين نص الجلالين والرسم العثماني (تحذير، مش فشل)" % len(soft))
+    print("FAIL_NON_QURAN_IN_BRACKET=%d — نص جوّه قوس آية ومش في المصحف" % len(hard))
+    return 2 if hard else 0
 
 
 def selftest(quran_hint=None) -> int:
