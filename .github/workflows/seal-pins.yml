@@ -1,0 +1,121 @@
+# ثبّت البصمات — الختم قرار صريح، مش خطوة مخفية في رنّة البناء.
+#
+# ليه (٢١ ديسمبر ٢٠٢٦، أمر main): `seal_removal` شال خطوة الختم من `apk-only` عشان البوابة
+# ما تقيسش نسخة عدّلتها هي نفسها. النتيجة إن البصمة بقت «حقيقة ثابتة في الريبو» ومفيش أمر
+# واحد بيحدّثها — فبقيت تتقادم بصمت، و٤ مخازن شالوا نفس البصمة القديمة (Integrity.kt ·
+# tools/assets_sha256.txt · content_manifest.txt · TREE_MANIFEST.txt).
+#
+# القاعدة: بوابة بتعدّل الشجرة قبل ما تقيسها مش بوابة. فالختم هنا **يدوي بالكامل**:
+# workflow_dispatch فقط، مفيش push، مفيش schedule.
+name: ثبّت البصمات
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'اكتب SEAL عشان تتأكد إنك عايز تكتب بصمات جديدة وتدفعها'
+        required: true
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  seal:
+    name: اختم وثبّت وادفع
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: تحقق من التأكيد
+        run: |
+          if [ "${{ github.event.inputs.confirm }}" != "SEAL" ]; then
+            echo "::error::محتاج confirm=SEAL — الختم مش بيتعمل بالغلط."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # الختم بيثبّت اللي في الملف. لو الملف نفسه بايظ، الختم بيثبّت الباج.
+      - name: فحص أمان — الملفات المثبَّتة بتفك وبتفتح ومش فاضية
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, json, lzma, os, sys
+          bad = []
+          checked = 0
+          for f in glob.glob('app/src/main/assets/**/*.json', recursive=True):
+              checked += 1
+              try:
+                  d = json.load(open(f, encoding='utf-8'))
+              except Exception as e:
+                  bad.append('%s: JSON مش بيفك (%s)' % (f, e.__class__.__name__)); continue
+              if isinstance(d, (list, dict)) and len(d) == 0:
+                  bad.append('%s: فاضي' % f)
+          for f in glob.glob('app/src/main/assets/vol/data/oi_lz/*.lzma'):
+              checked += 1
+              try:
+                  raw = lzma.decompress(open(f, 'rb').read())
+                  if not raw.strip():
+                      bad.append('%s: بيفك وبس فاضي' % f)
+              except Exception as e:
+                  bad.append('%s: lzma مش بيفك (%s)' % (f, e.__class__.__name__))
+          print('SEAL_SAFETY checked=%d bad=%d' % (checked, len(bad)))
+          for b in bad[:40]:
+              print('  ' + b)
+          if bad:
+              print('::error::%d ملف بايظ — الختم بيثبّت الباج. اتصلح قبل الختم.' % len(bad))
+              sys.exit(1)
+          PY
+
+      - name: اختم (seal_and_record) — يكتب البصمات ويسجّل generated_files.tsv
+        run: |
+          set -euo pipefail
+          python3 tools/seal_and_record.py .
+      - name: ولّد TREE_MANIFEST من الشجرة
+        run: |
+          set -euo pipefail
+          timeout 900 python3 tools/gen_tree_manifest.py
+
+      - name: اعرض الفرق قبل أى دفع
+        run: |
+          set -euo pipefail
+          echo '### الفرق اللي الختم عمله' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          git --no-pager diff --stat >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo '### الفرق كامل' >> "$GITHUB_STEP_SUMMARY"
+          echo '```diff' >> "$GITHUB_STEP_SUMMARY"
+          git --no-pager diff >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          git --no-pager diff --stat
+
+      - name: ادفع الكوميت لوحده
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "seal-pins"
+          git config user.email "seal-pins@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "مفيش تغيير — البصمات مطابقة، مفيش حاجة تتدفع."
+            exit 0
+          fi
+          git commit -m "ثبّت البصمات: seal_and_record + TREE_MANIFEST من الشجرة (${GITHUB_SHA})"
+          for i in 1 2 3; do
+            if git push origin "HEAD:${{ github.ref_name }}"; then echo "اتدفع في المحاولة $i"; exit 0; fi
+            sleep $((i*5))
+            git fetch origin "${{ github.ref_name }}" || true
+            git rebase "origin/${{ github.ref_name }}" || true
+          done
+          echo "::error::الدفع فشل بعد ٣ محاولات"
+          exit 1
