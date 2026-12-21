@@ -78,3 +78,4 @@ tools/spell/gates_spell.py	wire	سكانر على الشجرة	pos
 tools/spelling/gate_quran_guard.py	wire	سكانر على الشجرة	pos	
 tools/spelling/gate_spelling_regression.py	wire	سكانر على الشجرة	pos	
 tools/gate_mawarith_ayat.py	wire	سكانر على الشجرة: آيات المصادر مقابل quran.js	pos	
+tools/gate_corpus_identity.py	wire	سكانر على الشجرة: هوية الكوربس مقابل ثابت الـworkflow	pos	
