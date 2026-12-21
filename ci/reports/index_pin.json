@@ -3,7 +3,8 @@
  "file": "app/src/main/assets/oi_search.idx.gz",
  "size": 11637635,
  "sha256": "e308f1e9a711a3118985124494ddd374154b0d78e8fff00827145bef35627859",
- "run_id": "50867117789",
- "sha": "d9c90bc427d8660717ecaba1be840a87067e49a9",
+ "md5": "3c8b3edc98eaf41eb6f7e03c1d71e130",
+ "run_id": "50871003258",
+ "sha": "cdc1b1daea0c8faf2ddb46a21670f085e2d8a9ad",
  "workflow": "apk-only"
 }
