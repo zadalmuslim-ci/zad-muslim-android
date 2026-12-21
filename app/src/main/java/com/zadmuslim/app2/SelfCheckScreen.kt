@@ -8,6 +8,7 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -16,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.runtime.collectAsState
 import kotlinx.coroutines.Dispatchers
@@ -105,7 +107,9 @@ fun SelfCheckScreen() {
                 if (r.firstFailures.isNotEmpty()) Text("فشل: ${Digits.num(r.firstFailures.size)} فحص — التفاصيل في السجل الداخلي", Modifier.testTag("sc_fail_line"))
             }
 
-            Row(Modifier.padding(top = Pad.s8)) {
+            // 2026-12-21: تلات أزرار في صف واحد على شاشة ٣٦٠dp = الزرار التالت بيتقص.
+            // الصف بيتسحب أفقيًا بدل ما يتقص — «مفيش هدف بيختفي».
+            Row(Modifier.padding(top = Pad.s8).horizontalScroll(rememberScrollState())) {
                 ZadOutlinedButton(onClick = {
                     clip.setText(AnnotatedString(report())); note = "تم نسخ التقرير"
                 }, Modifier.testTag("copy_report")) { Text("نسخ التقارير") }
@@ -138,7 +142,7 @@ fun SelfCheckScreen() {
                         if (!opened) ErrLog.log("SELFCHECK", "share report file: no activity")
                         if (opened) "تم فتح المشاركة" else "لا يوجد تطبيق للمشاركة"
                     }
-                }, Modifier.testTag("share_report_file")) { Text("مشاركة كملف") }
+                }, Modifier.testTag("share_report_file")) { Text(stringResource(R.string.share_report_file)) }
             }
 
             // No cloud backup (allowBackup=false), so this is the only way settings and bookmarks travel to a new phone.
