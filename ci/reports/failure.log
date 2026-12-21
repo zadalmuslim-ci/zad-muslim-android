@@ -1,6 +1,6 @@
 # failure.log — آخر 50 سطر من لوج جوب فشل
-sha: 178291f3aefeed6ed45ff30a4898baf7590fa460
-run_id: 50887935353
+sha: 5d8d573756b9c6308a65090ed65278182fc5022d
+run_id: 50889685771
 workflow: APK only (build, no tests, no gates)
 job: apk
 step: assembleDebug
@@ -11,7 +11,7 @@ FAILURE_LOG_ERROR: مفيش لوج على المسار build.log — الفشل 
 LOG_CANDIDATES:
   compile-unittest.log         موجود
   --- compile-unittest.log ---
-  > Task :app:checkDebugAarMetadata
+  > Task :app:prepareLibraryDefinitionsDebug FROM-CACHE
   > Task :app:mapDebugSourceSetPaths
   > Task :app:generateDebugResources FROM-CACHE
   > Task :app:mergeDebugResources FROM-CACHE
@@ -44,7 +44,7 @@ LOG_CANDIDATES:
   > Task :app:compileDebugUnitTestKotlin FAILED
   e: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/NewToolsUiTest.kt:4:33 Unresolved reference 'assertDoesNotExist'.
   e: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/TarbiyaAssetTest.kt:4:33 Unresolved reference 'assertDoesNotExist'.
-  gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_13-1797883719141.json
+  gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_13-1797884296645.json
   
   FAILURE: Build failed with an exception.
   
@@ -59,10 +59,10 @@ LOG_CANDIDATES:
   > Run with --scan to get full insights.
   > Get more help at https://help.gradle.org.
   
-  BUILD FAILED in 1m 57s
+  BUILD FAILED in 1m 21s
   28 actionable tasks: 11 executed, 17 from cache
   build.log                    مش موجود
   gradle.log                   مش موجود
   app-tests-summary.txt        مش موجود
 
-GATE_LINE: step=assembleDebug exit=? sha=178291f3aefeed6ed45ff30a4898baf7590fa460 run=50887935353
+GATE_LINE: step=assembleDebug exit=? sha=5d8d573756b9c6308a65090ed65278182fc5022d run=50889685771
