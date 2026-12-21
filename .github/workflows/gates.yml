@@ -239,7 +239,7 @@ jobs:
             # الـAPI العام بيشوف العنوان بس، والباقي مقفول ورا التوكن.
             # 2026-12-14 (أمر main · صنف أ): `grep` بيرجع 1 على صفر مطابقات، والرَنَر بيشغّل
             # `bash -e` ⇒ الخطوة كانت بتموت **قبل** الأنوتيشن، فيطلع `COMPILE=FAIL — ` بلا سبب.
-            L=$(grep -E "^e: |error:" compile.log | head -40 | sed ':a;N;$!ba;s/\n/%0A/g') || true
+            L=$(grep -m40 -E "^e: |error:" compile.log | sed ':a;N;$!ba;s/\n/%0A/g') || true
             [ -n "$L" ] || L="مفيش سطر يطابق فلتر الأخطاء في اللوج — السبب في آخر ٤٠ سطر تحت"
             echo "::error::COMPILE=FAIL — $L"
             echo "----- آخر ٤٠ سطر من compile.log -----"
@@ -321,7 +321,7 @@ jobs:
           echo "COVERAGE=${cov:-missing}"
           test -n "${cov:-}" || { echo "::error::مفيش coverage.tsv — الشكل بلا صورة وشجرة = بلا دليل"; exit 1; }
           head -3 "$cov"
-          total=$(sed -n 's/.*total=\([0-9]\+\).*/\1/p' "$cov" | head -1)
+          total=$(sed -n 's/.*total=\([0-9]\+\).*/\1/p' "$cov"); total="${total%%$'\n'*}"
           echo "TOTAL=${total:-unknown}"
           # نفس الصنف: `grep -c` بيخرج 1 لما العدّاد صفر، فالـ`||` كان بيحوّل «صفر صف» لـ«غير مقيس».
           rows=$(grep -c . "$cov" || true)
@@ -367,7 +367,7 @@ jobs:
           echo "RENDER_OUTCOME=$O"
           TL=""
           if [ -f "$LOG" ]; then
-            TL=$(grep -aE 'TIMEOUT|exceeded the maximum execution time|Timeout waiting|has timed out' "$LOG" | head -2 | tr '\n' ' ')
+            TL=$(grep -m2 -aE 'TIMEOUT|exceeded the maximum execution time|Timeout waiting|has timed out' \"$LOG\" | tr '\n' ' ')
           fi
           if [ -n "$TL" ]; then
             echo "::error::TIMEOUT في «Render the screens» — $TL"

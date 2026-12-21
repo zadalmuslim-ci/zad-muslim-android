@@ -38,7 +38,7 @@ jobs:
             https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-ubuntu-x64.tar.gz
           tar xzf /tmp/l.tgz -C /tmp
           # اسم مجلد الحزمة بيتغيّر بين الإصدارات — بندوّر على الملف نفسه بدل ما نفترض المسار.
-          LL=$(find /tmp -maxdepth 3 -type f -name llama-cli | head -1)
+          LL=$(find /tmp -maxdepth 3 -type f -name llama-cli -print -quit)
           if [ -z "$LL" ]; then echo "::error::LLAMA_CLI_MISSING — الحزمة نزلت ومفيش llama-cli جواها"; exit 1; fi
           echo "LLAMA=$LL" >> "$GITHUB_ENV"
 

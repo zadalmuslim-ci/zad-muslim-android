@@ -177,7 +177,7 @@ jobs:
             else
               echo "::warning::tools/parse_compile_errors.py مش في كوميت الدفع — قايمة الأسماء الناقصة مش هتطلع"
             fi
-            grep -E "^e: |error:" compile-main.log | head -10 || true
+            grep -m10 -E "^e: |error:" compile-main.log || true
             exit 1
           fi
           echo "COMPILE=OK target=compileDebugKotlin"
@@ -188,7 +188,7 @@ jobs:
           if ! gradle :app:compileDebugUnitTestKotlin --no-daemon 2>&1 | tee compile-unittest.log; then
             # 2026-12-14 (أمر main · صنف أ): `grep` بيرجع 1 على صفر مطابقات، والرَنَر بيشغّل
             # `bash -e` ⇒ الخطوة كانت بتموت **قبل** الأنوتيشن، فيطلع `COMPILE=FAIL — ` بلا سبب.
-            L=$(grep -E "^e: |error:" compile-unittest.log | head -20 | sed ':a;N;$!ba;s/\n/%0A/g') || true
+            L=$(grep -m20 -E "^e: |error:" compile-unittest.log | sed ':a;N;$!ba;s/\n/%0A/g') || true
             [ -n "$L" ] || L="مفيش سطر يطابق فلتر الأخطاء في اللوج — السبب في آخر ٤٠ سطر تحت"
             echo "::error::COMPILE=FAIL (unit-test sources) — الپاتش بيغيّر تستات مش بترجم — $L"
             echo "----- آخر ٤٠ سطر من compile-unittest.log -----"
@@ -207,7 +207,7 @@ jobs:
           else
             # 2026-12-14 (أمر main · صنف أ): `grep` بيرجع 1 على صفر مطابقات، والرَنَر بيشغّل
             # `bash -e` ⇒ الخطوة كانت بتموت **قبل** الأنوتيشن، فيطلع `COMPILE=FAIL — ` بلا سبب.
-            L=$(grep -E "^e: |error:" compile-core.log | head -20 | sed ':a;N;$!ba;s/\n/%0A/g') || true
+            L=$(grep -m20 -E "^e: |error:" compile-core.log | sed ':a;N;$!ba;s/\n/%0A/g') || true
             [ -n "$L" ] || L="مفيش سطر يطابق فلتر الأخطاء في اللوج — السبب في آخر ٤٠ سطر تحت"
             echo "::error::COMPILE=FAIL (:core test sources) — $L"
             echo "----- آخر ٤٠ سطر من compile-core.log -----"

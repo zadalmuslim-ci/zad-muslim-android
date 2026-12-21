@@ -138,7 +138,7 @@ jobs:
             break
           done
           if [ "$rc" -ne 0 ]; then
-            grep -nE "^(FAILURE|\* What went wrong|Caused by:|e: file|e: |Execution failed)" build.log | head -40 || true
+            grep -m40 -nE "^(FAILURE|\* What went wrong|Caused by:|e: file|e: |Execution failed)" build.log || true
             tail -100 build.log
             echo "::error::SMOKE_BUILD_FAILED rc=$rc — التفاصيل فوق وفي build.log"
             exit 1
@@ -299,6 +299,6 @@ jobs:
           if grep -qE 'FAILURES!!!|AssertionError|Error in everyRegisteredScreen' sweep.txt 2>/dev/null; then
             echo "::error::SWEEP_FAILED — السويب وقع، والشاشات اللي بعده مااتقاستش:"
             # 2026-12-14 (أمر main · صنف ج): لو الفلتر ما طابقش، الخطوة كانت بتموت قبل `exit 1` وتضيع الرسالة.
-            grep -E 'AssertionError|Error in |Tests run' sweep.txt | head -5 || echo "(مفيش سطر مطابق للفلتر — السويب وقع بشكل مختلف؛ شوف sweep.txt)"
+            grep -m5 -E 'AssertionError|Error in |Tests run' sweep.txt || echo "(مفيش سطر مطابق للفلتر — السويب وقع بشكل مختلف؛ شوف sweep.txt)"
             exit 1
           fi

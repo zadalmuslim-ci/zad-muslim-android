@@ -58,7 +58,7 @@ jobs:
             # الـAPI العام بيشوف العنوان بس، والباقي مقفول ورا التوكن.
             # 2026-12-14 (أمر main · صنف أ): `grep` بيرجع 1 على صفر مطابقات، والرَنَر بيشغّل
             # `bash -e` ⇒ الخطوة كانت بتموت **قبل** الأنوتيشن، فيطلع `COMPILE=FAIL — ` بلا سبب.
-            L=$(grep -E "^e: |error:" compile.log | head -40 | sed ':a;N;$!ba;s/\n/%0A/g') || true
+            L=$(grep -m40 -E "^e: |error:" compile.log | sed ':a;N;$!ba;s/\n/%0A/g') || true
             [ -n "$L" ] || L="مفيش سطر يطابق فلتر الأخطاء في اللوج — السبب في آخر ٤٠ سطر تحت"
             echo "::error::COMPILE=FAIL — $L"
             echo "----- آخر ٤٠ سطر من compile.log -----"
@@ -84,7 +84,7 @@ jobs:
           set -euo pipefail
           gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" --no-daemon --stacktrace 2>&1 | tail -20
           mkdir -p out
-          APK="$(ls app/build/outputs/apk/ciTest/*.apk | head -1)"
+          APK="$(set -- app/build/outputs/apk/ciTest/*.apk; [ -f "$1" ] && printf '%s\n' "$1")"
           cp "$APK" "out/zad-ciTest-${GITHUB_SHA::7}.apk"
           echo "APK_BYTES=$(stat -c%s "out/zad-ciTest-${GITHUB_SHA::7}.apk")" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload

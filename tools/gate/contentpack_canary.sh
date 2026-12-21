@@ -9,10 +9,10 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT" || exit 2
 GOOD=${ZAD_CORPUS:-/downloads/zad_corpus.pack}
 WRONG="$ROOT/gradle.properties"
-PIN=$(sed -n 's/.*EXPECTED_SHA *= *"\([0-9a-f]\{64\}\)".*/\1/p' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | head -1)
+PIN=$(sed -n 's/.*EXPECTED_SHA *= *"\([0-9a-f]\{64\}\)".*/\1/p' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt); PIN="${PIN%%$'\n'*}"
 # الحجم من نفس المصدر اللي التطبيق بيقراه: CorpusImport.BYTES. قبل كده كان الرقم مكتوب هنا كمان،
 # فأي تغيير في الحزمة كان محتاج حد يفتكر يعدّل مكانين.
-PIN_BYTES=$(sed -n 's/.*const val BYTES *= *\([0-9_]\{1,\}\)L.*/\1/p' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | head -1 | tr -d '_')
+PIN_BYTES=$(sed -n 's/.*const val BYTES *= *\([0-9_]\{1,\}\)L.*/\1/p' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | sed -n 1p | tr -d '_')
 OUT=app/build/outputs/content
 fail=0
 say() { printf '%s\n' "$*"; }
@@ -41,7 +41,7 @@ say ""
 # ---------- ١) حزمة غلط ⇒ لازم ترمي ----------
 say "== ١) حزمة غلط (ZAD_CORPUS=gradle.properties) — المتوقع: FAILURE بسبب بصمة مختلفة"
 LOG1=$(ZAD_CORPUS="$WRONG" "$GRADLE" :app:contentPack --console=plain 2>&1); RC1=$?
-printf '%s\n' "$LOG1" | grep -E "content pack sha mismatch|BUILD (SUCCESSFUL|FAILED)" | head -4
+printf '%s\n' "$LOG1" | grep -m4 -E "content pack sha mismatch|BUILD (SUCCESSFUL|FAILED)"
 if [ "$RC1" -eq 127 ] || printf '%s\n' "$LOG1" | grep -q "command not found"; then
   say "SETUP (غير مقيس): Gradle نفسه مش اشتغل (rc=$RC1)"; exit 2
 elif [ "$RC1" -eq 0 ]; then
@@ -56,7 +56,7 @@ say ""
 # ---------- ٢) الحزمة الصح ⇒ لازم تعدّي ----------
 say "== ٢) الحزمة الصح — المتوقع: content pack: … sha256=$PIN"
 LOG2=$(ZAD_CORPUS="$GOOD" "$GRADLE" :app:contentPack --console=plain 2>&1); RC2=$?
-printf '%s\n' "$LOG2" | grep -E "content pack:|BUILD (SUCCESSFUL|FAILED)" | head -3
+printf '%s\n' "$LOG2" | grep -m3 -E "content pack:|BUILD (SUCCESSFUL|FAILED)"
 if [ "$RC2" -eq 127 ]; then say "SETUP (غير مقيس): Gradle مش اشتغل"; exit 2; fi
 if [ "$RC2" -ne 0 ]; then say "CANARY FAIL: عدّت فشلت على الحزمة الصح (rc=$RC2)"; fail=1; fi
 
@@ -86,12 +86,12 @@ if [ "${1:-}" = "--with-size" ]; then
   head -c 110100480 /dev/zero > "$CANARY_APK"   # 105 MiB
   trap 'rm -f "$CANARY_APK"' EXIT
   LOG3=$("$GRADLE" :app:verifyApkSize --console=plain 2>&1); RC3=$?
-  printf '%s\n' "$LOG3" | grep -E "size OVER cap|over the 100 MiB cap|BUILD (SUCCESSFUL|FAILED)" | head -4
+  printf '%s\n' "$LOG3" | grep -m4 -E "size OVER cap|over the 100 MiB cap|BUILD (SUCCESSFUL|FAILED)"
   if [ "$RC3" -eq 127 ]; then say "  SETUP (غير مقيس): Gradle مش اشتغل"
   elif [ "$RC3" -ne 0 ]; then say "  CANARY PASS: رمت على APK فوق السقف"
   else say "  CANARY FAIL: عدّت على APK ١٠٥ ميجا"; fail=1; fi
   LOG4=$("$GRADLE" :app:verifyApkSize -Pzad.allowOversize=YES --console=plain 2>&1); RC4=$?
-  printf '%s\n' "$LOG4" | grep -E "نسخة إثبات|BUILD (SUCCESSFUL|FAILED)" | head -3
+  printf '%s\n' "$LOG4" | grep -m3 -E "نسخة إثبات|BUILD (SUCCESSFUL|FAILED)"
   if [ "$RC4" -eq 0 ]; then say "  ok: بالفلاج عدّت وعلّمت إنها نسخة إثبات"
   elif [ "$RC4" -eq 127 ]; then say "  SETUP (غير مقيس): Gradle مش اشتغل"
   else say "  FAIL: الفلاج مش شغال (rc=$RC4)"; fail=1; fi

@@ -157,13 +157,16 @@ jobs:
         # قياس صريح لسؤال محمد: الـAPK كبر قد إيه بسبب res/raw؟ بناءين في نفس الـjob، نفس كل حاجة غير المجلد.
         run: |
           set -euo pipefail
-          WITH="$(ls app/build/outputs/apk/ciTest/*.apk | head -1)"
+          pick() { local d="$1" n=0 f out=""; for f in $d; do [ -f "$f" ] || continue; n=$((n+1)); [ -n "$out" ] || out="$f"; done; echo "$out"; echo "CANDIDATES=$d -> $n" >&2; }
+          WITH="$(pick 'app/build/outputs/apk/ciTest/*.apk')"
+          [ -n "$WITH" ] || { echo "::error::مفيش APK قبل بناء الصوت — محتوى المجلد: $(ls app/build/outputs/apk/ciTest 2>&1 | tr '\n' ' ')"; exit 1; }
           cp "$WITH" /tmp/with-audio.apk
           mv app/src/main/res/raw /tmp/raw-audio
           # 2026-12-12 (قرار main · القاعدة ١٥): `|| true` على أمر **بناء** = بوابة مطفية.
           # بناء بيفشل ويرجع 0 بيسيب الـjob أخضر وهو مش بنى حاجة.
           gradle :app:assembleCiTest -Pzad.ciCertSha="$CI_CERT_SHA" -Pzad.allowOversize=YES --no-daemon -q
-          WITHOUT="$(ls app/build/outputs/apk/ciTest/*.apk | head -1)"
+          WITHOUT="$(pick 'app/build/outputs/apk/ciTest/*.apk')"
+          [ -n "$WITHOUT" ] || { echo "::error::مفيش APK بعد بناء الصوت — محتوى المجلد: $(ls app/build/outputs/apk/ciTest 2>&1 | tr '\n' ' ')"; exit 1; }
           cp "$WITHOUT" /tmp/without-audio.apk
           mv /tmp/raw-audio app/src/main/res/raw
           A=$(stat -c%s /tmp/with-audio.apk); B=$(stat -c%s /tmp/without-audio.apk)
@@ -188,7 +191,10 @@ jobs:
         # على السيرفر كمان — أي «وصل متغير» يتشاور عليها بدل التخمين.
         run: |
           set -euo pipefail
-          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          APK=""; APK_N=0
+          for f in out/zad-ciTest-*.apk; do [ -f "$f" ] || continue; APK_N=$((APK_N+1)); [ -n "$APK" ] || APK="$f"; done
+          echo "APK_CANDIDATES=$APK_N APK=$APK"
+          [ -n "$APK" ] || { echo "::error::مفيش APK في out/zad-ciTest-*.apk — محتوى المجلد: $(ls out/zad-ciTest-*.apk 2>&1 | tr '\n' ' ')"; exit 1; }
           SHA="$(sha256sum "$APK" | cut -d' ' -f1)"
           SZ="$(stat -c%s "$APK")"
           echo "APK_SHA256=$SHA" >> "$GITHUB_ENV"
@@ -199,7 +205,10 @@ jobs:
         # 2026-12-13 (طلب محمد): «الجرد مش مفسّر ٢٢٩ ميجا» — كل أصل بالحجم مرتّب تنازليًا، والمجموع.
         run: |
           set -euo pipefail
-          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          APK=""; APK_N=0
+          for f in out/zad-ciTest-*.apk; do [ -f "$f" ] || continue; APK_N=$((APK_N+1)); [ -n "$APK" ] || APK="$f"; done
+          echo "APK_CANDIDATES=$APK_N APK=$APK"
+          [ -n "$APK" ] || { echo "::error::مفيش APK في out/zad-ciTest-*.apk — محتوى المجلد: $(ls out/zad-ciTest-*.apk 2>&1 | tr '\n' ' ')"; exit 1; }
           {
             echo "### APK inventory — أعلى ٦٠ أصل بالحجم"
             echo '```'
@@ -214,7 +223,10 @@ jobs:
         # APK فيه فهرس ⇒ OK (gz 6,288,606 · docs 271,792 · terms 78,799) · من غير أصل ⇒ FAIL · أصل مقطوع ⇒ FAIL.
         run: |
           set -euo pipefail
-          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          APK=""; APK_N=0
+          for f in out/zad-ciTest-*.apk; do [ -f "$f" ] || continue; APK_N=$((APK_N+1)); [ -n "$APK" ] || APK="$f"; done
+          echo "APK_CANDIDATES=$APK_N APK=$APK"
+          [ -n "$APK" ] || { echo "::error::مفيش APK في out/zad-ciTest-*.apk — محتوى المجلد: $(ls out/zad-ciTest-*.apk 2>&1 | tr '\n' ' ')"; exit 1; }
           python3 tools/gate_search_index_apk.py --apk "$APK"
           APK="out/zad-ciTest-${GITHUB_SHA::7}.apk"
           test -s "$APK"
@@ -260,7 +272,10 @@ jobs:
         # مسارات الموارد (`res/-8.png`)، فالبوابة الأولى كانت بتحمر على ملف سليم.
         run: |
           set -euo pipefail
-          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          APK=""; APK_N=0
+          for f in out/zad-ciTest-*.apk; do [ -f "$f" ] || continue; APK_N=$((APK_N+1)); [ -n "$APK" ] || APK="$f"; done
+          echo "APK_CANDIDATES=$APK_N APK=$APK"
+          [ -n "$APK" ] || { echo "::error::مفيش APK في out/zad-ciTest-*.apk — محتوى المجلد: $(ls out/zad-ciTest-*.apk 2>&1 | tr '\n' ' ')"; exit 1; }
           SZ="$(stat -c%s "$APK")"
           echo "APK_BYTES=$SZ"
           if ! cmp -s "$APK" /tmp/with-audio.apk; then echo "APK-IS-THE-RIGHT-ONE: FAIL — الملف المشحون مش نسخة الصوت"; exit 1; fi
@@ -278,7 +293,10 @@ jobs:
       - name: Gate KEYS-BIN-MATCHES-THE-DEX
         run: |
           set -euo pipefail
-          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          APK=""; APK_N=0
+          for f in out/zad-ciTest-*.apk; do [ -f "$f" ] || continue; APK_N=$((APK_N+1)); [ -n "$APK" ] || APK="$f"; done
+          echo "APK_CANDIDATES=$APK_N APK=$APK"
+          [ -n "$APK" ] || { echo "::error::مفيش APK في out/zad-ciTest-*.apk — محتوى المجلد: $(ls out/zad-ciTest-*.apk 2>&1 | tr '\n' ' ')"; exit 1; }
           H=$(unzip -p "$APK" assets/keys.bin | sha256sum | cut -d' ' -f1)
           P=$(grep -o '"keys\.bin" to Pair("[0-9a-f]*"' app/src/main/java/com/zadmuslim/app2/Integrity.kt | grep -o '[0-9a-f]\{64\}')
           echo "APK_KEYS_BIN=$H"
@@ -296,7 +314,10 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m pip install --quiet --break-system-packages cryptography pillow 2>/dev/null || true
-          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          APK=""; APK_N=0
+          for f in out/zad-ciTest-*.apk; do [ -f "$f" ] || continue; APK_N=$((APK_N+1)); [ -n "$APK" ] || APK="$f"; done
+          echo "APK_CANDIDATES=$APK_N APK=$APK"
+          [ -n "$APK" ] || { echo "::error::مفيش APK في out/zad-ciTest-*.apk — محتوى المجلد: $(ls out/zad-ciTest-*.apk 2>&1 | tr '\n' ' ')"; exit 1; }
           python3 tools/gate_one_key.py --apk "$APK" --tree .
 
       # 2026-12-12: نفس البوابة بس على **ملفات الـAPK المستخرجة**، مش على الشجرة. الشجرة بعد الـre-wrap
@@ -305,7 +326,10 @@ jobs:
       - name: Gate PINS-MATCH-INSIDE-THE-APK (الأصول كما شُحنت)
         run: |
           set -euo pipefail
-          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          APK=""; APK_N=0
+          for f in out/zad-ciTest-*.apk; do [ -f "$f" ] || continue; APK_N=$((APK_N+1)); [ -n "$APK" ] || APK="$f"; done
+          echo "APK_CANDIDATES=$APK_N APK=$APK"
+          [ -n "$APK" ] || { echo "::error::مفيش APK في out/zad-ciTest-*.apk — محتوى المجلد: $(ls out/zad-ciTest-*.apk 2>&1 | tr '\n' ' ')"; exit 1; }
           rm -rf /tmp/pins /tmp/pins_tmp
           unzip -q -o "$APK" 'assets/*' -d /tmp/pins_tmp
           mkdir -p /tmp/pins/app/src/main/java/com/zadmuslim/app2
@@ -320,7 +344,10 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/gate_asset_pins.py --selftest
-          APK="$(ls app/build/outputs/apk/ciTest/*.apk | head -1)"
+          APK=""; APK_N=0
+          for f in app/build/outputs/apk/ciTest/*.apk; do [ -f "$f" ] || continue; APK_N=$((APK_N+1)); [ -n "$APK" ] || APK="$f"; done
+          echo "APK_CANDIDATES=$APK_N APK=$APK"
+          [ -n "$APK" ] || { echo "::error::مفيش APK في app/build/outputs/apk/ciTest/*.apk — محتوى المجلد: $(ls app/build/outputs/apk/ciTest/*.apk 2>&1 | tr '\n' ' ')"; exit 1; }
           python3 tools/gate_asset_pins.py --apk "$APK" --tree .
 
       - name: Upload APK
@@ -341,14 +368,21 @@ jobs:
         run: |
           set -euo pipefail
           TAG="trial-${GITHUB_SHA::7}"
-          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          APK=""; APK_N=0
+          for f in out/zad-ciTest-*.apk; do [ -f "$f" ] || continue; APK_N=$((APK_N+1)); [ -n "$APK" ] || APK="$f"; done
+          echo "APK_CANDIDATES=$APK_N APK=$APK"
+          [ -n "$APK" ] || { echo "::error::مفيش APK في out/zad-ciTest-*.apk — محتوى المجلد: $(ls out/zad-ciTest-*.apk 2>&1 | tr '\n' ' ')"; exit 1; }
           echo "APK=$APK bytes=$(wc -c < "$APK")"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" \
               --notes "نسخة تجريبية من $GITHUB_SHA · موقّعة بمفتاح ciTest مؤقت (بيتولد في نفس الرن)"
           gh release upload "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --clobber
-          URL="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
-                 -q '.assets[] | select(.name | endswith(".apk")) | .url' | head -1)"
+          URLS="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+                 -q '.assets[] | select(.name | endswith(".apk")) | .url')"
+          URL_N=$(printf '%s\n' "$URLS" | grep -c . || true)
+          URL="$(printf '%s\n' "$URLS" | sed -n 1p)"
+          echo "RELEASE_ASSET_CANDIDATES=$URL_N"
+          [ "$URL_N" -eq 1 ] || echo "::warning::عدد أصول APK في الإصدار = $URL_N (المتوقع ١) — بناخد الأول"
           echo "RELEASE_ASSET_URL=$URL"
           echo "RELEASE_PAGE=https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
 
@@ -358,6 +392,9 @@ jobs:
       - name: Attack the build (50 attacks, apk + tree from the same build)
         run: |
           set -o pipefail
-          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          APK=""; APK_N=0
+          for f in out/zad-ciTest-*.apk; do [ -f "$f" ] || continue; APK_N=$((APK_N+1)); [ -n "$APK" ] || APK="$f"; done
+          echo "APK_CANDIDATES=$APK_N APK=$APK"
+          [ -n "$APK" ] || { echo "::error::مفيش APK في out/zad-ciTest-*.apk — محتوى المجلد: $(ls out/zad-ciTest-*.apk 2>&1 | tr '\n' ' ')"; exit 1; }
           python3 tools/attack50_any.py --apk "$APK" --tree . 2>&1 | tee attack50.txt
           echo "ATTACK_EXIT=${PIPESTATUS[0]}"

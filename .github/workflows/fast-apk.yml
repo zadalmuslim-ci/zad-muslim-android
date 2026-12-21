@@ -197,7 +197,7 @@ jobs:
           done
           if [ "$rc" -ne 0 ]; then
             # 2026-12-14 (أمر main · صنف أ): السطور اللي تحت بتطبع السبب أصلًا، بس السطر ده كان بيقتل الخطوة قبلهم.
-            grep -nE "^(FAILURE|\* What went wrong|Caused by:|e: file|e: )" build.log | head -40 || true
+            grep -m40 -nE "^(FAILURE|\* What went wrong|Caused by:|e: file|e: )" build.log || true
             # 2026-12-13: البوابة بتطبع سببها في سطور مش مطابقة للفلتر فوق، فالسبب كان بيضيع ويوصل
             # للمستخدم «failed (exit 1)» بس. بنطبع كل اللي بين «What went wrong» و«Caused by» بالحرف.
             sed -n '/\* What went wrong/,/Caused by:/p' build.log | head -60
@@ -217,7 +217,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null || true
-          APK=$(ls -1 out/*.apk app/build/outputs/apk/*/*.apk 2>/dev/null | head -1)
+          APK="$(set -- out/*.apk app/build/outputs/apk/*/*.apk; [ -f "$1" ] && printf '%s\n' "$1")"
           [ -n "$APK" ] || { echo "::error::مفيش APK للبوابة"; exit 1; }
           echo "GATE_APK=$APK"
           python3 tools/gate_one_key.py --apk "$APK" --tree .

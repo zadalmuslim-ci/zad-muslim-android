@@ -39,7 +39,7 @@ jobs:
           # 2026-12-14 (عطل مقيس، رن 49249706089): calendar_ref.py بيكومبايل **كل** core/ بـkotlinc
           # عريان، و core فيها AdhanJavaTimes.kt اللي بيستورد com.batoulapps.adhan ⇒ unresolved reference.
           # الجار متشحّن في الشجرة (tools/m2repo) ومابيحتاجش نت. بنلف kotlinc في wrapper بيضيف -cp.
-          ADHAN=$(ls tools/m2repo/com/batoulapps/adhan/adhan/*/adhan-*.jar | head -1)
+          ADHAN=$(find tools/m2repo/com/batoulapps/adhan/adhan -name 'adhan-*.jar' -print -quit)
           test -f "$ADHAN"
           echo "ADHAN_JAR=$ADHAN"
           printf '#!/bin/bash\nexec /opt/kotlinc/bin/kotlinc -cp "%s/%s" "$@"\n' "$PWD" "$ADHAN" > /opt/kotlinc/bin/kotlinc-cp

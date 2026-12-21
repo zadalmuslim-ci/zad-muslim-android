@@ -42,7 +42,7 @@ jobs:
           curl -sSL --retry 3 -o "$RUNNER_TEMP/llama.tar.gz" \
             https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-ubuntu-x64.tar.gz
           tar xzf "$RUNNER_TEMP/llama.tar.gz" -C "$RUNNER_TEMP/lcpp"
-          SRV="$(find "$RUNNER_TEMP/lcpp" -name llama-server -type f | head -1)"
+          SRV="$(find "$RUNNER_TEMP/lcpp" -name llama-server -type f -print -quit)"
           [ -n "$SRV" ] || { echo "::error::llama-server مش موجود في التار"; exit 1; }
           chmod +x "$SRV"
           echo "SRV=$SRV" >> "$GITHUB_ENV"

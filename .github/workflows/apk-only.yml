@@ -257,7 +257,7 @@ jobs:
           app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
         sed -i -E 's/const val BYTES = [0-9]+L/const val BYTES = '"$BYTES"'L/' \
           app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
-        grep -nE 'EXPECTED_SHA|const val BYTES' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | head -3
+        grep -m3 -nE 'EXPECTED_SHA|const val BYTES' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
     # 2026-12-14: البصمة في Integrity.kt كانت بتشاور على حجم فهرس من بناء قديم (10,164,314) والملف
     # اللي بيتشحن 36,731,579 — والعطل ده عدّى خمس رنات لأن محدش قارن الرقم بالملف الناتج. الخطوة دي
     # بتفشل البناء وبتطبع الرقمين جنب بعض.
@@ -315,8 +315,8 @@ jobs:
         \ }}\" = \"YES\" ]; then EXTRA=\"-Pzad.embedCorpus=YES\"; echo \"BUILD_MODE=embedCorpus\"; fi\n# 2026-12-12 (قياس على f933e0ea): الرن ده شغّل `:app:testDebugUnitTest` جوّه جراف الـassembleDebug،\n\
         # و`packageDebugUnitTestForUnitTest` كانت متشالة بـ`-x` — يعني الملف اللي التستات بتقراه (apk-for-local-test.ap_)\n# مش بيتبني. النتيجة: **2469 تست · 1509 فشل** كلهم `PackageParserException: Failed\
         \ to parse …ap_`.\n# تغليف الـAPK منفصل؛ نفس الـjob يشغّل app tests لاحقًا دون استثناء مهمة تغليف التست.\ngradle :app:assembleDebug -x packageDebugUnitTestForUnitTest -x packageReleaseUnitTestForUnitTest\
-        \ \\\n  -x :app:testDebugUnitTest $EXTRA \\\n  -Pzad.ciCertSha=\"$CI_CERT_SHA\" --no-daemon --stacktrace 2>&1 | tee build.log\nrc=${PIPESTATUS[0]}\nAPK=\"$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null\
-        \ | head -1)\"\nif [ -n \"$APK\" ]; then\n  echo \"DEBUG_APK=$APK BYTES=$(stat -c%s \"$APK\")\" | tee -a build.log\n  python3 tools/apk_assets_report.py \"$APK\" | tee -a build.log\n  # 2026-12-12\
+        \ \\\n  -x :app:testDebugUnitTest $EXTRA \\\n  -Pzad.ciCertSha=\"$CI_CERT_SHA\" --no-daemon --stacktrace 2>&1 | tee build.log\nrc=${PIPESTATUS[0]}\nAPK=\"$(find app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit 2>/dev/null\
+        \ )\"\nif [ -n \"$APK\" ]; then\n  echo \"DEBUG_APK=$APK BYTES=$(stat -c%s \"$APK\")\" | tee -a build.log\n  python3 tools/apk_assets_report.py \"$APK\" | tee -a build.log\n  # 2026-12-12\
         \ (قرار main): مفتاح الإصدار الحقيقي مش بيدخل أي رَنَر. الـCI بيوقّع بمفتاح\n  # الـdebug اللي Gradle بيولّده، والنسخة قابلة للتثبيت. البصمة بتتسجّل عشان نعرف **مين وقّع**\n  # النسخة اللي بتتسلّم\
         \ — والبصمة مش سر.\n  AS=\"$(ls \"$ANDROID_HOME\"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)\"\n  if [ -n \"$AS\" ]; then\n    \"$AS\" verify --print-certs \"$APK\" 2>&1 | tee -a build.log\
         \ || echo \"APKSIGNER=FAIL\" | tee -a build.log\n    # 2026-12-12: البصمة كانت بتطلع `***` — GitHub بيمسح أي قيمة مطابقة لسرّ من الـrepo،\n    # والبصمة مخزّنة كـ`ZAD_SIGNER_SHA256`. فالرقم كان\
@@ -332,7 +332,7 @@ jobs:
     - name: Gate — the APK really exists and carries the assets (a build that produced nothing is not a build)
       run: |
         set -euo pipefail
-        APK=$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1 || true)
+        APK="$(set -- app/build/outputs/apk/debug/*.apk; [ -f "$1" ] && printf '%s\n' "$1")"
         if [ -z "$APK" ]; then echo "::error::مفيش APK في app/build/outputs/apk/debug — البناء ما أنتجش حاجة"; exit 1; fi
         SZ=$(stat -c%s "$APK")
         echo "APK=$APK bytes=$SZ sha=$GITHUB_SHA"
@@ -344,14 +344,14 @@ jobs:
     - name: Gate — الكوربس مرة واحدة جوّه الـAPK
       run: |
         set -euo pipefail
-        APK="$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1 || true)"
+        APK="$(set -- app/build/outputs/apk/debug/*.apk; [ -f "$1" ] && printf '%s\n' "$1")"
         python3 tools/gate_single_corpus.py "$APK"
 
     # 2026-12-21 (قرار main): رقم ثابت مش بيقول إيه الناقص. المقارنة: كتب الـAPK = كتب الشجرة.
     - name: Gate — كتب الـAPK لازم تساوي كتب الشجرة (عدد + بايتات)
       run: |
         set -euo pipefail
-        APK="$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1 || true)"
+        APK="$(set -- app/build/outputs/apk/debug/*.apk; [ -f "$1" ] && printf '%s\n' "$1")"
         python3 tools/gate_apk_corpus.py "$APK"
     # 2026-12-21 (أمر main): الفشل لازم يتقري بلا توكن. الجوب ده بيكتب build.log،
     # فالخطوة دي بتاخد آخر ٥٠ سطر وتنشرهم على ci/reports. مايقدرش تفشّل الجوب.
@@ -370,7 +370,7 @@ jobs:
         # 2026-12-21 (أمر main): حجم الـAPK **الحقيقي** — مش حجم الأرتيفاكت المضغوط.
         # `size_in_bytes` في GitHub API هو حجم الـzip، والفرق خلّى رقم معلن غلط مرة.
         # القاعدة: كل رقم حجم في أي تقرير بيبقى مكتوب جنبه «ده حجم X».
-        APK="$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1 || true)"
+        APK="$(set -- app/build/outputs/apk/debug/*.apk; [ -f "$1" ] && printf '%s\n' "$1")"
         if [ -n "$APK" ] && [ -f "$APK" ]; then
           python3 - "$APK" "$GITHUB_RUN_ID" "$GITHUB_SHA" <<'PYEOF2' > ci/reports/apk_pin.json
         import hashlib, json, os, sys

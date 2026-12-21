@@ -170,7 +170,7 @@ jobs:
           mkdir -p out
           APK="$(ls app/build/outputs/apk/ciTest/*.apk | head -1)"
           cp "$APK" "out/zad-ciTest-${GITHUB_SHA::7}.apk"
-          TAPK="$(ls app/build/outputs/apk/androidTest/ciTest/*.apk | head -1)"
+          TAPK="$(set -- app/build/outputs/apk/androidTest/ciTest/*.apk; [ -f "$1" ] && printf '%s\n' "$1")"
           cp "$TAPK" out/zad-ciTest-test.apk
           ls -l out/
 
@@ -227,7 +227,7 @@ jobs:
           adb shell wm size 720x1280
           adb shell wm density 320
           echo "WM_SIZE=[$(adb shell wm size | tr -d '\r')] WM_DENSITY=[$(adb shell wm density | tr -d '\r')]"
-          APK="$(ls out/zad-ciTest-*.apk | head -1)"
+          APK="$(set -- out/zad-ciTest-*.apk; [ -f "$1" ] && printf '%s\n' "$1")"
           TAPK="out/zad-ciTest-test.apk"
           ls -l "$APK" "$TAPK"
           adb install -r -t "$APK" || { adb kill-server; adb start-server; adb wait-for-device; adb install -r -t "$APK"; }

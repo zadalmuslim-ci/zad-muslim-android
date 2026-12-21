@@ -208,7 +208,7 @@ jobs:
             # في اللوج المقفول، ف٣ وكلاء صرفوا دورات كاملة على «ابعتلي اللوج».
             # 2026-12-14 (أمر main · صنف أ): `grep` بيرجع 1 على صفر مطابقات، والرَنَر بيشغّل
             # `bash -e` ⇒ الخطوة كانت بتموت **قبل** الأنوتيشن، فيطلع `COMPILE=FAIL — ` بلا سبب.
-            L=$(grep -E "^e: |error:" compile.log | head -20 | sed ':a;N;$!ba;s/\n/%0A/g') || true
+            L=$(grep -m20 -E "^e: |error:" compile.log | sed ':a;N;$!ba;s/\n/%0A/g') || true
             [ -n "$L" ] || L="مفيش سطر يطابق فلتر الأخطاء في اللوج — السبب في آخر ٤٠ سطر تحت"
             echo "::error::COMPILE=FAIL — $L"
             echo "----- آخر ٤٠ سطر من compile.log -----"
@@ -359,7 +359,7 @@ jobs:
             # في اللوج المقفول، ف٣ وكلاء صرفوا دورات كاملة على «ابعتلي اللوج».
             # 2026-12-14 (أمر main · صنف أ): `grep` بيرجع 1 على صفر مطابقات، والرَنَر بيشغّل
             # `bash -e` ⇒ الخطوة كانت بتموت **قبل** الأنوتيشن، فيطلع `COMPILE=FAIL — ` بلا سبب.
-            L=$(grep -E "^e: |error:" compile.log | head -20 | sed ':a;N;$!ba;s/\n/%0A/g') || true
+            L=$(grep -m20 -E "^e: |error:" compile.log | sed ':a;N;$!ba;s/\n/%0A/g') || true
             [ -n "$L" ] || L="مفيش سطر يطابق فلتر الأخطاء في اللوج — السبب في آخر ٤٠ سطر تحت"
             echo "::error::COMPILE=FAIL — $L"
             echo "----- آخر ٤٠ سطر من compile.log -----"
@@ -1178,7 +1178,7 @@ jobs:
           set -euo pipefail
           mkdir -p build
           f=app-tests-summary.txt
-          get() { if [ -f "$f" ]; then grep -oE "$1=[0-9]+" "$f" | head -1 | cut -d= -f2; fi; }
+          get() { if [ -f "$f" ]; then grep -oE -m1 "$1=[0-9]+" "$f" | cut -d= -f2; fi; }
           T=$(get TESTS); P=$(get PASS); F=$(get FAIL); S=$(get SKIP)
           # 2026-12-21: `compile.ok` كان مكتوب `true` بالإيد — يعني الرن اللي الترجمة فيه وقع
           # كان بيسجّل نفسه «أخضر» والسجل يبقى كذب. القاعدة: صفر تستات مقروءة = مفيش دليل ترجمة.

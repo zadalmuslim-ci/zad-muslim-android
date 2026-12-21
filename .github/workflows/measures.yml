@@ -110,7 +110,7 @@ jobs:
       - name: كل صف لازم يكون «مقيس»
         run: |
           set -euo pipefail
-          R=$(find snapout -name SCREENS_SNAP_REPORT.tsv | head -1)
+          R=$(find snapout -name SCREENS_SNAP_REPORT.tsv -print -quit)
           if [ -z "$R" ]; then
             echo "::error::مفيش تقرير شاشات في الأرتيفاكت — مفيش إثبات، وده أحمر مش أصفر."
             exit 1

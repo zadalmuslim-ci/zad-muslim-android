@@ -117,6 +117,13 @@ def check(root):
             head_hit = BAD.search(line) if shell else GREP_BAD.search(line)
             tail_hit = (TAIL.search(line) and not TAIL_F.search(line)) if shell else GREP_TAIL.search(line)
             if head_hit:
+                # 2026-12-21 (مقاس): كان `| head` ممنوع مطلقًا ومالوش سطر استثناء، فسطر
+                # **عرض** زي `unzip -l "$APK" | sort -k1 -rn | head -60` (قايمة أكبر ٦٠ مدخل
+                # في الـAPK) كان بيحمّر البوابة ومفيش طريقة يقول إنه عرض مش حكم — بينما
+                # توثيق البوابة نفسه بيقول «`| head` is fine to look at output».
+                # القاعدة بقت زي `| tail`: سطر مسموح بسبب مكتوب في grep_head_allow.tsv.
+                if ('%s:%d' % (rel, i)) in allow:
+                    continue
                 problems.append('PIPE_HEAD %s:%d — %s' % (rel, i, line.strip()[:120]))
             elif tail_hit and ('%s:%d' % (rel, i)) not in allow:
                 problems.append('PIPE_TAIL %s:%d — %s  (مسموح بس بسطر في %s بسبب مكتوب)'

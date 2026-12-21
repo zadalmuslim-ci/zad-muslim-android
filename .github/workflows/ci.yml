@@ -378,7 +378,7 @@ jobs:
               -Pzad.ciCertSha="${CI_CERT_SHA:-}" --no-daemon > androidtest.log 2>&1; then
             echo "::error::on-device tests do not compile:"
             echo "--- e: lines ---"
-            grep -E "^e: |Unresolved|error:" androidtest.log | head -40 || true
+            grep -m40 -E "^e: |Unresolved|error:" androidtest.log || true
             echo "--- count: $(grep -cE '^e: ' androidtest.log || true) ---"
             echo "--- tail 80 (why the task failed, not only the compiler lines) ---"
             tail -80 androidtest.log || true
@@ -406,7 +406,7 @@ jobs:
           TARGETS=":app:compileDebugKotlin :app:compileDebugUnitTestKotlin"
           if ! gradle $TARGETS --no-daemon --stacktrace 2>&1 | tee compile.log; then
             echo "::error::COMPILE=FAIL targets=$TARGETS — مفيش قياس تستات قبل ما الكود يترجم:"
-            grep -E "^e: |error:" compile.log | head -40 || true
+            grep -m40 -E "^e: |error:" compile.log || true
             exit 1
           fi
           echo "COMPILE=OK targets=compileDebugKotlin,compileDebugUnitTestKotlin" | tee compile.log
@@ -422,7 +422,7 @@ jobs:
             --unmeasured app/build/test-out/unmeasured.txt \
             --expected-from app/src/test \
             --compile "$(grep -q 'COMPILE=OK' compile.log && echo ok || echo fail)" \
-            --compile-targets "$(grep -o 'targets=[^ ]*' compile.log | head -1 | cut -d= -f2-)"
+            --compile-targets "$(grep -o -m1 'targets=[^ ]*' compile.log | cut -d= -f2-)"
 
       # 2026-12-12 (الأب): الرفع كان `if-no-files-found: ignore` ومساراته فيها `test-out/` دايمًا موجود،
       # فالأرتفاكت طلع ٤٬٦١٣ بايت فيها أربع ملفات csv/txt و**صفر XML** والرن «عدّى». عدّاد XML > ٠ الأول.

@@ -1,3 +1,54 @@
 # path<TAB>reason — a file whose grep|head only displays, never decides
 # tools/emulator_smoke.sh	سطر ٨٦: عرض ٦ أسطر من dumpsys، وبعده || true — مفيش قرار على الناتج
 tools/emulator_smoke.sh	سطر ٨٦: عرض ٦ أسطر من dumpsys، وبعده || true — مفيش قرار على الناتج
+.github/workflows/ci-apk.yml:215	عرض: قايمة أكبر ٦٠ مدخل جوّه الـAPK (unzip -l | sort) — مفيش قرار على الناتج
+.github/workflows/ci-apk.yml:283	عرض: أول ٣ أسطر من شهادة apksigner — القرار على exit code مش على النص
+tools/close_stage.sh:24	عرض: آخر سطر من cp -v (اسم الملف المنسوخ) — مفيش قرار على الناتج
+tools/emu_book_open.sh:164	عرض: آخر ٤٠ سطر من logcat الانهيار جوّه ملف اللوج — تشخيص، مش حكم
+tools/emulator_measure.sh:86	عرض: آخر ٢٠٠ سطر من logcat جوّه logcat.txt — تشخيص، مش حكم
+tools/jvm_tests.sh:23	عرض: آخر ٤ أسطر من مخرَج JUnitCore — الحكم على exit code
+tools/measure_apk.sh:15	عرض: آخر سطور من gradle assembly — الحكم على وجود الـAPK وحجمه
+tools/verify_everything.sh:20	عرض: سطر إصدار java في رسالة say — مفيش قرار
+tools/bench/run_models.sh:16	عرض: أول سطرين من --version — مفيش قرار
+tools/ci/emu_fastlane.sh:22	عرض: آخر ٤٠ سطر logcat في رسالة الخطأ — مفيش قرار
+tools/ci/emu_ship_import.sh:19	عرض: آخر ٤٠ سطر logcat في رسالة الخطأ — مفيش قرار
+tools/ci/emu_smoke.sh:32	عرض: logcat عند غياب العملية — تشخيص، مش حكم
+tools/ci/judge_emulator.sh:30	عرض: آخر ٦٠ سطر logcat || true — مفيش قرار
+.github/workflows/ai-models-probe.yml:49	عرض: أول ٣ أسطر من --version — مفيش قرار
+.github/workflows/ai-models-probe.yml:76	عرض: df -h / | tail -1 في رسالة تشخيص — مفيش قرار
+.github/workflows/ai-models-probe.yml:82	عرض: free -m | head -2 في رسالة تشخيص — مفيش قرار
+.github/workflows/apk-only.yml:251	عرض: أول ٤٠ اسم ناقص في رسالة الخطأ (comm) — الحكم على العدّاد MISSING
+.github/workflows/apk-only.yml:321	عرض: اختيار apksigner الأحدث بـsort -V | tail -1 — ترتيب إصدارات حتمي، والقرار على exit code
+.github/workflows/ci.yml:69	عرض: أول ٤٠ ملف اتغيّر — العدّاد CHANGED_FILES هو الحكم
+.github/workflows/ci.yml:594	عرض: أول ٤٠ سطر من git diff في رسالة الخطأ — git diff --exit-code هو الحكم
+.github/workflows/content-rebuild.yml:116	عرض: أول ٢٠ سطر من git status — مفيش قرار
+.github/workflows/content-rebuild.yml:117	عرض: آخر ٣ أسطر من git diff --stat — مفيش قرار
+.github/workflows/deliver.yml:166	عرض: أول ٥ أسطر من شهادة apksigner في OUT/certs.txt — القرار على exit code
+.github/workflows/deliver.yml:309	عرض: آخر ٥ أسطر من gh attestation verify — القرار على exit code
+.github/workflows/emulator-matrix.yml:166	عرض: أول ٢٠ مهمة androidtest من gradle tasks — مفيش قرار
+.github/workflows/emulator-matrix.yml:171	عرض: قايمة مهام androidtest — مفيش قرار
+.github/workflows/emulator-matrix.yml:433	عرض: أول ٥ أسماء في ls shots — مفيش قرار
+.github/workflows/fast-apk.yml:203	عرض: أول ٦٠ سطر من قسم What went wrong في build.log — مفيش قرار
+.github/workflows/gates.yml:169	عرض: أول ٤٠ ملف اتغيّر في بصمة الشجرة — الحكم على العدّاد GATES_WROTE_FILES
+.github/workflows/gate-ledger.yml:74	عرض: آخر ٣ أسطر من truth.py — مفيش قرار
+.github/workflows/gates.yml:146	عرض: آخر ٦٠ سطر من gate_all.log — الحكم على exit code
+.github/workflows/gates.yml:283	عرض: ls -l shots-out — قايمة الملفات في اللوج، مفيش قرار
+.github/workflows/gates.yml:317	عرض: find تحت test-out لتشخيص «coverage.tsv مش موجود» — مفيش قرار
+.github/workflows/gates.yml:506	عرض: آخر ٢٠ سطر من fetch.log || true — مفيش قرار
+.github/workflows/gates.yml:517	عرض: آخر ٤٠ سطر من prov.log || true — مفيش قرار
+.github/workflows/gen-calendar-ref.yml:56	عرض: آخر ٥ أسطر من calendar_ref --canary — القرار على exit code
+.github/workflows/judge.yml:147	آخر سطر ملخّص (PASS/FAIL) في gates.log — آخر كتابة بتكسب، والترتيب حتمي
+.github/workflows/judge.yml:159	عرض: أول ٥ صفوف من إحصاء PASS/FAIL في اللوج — مفيش قرار
+.github/workflows/judge.yml:313	عرض: أسطر SWEEP_* من sweep.log || true — مفيش قرار
+.github/workflows/judge.yml:314	عرض: أول ١٠ ملفات CSV من find — مفيش قرار
+.github/workflows/measures.yml:55	عرض: آخر ٤٠ سطر من gen_screens_snap — القرار على exit code
+.github/workflows/measures.yml:70	عرض: توزيع أسباب «مش مقيس» (awk | sort | head) — تقرير، مفيش قرار
+.github/workflows/measures.yml:124	عرض: نفس التوزيع في مقطع تاني — تقرير، مفيش قرار
+.github/workflows/measures.yml:125	عرض: أول ٢٠ صف «مش مقيس» — تقرير، مفيش قرار
+.github/workflows/measures.yml:143	عرض: آخر ٢٠ سطر من spell_audit pin — القرار على exit code
+.github/workflows/motion.yml:85	عرض: آخر ٢٠ سطر من gradle assembleCiTest — القرار على وجود الـAPK
+.github/workflows/mushaf-pack.yml:38	عرض: إصدار ImageMagick في رسالة تشخيص — مفيش قرار
+.github/workflows/mushaf-pack.yml:104	عرض: إصدار ImageMagick — مفيش قرار
+.github/workflows/search-index.yml:92	آخر قيمة SKIPPED_EMPTY في build.log — آخر كتابة بتكسب، والترتيب حتمي
+.github/workflows/search-index.yml:93	آخر قيمة HIDDEN_EMPTY في build.log — آخر كتابة بتكسب، والترتيب حتمي
+.github/workflows/spec-report.yml:39	عرض: آخر ٥ أسطر من scan_english_ui — القرار على exit code

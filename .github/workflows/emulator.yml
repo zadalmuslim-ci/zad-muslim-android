@@ -86,7 +86,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out
-          APK="$(ls app/build/outputs/apk/ciTest/*.apk | head -1)"
+          APK="$(set -- app/build/outputs/apk/ciTest/*.apk; [ -f "$1" ] && printf '%s\n' "$1")"
           cp "$APK" "out/zad-ciTest-${GITHUB_SHA::7}.apk"
           ls -l out/
 
@@ -144,7 +144,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            APK=$(ls out/zad-ciTest-*.apk 2>/dev/null | head -1)
+            APK="$(set -- out/zad-ciTest-*.apk; [ -f "$1" ] && printf '%s\n' "$1")"
             [ -n "$APK" ] || APK=out/app-ciTest.apk
             bash tools/emu_book_open.sh "$APK" book-open
 

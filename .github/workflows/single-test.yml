@@ -117,7 +117,7 @@ jobs:
           if [ "$rc" -ne 0 ]; then
             # 2026-12-14 (أمر main · صنف أ): `grep` بيرجع 1 على صفر مطابقات، والرَنَر بيشغّل
             # `bash -e` ⇒ الخطوة كانت بتموت **قبل** الأنوتيشن، فيطلع `COMPILE=FAIL — ` بلا سبب.
-            L=$(grep -E "^e: |error:" compile.log | head -40 | sed ':a;N;$!ba;s/\n/%0A/g') || true
+            L=$(grep -m40 -E "^e: |error:" compile.log | sed ':a;N;$!ba;s/\n/%0A/g') || true
             [ -n "$L" ] || L="مفيش سطر يطابق فلتر الأخطاء في اللوج — السبب في آخر ٤٠ سطر تحت"
             echo "::error::COMPILE=FAIL — الشجرة مش بتترجم، والتجربة دي مش هتقيس أي تست — $L"
             echo "----- آخر ٤٠ سطر من compile.log -----"

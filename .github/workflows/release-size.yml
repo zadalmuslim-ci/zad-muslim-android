@@ -117,7 +117,7 @@ jobs:
           if [ "$O" != "success" ]; then
             echo "----- آخر ٤٠ سطر من release-build.log -----"
             tail -40 release-build.log 2>/dev/null || echo "(مفيش لوج)"
-            L=$(grep -aE '^e: |error:|FAILURE:|What went wrong|Could not resolve|OutOfMemoryError|Integrity pins do not match|> Task .* FAILED' release-build.log 2>/dev/null | head -12 | tr '\n' ' ')
+            L=$(grep -m12 -aE '^e: |error:|FAILURE:|What went wrong|Could not resolve|OutOfMemoryError|Integrity pins do not match|> Task .* FAILED' release-build.log 2>/dev/null | tr '\n' ' ')
             [ -n "$L" ] || L="مفيش سطر يطابق فلتر الأخطاء — السبب في آخر ٤٠ سطر فوق"
             echo "::error::RELEASE_BUILD=FAIL — $L"
             exit 1
