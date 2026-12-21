@@ -116,16 +116,20 @@ def check(root):
             shell = full.endswith(SHELLISH)
             head_hit = BAD.search(line) if shell else GREP_BAD.search(line)
             tail_hit = (TAIL.search(line) and not TAIL_F.search(line)) if shell else GREP_TAIL.search(line)
+            # 2026-12-21 (أمر main): الاستثناء المربوط برقم سطر بيقع لما أي سطر فوقه يتزحزح.
+            # فبقى فيه مفتاح تاني: `path#sha16` = بصمة **نص السطر**. لو النص اتغيّر، البصمة
+            # بتختلف والاستثناء مابيمسكش ⇒ FAIL بالاسم. (مش بيتخطّى بصمت.)
+            line_sha = hashlib.sha256(line.rstrip('\n').encode('utf-8')).hexdigest()[:16]
             if head_hit:
                 # 2026-12-21 (مقاس): كان `| head` ممنوع مطلقًا ومالوش سطر استثناء، فسطر
                 # **عرض** زي `unzip -l "$APK" | sort -k1 -rn | head -60` (قايمة أكبر ٦٠ مدخل
                 # في الـAPK) كان بيحمّر البوابة ومفيش طريقة يقول إنه عرض مش حكم — بينما
                 # توثيق البوابة نفسه بيقول «`| head` is fine to look at output».
                 # القاعدة بقت زي `| tail`: سطر مسموح بسبب مكتوب في grep_head_allow.tsv.
-                if ('%s:%d' % (rel, i)) in allow:
+                if ('%s:%d' % (rel, i)) in allow or ('%s#%s' % (rel, line_sha)) in allow:
                     continue
                 problems.append('PIPE_HEAD %s:%d — %s' % (rel, i, line.strip()[:120]))
-            elif tail_hit and ('%s:%d' % (rel, i)) not in allow:
+            elif tail_hit and ('%s:%d' % (rel, i)) not in allow and ('%s#%s' % (rel, line_sha)) not in allow:
                 problems.append('PIPE_TAIL %s:%d — %s  (مسموح بس بسطر في %s بسبب مكتوب)'
                                 % (rel, i, line.strip()[:100], ALLOW))
     return not problems, problems, {'scanned': scanned}
