@@ -4,13 +4,13 @@ SELFTEST_OK green shard rc=0 want=0 SHARD_GATE FAIL=0 NO_XML=0
 SELFTEST_OK eleven failures rc=1 want=1 SHARD_GATE FAIL=11 NO_XML=0
 SELFTEST_OK nine failures rc=1 want=1 SHARD_GATE FAIL=9 NO_XML=0
 SELFTEST_OK zero xml rc=1 want=1 SHARD_GATE FAIL=0 NO_XML=22
-SELFTEST_OK no counters file rc=1 want=1 ::error::shard_numbers.txt مفقود في /tmp/tmp6i4rc34r — صفر قياس مش صفر فشل.
+SELFTEST_OK no counters file rc=1 want=1 ::error::shard_numbers.txt مفقود في /tmp/tmpql0vi1cr — صفر قياس مش صفر فشل.
 SELFTEST_OK counters without FAIL rc=1 want=1 SHARD_GATE FAIL=? NO_XML=?
 SELFTEST 6/6
 PASS
-SELFTEST_OK applies and compiles rc=0 want=0 PATCH_PROOF applied=1 files=1 py_compiled=1 base=2c406a209cf28a9bf5d822feb79e094a7d0d106e
+SELFTEST_OK applies and compiles rc=0 want=0 PATCH_PROOF applied=1 files=1 py_compiled=1 base=7ee3f371eee29836f15315c5f0b59a0dd9551f28
 SELFTEST_OK applies and breaks py_compile rc=1 want=1 SyntaxError: invalid syntax
-SELFTEST_OK does not apply rc=1 want=1 PATCH_PROOF check=0 — الباتش مش بيتطبق على 2c406a209cf28a9bf5d822feb79e094a7d0d106e (ده اللي --check بيمسكه)
+SELFTEST_OK does not apply rc=1 want=1 PATCH_PROOF check=0 — الباتش مش بيتطبق على 7ee3f371eee29836f15315c5f0b59a0dd9551f28 (ده اللي --check بيمسكه)
 SELFTEST_OK missing base rc=1 want!=0
 SELFTEST 4/4
 PASS
@@ -33,4 +33,4 @@ G174 selftest: [('uses-permission', 'android.permission.CAMERA')] -> FAIL as exp
 G174 selftest: [('uses-permission-sdk-23', 'android.permission.RECORD_AUDIO')] -> FAIL as expected
 G174 selftest: [('uses-feature', 'android.hardware.camera.front'), ('uses-feature', 'android.hardware.microphone')] -> FAIL as expected
 usage: gate_workflows.py [-h] [--tree TREE] [--canary]
-gate_workflows.py: error: unrecognized arguments: /tmp/tmpqg3hx0a1
+gate_workflows.py: error: unrecognized arguments: /tmp/tmpoauck9_y

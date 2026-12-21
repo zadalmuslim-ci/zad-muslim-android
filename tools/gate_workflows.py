@@ -132,9 +132,14 @@ def canary():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--tree', default='.')
+    ap.add_argument('--tree', default=None)
+    # 2026-12-21: الـselftest بيرمي مسار الشجرة **موضعيًا** لكل بوابة (`gates.py --selftest`).
+    # البوابة دي كانت بتاخد `--tree` بس، فكل تشغيل تحت الـselftest كان بيطلع ٢
+    # (`unrecognized arguments: /tmp/...`) و`gate_selftest_report` كان بيعتبره فشل.
+    ap.add_argument('path', nargs='?', default=None, help='جذر الشجرة (نفس معنى --tree)')
     ap.add_argument('--canary', action='store_true')
     a = ap.parse_args()
+    a.tree = a.tree or a.path or '.'
     if a.canary:
         return canary()
     ok, why = check(a.tree)

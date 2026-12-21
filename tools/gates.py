@@ -1935,6 +1935,22 @@ CANARY["G164"] = ("__registry__", _MINI_REGISTRY_DUP)
 
 
 
+def _plant_new_lzma(base, relname):
+    """كاناري G1001: ننسخ ملف متن حقيقي من الشجرة باسم جديد مش في الكتالوج.
+
+    البوابة بتمنع أي ملف متن جديد بلا مفتاح، فالكاناري لازم يزرع ملفًا **جديدًا** — مش يعطب
+    ملفًا موجودًا. النسخ من الشجرة يحافظ على الشكل الحقيقي (lzma سليم، مفتاحه من متنه).
+    """
+    import shutil
+    here = os.path.dirname(os.path.abspath(__file__))
+    src = os.path.normpath(os.path.join(here, '..', 'app/src/main/assets/vol/data/oi_lz', relname))
+    if not os.path.isfile(src):
+        raise RuntimeError("الكاناري مش قادر يزرع — المصدر غايب: %s" % src)
+    dst_dir = os.path.join(base, 'app/src/main/assets/vol/data/oi_lz')
+    os.makedirs(dst_dir, exist_ok=True)
+    shutil.copyfile(src, os.path.join(dst_dir, 'zzcanary01.lzma'))
+
+
 def _plant_bad_lzma(base, relname):
     """كاناري G170: نأخد ملف .lzma حقيقي، نكتب خط أساسه السليم، وبعدين نشيل `{}` من رأسه."""
     import lzma as _lz
@@ -2534,6 +2550,8 @@ def selftest():
                 _plant_topic_pages(b2, text)
             if fname == "__lzma__":
                 _plant_bad_lzma(b2, text)
+            elif fname == "__newlzma__":
+                _plant_new_lzma(b2, text)
             elif fname == "__pack__":
                 _plant_bad_pack(b2)
             elif fname == "__shadow__":
@@ -5454,6 +5472,16 @@ def G1001(root):
 
 
 GATES.append(("G1001", "ملف متن مشحون بلا صف في الكتالوج (قايمة أساس بتنقص بس)", G1001))
+
+# كاناري G1001: ملف متن جديد مش في الكتالوج ⇒ لازم تحمر. المصدر ملف حقيقي من الشجرة،
+# بس الاسم الجديد مش في قايمة الأساس — يعني الفحص الحقيقي («حد شاف الملف ده؟») هو اللي بيتقاس.
+CANARY["G1001"] = ("__newlzma__", "bagh01.lzma")
+
+# كاناري G1000: لو `screensSnapConsumers` ضمّت `mergeDebugAssets`، المولّد بيرجع لمسار التست
+# — ودي بالظبط الحالة اللي موّتت أربع رنات (STARTED=0 · NEVER_RAN=2426 · NO XML).
+CANARY["G1000"] = ("__edit__", [("app/build.gradle.kts",
+    '"mergeShipAssets", "mergeShipDebugAssets"',
+    '"mergeDebugAssets", "mergeShipAssets"')])
 
 GATES.append(("G157", "initialLayout مطابق للكلاس", G157))
 CANARY["G157"] = ("__edit__", [("app/src/main/res/xml/widget_zad_info.xml",
