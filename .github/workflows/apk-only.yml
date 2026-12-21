@@ -196,7 +196,8 @@ jobs:
     # اللي بيتشحن 36,731,579 — والعطل ده عدّى خمس رنات لأن محدش قارن الرقم بالملف الناتج. الخطوة دي
     # بتفشل البناء وبتطبع الرقمين جنب بعض.
     # 2026-12-21 (main): البصمة المولّدة بتقيس نفسها لو الفحص بيقارن الشجرة بمخزن الشجرة ولّدته.
-    # sync_pins يولّد الخمسة من القرص، والبوابة اللي بعده تقارن هوية الكوربس بثابت مكتوب هنا —
+    # seal_and_record (مش sync_pins لوحده — ده بيرفض ويقول G233) بيولّد الخمسة من القرص ويسجّل
+    # الملفات المولّدة في tools/gate/generated_files.tsv، والبوابة اللي بعده تقارن هوية الكوربس بثابت هنا —
     # أي تغيير في الكوربس بيحمرّ لحد ما حد يغيّر الرقم بقرار.
     - name: توليد البصمات من الشجرة + بوابة هوية الكوربس (ثابت بره الشجرة)
       env:
@@ -205,7 +206,7 @@ jobs:
         EXPECTED_CORPUS_IDENTITY: 'e2d3cb89c4b0a8d873701fbbc7a7e671a15195a4e03c327480f69e0d37be074c'
       run: |
         set -euo pipefail
-        python3 tools/sync_pins.py --write .
+        python3 tools/seal_and_record.py .
         python3 tools/gate_corpus_identity.py --canary
         python3 tools/gate_corpus_identity.py
     - name: البصمة في Integrity.kt لازم تطابق فهرس البحث الناتج
