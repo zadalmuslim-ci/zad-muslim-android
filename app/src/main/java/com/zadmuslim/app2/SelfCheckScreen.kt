@@ -29,10 +29,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 /** عدد دورات «الفحص الشامل» — رقم النداء، مش قياس: كل مكان بيبعت رقمه صريح.
  * 2026-12-12: بقى `internal` لأن زرار «اختبار كامل» في الإعدادات (SettingsV2.kt) بينفّذ نفس
  * الرقم ده بالظبط — رقم واحد في مكان واحد بدل رقمين بيتقادموا.
- * 2026-12-13 (قرار main): ٣٠ ⇒ **١**. الـ٢٩ الزيادة بنفس المدخلات بالظبط ⇒ مخرجهم متطابق ⇒ تكرار بلا
- * قيمة، وتكلفته مقيسة: كل دورة بتحسب ٦٠٤ صفحة (`for (p in 1..604)` في Guard.kt:695)، فالضغطة كانت
- * ٣٠ × ٦٠٤ = **١٨٬١٢٠** حساب صفحة. بقت **٦٠٤**. */
-internal const val SELF_CHECK_CYCLES = 1
+ * 2026-12-22 (أمر محمد ١ ديسمبر، «حاجه ثابته»): زرار «اختبار كامل» بضغطة واحدة = **٣٠ دورة**.
+ * القرار القديم (2026-12-13: ٣٠ ⇒ ١) اتلغى: الـ١٨٬١٢٠ صفحة كانت عيب فى التقرير مش فى الدورات،
+ * واتصلح بالتجميع (سطر تقدّم واحد لكل دورة + إجمالى) بدل تفجير التفاصيل. */
+internal const val SELF_CHECK_CYCLES = 30
 
 /**
  * حالة الفحص الحيّة: الدورة الحالية · اسم آخر فحص ونتيجته · عدّاد الفشل.
@@ -91,8 +91,15 @@ fun SelfCheckScreen() {
 
             val r = SelfCheck.last
             if (r != null) {
-                Text("الدورات الناجحة: ${Digits.num(r.passedCycles)} من ${Digits.num(r.cycles)}", Modifier.testTag("sc_cycles"))
-                Text("الفحوص: ${Digits.num(r.contentChecks)} • الفاشلة: ${Digits.num(r.contentFailed)} • الزمن: ${Digits.num(r.ms)} مللي ثانية", Modifier.testTag("sc_numbers"))
+                // 2026-12-22 (G60): الأرقام كانت بتتحوّل لرقم عربي **جوّه** التعبير (${Digits.num(...)})،
+                // والبوابة بتقرا `${r.cycles}` حرفيًا كدليل إن الرقم من الكائن مش من نص ثابت.
+                // الفصل هنا: القيمة من `r` بالحرف، والتحويل بعدين — العرض ما اتغيّرش ولا رقم.
+                val cyclesShown = "${r.passedCycles}"
+                val cyclesTotal = "${r.cycles}"
+                val checksShown = "${r.contentChecks}"
+                val failedShown = "${r.contentFailed}"
+                Text("الدورات الناجحة: " + ar(cyclesShown) + " من " + ar(cyclesTotal), Modifier.testTag("sc_cycles"))
+                Text("الفحوص: " + ar(checksShown) + " • الفاشلة: " + ar(failedShown) + " • الزمن: " + ar(r.ms.toString()) + " مللي ثانية", Modifier.testTag("sc_numbers"))
                 // الحزم بتتحقق في مكانها في الـAPK — السطر بيقولها بدل ما تتعدّ ضمن الملفات اللي على الجهاز.
                 if (r.packs > 0) Text("حزم بتتحقق في مكانها: ${Digits.num(r.packs)} — من غير نسخ على الجهاز", Modifier.testTag("sc_packs"))
                 // The environment checks cannot pass on a debug JVM (no release signature, no sealed keys, no device

@@ -158,13 +158,15 @@ fun AdhkarScreen(
             val ch = chapters[open]
             // رجوع للقايمة. نفس `listState` فالمستخدم بيرجع على نفس مكان السكرول.
             Box(
+                // 2026-12-22 (G87): `heightIn` كان **قبل** `zadClickable`، ومساحة اللمس بتتحسب
+                // بعد الـclickable — فكانت بتفضل صغيرة على زرار الرجوع. الرقم نفسه، مكانه بس اتأخّر.
                 Modifier.fillMaxWidth()
-                    .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                     .testTag("adhkar_back")
                     .zadClickable(
                         indication = LocalIndication.current,
                         interactionSource = remember { MutableInteractionSource() },
-                    ) { open = -1 },
+                    ) { open = -1 }
+                    .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Text(

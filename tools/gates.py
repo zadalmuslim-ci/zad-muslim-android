@@ -322,7 +322,7 @@ def G9(root):
         return False, ("العلم متعرّف ومقروء بره الملف، بس decode عمره ما بيعلّمه (damaged = true): "
                        "رجوع صامت للقاهرة. قراءات=%d %s" % (readers, sorted(set(where))))
     return (nullable and flag and readers > 0 and writes > 0), ("decode_returns_nullable=%s علم_التلف=%s "
-            "تعليم_العلم=%d قراءات_خارج_الملف=%d %s" % (nullable, flag, writes, readers, sorted(set(where))))
+            "تعليم_العلم=%d قراءات_للعَلم=%d %s" % (nullable, flag, writes, readers, sorted(set(where))))
 
 def G10(root):
     """V60/V62: مسار الرسم (@Composable) ممنوع فيه تحويل عارٍ على بيانات — إلا جوّه Guard.safe/try.
@@ -3052,8 +3052,22 @@ def G39(root):
         return False, "الفحص الشامل مش ٣٠ دورة افتراضيًا"
     if "score" not in t:
         return False, "مفيش نتيجة رقمية (score)"
-    if "SelfCheck.run(30" not in t:
-        return False, "الزرار مش بينادى SelfCheck.run(30)"
+    # 2026-12-22 (أمر main): الثابت هو المصدر الوحيد — مش رقم مكتوب بالإيد ولا رقم فى مكان تانى.
+    # الرقم ٣٠ يتقاس على `SELF_CHECK_CYCLES` نفسه، والنداء لازم يستخدمه، فالكاناري بيقدر يرجّعه ١ ويمسك.
+    # 2026-12-22: الحكم **لكل نسخة** من الملف، زي G60 — الشجرة المصنوعة فيها أكتر من نسخة،
+    # وقراءة أول واحدة بس كانت بتخلّى الكاناري يفوت (قاسها السيلفتست: G39 فوتت).
+    _ss = [q for q in glob.glob(os.path.join(root, "**", "SelfCheckScreen.kt"), recursive=True)
+           if "/build/" not in q.replace("\\", "/")]
+    if not _ss:
+        return False, "SelfCheckScreen.kt مش موجود — مفيش شاشة فحص شامل"
+    for _p in _ss:
+        _sc = code_only(rd(_p))
+        _base = os.path.relpath(_p, root)
+        if "SelfCheck.run(SELF_CHECK_CYCLES" not in _sc:
+            return False, ("الزرار مش بينادى SelfCheck.run(SELF_CHECK_CYCLES — رقم مكتوب بالإيد أو نداء تانى"
+                           " (%s)" % _base)
+        if "SELF_CHECK_CYCLES = 30" not in _sc:
+            return False, "SELF_CHECK_CYCLES مش ٣٠ (المطلوب: ضغطة واحدة = ٣٠ دورة) (%s)" % _base
     if 'testTag("run_check")' not in t or 'testTag("sc_cycles")' not in t:
         return False, "الزرار/العداد مش مربوطين باختبار الواجهة (run_check / sc_cycles)"
     return True, "30=افتراضى score=رقمى زر=run_check عدّاد=sc_cycles"
@@ -3615,7 +3629,7 @@ fun onCreate() { CrashGuard.install() }
 }
 @Composable fun searchOne(q: String) { val hits = Perf.timed("search") { QTools.filter(emptyList(), q) } }
 @Composable fun SelfCheckScreenM6(ctx: Context) {
-    Button(onClick = { SelfCheck.run(30, ctx) }, Modifier.testTag("run_check")) { Text("ابدأ الفحص (٣٠ دورة)") }
+    Button(onClick = { SelfCheck.run(SELF_CHECK_CYCLES, ctx) }, Modifier.testTag("run_check")) { Text("ابدأ الفحص (٣٠ دورة)") }
     Text("0", Modifier.testTag("sc_cycles"))
 }
 """
@@ -3673,7 +3687,9 @@ CANARY.update({
                                            'val ok = remember(o) { o.probe() }')),
     "G38": ("SelfRepairM6.kt", _M6.replace('if (f.exists() && f.length() > 256 * 1024) { val t = SafeRead.text(f); AtomicIo.writeText(f, t.takeLast(128 * 1024)) }',
                                            'if (false) { }')),
-    "G39": ("SelfRepairM6.kt", _M6.replace('fun run(cycles: Int = 30', 'fun run(cycles: Int = 1')),
+    "G39": [("SelfRepairM6.kt", _M6.replace('fun run(cycles: Int = 30', 'fun run(cycles: Int = 1')),
+            ("__edit__", [("app/src/main/java/com/zadmuslim/app2/SelfCheckScreen.kt",
+                           "SELF_CHECK_CYCLES = 30", "SELF_CHECK_CYCLES = 1")])],
     "G40": ("SelfRepairM6.kt", _M6.replace('LaunchedEffect(o) { Perf.record("open:" + o.id, 1L) }',
                                            'LaunchedEffect(o) { }')),
     "G41": ("SelfRepairM6.kt", _M6.replace('if (wrote) restored.add(name)', 'if (wrote) bad.add(name)')),
@@ -3875,7 +3891,7 @@ CLEAN["SelfCheckScreen.kt"] = (
     "package com.zadmuslim.app2\n"
     "fun SelfCheckScreen() {\n"
     "  ZadFilledButton(onClick = { scope.launch { SelfCheck.run(SELF_CHECK_CYCLES, ctx) } }, Modifier.testTag(\"run_check\")) { Text(\"ابدأ الفحص\") }\n"
-    "  // SELF_CHECK_CYCLES = 1\n"
+    "internal const val SELF_CHECK_CYCLES = 30\n"
     "  val r = SelfCheck.last\n"
     "  if (r != null) {\n"
     "    Text(\"الدورات الناجحة: ${r.passedCycles} من ${r.cycles}\", Modifier.testTag(\"sc_cycles\"))\n"
@@ -3925,7 +3941,7 @@ def G60(root):
 
         pt("testTag(\"run_check\")" in sc, "زرار الفحص")
         pt("SelfCheck.run(SELF_CHECK_CYCLES" in sc, "الزرار بينادي بالثابت (مفيش رقم مكتوب بالإيد)")
-        pt("SELF_CHECK_CYCLES = 1" in sc, "دورة واحدة (قرار 2026-12-13: ١٨٬١٢٠ ⇒ ٦٠٤ حساب صفحة)")
+        pt("SELF_CHECK_CYCLES = 30" in sc, "٣٠ دورة (أمر محمد ١ ديسمبر: ضغطة واحدة = ٣٠ دورة)")
         pt("val r = SelfCheck.last" in sc, "الشاشة بتقرا آخر نتيجة")
         pt("sc_cycles" in sc and "sc_numbers" in sc, "سطر الأرقام والدورات")
         # الأرقام من الكائن: السطرين لازم فيهم `$r.` — نص ثابت زي «30 دورة» جوه العرض مش مسموح

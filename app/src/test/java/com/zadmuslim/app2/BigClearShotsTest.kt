@@ -63,6 +63,9 @@ class BigClearShotsTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
     @Before fun ready() {
+        // 2026-12-22 (G48): `captureRoboImage` بيكتب الصورة على القرص في وضع التسجيل بس.
+        // من غيره بيدوّر على golden ويقارن، والملف مش بيتكتب — والتست كان بيعدّي على صورة مش موجودة.
+        System.setProperty("roborazzi.test.record", "true")
         rule.waitUntil(UiWait.CAP_MS) { Data.ready.value || Data.loadFailed.value }
         assertTrue("محتوى التطبيق ما اتحمّلش: " + ErrLog.snapshot().takeLast(3), Data.ready.value)
         CorpusImport.skipped = true
