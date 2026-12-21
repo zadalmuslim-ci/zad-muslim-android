@@ -817,38 +817,72 @@ jobs:
           mkdir -p ci/reports
           python3 - <<'PY'
           import glob, json, os, xml.etree.ElementTree as ET
+          # 2026-12-21 (أمر main): الرقم من غير الاسم مش بيوصّل حد لحاجة. السطور دي
+          # **بتقرا الـXML بس**: مفيش تعديل على تست، مفيش تغيير حكم، مفيش continue-on-error.
+          # ولو قراية ملف وقعت، بنسجّلها في parse_errors وبنطلّع ::error:: — مش بنخبّيها.
           mods = {}
+          failure_names = []
+          parse_errors = []
           for m in ("core", "zpk", "content"):
               files = sorted(glob.glob(os.path.join(m, "build", "test-results", "**", "*.xml"), recursive=True))
               tc = fails = errs = skips = 0
+              names = []
               for f in files:
                   try:
                       root = ET.parse(f).getroot()
-                  except Exception:
+                  except Exception as e:
+                      parse_errors.append({"module": m, "file": f, "error": "%s: %s" % (type(e).__name__, e)})
                       continue
                   for c in root.iter("testcase"):
                       tc += 1
+                      hit = None
                       if c.findall("failure"):
                           fails += 1
+                          hit = "failure"
                       if c.findall("error"):
                           errs += 1
+                          hit = hit or "error"
                       if c.findall("skipped"):
                           skips += 1
+                      if hit:
+                          cls = c.get("classname") or "?"
+                          nm = c.get("name") or "?"
+                          node = c.find("failure") if hit == "failure" else c.find("error")
+                          msg = ((node.get("message") or "") if node is not None else "").strip().replace("\n", " ")[:200]
+                          names.append({"module": m, "test": "%s.%s" % (cls, nm),
+                                        "kind": hit, "message": msg,
+                                        "file": os.path.basename(f)})
               mods[m] = {"xml_files": len(files), "testcases": tc, "failures": fails,
                          "errors": errs, "skipped": skips,
-                         "ran": bool(files)}
+                         "ran": bool(files),
+                         "failure_names": names}
+              failure_names.extend(names)
           rec = {"kind": "modules", "sha": os.environ.get("GITHUB_SHA", ""),
                  "run_id": os.environ.get("GITHUB_RUN_ID", ""),
                  "modules": mods,
                  "testcases_total": sum(v["testcases"] for v in mods.values()),
                  "failures_total": sum(v["failures"] + v["errors"] for v in mods.values()),
+                 "failure_names": failure_names,
+                 "failure_names_count": len(failure_names),
+                 "parse_errors": parse_errors,
                  "androidTest": {"ran": False, "reason": "محتاج محاكي — مش بيتشغّل في رنّة الـAPK"},
                  "fuzztest": {"ran": False, "reason": "بيتجرى مع :app unit إن كان في نفس المصدر"}}
           json.dump(rec, open("ci/reports/modules.json", "w"), ensure_ascii=False, indent=1)
           print("MODULES " + " ".join("%s=%d/%d" % (k, v["testcases"], v["failures"] + v["errors"]) for k, v in mods.items()))
+          print("MODULES_FAILURE_NAMES=%d" % len(failure_names))
+          for n in failure_names:
+              print("::error::FAILED %s %s — %s" % (n["module"], n["test"], n["message"][:120]))
+          for p in parse_errors:
+              print("::error::XML_UNREADABLE %s %s — %s" % (p["module"], p["file"], p["error"]))
           PY
+          RC=$?
+          if [ "$RC" -ne 0 ]; then
+            echo "::error::قراية XML وقعت (exit $RC) — الخطوة بتفشل، مش بتخبّى."
+            exit "$RC"
+          fi
           python3 tools/ci_publish_report.py --src ci/reports/modules.json --label "modules" || true
           exit 0
+
 
   # 2026-12-14: دمج شاردات الـsweep في الأسماء القديمة قبل أي خطوة بتقراها.
   sweep-merge:
