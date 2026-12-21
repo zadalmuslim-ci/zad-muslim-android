@@ -197,6 +197,18 @@ jobs:
         sed -i -E 's/EXPECTED_SHA = "[0-9a-f]{64}"/EXPECTED_SHA = "'"$GOT"'"/' \
           app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
         grep -n 'EXPECTED_SHA' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | head -2
+    # 2026-12-21 (main): هل الكتب موجودة مرتين؟ vol/ + zad_corpus.pack. تقرير نصي صغير.
+    - name: pack vs vol — إثبات التكرار بالبصمة
+      run: |
+        set -euo pipefail
+        python3 tools/pack_vs_vol.py final_pack/zad_corpus.pack app/src/main/assets/vol pack_vs_vol.txt
+    - name: Upload pack-vs-vol report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: pack-vs-vol
+        path: pack_vs_vol.txt
+        if-no-files-found: warn
     - name: Cache the corpus pack (key = content of corpus/, not a release name)
       uses: actions/cache@v4
       with:
