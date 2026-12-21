@@ -133,7 +133,7 @@
 ترتيب الأسماء	asmaOrder	core/src/main/kotlin/zadcore/AsmaOrder.kt::fun byLetters	app/src/main/java/com/zadmuslim/app2/SpecRegistry.kt::asma_sort_letters	wired	شريط ترتيب فوق قائمة الأسماء: المصحف · الحروف · المعنى
 صفحة الموضوع المصوّرة	-	-	-	missing	صفر: الپاتش topic_pages في الطابور ومش على الشجرة
 قبلة بالكاميرا	-	-	-	missing	صفر: مفيش Camera/CameraX/Camera2 في أي ملف Kotlin
-OCR عربي	-	-	-	queued	مؤجل بقرار main 2026-12-21 بسبب الحجم: tess-two AAR = 11,115,048 بايت + ara.traineddata fast = 1,432,056 (المجموع ≈ 12.5 ميجا لمعمارية واحدة؛ best = 12,603,724 ⇒ ≈ 23.7 ميجا). مفيش كود OCR في الشجرة.
+OCR عربي	-	-	-	deferred	مؤجل بقرار main 2026-12-21 (ج): fast ٤٣٫٦٪ حروف على صورة شبه فوتوغرافية (٩٤٫٧٪ على نضيفة) · best ٩٤٫٧٪ على الاتنين بس +٢٠ ميجا (AAR 12.85MB + best 12,603,724). مفيش كود OCR ولا AAR ولا traineddata في الشجرة.
 تصحيح التلاوة	-	-	-	missing	صفر: مفيش TilawaCorrect/Tarteel ولا نص «تصحيح التلاوة»
 الألعاب	-	-	-	missing	صفر: مفيش لعبة/ألعاب/MiniGame في التطبيق
 تسجيل صوتي	-	-	-	owed	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · صفر أثر في الشجرة · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
@@ -176,9 +176,11 @@ OCR عربي	-	-	-	queued	مؤجل بقرار main 2026-12-21 بسبب الحج�
 شاشة: b8Quote	b8Quote	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("b8Quote"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("b8Quote"	screen	مسجّلة في UserData.kt
 شاشة: bigclear	bigclear	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bigclear"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bigclear"	screen	مسجّلة في Screens.kt
 شاشة: blindReader	blindReader	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("blindReader"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("blindReader"	screen	مسجّلة في Screens.kt
+شاشة: blocking	blocking	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("blocking"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("blocking"	screen	مسجّلة في Screens.kt
 شاشة: bookmarks	bookmarks	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bookmarks"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bookmarks"	screen	مسجّلة في Screens.kt
 شاشة: breathingDhikr	breathingDhikr	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("breathingDhikr"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("breathingDhikr"	screen	مسجّلة في Screens.kt
 شاشة: budget	budget	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("budget"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("budget"	screen	مسجّلة في UserData.kt
+شاشة: budgetBook	budgetBook	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("budgetBook"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("budgetBook"	screen	مسجّلة في Screens.kt
 شاشة: budgetPlan	budgetPlan	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("budgetPlan"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("budgetPlan"	screen	مسجّلة في UserData.kt
 شاشة: bukhari	bukhari	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bukhari"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bukhari"	screen	مسجّلة في Screens.kt
 شاشة: bz	bz	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bz"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("bz"	screen	مسجّلة في Screens.kt
@@ -203,6 +205,7 @@ OCR عربي	-	-	-	queued	مؤجل بقرار main 2026-12-21 بسبب الحج�
 شاشة: debts	debts	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("debts"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("debts"	screen	مسجّلة في UserData.kt
 شاشة: dedication	dedication	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("dedication"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("dedication"	screen	مسجّلة في Screens.kt
 شاشة: deeds	deeds	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("deeds"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("deeds"	screen	مسجّلة في Screens.kt
+شاشة: digits	digits	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("digits"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("digits"	screen	مسجّلة في Screens.kt
 شاشة: duaJami	duaJami	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("duaJami"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("duaJami"	screen	مسجّلة في Screens.kt
 شاشة: duanames	duanames	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("duanames"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("duanames"	screen	مسجّلة في UserData.kt
 شاشة: emergency	emergency	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("emergency")	app/src/main/java/com/zadmuslim/app2/Screens.kt::SpecRegistry.of("emergency")	screen	مسجّلة في Screens.kt
@@ -223,6 +226,7 @@ OCR عربي	-	-	-	queued	مؤجل بقرار main 2026-12-21 بسبب الحج�
 شاشة: hadithCards	hadithCards	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hadithCards"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hadithCards"	screen	مسجّلة في Screens.kt
 شاشة: hadithFinder	hadithFinder	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hadithFinder"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hadithFinder"	screen	مسجّلة في Screens.kt
 شاشة: hajj	hajj	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hajj"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("hajj"	screen	مسجّلة في Screens.kt
+شاشة: halalHaram	halalHaram	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("halalHaram"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("halalHaram"	screen	مسجّلة في Screens.kt
 شاشة: hcards	hcards	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("hcards"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("hcards"	screen	مسجّلة في UserData.kt
 شاشة: health	health	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("health"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("health"	screen	مسجّلة في UserData.kt
 شاشة: healthy	healthy	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("healthy"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("healthy"	screen	مسجّلة في Screens.kt
@@ -245,6 +249,7 @@ OCR عربي	-	-	-	queued	مؤجل بقرار main 2026-12-21 بسبب الحج�
 شاشة: juzMap	juzMap	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("juzMap"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("juzMap"	screen	مسجّلة في Screens.kt
 شاشة: kbank	kbank	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("kbank"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("kbank"	screen	مسجّلة في Screens.kt
 شاشة: khatma	khatma	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("khatma"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("khatma"	screen	مسجّلة في Screens.kt
+شاشة: libIndex	libIndex	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("libIndex"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("libIndex"	screen	مسجّلة في Screens.kt
 شاشة: libLicenses	libLicenses	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("libLicenses"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("libLicenses"	screen	مسجّلة في Screens.kt
 شاشة: library	library	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("library"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("library"	screen	مسجّلة في Screens.kt
 شاشة: licenses	licenses	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("licenses"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("licenses"	screen	مسجّلة في Screens.kt
@@ -295,7 +300,9 @@ OCR عربي	-	-	-	queued	مؤجل بقرار main 2026-12-21 بسبب الحج�
 شاشة: ruler	ruler	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ruler"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("ruler"	screen	مسجّلة في Screens.kt
 شاشة: sadaqa	sadaqa	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("sadaqa"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("sadaqa"	screen	مسجّلة في UserData.kt
 شاشة: salahLog	salahLog	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("salahLog"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("salahLog"	screen	مسجّلة في UserData.kt
+شاشة: salahNafl	salahNafl	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("salahNafl"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("salahNafl"	screen	مسجّلة في Screens.kt
 شاشة: saver	saver	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("saver"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("saver"	screen	مسجّلة في UserData.kt
+شاشة: schoolTable	schoolTable	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("schoolTable"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("schoolTable"	screen	مسجّلة في Screens.kt
 شاشة: seerah	seerah	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("seerah"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("seerah"	screen	مسجّلة في Screens.kt
 شاشة: selfcheck	selfcheck	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("selfcheck"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("selfcheck"	screen	مسجّلة في Screens.kt
 شاشة: settings	settings	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("settings"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("settings"	screen	مسجّلة في Screens.kt
@@ -308,6 +315,7 @@ OCR عربي	-	-	-	queued	مؤجل بقرار main 2026-12-21 بسبب الحج�
 شاشة: skinPreviews	skinPreviews	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("skinPreviews"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("skinPreviews"	screen	مسجّلة في Screens.kt
 شاشة: sources	sources	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("sources"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("sources"	screen	مسجّلة في Screens.kt
 شاشة: spiritDash	spiritDash	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("spiritDash"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("spiritDash"	screen	مسجّلة في UserData.kt
+شاشة: stopwatch	stopwatch	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("stopwatch"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("stopwatch"	screen	مسجّلة في Screens.kt
 شاشة: stories	stories	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("stories"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("stories"	screen	مسجّلة في Screens.kt
 شاشة: streakDays	streakDays	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("streakDays"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("streakDays"	screen	مسجّلة في Screens.kt
 شاشة: studyPlan	studyPlan	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("studyPlan"	app/src/main/java/com/zadmuslim/app2/UserData.kt::UDSpec("studyPlan"	screen	مسجّلة في UserData.kt
@@ -326,6 +334,7 @@ OCR عربي	-	-	-	queued	مؤجل بقرار main 2026-12-21 بسبب الحج�
 شاشة: tafsirSadi	tafsirSadi	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tafsirSadi"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tafsirSadi"	screen	مسجّلة في Screens.kt
 شاشة: takhrij	takhrij	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("takhrij"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("takhrij"	screen	مسجّلة في Screens.kt
 شاشة: talqeen	talqeen	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("talqeen"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("talqeen"	screen	مسجّلة في Screens.kt
+شاشة: tarbiya	tarbiya	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tarbiya"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tarbiya"	screen	مسجّلة في Screens.kt
 شاشة: tasbih	tasbih	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tasbih"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tasbih"	screen	مسجّلة في Screens.kt
 شاشة: tawafCounter	tawafCounter	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tawafCounter"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("tawafCounter"	screen	مسجّلة في Screens.kt
 شاشة: textStats	textStats	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("textStats"	app/src/main/java/com/zadmuslim/app2/Screens.kt::ScreenDef("textStats"	screen	مسجّلة في Screens.kt

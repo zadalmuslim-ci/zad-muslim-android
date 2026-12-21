@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -137,7 +138,10 @@ fun AnswerScreen() {
                     V2Type(ans.sourceLine, V2.Role.CAPTION, p.inkMuted, tag = "answer_source")
                     if (ans.truncated || full) {
                         Spacer(Modifier.height(dpx(V2.Space.S1.toFloat())))
-                        TextButton(onClick = { full = !full }, modifier = Modifier.testTag("answer_full")) {
+                        // 2026-12-21 (A1): حد لمس ٤٤dp — كان TextButton خام بهوامش Material (٤٠dp)،
+                        // والزرار ده بيتلمس بالإيد على موبايل. نفس حد ZadTextButton.
+                        TextButton(onClick = { full = !full },
+                            modifier = Modifier.heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat())).testTag("answer_full")) {
                             Text(if (full) "اقصر" else "النص كامل", color = p.primary)
                         }
                     }
