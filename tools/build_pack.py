@@ -133,6 +133,25 @@ def _strip_vol(p):
     return p[4:] if p.startswith('vol/') else p
 
 
+def tree_files(key, by_base):
+    """ملفات `<key><NN>.lzma` و`<key>_idx.lzma` من الشجرة — بغض النظر عن الكتالوج.
+
+    2026-12-21 (عطل مقيس): `taht` و`tqrb` في الكتالوج بيشاوروا على ملفات كتاب تاني
+    (`vol/data/dp/rijal_tahdhib_1.js`)، وفرع الكتالوج كان بيرجّعهم **وخلاص**، فمجلدات
+    `taht01.lzma`/`tqrb01.lzma` بقت «يتيمة» والحزمة رفضت تتبني. الشجرة هي الحكم على
+    اللي موجود، والكتالوج بيضيف — مش بيستبدل.
+    """
+    out = []
+    for name in sorted(by_base):
+        if name == key + '_idx.lzma':
+            out.extend(by_base[name])
+            continue
+        m = VOL_LZMA.match(name)
+        if m and m.group('key') == key:
+            out.extend(by_base[name])
+    return out
+
+
 def resolve(key, src, by_base, files_map=None):
     """(مسارات نسبية, نوع) — نوع: exact | book | missing.
 
@@ -152,7 +171,7 @@ def resolve(key, src, by_base, files_map=None):
                 for name in sorted(by_base):
                     if name == base or name.startswith(base[:-3] + '__p' if base.endswith('.js') else base):
                         got.extend(by_base[name])
-        got = sorted(set(got))
+        got = sorted(set(got) | set(tree_files(key, by_base)))
         if got:
             return got, 'exact'
         # fall through — مفيش رجوع بـmissing من هنا
@@ -462,6 +481,18 @@ def main():
                 continue
             claimed[r] = key
             entries.append(r)
+
+    # 2026-12-21: `*_idx.lzma` فهرس كتابه، مش كتاب مستقل — بيدخل الحزمة دايماً حتى لو مفتاحه
+    # مش منفصل في الشجرة (زي `bk_idx.lzma` والكتاب مفتاحه `bk110`). من غير كده كل فهرس كان
+    # بيتحسب «ملف غير معروف» ويوقف البناء.
+    for _name in sorted(by_base):
+        if not _name.endswith('_idx.lzma'):
+            continue
+        for _r in by_base[_name]:
+            if _r in claimed:
+                continue
+            claimed[_r] = 'idx'
+            entries.append(_r)
 
     # نفس الاسم في مكانين = خطر تكرار صامت (المستودع فيه data/oi_lz و vol/data/oi_lz بمحتوى مختلف):
     # مش بنختار بالنيابة — بنفشل ونطلب --under.
