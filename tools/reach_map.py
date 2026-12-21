@@ -58,6 +58,15 @@ def scan(root):
 
     edges = []       # (target, file, line, kind)
     dynamic = []     # (file, line, text)
+    # 2026-12-22 (قرار main): شريط التنقّل بيتحسب من `defs` وقت التشغيل — ده تصميم صح مش عيب.
+    # لو الملف بيعرّف `val defs = Registry.all()` وبيمرّرها لـZadNav/ZadNavTop، فالأهداف =
+    # كل الشاشات المسجّلة (وهي مقيسة أصلًا)، ومش هدف «متغيّر» مجهول. أي هدف تاني مش متولّد
+    # من `defs` بيفضل في `dynamic` ⇒ البوابة تفشل عليه.
+    defs_files = set()
+    for path in kt_files(tree):
+        _raw = strip_keep_lines(im.read(path))
+        if re.search(r'val\s+defs\s*=.*Registry\.all\(\)', _raw):
+            defs_files.add(tree.rel.get(path, os.path.relpath(path, root)))
     for path in kt_files(tree):
         raw = strip_keep_lines(im.read(path))
         rel = tree.rel.get(path, os.path.relpath(path, root))
@@ -73,7 +82,14 @@ def scan(root):
                 if table:
                     edges.extend((x, rel, i, 'table') for x in table)
                 else:
-                    dynamic.append((rel, i, line.strip()[:120]))
+                    win = raw.split('\n')[max(0, i - 12):i + 12]
+                    nav_defs = rel in defs_files and any(
+                        re.search(r'ZadNav(?:Top|Bottom)?\(', w) and re.search(r'\bdefs\b', w)
+                        for w in win)
+                    if nav_defs:
+                        edges.extend((x, rel, i, 'defs') for x in registered)
+                    else:
+                        dynamic.append((rel, i, line.strip()[:120]))
 
     # أهداف تنقّل جاية من بيانات مش من كود: شاشة بتمرّر `Nav.go(it)` جوه callback وبتقرا `Assets.<x>`
     # (دليل الاستخدام). الأداة بتحل `<x>` لملف الأصل وبتقيس كل id جوّه ملف الأصل.
