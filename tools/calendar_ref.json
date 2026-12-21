@@ -6,16 +6,16 @@
    "bad": 0
   },
   "COPTIC_THOUT": {
-   "ok": 150,
-   "bad": 50
+   "ok": 200,
+   "bad": 0
   },
   "COPTIC_XMAS": {
-   "ok": 150,
-   "bad": 50
+   "ok": 200,
+   "bad": 0
   },
   "COPTIC_RT": {
-   "ok": 36500,
-   "bad": 25
+   "ok": 36525,
+   "bad": 0
   },
   "EGYPT_YEARLEN": {
    "ok": 3000,
