@@ -207,6 +207,35 @@ def _key(path, line):
     return (path, hashlib.sha256(line.encode('utf-8')).hexdigest()[:16])
 
 
+BASELINE_MAX_AGE_DAYS = 30
+
+
+def _baseline_aged(root):
+    """صفوف خط الأساس اللي عدّت ٣٠ يوم من غير ما تتصلّح. (path:line, تاريخ, عمر) — الأقدم الأول."""
+    p = os.path.join(root, BASE)
+    if not os.path.isfile(p):
+        return []
+    import datetime
+    today = datetime.date.today()
+    out = []
+    with open(p, encoding='utf-8') as f:
+        f.readline()
+        for row in f:
+            c = row.rstrip('\n').split('\t')
+            if len(c) < 6:
+                continue
+            born = c[5].strip()
+            try:
+                d = datetime.date.fromisoformat(born)
+            except Exception:
+                out.append(('%s:%s' % (c[0], c[1]), born or '(بلا تاريخ)', -1))
+                continue
+            age = (today - d).days
+            if age > BASELINE_MAX_AGE_DAYS:
+                out.append(('%s:%s' % (c[0], c[1]), born, age))
+    return out
+
+
 def load_baseline(root):
     """(set of keys, count) — الخط المكتوب. ملف غايب ⇒ None (يعني مفيش أساس، وكل مطابقة فشل)."""
     p = os.path.join(root, BASE)
@@ -230,6 +259,11 @@ def ratchet(root, problems):
       موقع اتصلح ولسه في الخط ⇒ FAIL  (عشان الخط مايبقاش أبدي)
       الملف غايب ⇒ السلوك القديم: كل مطابقة فشل."""
     base = load_baseline(root)
+    # 2026-12-21 (أمر main): خط الأساس ده دَين، مش إذن دائم.
+    #  · ميجوزش يكبر: أي سطر جديد = FAIL (ده موجود في الرَاتشِت من قبل).
+    #  · كل سطر لازم يبقى ليه تاريخ ميلاد (العمود الخامس)، وبعد ٣٠ يوم لازم يتصلّح
+    #    أو يتحوّل لاستثناء دائم بسبب أقوى — وإلا FAIL بالاسم.
+    aged = _baseline_aged(root)
     cur = set()
     for x in problems:
         m = re.match(r'(?:PIPE_\w+|GREP_\w+) ([^:]+):(\d+) — (.*)', x)
@@ -239,7 +273,11 @@ def ratchet(root, problems):
         return (not problems), 'baseline=MISSING · new=%d' % len(cur), cur
     new = sorted(cur - base)
     fixed = sorted(base - cur)
-    ok = not new and not fixed
+    aged = _baseline_aged(root)
+    for path_line, born, age in aged:
+        print('::error::G238_BASELINE_AGED %s — تاريخ %s · عمر %s يوم · الحد %d — صلّحه أو حوّله '
+              'لاستثناء دائم بسبب أقوى' % (path_line, born, age, BASELINE_MAX_AGE_DAYS))
+    ok = not new and not fixed and not aged
     return ok, 'baseline=%d · new=%d · fixed=%d' % (len(base), len(new), len(fixed)), (new, fixed)
 
 

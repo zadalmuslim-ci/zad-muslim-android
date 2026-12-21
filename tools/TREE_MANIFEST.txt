@@ -3640,7 +3640,7 @@ c1d36579f1c1efa15595d844f2ccc09dbd6f4299b36f12124f5fc3a7d2c4cc31  ./tools/gate/c
 c54c7815280953fa855ce2df2940af4a0e15b7951542bc4a133a8f3f7f2c6139  ./tools/gate/data/prayer_reference_esa.tsv
 c71c7fe561d85c0f233254ed3b8b18eea2d62abbfa9194869085033dd426f00b  ./tools/gate/delivery_mode.py
 28ec76242c6a796076e6587718a1b2d58415a54d6c422aeecf4e19e08d5fdb42  ./tools/gate/dp_sp_baseline.txt
-2770019930b2cc50ae23b0168dae12e27eead40e6f397f7c2489b64555775b7d  ./tools/gate/g238_baseline.tsv
+f47a793e334e269fa979460633122775552b94284ec825e3efef70c999b7696a  ./tools/gate/g238_baseline.tsv
 0005ebe1c26452b3fd39fc6e677a791aff85ebb4a607c1bc8319edcb0813013f  ./tools/gate/g580_g582.py
 4586a4593504103cf0ce4d001712dc98dceadd50c23506ec0741d73519af3b80  ./tools/gate/gate_adhan_java.py
 2f4f9e8701bfaa7b4c6bac75fbe9c42b9af28aa432a2c5024ef7ebe2a0090d8d  ./tools/gate/gate_arity_marks.py
@@ -3657,7 +3657,7 @@ e60b4c7ff6b40cdbecb45371e2024efe214fde84c124fd06a79f03921fc18c3a  ./tools/gate/g
 6334958158a25a2ee60c9af9de0f9a908da735979ad7ef43e4d929febb546d28  ./tools/gate/gate_font_cov.py
 09020b02dd4735d42fb6cb0a9a72ce3d7b857c0d196bca8108e92cf4eb63a360  ./tools/gate/gate_generated_files.py
 4db698a9db6d9a655c393291a74e7d1f2a4af401dd0397178913c88fdb89b7ad  ./tools/gate/gate_gradle_heap.py
-94f109bbd6ca66952bf352b9398f950281dd4a4116562593892945c9f357c6de  ./tools/gate/gate_grep_head.py
+bce1c2614cca394201a820d1566cbd5e9c89d23a1bc5fb7205dd56963302a2d6  ./tools/gate/gate_grep_head.py
 ddddf5179cd83baccad326d38fbfc263a7e4ad0cbf15f63edc72937da6479714  ./tools/gate/gate_guard_discard.py
 f066ed03bc903647e5ab041d42311a58b8084e85d71fb21a7f5e5b7b932425ea  ./tools/gate/gate_harness_called.py
 d39b8356cfe8df2e987633f6836793cd2a8ecee537e9ce62521a375274784f6e  ./tools/gate/gate_icon_label.py

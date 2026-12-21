@@ -1,22 +1,22 @@
-path	line	sha16	kind	class
-.github/workflows/prayer-times-engine.yml	49	71581c6ff4af9329	PIPE_TAIL	PRINT
-.github/workflows/release-size.yml	160	de3784663d81a8ba	PIPE_TAIL	PRINT
-.github/workflows/ship-import.yml	50	0ef0d80bd3ff42fa	PIPE_HEAD	PRINT
-.github/workflows/smoke-ship.yml	102	9688ff58ecd7d503	PIPE_TAIL	TAIL1
-.github/workflows/smoke-ship.yml	103	58263c643230d326	PIPE_TAIL	TAIL1
-.github/workflows/smoke-ship.yml	68	d9146c9822548c18	PIPE_TAIL	PRINT
-.github/workflows/smoke.yml	137	d38478b00dc4ebe2	PIPE_HEAD	ASSIGN
-.github/workflows/smoke.yml	206	9b6e09c3eac3e9c7	PIPE_HEAD	PRINT
-.github/workflows/spell-report.yml	33	5beb504f787404bd	PIPE_TAIL	PRINT
-.github/workflows/spell-report.yml	35	c0fc5e1e1be73bd3	PIPE_HEAD	PRINT
-.github/workflows/spell-report.yml	39	036c08293fb5af5c	PIPE_TAIL	PRINT
-.github/workflows/unit-count.yml	120	d0908cf16af77501	PIPE_HEAD	PRINT
-.github/workflows/unit-count.yml	93	22b13020b9e8cdef	PIPE_HEAD	PRINT
-.github/workflows/verify-patch.yml	221	e88b1895674df800	PIPE_TAIL	PRINT
-.github/workflows/verify-patch.yml	248	b3e7379a077a07d2	PIPE_TAIL	PRINT
-.github/workflows/verify.yml	276	ae23f372a5367476	PIPE_TAIL	TAIL1
-.github/workflows/verify.yml	370	d21f777aeb39428b	PIPE_TAIL	TAIL1
-.github/workflows/verify.yml	418	3af4fdf346963ee9	PIPE_HEAD	ASSIGN
-.github/workflows/verify.yml	656	ae9d9732af9a98aa	PIPE_TAIL	TAIL1
-.github/workflows/verify.yml	660	ea914cd4cb10dacb	PIPE_TAIL	TAIL1
-.github/workflows/verify.yml	778	6829a7b1839bd938	PIPE_TAIL	PRINT
+path	line	sha16	kind	class	born
+.github/workflows/prayer-times-engine.yml	49	71581c6ff4af9329	PIPE_TAIL	PRINT	2026-12-21
+.github/workflows/release-size.yml	160	de3784663d81a8ba	PIPE_TAIL	PRINT	2026-12-21
+.github/workflows/ship-import.yml	50	0ef0d80bd3ff42fa	PIPE_HEAD	PRINT	2026-12-21
+.github/workflows/smoke-ship.yml	102	9688ff58ecd7d503	PIPE_TAIL	TAIL1	2026-12-21
+.github/workflows/smoke-ship.yml	103	58263c643230d326	PIPE_TAIL	TAIL1	2026-12-21
+.github/workflows/smoke-ship.yml	68	d9146c9822548c18	PIPE_TAIL	PRINT	2026-12-21
+.github/workflows/smoke.yml	137	d38478b00dc4ebe2	PIPE_HEAD	ASSIGN	2026-12-21
+.github/workflows/smoke.yml	206	9b6e09c3eac3e9c7	PIPE_HEAD	PRINT	2026-12-21
+.github/workflows/spell-report.yml	33	5beb504f787404bd	PIPE_TAIL	PRINT	2026-12-21
+.github/workflows/spell-report.yml	35	c0fc5e1e1be73bd3	PIPE_HEAD	PRINT	2026-12-21
+.github/workflows/spell-report.yml	39	036c08293fb5af5c	PIPE_TAIL	PRINT	2026-12-21
+.github/workflows/unit-count.yml	120	d0908cf16af77501	PIPE_HEAD	PRINT	2026-12-21
+.github/workflows/unit-count.yml	93	22b13020b9e8cdef	PIPE_HEAD	PRINT	2026-12-21
+.github/workflows/verify-patch.yml	221	e88b1895674df800	PIPE_TAIL	PRINT	2026-12-21
+.github/workflows/verify-patch.yml	248	b3e7379a077a07d2	PIPE_TAIL	PRINT	2026-12-21
+.github/workflows/verify.yml	276	ae23f372a5367476	PIPE_TAIL	TAIL1	2026-12-21
+.github/workflows/verify.yml	370	d21f777aeb39428b	PIPE_TAIL	TAIL1	2026-12-21
+.github/workflows/verify.yml	418	3af4fdf346963ee9	PIPE_HEAD	ASSIGN	2026-12-21
+.github/workflows/verify.yml	656	ae9d9732af9a98aa	PIPE_TAIL	TAIL1	2026-12-21
+.github/workflows/verify.yml	660	ea914cd4cb10dacb	PIPE_TAIL	TAIL1	2026-12-21
+.github/workflows/verify.yml	778	6829a7b1839bd938	PIPE_TAIL	PRINT	2026-12-21
