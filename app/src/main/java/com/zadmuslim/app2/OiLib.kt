@@ -39,6 +39,38 @@ class OiBook(val key: String, val cat: String, val name: String, val note: Strin
              val ed: String = "", val parts: List<String> = emptyList(), val aka: List<String> = emptyList(),
              /** 2026-12-21: اسم المؤلف الصريح من الكتالوج (`author_ar`). كان بيتكتب في الملف ومحدش بيقراه. */
              val authorAr: String = "")
+/** صف واردة للعرض بس مش هتتعرض — السبب مسجّل، والملف ما اتلمسش. */
+class OiDropped(val key: String, val name: String, val why: String)
+
+/**
+ * 2026-12-21 (قرار main، مقيس على `oi_books.json` عند `02ed4e29`):
+ *  - **288 صفًا بيوصلوا للمكتبة** بعد ما الـ`volume_of` (645) والـ`alias` (1) والـ`hidden` (5) بيتشالوا في `load`.
+ *  - **7 منهم `files=[]`** — المستخدم بيدوس ويلاقي لا شيء: x022 · ibnqyasma · oja · ojk · olf · bk1681 · bagh.
+ *  - **4 أسماء مكررة** بين الـ288 (الطب النبوي · رياض الصالحين · وفيات الأعيان · زاد المستقنع).
+ * القاعدة: بلا ملفات ⇒ مش معروض. والاسم المكرر ⇒ واحد بس: الأكتر ملفات، وعند التساوي الأوضح نسبة
+ * (`note` أطول)، و«الطب النبوي» استثناء مسمّى — `ibnqytibb` هو المنسوب لابن القيم (ت ٧٥١هـ).
+ * الملف ما بيتعدلش: 288 − 7 = 281 معروضًا، وصفر اسم مكرر بينهم.
+ */
+fun oiDisplayBooks(books: List<OiBook>): Pair<List<OiBook>, List<OiDropped>> {
+    fun better(a: OiBook, b: OiBook): Boolean {
+        if (a.key == "ibnqytibb") return true
+        if (b.key == "ibnqytibb") return false
+        if (a.files.size != b.files.size) return a.files.size > b.files.size
+        return a.note.length > b.note.length
+    }
+    val shown = ArrayList<OiBook>(books.size)
+    val dropped = ArrayList<OiDropped>()
+    for (b in books) {
+        if (b.files.isEmpty()) { dropped.add(OiDropped(b.key, b.name, "no-files")); continue }
+        val i = shown.indexOfFirst { it.name == b.name }
+        if (i < 0) { shown.add(b); continue }
+        val twin = shown[i]
+        if (better(b, twin)) { dropped.add(OiDropped(twin.key, twin.name, "duplicate")); shown[i] = b }
+        else dropped.add(OiDropped(b.key, b.name, "duplicate"))
+    }
+    return Pair(shown, dropped)
+}
+
 class OiLib(val cats: List<Pair<String, String>>, val catOrder: List<String>, val tibbStrip: String, val books: List<OiBook>,
             /** alias key -> the key of the book that stays in the library. A saved bookmark or a search hit on an old name still lands. */
             val aliases: Map<String, String> = emptyMap()) {
@@ -48,6 +80,9 @@ class OiLib(val cats: List<Pair<String, String>>, val catOrder: List<String>, va
      * ١٢٥٠ وصلة هيبقى عندنا ١٢٥٠ اسم بحث زبالة. `book()` بس هو اللي بيقراها.
      */
     var volumeAliases: Map<String, String> = emptyMap()
+
+    /** اللي اتشال من العرض وليه — مش حذف. لو محمد سأل عن كتاب مش لاقيه، الإجابة هنا. */
+    var dropped: List<OiDropped> = emptyList()
     fun book(key: String?): OiBook? {
         if (key == null) return null
         val direct = books.firstOrNull { it.key == key }
@@ -135,7 +170,9 @@ object Oi {
                 }
             }
         }
-        return OiLib(catPairs, catOrder, if (strip is String) strip else "", books, aliasTargets).also {
+        val display = oiDisplayBooks(books)
+        return OiLib(catPairs, catOrder, if (strip is String) strip else "", display.first, aliasTargets).also {
+            it.dropped = display.second
             it.aliasNames = aliasNames
             it.volumeAliases = volumeTargets
         }
