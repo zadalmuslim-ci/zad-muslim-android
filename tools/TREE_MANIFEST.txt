@@ -22,7 +22,7 @@ de21d6022f5fa69b0151a7443ada032c46c145da07d0519e48b724c481d1039e  ./.github/work
 8ac9e5f2db1c3b5ba14319a71034c5cd82772dbe581d079264d12b1e913308ae  ./.github/workflows/fast-lane.yml
 ba9a2651478cac9265da77f43d3b9afb3ffc06775b470c99259cd2d7000b5517  ./.github/workflows/gate-ledger.yml
 f0f1663fb62d4c4896de3cb05dabc39367860d9d7b1668acf1cbd77d1a8d63f5  ./.github/workflows/gate-selftest.yml
-07078d31a1faaed35bde2d7503fe75a4a47b74f9f5d324b9cfc9f190f871e425  ./.github/workflows/gates.yml
+72ed4eb24c6e1e35ff0d8498a249583a3dc2ae66bebc629d8ac3ef772c71685d  ./.github/workflows/gates.yml
 20d4f91ada6d89236a23432fe9800038b96112563fe17e2c024709676ecdf34e  ./.github/workflows/gen-calendar-ref.yml
 c56bb4a2a15f3e8ef2760f02e5cc4c9ce4deb15de4ea1dac18780a1e2526d677  ./.github/workflows/judge.yml
 61db12d4866c7e5e2f38739fc1f8fca9277b5055c1b8d56504426d249a06bcc9  ./.github/workflows/main-thread-disk.yml
@@ -157,8 +157,8 @@ f0a810fd85c475be708a228643a22c4b1a8a463db85a556f9d33be549952cd22  ./app/src/main
 b2a2ef3fde58fb751689c5c91103c2e86f18d3f4dcf0391a7477d0f98c961944  ./app/src/main/assets/cities.js
 652a9a6904f69da6d61c31c876b8d343d193bd672792d775af6db53fa4c87428  ./app/src/main/assets/content1.js
 9f9787b60c4c5b4366b74d15c2fb01c4f1b1a92169c27824859042080364a800  ./app/src/main/assets/content2.js
-c73e120e766e27d5dd78bbbc4cf763554f0540dae011e5ce84e7a672fbe17e07  ./app/src/main/assets/content3.js
-c2dab35179491eae23575a76e0d14c871bc1cf6d2c375d8ddd8aee01c503bec8  ./app/src/main/assets/content_manifest.txt
+c55325644a2b129d07fef8c459d67a0eb3bed46905e0a443778f1b844b948f05  ./app/src/main/assets/content3.js
+27879c73d32c79edbe166d594c5cf404750e4b4aef8f5dc71cb8978f09b9da9e  ./app/src/main/assets/content_manifest.txt
 66e71ada33bf589b7657c5828a73ed3b7d2f0d6c6f744d9e9e16dc0f6b73c08b  ./app/src/main/assets/daily_hadith.json
 d86686f7718c9fe81ee40111c39dfdeb812aae216143b178071cbe4a4fe9ad9a  ./app/src/main/assets/data/HADITH_LICENSE.txt
 921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1  ./app/src/main/assets/data/content-lines.json
@@ -242,7 +242,7 @@ bbdd87d962425d9d8e831280ec517edcf544e9174c30bba09a07e7ae0a6ca9bf  ./app/src/main
 4fafc04791496934a17f175142096c88501179a4aff02da4b497c86804cdbb4c  ./app/src/main/assets/oi_new6.manifest
 901e7315f3fb5587e874180316fdb1f7f356050dc800cfbd618dc0df23b96dd5  ./app/src/main/assets/oi_new6.pack
 50a26b828c2cc70c47716bbd7004cda8ccbc85d7541b0533c3bc68056ef58aad  ./app/src/main/assets/oi_search.stamp
-115373e02027d5c17a4c7015d47aa57fb58f7628550630f29809836d3d24bdae  ./app/src/main/assets/onthisday.json
+148026a501ac9178cf95cdffe49aabb093db73e34fa96a069b690865e10f7c84  ./app/src/main/assets/onthisday.json
 a0209a165452fd8148e03435c07e1352c4fa1816b89932773b081188caf0d457  ./app/src/main/assets/pages.js
 2626a1d824b438bd463bea2042d88497ed8c23d8ab7d45b35393963a5fc99e44  ./app/src/main/assets/places_all.js
 9101d4ca3a3cbc12b4673519edfd4a3032106e9a2838ed15fb99d57725112009  ./app/src/main/assets/places_content.js
@@ -1545,7 +1545,7 @@ e433f76fee415fd8777634af638293d4178b106027f8d7b6ad26e461b0020e8d  ./app/src/main
 c1f934c50f115d2a965c0448c0b0cd94d964a0198ba141e131b2ddfaf6166bc4  ./app/src/main/java/com/zadmuslim/app2/HonorBoardScreen.kt
 e83adf008b870d9f5f3a18f7167a0497255c6e020a5f5647cb22c63694c7e647  ./app/src/main/java/com/zadmuslim/app2/IdeasBatch.kt
 fdd1a26b39d7100ffa5d979e51c41fea98a68813114a29c07c6836ff6dc89fff  ./app/src/main/java/com/zadmuslim/app2/IdeasBatch2.kt
-e78896095498b276a059c1ce82a3cb367c072a3cc8686bb812c85f8f62680a0b  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
+58cbb35ff435848004a510a0948b32e84512e7e00afa976e7ddab411dec7a43f  ./app/src/main/java/com/zadmuslim/app2/Integrity.kt
 9d480f5ba153eff0b850c3304cc008faf22f5ddcd6614111adba1e0533aa9de4  ./app/src/main/java/com/zadmuslim/app2/IqamaAlarms.kt
 aa022566feb7f9a9fb8457237aa0e511d18b37bfa0fc557913f8382a95b34699  ./app/src/main/java/com/zadmuslim/app2/IqamaPrefs.kt
 13cb9fde356a14e1f2a48b5024cfc34db8905418defe6f9dedc37cd85a3914d4  ./app/src/main/java/com/zadmuslim/app2/IqamaRules.kt
@@ -3249,7 +3249,6 @@ c571d285f3ba0cb7982cf55d1b141d054368eb01ecc1ed2654f17c614338e14d  ./tools/BOOKS_
 d02b3db2b8a8ee24b891907d2aa73647cf3c82ed4c2f1ce0d22c94040c063240  ./tools/BRANCH_ARCHIVE.md
 fb8c81d9c7bc6a3c9d98b84c5e44c8b2278a479a2cb113e7019e71e66b3f81bc  ./tools/BloomBuild.kt
 ad0c20be3d1527e2f75bf3e7308674a88b05830f57c1f7525b5fbbf06f835802  ./tools/BookMetaBuild.kt
-86317cb47ef417e401a9947c49c42f6dcc7f696dd9ed1fffbd22b2aed9e1934d  ./tools/CANARY_PROOF.tsv
 3250623d450e5b5c0135e0c4315cc7fae8e72971fb19be6acd7b8d825d250b9e  ./tools/CATALOGUE_354.tsv
 6ae6f0ec92498e192eba915ae86b1efee4ba15c76a274c4b321c120eee2f7975  ./tools/CATALOGUE_BASELINE.json
 5c6b3819e4bcc55fc5782546e6ef4bb00fe6599b3c052e451abe9e79f5c1a3c8  ./tools/CCYCLE_METRICS.txt
@@ -3442,7 +3441,7 @@ c111a47063edb2c3d09589e62694b84f462cfd6c8f2714281da4dfe272cdd968  ./tools/apple8
 cdc4ad24ee88f602ff3b0c3df598ebce9ca098f684a277bb2af6f788b645880e  ./tools/apple_limits.py
 05d60a128ed68985d328fdd7fac524eaabaec2a0ab0c70e2bfd08fd70a9817ff  ./tools/apply_surah_titles.py
 f73c20fb8d81f406940136aef4e12a9af10354c43941d714fecea797c60e297c  ./tools/askcalc_wire.py
-264d87868fbbdc11cd40a5419b270317cc1de45871395af3cf8722e8d093d216  ./tools/assets_sha256.txt
+0a0935ecb7f404ed88b0fb4c4b8063bbb46ccd579c15335fb955070c7ac9c852  ./tools/assets_sha256.txt
 74fd6f35dae2a157f4aa19f43e66fb4db9743c25eb02702cfe1f6c6819d7a40c  ./tools/assets_uncatalogued.py
 d051ad5aa41dab70e1c9b338d2ec9cbc27a7dd08faa24d615ae379fb09023027  ./tools/assume_count.py
 495ba94c44a6a4d5463aa4283d68415cfb813956d4f5a5d943e42add71a4033f  ./tools/atomic_write.py
@@ -3704,7 +3703,7 @@ d48e5f309379a73e4091b63720fb35b7d624d864cc34b7c208bb27865e7538cd  ./tools/gate/g
 0cec53c832c1c4721985523b6462ac2a9a325bb9502bbbd5dda5f33e44e4ef08  ./tools/gate/gate_unit_report.py
 0765be00129218f4f3fd5588084bb83b876c671f0e6093adf13247f8264f52dd  ./tools/gate/gate_volumes.py
 5933a4dd6f6770ae5c1f3ecb56354e043d498b041f061650e26fea7fc7b3d8b9  ./tools/gate/gate_write_results.py
-3712d63e80ba14cb3f4f988926da1de5558e39570113325996e1f02111b77fde  ./tools/gate/generated_files.tsv
+64b0e17581948be369d7950215e48ce53a22d522271c139254b1c6d6674dddeb  ./tools/gate/generated_files.tsv
 9e3c8390686bdcfbb098cabbf06e38d800b64d4d599c23c71b0096fd31f2b7c7  ./tools/gate/grep_head_allow.tsv
 42b2a6e05df61a73743ae7ef89c4f415fe682152af882e7a51c0ae3a8f2e1e3f  ./tools/gate/marker_coverage_allow.tsv
 fee12665511d45ee49055326100246ebbe2d91cf635d66d3c0eec343f26c7500  ./tools/gate/marker_fixtures/real.txt
@@ -3870,7 +3869,7 @@ c82ba92f50335662c1799434abc393ae5413569141263a25e0ce38b4ce190c84  ./tools/gate_w
 0e2b3dbc325fbf38b3bf960fb35c81053d85627519e6d15da593ea712c37770f  ./tools/gate_workflows.py
 323fb3831a4ce19de4c7d27398cb50c1056f7f73efb607d7cd2e72a88d757f31  ./tools/gate_xz_coverage.py
 0592209c44f7c01c130d7ed0aeb25f173037a71222b77bda5d1ab46127473216  ./tools/gate_xz_ext.py
-18cf668e6c622aaa4f6e817af4c1efe4b29e92833c9c726fdbb1e08bd73064a6  ./tools/gates.py
+810f700b276c31b85644cd85adca24ac2c9d5b7a88c1b8b5e3d2512ef5640804  ./tools/gates.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
 99a64b3de002e3e2516b951b78c9471a0a60c771ac6f47c7c7e0e1875f853c70  ./tools/gen_catalogue_pins.py
@@ -3936,7 +3935,7 @@ f7d21b784614d0eb82d0a1fd9ce8491034e5513ad1bc83a0e9d7b5b9c55791f6  ./tools/mark_u
 0a5ee0a9235a29a22102a12ef95327e3d904fe76308b8e1dca28074d759d6182  ./tools/marker_scan.py
 a23eabe0a0f5db390b216ede958b253dac064c0abe1d56b20900339eaa28bc8b  ./tools/marker_scan_fast.py
 cf3b3247a153d4a49f1abadbaf09266939edcbf11a717379a2e7d6918fff66fc  ./tools/marker_search_out.jsonl
-fbaa3597b530a44942392c59da121f9aa9b4845cab99157c75fcd1f8e62919e2  ./tools/master_defects.py
+32e96981fb54d28c6840ff03f94e75be1855c35dfc512c11c20e96e2bb63c8cf  ./tools/master_defects.py
 9eb55bacb64ddfc69b8ae13b6d6d883a77d0cb6a8279ffe64b1e6a793390f6d9  ./tools/matrix_script_gate.py
 c3da3443c0de315b0102ade620e64f0a5d9d18686ac3b81e3bb2e9fc7db728d6  ./tools/measure.py
 a5e4af234bdea921cfecde6bf87446829339ecfc83e9344c3feaebdcb9f8f1cf  ./tools/measure/finalize.py

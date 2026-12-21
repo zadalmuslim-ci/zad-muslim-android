@@ -11596,9 +11596,12 @@ CANARY["G227"] = ("__files__", [
 # tools/CANARY_PROOF.tsv بيتولّد من tools/canary_proof.py في الـCI، والبوابة دي بتحكم عليه.
 def _g300(root):
     """G300: إثبات الكاناري — صفر بوابة بلا كاناري، وصفر كاناري مامسكش، وصفر ملف = MISSING."""
-    p = os.path.join(root, 'tools', 'CANARY_PROOF.tsv')
+    # 2026-12-21 (أمر main): «البوابة بتعدّل الشجرة قبل ما تقيسها مش بوابة».
+    # الدليل بقى بيتكتب **بره الشجرة** في الـCI (ZAD_CANARY_PROOF)، وبعد كده بيتنشر على
+    # ci/reports. الملف جوّه الشجرة فضل كاحتياطي للتشغيل المحلي بس.
+    p = os.environ.get('ZAD_CANARY_PROOF') or os.path.join(root, 'tools', 'CANARY_PROOF.tsv')
     if not os.path.isfile(p):
-        return False, "MISSING: tools/CANARY_PROOF.tsv مش موجود — مفيش إثبات كاناري"
+        return False, "MISSING: إثبات الكاناري مش موجود (%s) — مفيش إثبات كاناري" % p
     rows = [l.split('\t') for l in open(p, encoding='utf-8', errors='replace').read().split('\n')
             if l and not l.startswith('#')]
     rows = [r for r in rows if len(r) >= 3 and r[0] != 'gid']

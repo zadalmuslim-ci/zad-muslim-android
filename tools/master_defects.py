@@ -19,7 +19,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.dirname(HERE)
 REGISTRY = os.path.join(TREE, 'docs', 'DEFECTS_REGISTRY.tsv')
-PROOF = os.path.join(HERE, 'CANARY_PROOF.tsv')
+PROOF = os.environ.get('ZAD_CANARY_PROOF') or os.path.join(HERE, 'CANARY_PROOF.tsv')
 ERRORS = os.path.join(HERE, 'ERRORS.md')
 CLAIMS = os.path.join(HERE, 'gate', 'gate_id_claims.tsv')
 
