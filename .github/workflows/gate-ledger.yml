@@ -4,6 +4,10 @@ name: Gate ledger + governance + delivery
 # المخرج على فرع ci/reports بـGITHUB_TOKEN الافتراضي — يتقري بـgit fetch بلا توكن.
 # مفيش todos.json متخزّن: gate_ledger بياخده لحظة التشغيل، ولو مش موجود بيطلع NOT_MEASURED.
 
+concurrency:
+  group: ci-reports-publish
+  cancel-in-progress: false
+
 on:
   push:
   workflow_dispatch:
@@ -95,4 +99,18 @@ jobs:
           mkdir -p ci/reports && cp /tmp/reports/* ci/reports/
           git add ci/reports
           git commit -m "gates report ${GITHUB_SHA}" || echo "مفيش تغيير"
-          git push origin ci/reports
+          # 2026-12-21 (أمر main): فرعين على نفس الكوميت بيدفعوا على ci/reports فى نفس الثانية
+          # ⇒ اللى يدفع التانى بياخد non-fast-forward والجوب بيفشل. بوابة بتحمر على شجرة سليمة.
+          for i in 1 2 3 4 5; do
+            if git push origin ci/reports; then echo "نُشر فى المحاولة $i"; exit 0; fi
+            sleep $((i*5))
+            git fetch origin ci/reports --depth=1 || true
+            git reset --hard origin/ci/reports || true
+            mkdir -p ci/reports && cp /tmp/reports/* ci/reports/ 2>/dev/null || true
+            git add ci/reports
+            git commit -m "report ${GITHUB_SHA} retry $i" || true
+          done
+          echo "::warning::تعذّر نشر التقرير بعد ٥ محاولات — التقرير مطبوع فى اللوج تحت"
+          cat /tmp/reports/*.txt 2>/dev/null || true
+          exit 0
+
