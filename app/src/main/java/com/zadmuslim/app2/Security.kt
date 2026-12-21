@@ -440,7 +440,8 @@ class SoftKeys : Keys {
     /** التصنيف من `Seal.Fault` نفسه: مبتور ≠ متلاعب فيه، والاتنين مش «مفيش بيانات». */
     override fun open(blob: ByteArray, aad: String): Decrypt {
         val r = Seal.open(aes, blob, aad)
-        if (r.ok) return Decrypt.Ok(r.plain!!)
+        val plain = r.plain
+        if (r.ok && plain != null) return Decrypt.Ok(plain)
         val d = when (r.fault) {
             Seal.Fault.TOO_SHORT -> Decrypt.Truncated
             Seal.Fault.TAG_MISMATCH -> Decrypt.Tampered

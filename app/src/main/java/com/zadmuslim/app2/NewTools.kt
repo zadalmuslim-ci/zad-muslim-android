@@ -86,7 +86,7 @@ fun StopwatchScreen() {
             LazyColumn(contentPadding = PaddingValues(top = dpx(DesignTokens.SPACE[3].toFloat()))) {
                 items(laps.size) { i ->
                     ZadListRow(ZadIdentity.current, zadPalette(ZadIdentity.current),
-                        "لفة " + ar((laps.size - i).toString()), ar(Stopwatch.format(laps[laps.size - 1 - i])),
+                        "لفة " + ar((laps.size - i).toString()), ar(laps.getOrNull(laps.size - 1 - i)?.let { Stopwatch.format(it) } ?: ""),
                         tag = "stopwatch_lap_" + i, showDivider = i != laps.size - 1)
                 }
             }

@@ -64,7 +64,7 @@ fun AdhkarScreen(
         chapters.count { (_, l) -> l.isNotEmpty() && l.all { isHeading(it.text) } }
     }
     LaunchedEffect(headingsOnly) {
-        if (headingsOnly > 0) ErrLog.log("ADHKAR", "chapters rendered as information lists: " + headingsOnly)
+        if (headingsOnly > 0) ErrLog.log("ADHKAR", "chapters→information lists: " + headingsOnly)
     }
 
     Column(Modifier.fillMaxSize().background(p.bg).padding(horizontal = SkinC.S.gutter)) {

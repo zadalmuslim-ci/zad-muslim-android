@@ -78,8 +78,9 @@ object SnapReader {
         // 2026-12-14: `0` كانت معناها «الملف مش مقروء» و«العدد صفر» في نفس الوقت.
         val e = Jx.map(Snaps.map[id])
         if (e == null) {
-            lastTotalError = "عدد «" + id + "» — تعذّرت قراءة اللقطة"
-            ErrLog.log("READ", lastTotalError!!)
+            val msg = "عدد «" + id + "» — تعذّرت قراءة اللقطة"
+            lastTotalError = msg
+            ErrLog.log("READ", msg)
             return 0
         }
         lastTotalError = null

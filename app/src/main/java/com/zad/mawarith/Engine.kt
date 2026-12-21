@@ -123,8 +123,8 @@ class MawarithEngine {
 
         // ---- المفقود (م45): يوقف نصيبه ----
         val mp = o.missing
-        if (mp != null && d.f.containsKey(mp)) {
-            val was = d.f[mp]!!
+        val was = if (mp != null) d.f[mp] else null
+        if (mp != null && was != null) {
             d.f[mp] = was
             d.basis[mp] = Basis.MAUQUF
             d.notes.add("مفقود: يوقف نصيبه (" + was + ") حتى يتبين حاله — م45.")
@@ -430,12 +430,12 @@ class MawarithEngine {
 
         // ================= الرد (م30) =================
         if (residue.isPositive()) {
-            val nasabiyya = f.keys.filter { it != Heir.HUSBAND && it != Heir.WIFE && f[it]!!.isPositive() }
+            val nasabiyya = f.keys.filter { it != Heir.HUSBAND && it != Heir.WIFE && f[it]?.isPositive() == true }
             if (nasabiyya.isNotEmpty()) {
                 var nasabTotal = Frac.ZERO
-                for (h in nasabiyya) nasabTotal += f[h]!!
+                for (h in nasabiyya) f[h]?.let { nasabTotal += it }
                 for (h in nasabiyya) {
-                    val share = f[h]!!
+                    val share = f[h] ?: continue
                     f[h] = share + residue * (share / nasabTotal)
                     basis[h] = Basis.RADD
                 }
@@ -513,7 +513,7 @@ class MawarithEngine {
         if (hasFather) {
             if (!f.containsKey(Heir.FATHER)) { f[Heir.FATHER] = residue; basis[Heir.FATHER] = Basis.ASABA }
             else {
-                f[Heir.FATHER] = f[Heir.FATHER]!! + residue
+                f[Heir.FATHER] = (f[Heir.FATHER] ?: Frac.ZERO) + residue
                 basis[Heir.FATHER] = Basis.ASABA
                 d.notes.add("الأب: السدس فرضاً والباقي تعصيباً — م21.")
             }
@@ -522,7 +522,7 @@ class MawarithEngine {
         if (hasGrandfather && nFB + nFS + nPB + nPS == 0) {
             if (!f.containsKey(Heir.GRANDFATHER)) { f[Heir.GRANDFATHER] = residue; basis[Heir.GRANDFATHER] = Basis.ASABA }
             else {
-                f[Heir.GRANDFATHER] = f[Heir.GRANDFATHER]!! + residue
+                f[Heir.GRANDFATHER] = (f[Heir.GRANDFATHER] ?: Frac.ZERO) + residue
                 basis[Heir.GRANDFATHER] = Basis.ASABA
                 d.notes.add("الجد: السدس فرضاً والباقي تعصيباً — م21.")
             }
@@ -909,7 +909,10 @@ class MawarithEngine {
 
     private fun scaleTo(f: LinkedHashMap<Heir, Frac>, sum: Frac) {
         val inv = Frac.ONE / sum
-        for (k in f.keys.toList()) f[k] = f[k]!! * inv
+        for (k in f.keys.toList()) {
+            val cur = f[k] ?: continue
+            f[k] = cur * inv
+        }
     }
 
     /**

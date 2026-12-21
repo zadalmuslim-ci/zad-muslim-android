@@ -38,8 +38,9 @@ object SpecRegistry {
         // 2026-12-14: نص فاضي كان بيبان «ملف فاضي»، والاتنين نتيجتهم صفر صف بلا سبب يقول للمستخدم.
         val txt = Assets.emergencyV3
         if (txt.isBlank()) {
-            lastEmergencyError = "صفوف الطوارئ — emergency_v3.json مش مقروء أو فاضي"
-            ErrLog.log("READ", lastEmergencyError!!)
+            val msg = "صفوف الطوارئ — emergency_v3.json مش مقروء أو فاضي"
+            lastEmergencyError = msg
+            ErrLog.log("READ", msg)
             return emptyList()
         }
         val rows = Guard.safe("emergency-v3", emptyList()) { EmergencyV3.displayed(EmergencyV3.parse(txt)) }

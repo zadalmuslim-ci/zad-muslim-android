@@ -170,7 +170,7 @@ object MawarithExtraUi {
         var tick by remember(id) { mutableIntStateOf(0) }
         val asked = MawarithUi.ASKED
         val deadIdx = n(id, MN_DEAD)
-        val dead = if (deadIdx in 1..asked.size) asked[deadIdx - 1] else null
+        val dead = asked.getOrNull(deadIdx - 1)
         Column(Modifier.fillMaxWidth().padding(Pad.s3).testTag("mw_munasakhat")) {
             Text("المناسخات — وارث مات قبل القسمة", style = MaterialTheme.typography.titleSmall)
             Text(

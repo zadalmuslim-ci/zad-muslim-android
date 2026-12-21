@@ -273,8 +273,9 @@ object Notes {
         val raw = try {
             CryptoStore.read(key(book, ref))
         } catch (e: Throwable) {
-            lastError = "تعذّرت قراءة ملاحظة «" + ref.trim() + "» في " + book.trim() + ": " + e.javaClass.simpleName
-            ErrLog.log("NOTE", lastError!!)
+            val msg = "تعذّرت قراءة ملاحظة «" + ref.trim() + "» في " + book.trim() + ": " + e.javaClass.simpleName
+            lastError = msg
+            ErrLog.log("NOTE", msg)
             return ""
         }
         lastError = null

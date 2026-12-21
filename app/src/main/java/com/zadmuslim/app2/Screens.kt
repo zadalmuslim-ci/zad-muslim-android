@@ -139,7 +139,7 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             // الإصلاح والإنعاش: الوصلة اليدوية الوحيدة لـRevive. كان معرّف ومتست ومش بيتنادى من
             // التطبيق خالص (صفر مستهلك في app/src/main غير ملفه)، والتقرير كان بيقول «الإنعاش جاهز» وهو مش موصول.
             // 2026-12-12 (طلب محمد، `monthChallenge`): هدف شهري لعدد الأيام الكاملة، والتقدّم من السجل.
-            ScreenDef("challenge", "تحدّي الشهر", { if (App.ctx == null) "مخزن التحدّي مش متاح على JVM — مش متقاس" else need("هدف التحدّي", ChallengeStore.load(App.ctx!!)) }) { ZadGlassPage { MonthChallengeScreen() } },
+            ScreenDef("challenge", "تحدّي الشهر", { val c = App.ctx; if (c == null) "مخزن التحدّي مش متاح على JVM — مش متقاس" else need("هدف التحدّي", ChallengeStore.load(c)) }) { ZadGlassPage { MonthChallengeScreen() } },
             ScreenDef("repair", "الإصلاح والإنعاش", {
                 val n = RepairPass.onDiskCount
                 if (n <= 0) throw IllegalStateException("خريطة البصمات فاضية")
@@ -160,7 +160,7 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             },
             ScreenDef("settings", "الإعدادات", { "الإعدادات" }) { ZadGlassPage { SettingsHub() } },
             // 2026-12-12 (طلب محمد، `honorBoard`): ترتيب أعمال المستخدم على إنجازه هو — محلي، بلا شبكة.
-            ScreenDef("honor", "اللوحة الشرفية", { if (App.ctx == null) "مخزن الأعمال مش متاح على JVM — مش متقاس" else need("أعمال", DeedsStore.load(App.ctx!!).days.size) }) { ZadGlassPage { HonorBoardScreen() } },
+            ScreenDef("honor", "اللوحة الشرفية", { val c = App.ctx; if (c == null) "مخزن الأعمال مش متاح على JVM — مش متقاس" else need("أعمال", DeedsStore.load(c).days.size) }) { ZadGlassPage { HonorBoardScreen() } },
             // 2026-12-11: بروب بيانات بدل نص ثابت — عدد الرومات المدعومة اللي الشاشة بتعرضه في
             // `autostart_roms` (AutostartScreen.kt:187). `App.ctx` ممكن يكون null وقت بناء السجل،
             // فبنرجع لعنوان الشاشة اللي مطبوع في نفس الشاشة (سطر ٦٤) — الاتنين بيظهروا، فالتست مش بيتأثر.
@@ -535,7 +535,7 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             ScreenDef("calendars", "التقويمات", { Coptic.monthName(Coptic.fromGregorian(AppClock.gregorianToday())[1]) }) { ZadGlassPage { CalendarsScreen() } },
             ScreenDef("hijri", "التاريخ", { need("شهر", d.hijOrNull()?.months?.size ?: 0) }) { ZadGlassPage { HijriHost() } },
             ScreenDef("prayer", "المواقيت", { need("موقّت", PrayerCalc.computeTimes(2026, 1, 1, 30.0444, 31.2357, 2.0, "egypt").size) }) { ZadGlassPage { PrayerHost() } },
-            ScreenDef("clock", "المؤقّت والمنبّه", { if (App.ctx == null) "منبّهات المخزن مش متاحة على JVM — مش متقاس" else ClockAlarms.saved(App.ctx!!)?.let { "منبّهات محفوظة" } ?: "مفيش منبّهات محفوظة" }) { ZadGlassPage { ClockScreen() } },
+            ScreenDef("clock", "المؤقّت والمنبّه", { val c = App.ctx; if (c == null) "منبّهات المخزن مش متاحة على JVM — مش متقاس" else ClockAlarms.saved(c)?.let { "منبّهات محفوظة" } ?: "مفيش منبّهات محفوظة" }) { ZadGlassPage { ClockScreen() } },
             ScreenDef("ruler", "مسطرة ٢٠ سم", { "مسطرة ٢٠ سم · " + zadcore.Ruler.MAX_CM.toInt() + " سم" }) { ZadGlassPage { RulerScreen() } },
             // 2026-12-11: الشاشتان كانتا مولّدتين بلا مدخل في screens_snap (بتظهر «تعذّر تحميل محتوى هذه الشاشة»).
             // بقوا شاشتين حقيقيتين: الخطة بتتحسب من عدد صفحات المصحف المشحون، والورد من مواضع القراءة المحفوظة،

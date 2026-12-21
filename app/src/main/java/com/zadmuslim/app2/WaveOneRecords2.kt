@@ -107,7 +107,7 @@ private fun HealthScreen() {
     var fail by remember(id) { mutableStateOf<String?>(null) }
     val rows = remember(id, tick) { UserData.rows(id) }
     val last = rows.lastOrNull()
-    val prev = if (rows.size >= 2) rows[rows.size - 2] else null
+    val prev = rows.getOrNull(rows.size - 2)
     val delta = if (last != null && prev != null) RecordsCalc.amount(last.text) - RecordsCalc.amount(prev.text) else 0L
     Column(Modifier.fillMaxSize().padding(Pad.s12).testTag("health_root")) {
         Text("متتبع صحتي", style = MaterialTheme.typography.titleLarge)

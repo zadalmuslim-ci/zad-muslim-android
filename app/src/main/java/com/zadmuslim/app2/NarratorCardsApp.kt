@@ -50,8 +50,9 @@ object NarratorCardsApp {
         // 2026-12-14: `index() ?: return emptyList()` كانت **شاشة راوٍ فاضية بلا رسالة**: المستخدم
         // يشوف قايمة فاضية ويحسب الراوي مالهوش أحاديث. السبب بقى مسجّل ومتاح للشاشة في `lastFailure`.
         val idx = Narrators.index() ?: run {
-            lastFailure = "فهرس الرواة مش مقروء — القايمة فاضية لسبب، مش لأن الراوي بلا أحاديث"
-            ErrLog.log("NARRATOR", lastFailure!!)
+            val msg = "فهرس الرواة مش مقروء — القايمة فاضية لسبب، مش لأن الراوي بلا أحاديث"
+            lastFailure = msg
+            ErrLog.log("NARRATOR", msg)
             return emptyList()
         }
         lastFailure = null
