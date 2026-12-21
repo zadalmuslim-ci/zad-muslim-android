@@ -48,10 +48,26 @@ def main(argv=None):
         "",
     ]
     body = tail_lines(args.log, args.tail)
-    if body is None:
-        body = ["FAILURE_LOG_ERROR: مفيش لوج على المسار %s — الفشل حصل قبل ما اللوج يتكتب" % args.log]
-    elif not body:
-        body = ["FAILURE_LOG_ERROR: اللوج فاضي (%s) — صمت مش نجاح" % args.log]
+    if body is None or not body:
+        # 2026-12-21 (أمر main): «مفيش لوج» مش تشخيص. الخطوة اللي بتفشل قبل ما تكتب لوجها
+        # بتسيب الجوب أعمى. بنجرّب كل لوج معروف في مساحة العمل، وبنكتب أي ملفات
+        # build/ci*.json موجودة، وبنسمّي كل مسار جرّبناه — عشان السبب يتقري بلا توكن.
+        why = ("FAILURE_LOG_ERROR: مفيش لوج على المسار %s — الفشل حصل قبل ما اللوج يتكتب" % args.log
+               if body is None else "FAILURE_LOG_ERROR: اللوج فاضي (%s) — صمت مش نجاح" % args.log)
+        body = [why, "", "LOG_CANDIDATES:"]
+        seen = 0
+        for cand in ("compile-unittest.log", "build.log", "gradle.log", "app-tests-summary.txt"):
+            got = tail_lines(cand, args.tail)
+            body.append("  %-28s %s" % (cand, "موجود" if got else "مش موجود"))
+            if got:
+                seen += 1
+                body.append("  --- %s ---" % cand)
+                body.extend("  " + l for l in got)
+        if not seen:
+            body.append("  (مفيش أي لوج اتولد في مساحة العمل)")
+        body += ["", "GATE_LINE: step=%s exit=%s sha=%s run=%s" % (
+            args.label or "", env.get("FAILURE_EXIT", "?"),
+            env.get("GITHUB_SHA") or "", env.get("GITHUB_RUN_ID") or "")]
 
     out = args.out
     d = os.path.dirname(out)
