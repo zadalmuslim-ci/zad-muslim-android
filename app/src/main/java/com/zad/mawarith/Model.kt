@@ -91,7 +91,16 @@ enum class Heir(val ar: String, val male: Boolean) {
     MAT_NEPHEW("ابن الأخ لأم", true),
     SISTER_SON("ابن الأخت", true),
     SISTER_DAUGHTER("بنت الأخت", false),
-    BROTHER_DAUGHTER("بنت الأخ", false)
+    BROTHER_DAUGHTER("بنت الأخ", false),
+    // ذوو الأرحام — الصنف الرابع، الطائفة الأولى (م31/م35)
+    PAT_UNCLE_MAT("العم لأم", true),
+    PAT_AUNT("العمة", false),
+    MAT_UNCLE("الخال", true),
+    MAT_AUNT("الخالة", false),
+    // ذوو الأرحام — الصنف الرابع، الطائفة الثانية (م31/م36)
+    T2_MALE("ابن من الطائفة الأولى", true),
+    T2_FEMALE("بنت من الطائفة الأولى", false),
+    PAT_COUSIN_DAUGHTER("بنت العم لأبوين أو لأب", false)
 }
 
 /** طريق الإرث. */
@@ -127,6 +136,39 @@ class Divergence(
     val refs: List<String>
 )
 
+/**
+ * حجب النقصان: وارث له أهلية الإرث لكنه ينتقل من فرض إلى أقل منه لوجود وارث آخر (م23).
+ * مثال: الزوج من النصف إلى الربع بالفرع الوارث (م11)، والأم من الثلث إلى السدس (م14).
+ */
+class HajbNuqsan(
+    val heir: Heir,
+    val from: Frac,
+    val to: Frac,
+    val cause: String,
+    val refs: List<String>
+)
+
+/**
+ * تصحيح المسألة: أصغر مضاعف يجعل نصيب كل فرد من الورثة عدداً صحيحاً من الأسهم.
+ * المصدر: الرحبية، باب تصحيح المسائل (١٣٦–١٥٣) — «وإن تر السهام ليست تنقسم على ذوي الميراث فاتبع ما رسم».
+ *
+ * asl     = أصل المسألة (بعد العول إن وقع)
+ * multiplier = جزء السهم الذي يضرب فيه الأصل
+ * total   = أصل المسألة المصحح = asl × multiplier
+ * perHeadUnits = نصيب الفرد الواحد بعد التصحيح (سهام صحيحة)
+ */
+class Tashih(
+    val asl: Long,
+    val multiplier: Long,
+    val total: Long,
+    val perHeadUnits: Map<Heir, Long>
+) {
+    val needsCorrection: Boolean get() = multiplier != 1L
+    fun text(): String =
+        if (!needsCorrection) "المسألة صحيحة من " + total + " بلا تصحيح"
+        else "المسألة صحيحة من " + total + " (أصلها " + asl + " × " + multiplier + " للتصحيح)"
+}
+
 class Excluded(val heir: Heir, val reason: String, val mahrum: Boolean)
 
 class Outcome(
@@ -140,7 +182,9 @@ class Outcome(
     val status: Status,
     val reason: String,
     val divergences: List<Divergence>,
-    val notes: List<String>
+    val notes: List<String>,
+    val tashih: Tashih = Tashih(1L, 1L, 1L, emptyMap()),
+    val hajbNuqsan: List<HajbNuqsan> = emptyList()
 ) {
     fun fractionOf(h: Heir): Frac {
         var acc = Frac.ZERO
