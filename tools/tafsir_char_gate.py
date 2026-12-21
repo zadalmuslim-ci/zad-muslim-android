@@ -557,12 +557,16 @@ def run(path: str, quran: str, tsv: str | None = None, verbose: bool = True, par
     # 2026-12-21 (أمر main): «مش موجود في الآية» مش معناه «مش في المصحف» — الجلالين بيقسّم الآية:
     # بيقتبس جزء، يفسّره، ويقتبس اللي بعده. فالبحث بقى في **نص المصحف كله** كسلسلة متصلة،
     # بنفس التطبيع اللي المقارنة بتستخدمه. موجود في أي موضع ⇒ مقتطف آية ⇒ يعدّي.
-    whole_quran = " ".join(" ".join(su) for su in suras)
+    # طيّ الحروف المضاعفة: العثماني بيكتب الشدّة على حرف واحد (ٱلَّيۡل ⇒ اليل) والإملائي بيكتب
+    # الحرف مرتين (الليل). من غير الطيّ، كل كلمة فيها شدّة بتفشل البحث وهي سليمة.
+    def _collapsed(toks):
+        return [re.sub(r"(.)\1+", r"\1", w) for w in toks]
+    whole_quran = " ".join(" ".join(_collapsed(su)) for su in suras)
     reclassified = 0
     for r in all_rows:
         if r["type"] != "مش موجود في المصحف":
             continue
-        probe = " ".join(strict_tokens(r["bracket"]))
+        probe = " ".join(_collapsed(strict_tokens(r["bracket"])))
         if probe and probe in whole_quran:
             r["type"] = "مقتطف آية (موجود في المصحف في موضع آخر)"
             reclassified += 1
