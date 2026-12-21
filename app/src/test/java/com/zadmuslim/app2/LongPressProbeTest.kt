@@ -27,7 +27,7 @@ import org.robolectric.annotation.Config
  * ولو فشل: **متحذفهوش** — الفشل نفسه هو الدليل.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class LongPressProbeTest {
     @get:Rule val rule = createComposeRule()
 

@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
  * الشاشة بتتقاس بحالة مصنوعة — من غير مخزن مشفّر ومن غير جهاز.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class HifzHideScreenTest {
     @get:Rule val rule = createComposeRule()
 

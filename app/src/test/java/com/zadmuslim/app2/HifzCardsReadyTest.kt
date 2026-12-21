@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
  * والمستخدم بيختار السورة بس — مفيش عدد آيات مكتوب بإيد ولا قايمة أعداد في الكود.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class HifzCardsReadyTest {
     @get:Rule val rule = createComposeRule()
 

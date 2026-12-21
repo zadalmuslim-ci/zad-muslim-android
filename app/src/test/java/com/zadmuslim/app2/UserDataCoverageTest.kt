@@ -29,7 +29,7 @@ import org.robolectric.annotation.Config
  * بيزرع صف/مفتاح الأول، وبعدين يتأكد إن الشاشة عرضته. «الشاشة فتحت» مش مقياس.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class UserDataCoverageTest {
     @get:Rule val rule = createComposeRule()
 

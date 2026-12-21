@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
  * إن الفشل بيتعدّ في [WriteFaults] بدل ما يختفي.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class WriteFaultsTest {
     @Before fun setUp() {
         App.forget(); App.boot(RuntimeEnvironment.getApplication())

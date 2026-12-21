@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
  * (`CryptoStore.writeNow`)، فالتأكيد بعد الكتابة مباشرة.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class ReadingKindPersistenceTest {
 
     private lateinit var app: Context

@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
 
 /** تستات دفعة ٦: يكتب → يضغط → يقرا الرقم الظاهر → يقرا المخزن تاني. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class WaveOneRecords5Test {
     @get:Rule val rule = createComposeRule()
 

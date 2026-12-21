@@ -25,7 +25,7 @@ import org.robolectric.annotation.Config
  * في القايمة (لأن القايمة بتتقري من المخزن بعد كل كتابة).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class UserDataScreenWriteFaultTest {
     @get:Rule val rule = createComposeRule()
     private val id = "notes"

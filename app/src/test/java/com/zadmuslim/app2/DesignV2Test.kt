@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config
  * والرقم في التست واحد.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class DesignV2Test {
 
     @Test

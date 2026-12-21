@@ -24,7 +24,7 @@ import org.robolectric.annotation.Config
  * البيانات نفسها (العقد والمانيفست) عليها `StoryTimelineTest` — **مفيش تكرار هنا**.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class StoryTimelineScreenBehaviourTest {
     @get:Rule val rule = createComposeRule()
 

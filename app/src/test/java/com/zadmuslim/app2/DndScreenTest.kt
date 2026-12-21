@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config
  * التست بيقيس إن الحالتين مكتوبين على الشاشة وإن زرار الإعدادات بيظهر لما الوصول ناقص.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class DndScreenTest {
     @get:Rule val rule = createComposeRule()
 

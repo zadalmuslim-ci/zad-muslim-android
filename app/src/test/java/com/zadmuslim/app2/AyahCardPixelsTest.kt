@@ -27,7 +27,7 @@ import java.io.File
 // فاضي. السبب مش المولّد: من غير `@GraphicsMode(NATIVE)` روبوليكتريك بيرسم على كانفس قديم مش بيرسم
 // بكسلات، فالـbitmap بيرجع لون واحد. `AyahCardShotTest` اللي عندها NATIVE رندرت نفس الكارت بـ١٤٬٦٧٥ لون.
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class AyahCardPixelsTest {
 
     private val ctx get() = RuntimeEnvironment.getApplication()

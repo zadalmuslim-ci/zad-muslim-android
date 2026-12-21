@@ -28,7 +28,7 @@ import java.time.LocalDate
  * إعادة القراءة من `UserData.rows` هي نفس مسار الإقلاع (المخزن ملف مشفّر، مش حالة في الذاكرة).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class WaveOneRecordsTest {
     @get:Rule val rule = createComposeRule()
 

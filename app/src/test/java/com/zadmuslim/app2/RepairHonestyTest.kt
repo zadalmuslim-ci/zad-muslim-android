@@ -24,7 +24,7 @@ import java.nio.file.Files
  * القاعدة اللي بتحكم الملف (قرار المالك): الافتراضي مش نجاح، والرقم مش مقيس قبل ما يتقاس.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class RepairHonestyTest {
 
     private val ctx get() = org.robolectric.RuntimeEnvironment.getApplication()

@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
  * **مفيش رقم مكتوب بالإيد:** العدّاد المتوقّع بيتحسب من `KPlaces.listed()` نفسها.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class PlacesScreenBehaviourTest {
     @get:Rule val rule = createComposeRule()
 

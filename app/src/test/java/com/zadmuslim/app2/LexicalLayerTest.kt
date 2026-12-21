@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config
  * ولو مفيش قاموس الطبقة تتعطّل بهدوء والبحث القديم يفضل شغال.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class LexicalLayerTest {
 
     @Before fun setUp() {

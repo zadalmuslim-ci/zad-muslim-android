@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
  * لما القرص يرفض، من غير ما نلمس الملفات.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class UserDataWriteFaultTest {
     private val id = "notes"
 

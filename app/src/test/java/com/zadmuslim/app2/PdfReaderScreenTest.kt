@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
  * محتاجة جهاز — التست بيسيب الحالة من غير `Bitmap` ويتأكد إن الشاشة بتقول السبب بدل ما تفرغ.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class PdfReaderScreenTest {
     @get:Rule val rule = createComposeRule()
 

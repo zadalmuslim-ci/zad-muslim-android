@@ -25,7 +25,7 @@ import java.io.File
  * لازم يتأكد على جهاز؛ الاختبار ده بيمسك الانحدار (سخونة، تحويل مسار لتزامني بالغلط، كتابة كبيرة).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class WriteLatencyTest {
     private val budgetMs = 16.0
     private val reps = 21

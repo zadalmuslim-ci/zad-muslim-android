@@ -24,7 +24,7 @@ import org.robolectric.annotation.Config
 // و34 عمره ما اشتغل فعليًا في أي رن (صفر `[34]` في اللوج)، فمش مضاف بلا إثبات.
 // التثبيت على 33 = المستوى الوحيد اللي بيقرا المانيفست وبيشتغل. التوسّع لمستويات تانية
 // يبقى بعد ما المستوى الجديد يثبت إنه بيعدّي، مش قبله.
-@Config(sdk = [33])
+@Config(sdk = [34])
 class UiTest {
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()

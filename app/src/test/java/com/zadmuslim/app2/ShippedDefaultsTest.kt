@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config
  * `dates` (مناسبات هجرية محسوبة) · `program` (بنود أذكار مشحونة) · `plans` (قوالب من عدد صفحات المصحف).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class ShippedDefaultsTest {
     @get:Rule val rule = createComposeRule()
 

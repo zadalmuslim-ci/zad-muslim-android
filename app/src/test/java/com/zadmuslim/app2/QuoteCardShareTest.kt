@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
  * **غير مقيس:** إن الصورة بتطابق البطاقة بالبكسل — `toImageBitmap` محتاج رسم حقيقي.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class QuoteCardShareTest {
     @get:Rule val rule = createComposeRule()
 

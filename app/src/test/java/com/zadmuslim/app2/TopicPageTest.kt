@@ -24,7 +24,7 @@ import java.io.File
  * أول كلمات آية · أو إعلان غياب صريح ([TopicPage.NO_SOURCE]). مفيش صنف خامس.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class TopicPageTest {
 
     companion object {

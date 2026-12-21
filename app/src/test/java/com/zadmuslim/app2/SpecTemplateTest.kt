@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
  * مفيش اعتماد على `SpecRegistry` ولا على بيانات مشحونة — الوصف جوّه التست.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class SpecTemplateTest {
     @get:Rule val rule = createComposeRule()
 

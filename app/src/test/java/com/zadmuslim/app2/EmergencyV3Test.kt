@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
  * ⇒ **١١٨ معروض في ٢٢ قسم** · صفر صف يحتاج «اتأكد» · ٢ بلا زرار اتصال.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class EmergencyV3Test {
     private val file = File("src/main/assets/emergency_v3.json")
     private val json by lazy { file.readText() }

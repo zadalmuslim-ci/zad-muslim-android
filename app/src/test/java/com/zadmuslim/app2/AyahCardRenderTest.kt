@@ -31,7 +31,7 @@ import java.io.ByteArrayOutputStream
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class AyahCardRenderTest {
 
     private val ctx get() = RuntimeEnvironment.getApplication()

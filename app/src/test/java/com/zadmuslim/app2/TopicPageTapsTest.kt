@@ -46,7 +46,7 @@ import java.io.File
  * `surahpages_title` · `surahpages_meta`.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class TopicPageTapsTest {
 
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }

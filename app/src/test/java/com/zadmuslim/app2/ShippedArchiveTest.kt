@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
  * التست بيقيس الظاهر على الشاشة نفسها (نص العقدة)، مش قيمة داخلية.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class ShippedArchiveTest {
     @get:Rule val rule = createComposeRule()
 

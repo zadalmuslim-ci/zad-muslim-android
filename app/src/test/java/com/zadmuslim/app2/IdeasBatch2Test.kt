@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
  * كلها **قياس** — والاختبارات بتقيس نفس الحساب/النص اللي الشاشة بتعرضه.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class IdeasBatch2Test {
     @get:Rule val rule = createComposeRule()
 

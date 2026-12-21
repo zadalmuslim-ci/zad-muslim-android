@@ -22,7 +22,7 @@ import java.io.File
  * **تلات حراسات:** عدّاد تنفيذ حقيقي · بوابة نص على `MainActivity` · قاعدة اسم ملف المستخدم.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class ReviveSingleCallTest {
 
     private fun src(name: String): String {

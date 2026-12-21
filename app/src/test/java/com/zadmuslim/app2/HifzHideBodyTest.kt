@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
  * زي ما هي معروضة للمستخدم.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class HifzHideBodyTest {
     @get:Rule val rule = createComposeRule()
 

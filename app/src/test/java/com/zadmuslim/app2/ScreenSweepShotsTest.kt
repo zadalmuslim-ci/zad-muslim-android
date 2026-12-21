@@ -32,7 +32,7 @@ import org.robolectric.annotation.Config
  * يرسم أقل من حد أدنى (٥٠ شاشة)، لأن ساعتها الرقم مش مقياس.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], qualifiers = "w411dp-h891dp-xhdpi")
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xhdpi")
 class ScreenSweepShotsTest {
     @get:Rule val rule = createComposeRule()
 

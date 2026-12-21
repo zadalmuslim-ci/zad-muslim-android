@@ -29,7 +29,7 @@ import org.robolectric.annotation.Config
  * الحالتين في نفس الملف: فاضي ⇒ معطّل + سطر · مكتوب ⇒ شغّال وبيكتب.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class UserDataAddEmptyTest {
     @get:Rule val rule = createComposeRule()
     private val id = "notes"

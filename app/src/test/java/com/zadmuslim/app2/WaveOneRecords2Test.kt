@@ -21,7 +21,7 @@ import java.time.LocalDate
  * **يكتب → يضغط → يقرا الرقم الظاهر → يقرا المخزن من جديد** ويتأكد إن الرقم هو اللي اتحفظ.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class WaveOneRecords2Test {
     @get:Rule val rule = createComposeRule()
 

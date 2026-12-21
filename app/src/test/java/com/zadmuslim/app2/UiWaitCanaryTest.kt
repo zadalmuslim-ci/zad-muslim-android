@@ -27,7 +27,7 @@ import org.robolectric.annotation.Config
  * مش بيفتح التطبيق: قائمة صغيرة على الشاشة، عشان القياس يبقى على الـhelper وحده.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class UiWaitCanaryTest {
 
     @get:Rule val rule = createComposeRule()

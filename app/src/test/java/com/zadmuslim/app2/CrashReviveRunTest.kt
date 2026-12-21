@@ -16,7 +16,7 @@ import org.robolectric.annotation.Config
  * وإن السطر اللي المستخدم بيشوفه مبني على التقرير ده (نفس عدد الخطوات اللي اتنفّذت).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class CrashReviveRunTest {
 
     @Test fun theAutomaticReviveRunsTheEngineAndRecordsTheReport() {

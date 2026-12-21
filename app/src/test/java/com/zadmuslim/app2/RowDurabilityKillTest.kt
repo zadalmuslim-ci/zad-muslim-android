@@ -24,7 +24,7 @@ import java.io.File
  *  ٣) الكتابة بعد القتل لسه شغالة والملف مقروء (الملف ما اتقفلش على حالة تالفة).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class RowDurabilityKillTest {
 
     private fun childClasspath(): String = System.getProperty("java.class.path").orEmpty()

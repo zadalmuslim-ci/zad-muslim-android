@@ -17,7 +17,7 @@ import zadcore.Khatma
  * بيترفض برسالة عربية من غير ما يلمس حاجة. منطق نقي على JVM.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class BackupFormatTest {
 
     private fun sample(): BackupState = BackupState(

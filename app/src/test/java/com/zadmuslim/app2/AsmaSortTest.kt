@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
  * إن الشاشة موصولة بيه وإن الترقيم بيتحسب بعد الترتيب.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class AsmaSortTest {
     @get:Rule val rule = createComposeRule()
 

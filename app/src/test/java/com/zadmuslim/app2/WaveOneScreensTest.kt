@@ -26,7 +26,7 @@ import java.time.LocalDate
  * مشفّر مش حالة في الذاكرة — فالسطر اللي بيتقرا بعد الپرس هو اللي هيتقرا بعد إعادة الفتح.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class WaveOneScreensTest {
     @get:Rule val rule = createComposeRule()
 

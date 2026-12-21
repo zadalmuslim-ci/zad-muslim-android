@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
  * خمس أفكار من الـ٦٠٠ كانت ضايعة: كل واحدة ليها تست بيضغط ويقرا الناتج، ومش «فتحت الشاشة».
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class IdeasBatchTest {
     @get:Rule val rule = createComposeRule()
 

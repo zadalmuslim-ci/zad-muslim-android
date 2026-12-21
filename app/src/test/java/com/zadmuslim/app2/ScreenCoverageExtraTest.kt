@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
  * مكتوب بالإيد: الأرقام بتتقري من نفس المصدر اللي الشاشة بتقرا منه.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class ScreenCoverageExtraTest {
     @get:Rule val rule = createComposeRule()
 

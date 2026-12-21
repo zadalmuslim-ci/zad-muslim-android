@@ -38,7 +38,7 @@ import org.robolectric.annotation.Config
  * فالتحريك هنا بيتقاس بأثره على التكبير ووجود الرسم، مش برقم إزاحة. ده مكتوب مش مسكوت عنه.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class KMapZoomPanTest {
     @get:Rule val rule = createComposeRule()
 

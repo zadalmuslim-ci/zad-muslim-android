@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
  * صف مخزّن ⇒ الشاشة بترسمه · وضغطة «أضف» ⇒ بتتكتب في المخزن فعلًا (والقراءة من المخزن بعدها).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class NewToolsUiTest {
     @get:Rule val rule = createComposeRule()
 

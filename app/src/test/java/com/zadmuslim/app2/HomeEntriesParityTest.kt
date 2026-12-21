@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
  * الشجرة رسمته فعلاً. سمة بتنقص مدخل = أحمر بالاسم.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class HomeEntriesParityTest {
 
     companion object { @org.junit.BeforeClass @JvmStatic fun noBackground() { Startup.auto = false } }

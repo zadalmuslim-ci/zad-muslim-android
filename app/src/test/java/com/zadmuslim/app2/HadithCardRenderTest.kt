@@ -16,7 +16,7 @@ import org.robolectric.annotation.Config
  * والعدد من الملف نفسه، والنص حرفي من الملف (صفر نص مكتوب بالإيد).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class HadithCardRenderTest {
 
     private lateinit var ctx: android.content.Context

@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
  * وإن الملف المحمي بكلمة سر بيقول «محتاج كلمة سر» مش «تالف»، وإن الملف القديم بيتقرا.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class BackupCrossDeviceTest {
 
     private val prayer = PrayerState(

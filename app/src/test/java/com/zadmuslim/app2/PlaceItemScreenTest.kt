@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
  * التست بيفترض قيمة ثابتة هيفضل يفشل كل ما المحتوى يتحسّن — وده عيب في التست مش في الشاشة.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class PlaceItemScreenTest {
     @get:Rule val rule = createComposeRule()
 

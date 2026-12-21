@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
  *  - تغطية اللمس على نص المصحف كله ٩٩٫٩٩٪.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class MaqamWordCardTest {
 
     private val ctx get() = RuntimeEnvironment.getApplication()

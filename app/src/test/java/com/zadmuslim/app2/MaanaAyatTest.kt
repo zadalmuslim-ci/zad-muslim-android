@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config
  * إن الحزمة مش على الجهاز — مفيش صف فاضي ومفيش معنى مؤلَّف.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class MaanaAyatTest {
     @get:Rule val rule = createComposeRule()
 

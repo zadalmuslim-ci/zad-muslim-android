@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
  * مرتبة بالمسافة من **مسجد المستخدم المحفوظ** — بلا صلاحية موقع.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class MosquesScreenTest {
     @get:Rule val rule = createComposeRule()
 

@@ -23,7 +23,7 @@ import java.io.File
  * نموذج مصنوع بيثبت إن الدالة بتشتغل، والملفات بتثبت إن الشكل الحقيقي للعلامة هو اللي اتغطّى.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class DisplayMarkerTest {
 
     private fun letters(s: String): Int = s.count { it in '\u0621'..'\u064A' }

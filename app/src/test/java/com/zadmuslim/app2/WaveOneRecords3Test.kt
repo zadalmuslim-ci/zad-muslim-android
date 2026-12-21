@@ -20,7 +20,7 @@ import java.time.LocalDate
  * تستات دفعة ٤ من الموجة الأولى — نفس المسار: **يكتب → يضغط → يقرا الرقم الظاهر → يقرا المخزن تاني**.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class WaveOneRecords3Test {
     @get:Rule val rule = createComposeRule()
 

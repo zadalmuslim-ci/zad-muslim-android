@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
  * «مش قادر أفتح الكتاب». الاختبار ده بيفشل لو أي مسار رجع مش موجود في **أي** من المكانين.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class DirectBooksResolvableTest {
 
     private val ctx get() = RuntimeEnvironment.getApplication()
