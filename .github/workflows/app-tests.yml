@@ -29,6 +29,9 @@ on:
       # 2026-12-21: أي تغيير في البصمة أو البوابات لازم يشغّل التستات — من غير كده
       # كوميت بيلمس tools/ بس بيعدّي بلا قياس، وD1 بيفضل بلا سجل.
       - 'tools/**'
+      # 2026-12-21: تغيير في الوركفلوات نفسها لازم يشغّل التستات — وإلا جوب الوحدات
+      # (اللي لسه جديد) عمره ما هيشتغل لأن أول كوميت بيضيفه بيلمس .github بس.
+      - '.github/workflows/**'
   # 2026-12-13: تشغيل ليلي كامل — الشرط اللي وضعه main: مفيش سوييت تختفي من غير بديل شغال.
   schedule:
     - cron: '0 2 * * *'
@@ -779,6 +782,73 @@ jobs:
             app/build/test-out/
             sweep.log
           if-no-files-found: warn
+
+  # 2026-12-21 (أمر main): الرقم المجمّع كان بيعدّ `:app` بس — و`:core` (376) و`:zpk` (22)
+  # و`:content` (11) مش بيتشغّلوا في رنّة الـAPK خالص. جوب منفصل بيشغّلهم ويعدّ XML لكل موديول،
+  # وينشر التفصيل. `androidTest` محتاج محاكي فمكتوب NOT_RUN صريح — مش صفر مخترع.
+  modules:
+    name: وحدات :core + :zpk + :content
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+          cache-read-only: false
+      - name: شغّل تستات الوحدات (continue — الرقم أهم من الكود الأخضر)
+        run: |
+          set +e
+          gradle :core:test :zpk:test :content:test --no-daemon --continue --stacktrace 2>&1 | tee modules-tests.log
+          echo "MODULES_GRADLE_EXIT=${PIPESTATUS[0]}"
+          exit 0
+      - name: اجمع XML لكل موديول وانشر modules.json
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          mkdir -p ci/reports
+          python3 - <<'PY'
+          import glob, json, os, xml.etree.ElementTree as ET
+          mods = {}
+          for m in ("core", "zpk", "content"):
+              files = sorted(glob.glob(os.path.join(m, "build", "test-results", "**", "*.xml"), recursive=True))
+              tc = fails = errs = skips = 0
+              for f in files:
+                  try:
+                      root = ET.parse(f).getroot()
+                  except Exception:
+                      continue
+                  for c in root.iter("testcase"):
+                      tc += 1
+                      if c.findall("failure"):
+                          fails += 1
+                      if c.findall("error"):
+                          errs += 1
+                      if c.findall("skipped"):
+                          skips += 1
+              mods[m] = {"xml_files": len(files), "testcases": tc, "failures": fails,
+                         "errors": errs, "skipped": skips,
+                         "ran": bool(files)}
+          rec = {"kind": "modules", "sha": os.environ.get("GITHUB_SHA", ""),
+                 "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+                 "modules": mods,
+                 "testcases_total": sum(v["testcases"] for v in mods.values()),
+                 "failures_total": sum(v["failures"] + v["errors"] for v in mods.values()),
+                 "androidTest": {"ran": False, "reason": "محتاج محاكي — مش بيتشغّل في رنّة الـAPK"},
+                 "fuzztest": {"ran": False, "reason": "بيتجرى مع :app unit إن كان في نفس المصدر"}}
+          json.dump(rec, open("ci/reports/modules.json", "w"), ensure_ascii=False, indent=1)
+          print("MODULES " + " ".join("%s=%d/%d" % (k, v["testcases"], v["failures"] + v["errors"]) for k, v in mods.items()))
+          PY
+          python3 tools/ci_publish_report.py --src ci/reports/modules.json --label "modules" || true
+          exit 0
 
   # 2026-12-14: دمج شاردات الـsweep في الأسماء القديمة قبل أي خطوة بتقراها.
   sweep-merge:
