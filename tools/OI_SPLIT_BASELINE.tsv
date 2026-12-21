@@ -1,3 +1,4 @@
 book	source_headings	sections	ratio	titles_sha256	source_sha256
 # 2026-12-13: أساس بوابة التقسيم. source_headings = عدد ### في المصدر · titles_sha256 = بصمة عناوين المشحون.
-olr	33865	33866	1.00003	b5d2b11ca7bee49d867131fb8e73249839ba04bb66367f8a4783a64ce533747a	b3b5eb681d744d41060c5616a89f03ea2cef47cd745ef988f9cdef06ec2d7921
+# 2026-12-21: olr أعيد بناؤه من المصدر في 657fe48b6 (fix-empty). المشحون الحالي 31946 قسمًا · صفر متن فاضي · وسيط طول العنوان ٨ حروف. البصمة اتحدّثت لأن الحالة المسجَّلة قبل كده مابقتش موجودة في الفرع.
+olr	33865	31946	0.94333	2a562c08b6ea6015cb5b9fab233aa88b3565f68ec86576372caba580bbbae3b2	b3b5eb681d744d41060c5616a89f03ea2cef47cd745ef988f9cdef06ec2d7921

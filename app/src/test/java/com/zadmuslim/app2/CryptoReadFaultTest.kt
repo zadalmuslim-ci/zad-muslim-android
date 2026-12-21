@@ -42,7 +42,7 @@ class CryptoReadFaultTest {
         assertNull("الفكّ بيفشل، فالنتيجة null زي قبل كده", CryptoStore.read("probe"))
         assertNotNull("بس السبب لازم يكون مسمّى", CryptoFault.last)
         assertEquals("والفشل لازم يتعدّ مرة واحدة على الأقل", 1, ReadFail.count)
-        val tag = ReadFail.lastOrNull()!!.tag
+        val tag = (ReadFail.lastOrNull() ?: throw AssertionError("سجل الفشل لازم يكون فيه صف للقراءة الفاشلة")).tag
         assertTrue("التسجيل باسم مسار القراءة: $tag", tag.startsWith("crypto."))
     }
 

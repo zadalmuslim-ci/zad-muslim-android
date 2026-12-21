@@ -89,3 +89,12 @@ MEASUREMENTS_GENERATED.tsv	ci	ناتج tools/measure.py — مولّد، مش ب
 spell_pairs.json	content	أزواج التهجئة — بيانات محتوى
 DEFECTS_CANONICAL.tsv	main	سجل العيوب الكانوني — بيمس كل المسارات
 VERIFIED_CLAIMS.tsv	main	سجل الادعاءات المتحققة — بيمس كل المسارات
+
+# 2026-12-21 (G128، ١١ ملف بلا مالك): اللي دخل مع 3f77c1bdd (الحوكمة: patches/ + canaries/ + corpus.lock)
+# ومانيفست الـ125 — كلهم كانوا بلا تعيين فالبوابة كانت حمرا.
+GOVERNANCE.md	main	الحوكمة نفسها — خمس قواعد ولكل واحدة بوابة
+MANIFEST_125.tsv	content	مانيفست مجلدات OpenITI المشحونة (مسار · مصدر · رخصة · بصمة)
+corpus.lock	content	تاج حزمة الكوربس المشحونة (DEC-2069/2072) — بيقراه tools/gate_corpus_lock.py
+canaries/	struct	كاناري البوابات — بيتولّد مع التسليم وبيشغّل البوابة نفسها
+patches/	ci	تسليمات الپاتشات — سجلها PATCH_QUEUE.md
+gate_selftest.log	ci	سجل مولَّد من tools/gate_selftest — مش بيتعدل بإيد
