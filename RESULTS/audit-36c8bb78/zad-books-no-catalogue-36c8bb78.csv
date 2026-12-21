@@ -1,0 +1,188 @@
+﻿#,المفتاح,المسار,عدد الملفات,البايت,ميجا,الاسم (من tools/KEY_NAMES.tsv — سجل),مسار مكسور
+1,dimashq,vol/data/oi_lz/dimashqNN.lzma,3,9806691,9.35,تاريخ مدينة دمشق وذكر فضلها وتسمية من حلها من الأماثل,لا
+2,miraat,vol/data/oi_lz/miraatNN.lzma,23,9279554,8.85,مرآة الزمان في تواريخ الأعيان لسبط ابن الجوزي,لا
+3,x095,vol/data/oi_lz/x095NN.lzma,1,8021236,7.65,تاج العروس من جواهر القاموس,لا
+4,umdat,vol/data/oi_lz/umdatNN.lzma,2,7035524,6.71,عمدة القاري شرح صحيح البخاري,لا
+5,x027,vol/data/oi_lz/x027NN.lzma,1,6210175,5.92,روح المعاني في تفسير القرآن العظيم والسبع المثاني,لا
+6,omq,vol/data/oi_lz/omqNN.lzma,36,6185729,5.9,تهذيب الكمال في أسماء الرجال للمزي,لا
+7,lisan,vol/data/oi_lz/lisanNN.lzma,2,6113153,5.83,لسان العرب,لا
+8,fbari,vol/data/oi_lz/fbariNN.lzma,2,5092176,4.86,فتح الباري شرح صحيح البخاري لابن حجر,لا
+9,x028,vol/data/oi_lz/x028NN.lzma,1,4862670,4.64,مفاتيح الغيب (التفسير الكبير),لا
+10,x054,vol/data/oi_lz/x054NN.lzma,1,4649529,4.43,مجموع الفتاوى,لا
+11,oml,vol/data/oi_lz/omlNN.lzma,2,4457220,4.25,الحاوي الكبير في فقه مذهب الإمام الشافعي وهو شرح مختصر المزني,لا
+12,x049,vol/data/oi_lz/x049NN.lzma,1,4029573,3.84,رد المحتار على الدر المختار,لا
+13,x029,vol/data/oi_lz/x029NN.lzma,1,3781123,3.61,تفسير البحر المحيط,لا
+14,omk,vol/data/oi_lz/omkNN.lzma,2,3526286,3.36,المبسوط,لا
+15,buld,vol/data/oi_lz/buldNN.lzma,6,3379981,3.22,معجم البلدان,لا
+16,x017,vol/data/oi_lz/x017NN.lzma,1,3067759,2.93,فيض القدير شرح الجامع الصغير,لا
+17,x096,vol/data/oi_lz/x096NN.lzma,1,2678377,2.55,تهذيب اللغة,لا
+18,x034,vol/data/oi_lz/x034NN.lzma,1,2624772,2.5,محاسن التأويل,لا
+19,ojh,vol/data/oi_lz/ojhNN.lzma,2,2464252,2.35,الكامل في التاريخ لابن الأثير,لا
+20,x018,vol/data/oi_lz/x018NN.lzma,1,2441052,2.33,كنز العمال في سنن الأقوال والأفعال,لا
+21,x026,vol/data/oi_lz/x026NN.lzma,1,2429049,2.32,فتح القدير,لا
+22,ojf,vol/data/oi_lz/ojfNN.lzma,2,2400079,2.29,تاريخ الطبري (تاريخ الرسل والملوك),لا
+23,muntazam,vol/data/oi_lz/muntazamNN.lzma,2,2394579,2.28,المنتظم في تاريخ الأمم والملوك,لا
+24,olb,vol/data/oi_lz/olbNN.lzma,2,2298958,2.19,سنن البيهقي الكبرى,لا
+25,otuhf,vol/data/oi_lz/otuhfNN.lzma,2,2143707,2.04,تحفة الأحوذي بشرح جامع الترمذي,لا
+26,ikmal,vol/data/oi_lz/ikmalNN.lzma,2,2078340,1.98,إكمال المعلم بفوائد مسلم,لا
+27,okd,vol/data/oi_lz/okdNN.lzma,2,1911530,1.82,الحاوي في الطب للرازي,لا
+28,x032,vol/data/oi_lz/x032NN.lzma,1,1911142,1.82,الجواهر الحسان في تفسير القرآن,لا
+29,olt,vol/data/oi_lz/oltNN.lzma,2,1825142,1.74,النجوم الزاهرة في ملوك مصر والقاهرة,لا
+30,omn,vol/data/oi_lz/omnNN.lzma,2,1808687,1.72,المعجم الكبير للطبراني,لا
+31,umm,vol/data/oi_lz/ummNN.lzma,2,1736689,1.66,الأم,لا
+32,x016,vol/data/oi_lz/x016NN.lzma,1,1702390,1.62,مجمع الزوائد ومنبع الفوائد,لا
+33,mufhim,vol/data/oi_lz/mufhimNN.lzma,2,1697294,1.62,المفهم لما أشكل من تلخيص كتاب مسلم,لا
+34,x035,vol/data/oi_lz/x035NN.lzma,1,1507917,1.44,الكشاف عن حقائق غوامض التنزيل,لا
+35,x073,vol/data/oi_lz/x073NN.lzma,1,1503164,1.43,الإصابة في تمييز الصحابة,لا
+36,ols,vol/data/oi_lz/olsNN.lzma,2,1382411,1.32,السلوك لمعرفة دول الملوك للمقريزي,لا
+37,x094,vol/data/oi_lz/x094NN.lzma,1,1361551,1.3,القاموس المحيط,لا
+38,x025,vol/data/oi_lz/x025NN.lzma,1,1305801,1.25,زاد المسير في علم التفسير,لا
+39,onaw,vol/data/oi_lz/onawNN.lzma,2,1283649,1.22,المنهاج شرح صحيح مسلم بن الحجاج,لا
+40,x020,vol/data/oi_lz/x020NN.lzma,1,1260874,1.2,شعب الإيمان,لا
+41,data:صحيح ابن حبان,vol/data/oi_lz/data:صحيح ابن حبانNN.lzma,2,1236202,1.18,صحيح ابن حبان,نعم
+42,old,vol/data/oi_lz/oldNN.lzma,2,1174859,1.12,المصنف,لا
+43,x093,vol/data/oi_lz/x093NN.lzma,1,1165128,1.11,الصحاح تاج اللغة وصحاح العربية,لا
+44,iqd,vol/data/oi_lz/iqdNN.lzma,2,1164879,1.11,العقد الفريد,لا
+45,ojb,vol/data/oi_lz/ojbNN.lzma,2,1162297,1.11,وفيات الأعيان لابن خلكان,لا
+46,z077,vol/data/oi_lz/z077NN.lzma,1,1160307,1.11,وفيات الأعيان وأنباء أبناء الزمان,لا
+47,x064,vol/data/oi_lz/x064NN.lzma,1,1105604,1.05,درء تعارض العقل والنقل,لا
+48,ansab,vol/data/oi_lz/ansabNN.lzma,2,1099545,1.05,الأنساب,لا
+49,x030,vol/data/oi_lz/x030NN.lzma,1,1061783,1.01,أنوار التنزيل وأسرار التأويل,لا
+50,ojd,vol/data/oi_lz/ojdNN.lzma,2,1057640,1.01,السيرة الحلبية = إنسان العيون في سيرة الأمين المأمون,لا
+51,x031,vol/data/oi_lz/x031NN.lzma,1,1045881,1.0,تفسير النسفي (مدارك التنزيل وحقائق التأويل),لا
+52,x097,vol/data/oi_lz/x097NN.lzma,1,1003190,0.96,النهاية في غريب الحديث والأثر,لا
+53,jarh,vol/data/oi_lz/jarhNN.lzma,2,979095,0.93,الجرح والتعديل لابن أبي حاتم,لا
+54,olc,vol/data/oi_lz/olcNN.lzma,2,964806,0.92,المستدرك على الصحيحين,لا
+55,x033,vol/data/oi_lz/x033NN.lzma,1,920059,0.88,تفسير الماوردي = النكت والعيون,لا
+56,omg,vol/data/oi_lz/omgNN.lzma,2,884273,0.84,الشرح الكبير,لا
+57,x090,vol/data/oi_lz/x090NN.lzma,1,880444,0.84,حياة الحيوان الكبرى,لا
+58,omo,vol/data/oi_lz/omoNN.lzma,2,820469,0.78,المعجم الأوسط للطبراني,لا
+59,mqys,vol/data/oi_lz/mqysNN.lzma,2,779909,0.74,معجم مقاييس اللغة,لا
+60,oly,vol/data/oi_lz/olyNN.lzma,2,771870,0.74,المهذب في فقه الإمام الشافعي,لا
+61,data:صحيح البخاري,vol/data/oi_lz/data:صحيح البخاريNN.lzma,2,759842,0.72,صحيح البخاري,نعم
+62,omjsn,vol/data/oi_lz/omjsnNN.lzma,2,755730,0.72,حاشية السندي على سنن ابن ماجه = كفاية الحاجة في شرح سنن ابن ماجه,لا
+63,x,vol/data/oi_lz/xNN.lzma,1,715930,0.68,,لا
+64,hmsa,vol/data/oi_lz/hmsaNN.lzma,2,715920,0.68,شرح ديوان الحماسة,لا
+65,omc,vol/data/oi_lz/omcNN.lzma,2,700715,0.67,الكافي في فقه الإمام المبجل أحمد بن حنبل,لا
+66,olk,vol/data/oi_lz/olkNN.lzma,2,684001,0.65,شرح معاني الآثار,لا
+67,data:سنن الترمذي,vol/data/oi_lz/data:سنن الترمذيNN.lzma,2,679791,0.65,سنن الترمذي,نعم
+68,data:صحيح مسلم,vol/data/oi_lz/data:صحيح مسلمNN.lzma,2,662604,0.63,صحيح مسلم,نعم
+69,oka,vol/data/oi_lz/okaNN.lzma,2,660799,0.63,الجامع لمفردات الأدوية والأغذية لابن البيطار,لا
+70,omf,vol/data/oi_lz/omfNN.lzma,2,658285,0.63,الإقناع في فقه الإمام أحمد بن حنبل,لا
+71,x092,vol/data/oi_lz/x092NN.lzma,1,645354,0.62,الآداب الشرعية والمنح المرعية,لا
+72,x074,vol/data/oi_lz/x074NN.lzma,1,630405,0.6,الاستيعاب في معرفة الأصحاب,لا
+73,x014,vol/data/oi_lz/x014NN.lzma,1,621609,0.59,التلخيص الحبير في تخريج أحاديث الرافعي الكبير,لا
+74,oma,vol/data/oi_lz/omaNN.lzma,2,589370,0.56,الهداية شرح بداية المبتدي,لا
+75,data:صحيح ابن خزيمة,vol/data/oi_lz/data:صحيح ابن خزيمةNN.lzma,2,570668,0.54,صحيح ابن خزيمة,نعم
+76,data:سنن أبي داود,vol/data/oi_lz/data:سنن أبي داودNN.lzma,2,568996,0.54,سنن أبي داود,نعم
+77,x0,vol/data/oi_lz/x0NN.lzma,37,561185,0.54,,لا
+78,mtb,vol/data/oi_lz/mtbNN.lzma,2,520560,0.5,شرح ديوان المتنبي,لا
+79,tadhkirat,vol/data/oi_lz/tadhkiratNN.lzma,2,520103,0.5,تذكرة الحفاظ,لا
+80,oih,vol/data/oi_lz/oihNN.lzma,2,469516,0.45,السيرة النبوية لابن هشام — نسخة OpenITI,لا
+81,data:سنن الدارمي,vol/data/oi_lz/data:سنن الدارميNN.lzma,2,464854,0.44,سنن الدارمي,نعم
+82,wqdy,vol/data/oi_lz/wqdyNN.lzma,2,432561,0.41,مغازي الواقدي,لا
+83,data:سنن النسائي,vol/data/oi_lz/data:سنن النسائيNN.lzma,2,430718,0.41,سنن النسائي,نعم
+84,fbmq,vol/data/oi_lz/fbmqNN.lzma,2,421138,0.4,هدي الساري مقدمة فتح الباري,لا
+85,kaml,vol/data/oi_lz/kamlNN.lzma,2,417588,0.4,الكامل في اللغة والأدب,لا
+86,tadhkira,vol/data/oi_lz/tadhkiraNN.lzma,2,415186,0.4,التذكرة بأحوال الموتى وأمور الآخرة,لا
+87,data:موطأ مالك,vol/data/oi_lz/data:موطأ مالكNN.lzma,2,413444,0.39,موطأ مالك,نعم
+88,oji,vol/data/oi_lz/ojiNN.lzma,2,395485,0.38,العبر في خبر من غبر للذهبي,لا
+89,ojj,vol/data/oi_lz/ojjNN.lzma,2,388643,0.37,تاريخ ابن خلدون (العبر والمقدمة),لا
+90,x087,vol/data/oi_lz/x087NN.lzma,1,386302,0.37,عيون الأخبار,لا
+91,uyun,vol/data/oi_lz/uyunNN.lzma,2,386115,0.37,عيون الأثر في فنون المغازي والشمائل والسير,لا
+92,data:سنن ابن ماجه,vol/data/oi_lz/data:سنن ابن ماجهNN.lzma,2,385210,0.37,سنن ابن ماجه,نعم
+93,olp,vol/data/oi_lz/olpNN.lzma,2,366326,0.35,تاريخ اليعقوبي,لا
+94,bayan,vol/data/oi_lz/bayanNN.lzma,2,365879,0.35,البيان والتبيين,لا
+95,oll,vol/data/oi_lz/ollNN.lzma,2,348529,0.33,سنن الدارقطني,لا
+96,kash,vol/data/oi_lz/kashNN.lzma,2,348016,0.33,,لا
+97,x052,vol/data/oi_lz/x052NN.lzma,1,347237,0.33,المستصفى,لا
+98,olx,vol/data/oi_lz/olxNN.lzma,2,343796,0.33,الكافي في فقه أهل المدينة,لا
+99,asbahan,vol/data/oi_lz/asbahanNN.lzma,2,338174,0.32,تاريخ أصبهان = أخبار أصبهان,لا
+100,oiq,vol/data/oi_lz/oiqNN.lzma,2,323492,0.31,قصص الأنبياء لابن كثير (نسخة OpenITI),لا
+101,olv,vol/data/oi_lz/olvNN.lzma,2,306381,0.29,مختصر المزني (فقه شافعي),لا
+102,z143,vol/data/oi_lz/z143NN.lzma,1,302902,0.29,الروض المربع شرح زاد المستقنع,لا
+103,x101,vol/data/oi_lz/x101NN.lzma,1,297626,0.28,مغني اللبيب عن كتب الأعاريب,لا
+104,ibnqyhashiya,vol/data/oi_lz/ibnqyhashiyaNN.lzma,2,290037,0.28,حاشية ابن القيم على سنن أبي داود,لا
+105,okb,vol/data/oi_lz/okbNN.lzma,2,282182,0.27,المعتمد في الأدوية المفردة للتركماني,لا
+106,nihaya,vol/data/oi_lz/nihayaNN.lzma,2,263428,0.25,النهاية في الفتن والملاحم,لا
+107,riyad,vol/data/oi_lz/riyadNN.lzma,2,254066,0.24,,لا
+108,z,vol/data/oi_lz/zNN.lzma,1,251022,0.24,,لا
+109,x066,vol/data/oi_lz/x066NN.lzma,1,245811,0.23,الوفا بأحوال المصطفى,لا
+110,x103,vol/data/oi_lz/x103NN.lzma,1,238323,0.23,دلائل الإعجاز في علم المعاني,لا
+111,olh,vol/data/oi_lz/olhNN.lzma,2,226544,0.22,مسند أبي داود الطيالسي,لا
+112,oke,vol/data/oi_lz/okeNN.lzma,2,223320,0.21,الكليات في الطب لابن رشد,لا
+113,x091,vol/data/oi_lz/x091NN.lzma,1,219082,0.21,الجامع لأخلاق الراوي وآداب السامع,لا
+114,oje,vol/data/oi_lz/ojeNN.lzma,2,213965,0.2,فتوح البلدان للبلاذري,لا
+115,okc,vol/data/oi_lz/okcNN.lzma,2,203986,0.19,المنصوري في الطب للرازي,لا
+116,x053,vol/data/oi_lz/x053NN.lzma,1,192865,0.18,روضة الناظر وجنة المناظر في أصول الفقه على مذهب الإمام أحمد بن حنبل,لا
+117,x086,vol/data/oi_lz/x086NN.lzma,1,192061,0.18,أدب الدنيا والدين,لا
+118,olz,vol/data/oi_lz/olzNN.lzma,2,191560,0.18,إختلاف الأئمة العلماء,لا
+119,x099,vol/data/oi_lz/x099NN.lzma,1,190607,0.18,شرح ابن عقيل على ألفية ابن مالك,لا
+120,z151,vol/data/oi_lz/z151NN.lzma,1,178060,0.17,الدعاء للطبراني,لا
+121,ishaa,vol/data/oi_lz/ishaaNN.lzma,2,174265,0.17,الإشاعة لأشراط الساعة للبرزنجي,لا
+122,fitan,vol/data/oi_lz/fitanNN.lzma,2,173841,0.17,الفتن لنعيم بن حماد,لا
+123,kitsunna,vol/data/oi_lz/kitsunnaNN.lzma,2,169318,0.16,السنة,لا
+124,ms,vol/data/oi_lz/msNN.lzma,1,167801,0.16,,لا
+125,ojn,vol/data/oi_lz/ojnNN.lzma,2,161811,0.15,الأحكام السلطانية للماوردي,لا
+126,ojp,vol/data/oi_lz/ojpNN.lzma,2,159424,0.15,منهاج الطالبين وعمدة المفتين,لا
+127,ojs,vol/data/oi_lz/ojsNN.lzma,2,155173,0.15,الطب النبوي لابن القيم,لا
+128,frq,vol/data/oi_lz/frqNN.lzma,2,151107,0.14,,لا
+129,nuryaq,vol/data/oi_lz/nuryaqNN.lzma,2,148764,0.14,نور اليقين في سيرة سيد المرسلين,لا
+130,ghrb,vol/data/oi_lz/ghrbNN.lzma,2,148121,0.14,غريب القرآن,لا
+131,bk,vol/data/oi_lz/bkNN.lzma,1,144816,0.14,,لا
+132,ibnqydawa,vol/data/oi_lz/ibnqydawaNN.lzma,2,144424,0.14,الجواب الكافي لمن سأل عن الدواء الشافي (الداء والدواء),لا
+133,omp,vol/data/oi_lz/ompNN.lzma,2,139060,0.13,الروض الداني (المعجم الصغير) للطبراني,لا
+134,data:الأدب المفرد,vol/data/oi_lz/data:الأدب المفردNN.lzma,2,136629,0.13,الأدب المفرد,نعم
+135,ojo,vol/data/oi_lz/ojoNN.lzma,2,136622,0.13,متن بداية المبتدي في فقه الإمام أبي حنيفة,لا
+136,oim,vol/data/oi_lz/oimNN.lzma,2,135276,0.13,مختصر سيرة الرسول ﷺ لمحمد بن عبد الوهاب,لا
+137,tabaqat_huffaz,vol/data/oi_lz/tabaqat_huffazNN.lzma,2,132512,0.13,طبقات الحفاظ,لا
+138,ojq,vol/data/oi_lz/ojqNN.lzma,2,130728,0.12,مختصر خليل,لا
+139,oli,vol/data/oi_lz/oliNN.lzma,2,117616,0.11,مسند الحميدي,لا
+140,okf,vol/data/oi_lz/okfNN.lzma,2,117554,0.11,أدب الطبيب للرهاوي,لا
+141,olj,vol/data/oi_lz/oljNN.lzma,2,104209,0.1,المنتقى لابن الجارود,لا
+142,z145,vol/data/oi_lz/z145NN.lzma,1,102087,0.1,جوامع السيرة,لا
+143,omr,vol/data/oi_lz/omrNN.lzma,2,99354,0.09,كليلة ودمنة لابن المقفع,لا
+144,z148,vol/data/oi_lz/z148NN.lzma,1,99254,0.09,التوابين,لا
+145,z152,vol/data/oi_lz/z152NN.lzma,1,92380,0.09,اختلاف الحديث,لا
+146,ishq,vol/data/oi_lz/ishqNN.lzma,2,87783,0.08,السيرة النبوية لابن إسحاق (رواية يونس بن بكير),لا
+147,ibnqywabil,vol/data/oi_lz/ibnqywabilNN.lzma,2,87041,0.08,الوابل الصيب من الكلم الطيب,لا
+148,ojm,vol/data/oi_lz/ojmNN.lzma,2,81360,0.08,مختصر القدوري,لا
+149,oib,vol/data/oi_lz/oibNN.lzma,1,80257,0.08,,لا
+150,z144,vol/data/oi_lz/z144NN.lzma,1,74874,0.07,فصول من السيرة,لا
+151,dthw,vol/data/oi_lz/dthwNN.lzma,2,65950,0.06,,لا
+152,ojr,vol/data/oi_lz/ojrNN.lzma,2,64917,0.06,زاد المستقنع,لا
+153,z043,vol/data/oi_lz/z043NN.lzma,1,64774,0.06,زاد المستقنع,لا
+154,oiu,vol/data/oi_lz/oiuNN.lzma,2,63505,0.06,سيرة عمر بن عبد العزيز لابن عبد الحكم,لا
+155,omb,vol/data/oi_lz/ombNN.lzma,2,61515,0.06,عمدة الفقه,لا
+156,olw,vol/data/oi_lz/olwNN.lzma,2,52658,0.05,رسالة ابن أبي زيد القيرواني,لا
+157,z1,vol/data/oi_lz/z1NN.lzma,10,50724,0.05,,لا
+158,sham,vol/data/oi_lz/shamNN.lzma,2,49181,0.05,الشمائل المحمدية,لا
+159,arbasharh,vol/data/oi_lz/arbasharhNN.lzma,2,48023,0.05,شرح الأربعين النووية لابن دقيق العيد,لا
+160,tirm,vol/data/oi_lz/tirmNN.lzma,1,46549,0.04,جامع الترمذي,لا
+161,fb,vol/data/oi_lz/fbNN.lzma,1,46195,0.04,,لا
+162,usdg,vol/data/oi_lz/usdgNN.lzma,1,39193,0.04,,لا
+163,x110,vol/data/oi_lz/x110NN.lzma,1,38918,0.04,متن الشاطبية = حرز الأماني ووجه التهاني في القراءات السبع,لا
+164,z147,vol/data/oi_lz/z147NN.lzma,1,38910,0.04,التقريب,لا
+165,z146,vol/data/oi_lz/z146NN.lzma,1,36266,0.03,فضائل الخلفاء الأربعة وغيرهم لأبي نعيم الأصبهاني,لا
+166,z149,vol/data/oi_lz/z149NN.lzma,1,35984,0.03,بستان العارفين,لا
+167,x111,vol/data/oi_lz/x111NN.lzma,1,30462,0.03,متن «طيبة النشر» في القراءات العشر,لا
+168,tm,vol/data/oi_lz/tmNN.lzma,1,29976,0.03,,لا
+169,ibnqyfawhad,vol/data/oi_lz/ibnqyfawhadNN.lzma,2,26153,0.02,الفوائد الحديثية,لا
+170,dshf,vol/data/oi_lz/dshfNN.lzma,2,25534,0.02,,لا
+171,z105,vol/data/oi_lz/z105NN.lzma,1,22975,0.02,الكلم الطيب,لا
+172,khtb,vol/data/oi_lz/khtbNN.lzma,2,22777,0.02,,لا
+173,ojy,vol/data/oi_lz/ojyNN.lzma,2,11723,0.01,كتاب الأمراض والكفارات والطب والرقيات للمقدسي,لا
+174,x100,vol/data/oi_lz/x100NN.lzma,1,11177,0.01,متن قطر الندى وبل الصدى,لا
+175,x102,vol/data/oi_lz/x102NN.lzma,1,10060,0.01,ملحة الإعراب,لا
+176,ojz,vol/data/oi_lz/ojzNN.lzma,2,9692,0.01,أحاديث الحجامة للبوصيري,لا
+177,mtah,vol/data/oi_lz/mtahNN.lzma,2,9513,0.01,,لا
+178,x1,vol/data/oi_lz/x1NN.lzma,9,9483,0.01,,لا
+179,dalil,vol/data/oi_lz/dalilNN.lzma,1,9181,0.01,,لا
+180,x098,vol/data/oi_lz/x098NN.lzma,1,4446,0.0,متن الآجرومية,لا
+181,x063,vol/data/oi_lz/x063NN.lzma,1,4383,0.0,الفقه الأكبر,لا
+182,x109,vol/data/oi_lz/x109NN.lzma,1,3534,0.0,منظومة المقدمة فيما يجب على القارئ أن يعلمه (الجزرية),لا
+183,x108,vol/data/oi_lz/x108NN.lzma,1,2200,0.0,تحفة الأطفال والغلمان في تجويد القرآن,لا
+184,z0,vol/data/oi_lz/z0NN.lzma,2,1525,0.0,,لا
+185,arb,vol/data/oi_lz/arbNN.lzma,1,1411,0.0,,لا
+186,x113,vol/data/oi_lz/x113NN.lzma,1,1350,0.0,المنظومة البيقونية,لا
+,المجموع,,413,186166207,177.54,,

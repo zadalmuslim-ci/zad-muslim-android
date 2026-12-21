@@ -1,0 +1,549 @@
+القسم,المعرّف,الاسم,الحالة,التغطية,التفاصيل
+شاشة,lastread,مَكِّيَّة سَبْع آيات,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),اختبار غير مقيس,ReviveSingleCallTest.kt:theUserStateListNeverIncludesBookkeepingFiles · SecurityTest.kt:userStateIsEncryptedOnDiskAndTamperingIsRejected
+شاشة,ilmHome,صحيح مسلم,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),اختبار غير مقيس,PracticalScreensRegressionTest.kt:archivedIndexOpensItsDestination
+شاشة,ilm,صحيح مسلم,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,riyadCh,هذه الصفحة تُفتح من داخل التطبيق.,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,qisas,قصص الأنبياء,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · UiTest.kt:qisasItemOpensItsBody
+شاشة,qisa,نوح عليه السلام,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,asma,أسماء الله الحسنى,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,AsmaSortTest.kt:asmaRows · BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · IconDistinctTest.kt:theGearIsNoLongerShared
+شاشة,sunan,السنن والنوافل,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · UiTest.kt:sunanItemOpensItsBody
+شاشة,ibadah,عبادتي اليومية,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,adhkar,عبادتي اليومية,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,adhkarCat,1,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,program,برنامجك اليومي,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:? · WaveOneRecords2Test.kt:programCountsTodaysDoneItems
+شاشة,tracker,متابعة صلوات اليوم,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:trackerIsMergedIntoTheSalahLogTemplate
+شاشة,qibla,اتجاه القبلة,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · DesignV2Test.kt:iconGridIsTwentyFourAtStrokeOnePointNine · IconDistinctTest.kt:? · NavShapeRenderTest.kt:shape2DockNamesDrawsAndPicks
+شاشة,calendar,التقويم,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,securityCenter,مركز الأمان الشخصي,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,appHealth,صحة التطبيق,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,protectionLimits,الحماية والإصلاح: الحدود الحقيقية,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,deviceCheck,فحص الجهاز,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,salahLog,سجلي وإنجازاتي,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:? · WaveOneRecords2Test.kt:salahLogCountsTodayOutOfFiveAndTheStreak
+شاشة,prayerGuard,الصامت والإشعارات,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,sadaqaCounter,صدقة جارية,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,prophet,إدريس عليه السلام,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,qstory,فسار موسى والخَضِر حتى أتيا أهل قرية,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,spiritDash,لوحتي الروحية,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords3Test.kt:? · WaveOneRecords3Test.kt:spiritDashCountsScoresAndAverages
+شاشة,lifeChart,لوحة الحياة الإيمانية,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords3Test.kt:? · WaveOneRecords3Test.kt:lifeChartShowsTheLastScoreAndTheAverage
+شاشة,ptreeItem,إدريس عليه السلام,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,futuhat,أطلس الفتوحات والمدن عبر الزمن,مسجّلة — مولّدة بجسم حقيقي,اختبار غير مقيس,FutuhatTest.kt:theScreenIsRegisteredWithARealBody
+شاشة,mylib,مكتبتي الشخصية,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,budget,الميزانية والزكاة,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UdNeedsSourceTest.kt:otherScreensAreNotAffected · UserDataReadPathTest.kt:? · WaveOneScreensTest.kt:budgetShowsRemainingAndPercent
+شاشة,budgetPlan,الادخار وصندوق الطوارئ,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,imgindex144,فهرس الصور الداخلية,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords5Test.kt:? · WaveOneRecords5Test.kt:imageIndexCountsAndShowsTheLastImage
+شاشة,qmetrics145,مقاييس الجودة,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,assistant,مساعدي,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,asmaOrder,ترتيب الأسماء,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,monthChallenge,تحدّي الشهر,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,noteTags,ملاحظاتي بالوسوم,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:? · WaveOneRecords2Test.kt:noteTagsCountsTheChosenTagFromTheStore
+شاشة,honorBoard,اللوحة الشرفية للحفظ,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,mutashabih,المتشابهات,مسجّلة — لقطة نص ثابت (مش تفاعلية),مفيش اختبار,
+شاشة,tadabburLog,مفكرة التدبّر,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords4Test.kt:? · WaveOneRecords4Test.kt:tadabburCountsAllAndTodays
+شاشة,fontarch,أرشيف الخطوط,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords5Test.kt:? · WaveOneRecords5Test.kt:fontArchiveTotalsTheSizes
+شاشة,hifzSrs,مراجعة الحفظ بالصفحات,مسجّلة — مولّدة بجسم حقيقي,اختبار غير مقيس,GenRealBodyTest.kt:?
+شاشة,journal,دفتري الخاص,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecordsTest.kt:? · WaveOneRecordsTest.kt:journalCountsTodayAndSaysWhenTheLastEntryWas
+شاشة,cards,بطاقات للمشاركة,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords4Test.kt:? · WaveOneRecords4Test.kt:shareCardsCountAndShowTheLastCard
+شاشة,duanames,الدعاء لمتوفّى بالاسم,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords3Test.kt:? · WaveOneRecords3Test.kt:duaNamesCountAndShowTheLast
+شاشة,sadaqa,أرشيف الصدقة الجارية,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · MuhasabaTest.kt:deedsLink_prefillReadsVault_andWritesOnlyUpwards · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:?
+شاشة,niyyat,دفتر نيّات الختمات,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords4Test.kt:? · WaveOneRecords4Test.kt:niyyatTotalTheStoredParts
+شاشة,marks,مظلَّلاتي,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:? · WaveOneRecords2Test.kt:marksMergesTheThreeStoresAndWritesOne
+شاشة,hcards,بطاقات الحفظ الجاهزة,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords4Test.kt:? · WaveOneRecords4Test.kt:hifzCardsTotalTheStoredAyahCounts
+شاشة,matn,إنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ,مسجّلة — لقطة نص ثابت (مش تفاعلية),مفيش اختبار,
+شاشة,calc,الحاسبة,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · PracticalScreensRegressionTest.kt:calculatorActuallyAddsArabicInput · ScreenProbeDataTest.kt:withoutComments
+شاشة,notes,ملاحظاتي وقوائمي,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:everyMappedScreenDeclaresItsDataSource · BehaviorCoverageTest.kt:x · SystemFlagsTest.kt:anOrdinaryKeyDoesNothingSystemWide · UserDataAddEmptyTest.kt:?
+شاشة,datecalc,حاسبة العمر والتواريخ,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments · UiTest.kt:dateCalcCountsDaysAndFlagsBadDate
+شاشة,expenses,دفتر المصاريف,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecordsTest.kt:? · WaveOneRecordsTest.kt:expensesTotalTodayAndTheLastThirtyDays
+شاشة,contacts,دفتر الأرقام والأسماء,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecordsTest.kt:? · WaveOneRecordsTest.kt:contactsKeepTheNumberAndSearchFindsItByNameOrNumber
+شاشة,qr,الباركود و QR,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,qiyam,قيام الليل والسحور,مسجّلة — لقطة نص ثابت (مش تفاعلية),مفيش اختبار,
+شاشة,kb,بنك المعرفة,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,kbArt,بنك المعرفة,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,kbLic,تراخيص بنك المعرفة,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,qnItem,وَٱلتِّينِ وَٱلزَّيۡتُونِ,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,sirpop139Item,سير وقصص,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,protect,الحماية,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,emergency,أرقام الطوارئ,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · IconDistinctTest.kt:theGearIsNoLongerShared · SelfRepairTest.kt:essentialSourceMismatchEntersSafeModeWithoutReinstallLine
+شاشة,adhkarRem,تذكير الأذكار,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,focus,وضع التركيز,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,silat,صلة الرحم وتذكير الجمعة,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,duaIndex,فهرس الأدعية المأثورة,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,saver,توفير البطارية,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,hadithHome,كتب الحديث,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,hadithBook,حديث,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,hadithKit,حديث,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,hadithPage,حديث,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,hadithCmp,مقارنة,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,tdPage,صفحة ١,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,ideas,صندوق الأفكار,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecordsTest.kt:? · WaveOneRecordsTest.kt:ideasCountTheDoneOnesAndTheirPercent
+شاشة,debts,الديون والسلف,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecordsTest.kt:? · WaveOneRecordsTest.kt:debtsNetTheTwoDirectionsFromTheStoredSigns
+شاشة,meds,تذكير الدواء,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · RemindersTest.kt:aMedAlarmNotifiesWithTheStoredName · RemindersTest.kt:addingAMedArmsARealAlarmAtItsTime · RemindersTest.kt:bothMedStoresAreRead
+شاشة,dates,دفتر المناسبات,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecordsTest.kt:? · WaveOneRecordsTest.kt:datesShowTheNearestEventAndTheDaysLeft
+شاشة,health,متتبع صحتي,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:? · WaveOneRecords2Test.kt:healthShowsTheLastValueAndTheDifference
+شاشة,goals,أهدافي ومراحلها,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecordsTest.kt:? · WaveOneRecordsTest.kt:goalsAdvanceStepsAndShowThePercentFromTheStore
+شاشة,timetrack,ساعة المشاريع,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:? · WaveOneRecords2Test.kt:timetrackTotalsTodaysMinutesAndTheTopProject
+شاشة,plans,قوالب الخطط,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords3Test.kt:? · WaveOneRecords3Test.kt:plansTotalTheStepsOfTheStoredPlans
+شاشة,arbaeenT,الأربعينيات,مسجّلة — لقطة نص ثابت (مش تفاعلية),مفيش اختبار,
+شاشة,rawiItem,الراوي,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,bzList,فتاوى ابن باز,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,bzjList,فتاوى الجامع الكبير (ابن باز),مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,bznList,نور على الدرب (ابن باز),مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,bzdList,فتاوى الدروس (ابن باز),مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,oiAbout,إسناد نصوص OpenITI,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,haram190One,المسجد الحرام,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,usageGuide,دليل الاستخدام,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,packCenter,مركز سلامة المحتوى,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,changeLog,سجل تغيّرات المحتوى,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,srcCards,شهادة المصدر لكل قسم,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,hisn106,حصن المسلم,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,khilafBab,المسألة,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,dalil47Bab,الباب,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,qada,حاسبة قضاء الصيام,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,ahMarks,آياتي المظلَّلة,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:? · WaveOneRecords2Test.kt:marksMergesTheThreeStoresAndWritesOne
+شاشة,srcInfo,مصدر الشاشة وترخيصها,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,reports,التقارير,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,siyarQisas,سير وقصص,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,devicecheck149,اختبار الجهاز,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,srcbrowser148,استعراض المصادر,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,darkRead202,بِسۡمِ,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,sharecodes,مجتمع التجارب — تبادل برموز بلا خادم,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords4Test.kt:? · WaveOneRecords4Test.kt:shareCodesCountAndShowTheLastCode
+شاشة,b2QuoteCard,بطاقات الاقتباس,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,silence,وضع الصمت الكامل,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · SystemFlagsTest.kt:turningOnWithoutAccessKeepsTheSwitchOffAndSaysWhy · UserDataReadPathTest.kt:?
+شاشة,myGloss,قاموسي الشخصي,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:? · WaveOneRecords2Test.kt:myGlossCountsWordsAndFiltersToTheQuery
+شاشة,b10dnd,الكتم التلقائي وقت الصلاة,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,b10vnote,ملاحظات على الآيات,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords4Test.kt:? · WaveOneRecords4Test.kt:verseNotesCountAndShowTheLastVerse
+شاشة,b8Seg,مقطع,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,b8Sit,الأذكار بالموقف,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,b8Cat,1,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,b8Quote,اقتباس اليوم,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,b8MirathTree,شجرة المواريث المصوّرة,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UdNeedsSourceTest.kt:theThreeSourceScreensAreExactlyTheOnes · UserDataReadPathTest.kt:?
+شاشة,b7Calc,حاسبة الخمس والنصاب والكفارات,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UdNeedsSourceTest.kt:theThreeSourceScreensAreExactlyTheOnes · UserDataReadPathTest.kt:?
+شاشة,b7AlamItem,طلحة بن عبيد الله,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,b7AsbabCards,قدم وفد نجران,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,b15Read,قراءة,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,b18Adhan,مؤذنون إضافيون,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,fiqhLib,فقه المذاهب واللغة — مصادر OpenITI,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,fiqhTopic,باب,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,fiqhBook,كتاب,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,fiqhSec,مقطع,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,libCat,المكتبة,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,holidays,الإجازات والأعياد الرسمية,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,highs,مظلَّلاتي,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:? · WaveOneRecords2Test.kt:marksMergesTheThreeStoresAndWritesOne
+شاشة,duas14,أدعية منقولة من حلية الأولياء,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,shelves,رفوف مكتبتي,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,libAll,المكتبة الكاملة,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,hday,يومك الهجري,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,iweek,أسبوعك الإيماني,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords3Test.kt:? · WaveOneRecords3Test.kt:iweekCountsTheLastSevenDays
+شاشة,harammonths,الأشهر الحرم,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,hijriage,عمرك بالهجري,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,licenseGate393,وثيقة الترخيص,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,b3Teacher,سجل الطالب,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords3Test.kt:? · WaveOneRecords3Test.kt:teacherAveragesTheStoredGrades
+شاشة,b3Cert,بطاقة شكر,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords3Test.kt:? · WaveOneRecords3Test.kt:certShowsTheCountAndTheLastCardText
+شاشة,b3Group,خطط الحفظ الجماعية,مسجّلة — مولّدة بجسم حقيقي,اختبار غير مقيس,MyGroupTest.kt:theScreenIsShownInTheRegistryWithItsRealBody
+شاشة,b3Dead,سجل الأموات,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:? · WaveOneRecords2Test.kt:deadLogSaysHowLongSinceTheLatestDate
+شاشة,b3Profile,ملف الإعدادات,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,b3Shared,الجهاز المشترك,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords5Test.kt:? · WaveOneRecords5Test.kt:sharedDeviceCountsAndShowsTheLastDevice
+شاشة,b3Prio,أولويات اليوم,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneScreensTest.kt:prioritiesProgressMovesWhenToggled · WaveOneScreensTest.kt:setUp
+شاشة,b12Quiet,إشعارات لطيفة,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,b12Elder,النطق لوضع كبار السن,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · ElderVoiceTest.kt:setUp · UserDataReadPathTest.kt:?
+شاشة,b20Ibadah,سجل العبادات,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords3Test.kt:? · WaveOneRecords3Test.kt:ibadahCountsTodayAndTheTotal
+شاشة,b20Hadith,مكتبة الحديث,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,b20Meds,تذكير الدواء,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · RemindersTest.kt:bothMedStoresAreRead · RemindersTest.kt:setUp · UserDataReadPathTest.kt:?
+شاشة,b20Shop,قائمة المشتريات,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneScreensTest.kt:setUp · WaveOneScreensTest.kt:shoppingListCountsWhatIsInIt
+شاشة,b20Mawarith,حاسبة المواريث,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UdNeedsSourceTest.kt:theThreeSourceScreensAreExactlyTheOnes · UserDataReadPathTest.kt:?
+شاشة,b20Tools,أدواتي,مسجّلة — تحويل لشاشة تانية (مش شاشة مستقلة),مفيش اختبار,
+شاشة,b20Countdown,المناسبات الهجرية,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneScreensTest.kt:countdownShowsTheNearestEventAndItsDays · WaveOneScreensTest.kt:setUp
+شاشة,b20Sadaqa,بطاقة صدقة جارية,غير مسجّلة — غير مسجّلة — مش بتتفتح خالص,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:sadaqaOpensTheOneCardScreenAndWritesOneStore · WaveOneScreensTest.kt:sadaqaAddsAndTotalsAndSurvivesReread
+شاشة,b20Mutash,المتشابهات,مسجّلة — لقطة نص ثابت (مش تفاعلية),مفيش اختبار,
+شاشة,prayerWeek,تتبّع الصلاة — الأسبوع,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · PrayerWeekScreenTest.kt:screenIsRegisteredWithAProbeThatReadsTheTracker · UiTest.kt:prayerWeekShowsSevenDaysFromTheTracker
+شاشة,challenge,تحدّي الشهر,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · ScreenProbeDataTest.kt:withoutComments
+شاشة,repair,الإصلاح والإنعاش,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · ZadSettingsUiTest.kt:?
+شاشة,skinPreviews,معاينات التصميم,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UiTest.kt:skinPreviewsGalleryShowsTheFourDesignPreviews
+شاشة,tasbih,السبحة الإلكترونية,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · IconDistinctTest.kt:theGearIsNoLongerShared · ScreenProbeDataTest.kt:withoutComments
+شاشة,settings,الإعدادات,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · DesignV2Test.kt:iconGridIsTwentyFourAtStrokeOnePointNine · IconDistinctTest.kt:? · IconDistinctTest.kt:theGearIsNoLongerShared
+شاشة,honor,اللوحة الشرفية,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · ScreenProbeDataTest.kt:withoutComments
+شاشة,autostart,التشغيل التلقائي,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UiTest.kt:autostartShowsTheDetectedRomItsStepsAndReportsWhatHappened · ZadSettingsUiTest.kt:?
+شاشة,quran,المصحف,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · DedicationTest.kt:footerIsOnHomeAndOnSampleScreens · DesignV2Test.kt:iconGridIsTwentyFourAtStrokeOnePointNine · IconDistinctTest.kt:?
+شاشة,duaJami,الأدعية,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:take · TagPressTest.kt:?
+شاشة,wisdom,حكمة اليوم,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · IconDistinctTest.kt:theGearIsNoLongerShared · ScreenProbeDataTest.kt:withoutComments
+شاشة,riyad,رياض الصالحين,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:take · TagPressTest.kt:?
+شاشة,seerah,السيرة النبوية,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · KMapLayersTest.kt:theParserBuildsSurahAyahFromTheTwoNumbers · KMapLayersTest.kt:theShippedPlacesAssetMatchesItsManifest
+شاشة,ulum,العلوم,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · TagPressTest.kt:? · UiTest.kt:ulumItemOpensItsBody
+شاشة,healthy,الصحة,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · TagPressTest.kt:? · UiTest.kt:healthyItemOpensItsBody
+شاشة,occasions,المناسبات,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · TagPressTest.kt:? · UiTest.kt:occasionsItemOpensItsBody
+شاشة,dalil,دليل حياة المسلم,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · TagPressTest.kt:? · UiTest.kt:dalilStageOpensItemAndDetail
+شاشة,surahSearch,بحث في السور,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · NavShapeRenderTest.kt:shape6RailRightDrawsAndPicks · ScreenProbeDataTest.kt:withoutComments
+شاشة,juzMap,خريطة سور الأجزاء,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments
+شاشة,qTour,جولة المصحف,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments
+شاشة,textStats,إحصاءات عددية من النص,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments · UiTest.kt:textStatsShowsTotalsFromData
+شاشة,bookmarks,علاماتي في المصحف,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BackupCrossDeviceTest.kt:everyDomainSurvivesTheTrip · BehaviorCoverageTest.kt:matchBraces · BehaviorCoverageTest.kt:x · IconDistinctTest.kt:?
+شاشة,surah,سورة,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,AyahNavTest.kt:? · AyahNavTest.kt:theJumpButtonGoesThroughQuranOpenAndNav · BehaviorCoverageTest.kt:matchBraces · BehaviorCoverageTest.kt:x
+شاشة,mushaf,المصحف بالصفحات,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · MushafPackInstallTest.kt:dir · ScreenPressCensusTest.kt:homeScreenCensus
+شاشة,surahmap,خريطة السورة,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · BehaviorCoverageTest.kt:x · ScreenProbeDataTest.kt:withoutComments · SurahMapTapsTest.kt:theSurahEntryButtonOpensTheMapForThatSurah
+شاشة,surahPages,صفحات السور,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UiTest.kt:thePagesIndexOpensThatSurahsPage
+شاشة,topicPage,صفحة السورة,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · TopicPageTapsTest.kt:? · TopicPageTapsTest.kt:anIndexRowOpensThatSurahsPage · TopicPageTapsTest.kt:openPageFromSurah
+شاشة,sources,المراجع والمصادر,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · DedicationTest.kt:footerIsOnHomeAndOnSampleScreens · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments
+شاشة,dedication,الإهداء,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · DedicationTest.kt:footerIsOnHomeAndOnSampleScreens · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments
+شاشة,changelog,سجل التغييرات,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,AboutAppTest.kt:pageCarriesVersionDedicationSourcesAndChanges · BehaviorCoverageTest.kt:x · DedicationTest.kt:footerIsOnHomeAndOnSampleScreens · IconDistinctTest.kt:?
+شاشة,muezzin,المؤذن,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BackupCrossDeviceTest.kt:everyDomainSurvivesTheTrip · BehaviorCoverageTest.kt:x · DedicationTest.kt:footerIsOnHomeAndOnSampleScreens · IconDistinctTest.kt:?
+شاشة,asd,أسد الغابة,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments · SourceBookTest.kt:?
+شاشة,bz,مجموع فتاوى ومقالات الشيخ ابن باز,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · UiTest.kt:bzCategoryItemDetailFromRealData
+شاشة,bzd,فتاوى الدروس,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · UiTest.kt:bzdCategoryItemDetailFromRealData
+شاشة,bzj,فتاوى الجامع الكبير,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · UiTest.kt:bzjCategoryItemDetailFromRealData
+شاشة,bzn,نور على الدرب,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · UiTest.kt:bznCategoryItemDetailFromRealData
+شاشة,fiqhTopics,الفقه بالموضوع,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments · UiTest.kt:fiqhTopicsListsTopicsAndOpensABookFromThem
+شاشة,corpusImport,استيراد المكتبة,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · UiTest.kt:corpusImportOffersImportAndSkipClearsTheNeed · UiTestFast.kt:corpusImportOffersImportAndSkipClearsTheNeed
+شاشة,mushafPack,حزمة صفحات المصحف,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · BehaviorCoverageTest.kt:x · UiTest.kt:mushafPackShowsOneRealStateAndButtonsThatFollowIt · ZadSettingsUiTest.kt:?
+شاشة,library,المكتبة,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · DedicationTest.kt:footerIsOnHomeAndOnSampleScreens · DesignV2Test.kt:iconGridIsTwentyFourAtStrokeOnePointNine · GuideScreenTest.kt:theGuideScreenRendersAndLinks
+شاشة,tafsirJalalayn,تفسير الجلالين,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments · UiTest.kt:tafsirJalalaynOpensSurahAndAyah
+شاشة,tafsirBaghawi,معالم التنزيل,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments · UiTest.kt:tafsirBaghawiOpensSurahAndAyah
+شاشة,tafsirSadi,تيسير الكريم الرحمن,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments · UiTest.kt:tafsirSadiOpensSurahAndAyah
+شاشة,tafsirList,التفاسير,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · TagPressTest.kt:?
+شاشة,tafsirMuyassar,التفسير الميسر,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · ScreenProbeDataTest.kt:withoutComments · UiTest.kt:tafsirMuyassarOpensSurahAndAyah · UiTestFast.kt:tafsirMuyassarOpensSurahAndAyah
+شاشة,tafsirMokhtasar,المختصر في التفسير,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · ScreenProbeDataTest.kt:withoutComments · UiTest.kt:tafsirMokhtasarOpensSurahAndAyah · UiTestFast.kt:tafsirMokhtasarOpensSurahAndAyah
+شاشة,whereAmI,أنا فين,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UiTest.kt:whereAmIShowsTheSavedPageAndOpensItInTheMushaf
+شاشة,answer,اسأل التطبيق,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · BehaviorCoverageTest.kt:x · UiTest.kt:answerShowsAyahCardAndLibraryHitsAfterTyping
+شاشة,askCalc,اسأل التطبيق — محسوب,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · ScreenProbeDataTest.kt:withoutComments · UiTest.kt:askCalcComputesACountAndRefusesTheUnknown
+شاشة,situation,اسأل بموقفك,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · BehaviorCoverageTest.kt:x · ScreenProbeDataTest.kt:withoutComments · UiTest.kt:feelingsIsTheOnlyMoodEntryAndTheOldTwoAreHiddenNotDeleted
+شاشة,feelings,إنت حاسس بإيه؟,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · BehaviorCoverageTest.kt:x · FeelingStatesFaultTest.kt:anUnreadableAssetIsNamedAsAParseFailure · UiTest.kt:feelingsIsTheOnlyMoodEntryAndTheOldTwoAreHiddenNotDeleted
+شاشة,ayahComplete,كمّل الآية,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · ScreenProbeDataTest.kt:inject · UiTest.kt:ayahCompleteSearchesTheShippedMushaf
+شاشة,tafsirCompare,مقارنة التفاسير,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · BehaviorCoverageTest.kt:x · UiTest.kt:tafsirCompareOpensAViewForAChosenVerse
+شاشة,ayahNow,آية اللحظة,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · ScreenProbeDataTest.kt:inject · UiTest.kt:ayahNowShowsTheMoodVerseAndChangesWithTheMood · UiTest.kt:feelingsIsTheOnlyMoodEntryAndTheOldTwoAreHiddenNotDeleted
+شاشة,ayahframe,إطار مشاركة الآية,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BackupCoverageTest.kt:? · BehaviorCoverageTest.kt:x · UiTest.kt:ayahframeSelectsAFrameAndKeepsIt
+شاشة,bigclear,الوضع الكبير,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UiTest.kt:bigclearExitsBackToSettings
+شاشة,unifiedSearch,بحث شامل,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · BehaviorCoverageTest.kt:x · UiTest.kt:unifiedSearchCountsResultsFromTheIndex
+شاشة,hisn,حصن المسلم,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments · TagPressTest.kt:?
+شاشة,tools,أدوات,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · DesignV2Test.kt:iconGridIsTwentyFourAtStrokeOnePointNine · IconDistinctTest.kt:? · IconDistinctTest.kt:theGearIsNoLongerShared
+شاشة,wd117,ويكي بيانات,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments · TagPressTest.kt:?
+شاشة,wiki118,مقتطفات من ويكيبيديا,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments · TagPressTest.kt:?
+شاشة,wikt120,ويكاموس,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments · TagPressTest.kt:?
+شاشة,kbank,بنك المعرفة,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:inject · UiTest.kt:kbankIndexShowsGroupsAndCounts
+شاشة,places,أماكن القرآن والسيرة,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · KMapLayersTest.kt:theParserBuildsSurahAyahFromTheTwoNumbers · KMapLayersTest.kt:theParserReadsTheNewFieldsWhenTheyExist · KMapLayersTest.kt:theParserSurvivesNullFieldsOnRowsThatDoNotNeedThem
+شاشة,worldmap,خريطة العالم,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · ScreenProbeDataTest.kt:withoutComments · WorldMapScreenTest.kt:worldMapScreenOpensItsShippedLayerAndZoomChangesTheLabel
+شاشة,stories,قصص القرآن,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · SecurityFixesTest.kt:anImpossibleEpisodeIsDroppedSilently · StoryTimelineTest.kt:theParserSurvivesAMissingEpisodesArray
+شاشة,placeDetail,تفاصيل المكان,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x
+شاشة,placeItem,المدينة المنورة (يثرب),مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x
+شاشة,sirpop139,سير وقصص,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments · TagPressTest.kt:?
+شاشة,folkSira,السير الشعبية,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x
+شاشة,aboutApp,عن التطبيق,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · ScreenProbeDataTest.kt:inject · UiTest.kt:aboutAppShowsItsVersionAndEveryDoorNavigates
+شاشة,adhkarHisn,أذكار الصباح والمساء,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · BehaviorCoverageTest.kt:x · UiTest.kt:adhkarHisnOpensItsListWithRealItems
+شاشة,hajj,الحج والعمرة,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UiTest.kt:hajjSwitchesTrackAndShowsItsRites
+شاشة,masjid,مسجدي والإقامة,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BackupCoverageTest.kt:? · BehaviorCoverageTest.kt:x · ScreenProbeDataTest.kt:withoutComments · UiTest.kt:masjidShowsItsRowsAndBackClosesIt
+شاشة,mosques,مساجد قريبة,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x
+شاشة,about,الصلاحيات,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments · UiTest.kt:aboutExplainsTheThreePermissions
+شاشة,jumua,تذكير الجمعة,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments · UiTest.kt:jumuaShowsNextFridayAndArmsTheAlarm
+شاشة,bukhari,صحيح البخاري,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · HadithKeyTest.kt:keysAreUniquePerChapterAndRepeatsAreLabelled · IconDistinctTest.kt:? · NarratorRouteTest.kt:hadithJumpIsTakenOnceThenCleared
+شاشة,muslim,صحيح مسلم,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · HadithKeyTest.kt:keysAreUniquePerChapterAndRepeatsAreLabelled · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments
+شاشة,tirmidhi,سنن الترمذي,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · HadithKeyTest.kt:keysAreUniquePerChapterAndRepeatsAreLabelled · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments
+شاشة,abudawud,سنن أبي داود,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · Hadith8Test.kt:eightHadithBooksAreRegisteredAndLoad · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments
+شاشة,nasai,سنن النسائي,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · Hadith8Test.kt:eightHadithBooksAreRegisteredAndLoad · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments
+شاشة,ibnmajah,سنن ابن ماجه,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · Hadith8Test.kt:eightHadithBooksAreRegisteredAndLoad · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments
+شاشة,malik,موطأ مالك,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · Hadith8Test.kt:eightHadithBooksAreRegisteredAndLoad · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments
+شاشة,darimi,سنن الدارمي,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · Hadith8Test.kt:eightHadithBooksAreRegisteredAndLoad · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments
+شاشة,ibnhibban,صحيح ابن حبان,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · Hadith8Test.kt:eightHadithBooksAreRegisteredAndLoad · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments
+شاشة,ibnkhuzaymah,صحيح ابن خزيمة,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · Hadith8Test.kt:eightHadithBooksAreRegisteredAndLoad · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments
+شاشة,adabmufrad,الأدب المفرد,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · Hadith8Test.kt:eightHadithBooksAreRegisteredAndLoad · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments
+شاشة,licenses,التراخيص,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments · ShotTest.kt:licencesScreenShot
+شاشة,guide,دليل الاستخدام,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments · UiTest.kt:guideEverySectionPointsAtARealScreenAndOpensIt
+شاشة,emergencyCorner,ركن الطوارئ,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments · UiTest.kt:emergencyCornerListsItsSectionsFromTheDataFile
+شاشة,themes22,السمات,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments · ScreenRenderTest.kt:themes22Screen
+شاشة,hifz,مراجعة المحفوظ,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UiTest.kt:hifzReviewAddsGradesAndClearsTheDueItem
+شاشة,hifzHide,مصحف يتكيّف مع حفظك,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · BehaviorCoverageTest.kt:x · ScreenProbeDataTest.kt:inject
+شاشة,khatma,خطة الختمة,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · RegistrySearchWiringTest.kt:searchingAScreenTitleReturnsThatScreen · ScreenProbeDataTest.kt:withoutComments · UiTest.kt:khatmaPlanOpensTheMushafAtTheDaysFirstPage
+شاشة,takhrij,تخريج الحديث,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · BehaviorCoverageTest.kt:x
+شاشة,hadithBooks,كتب الحديث,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UiTest.kt:hadithBooksOpensACollectionFromTheList · UiTest.kt:narratorCardOpensFromTheChainWithItsNameAndDate
+شاشة,narrator,الراوي,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UiTest.kt:narratorCardOpensFromTheChainWithItsNameAndDate
+شاشة,gharib,معجم الغريب,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · BehaviorCoverageTest.kt:x · ScreenProbeDataTest.kt:withoutComments · UiTest.kt:gharibSearchFiltersToNothing
+شاشة,topics,الفهرس الموضوعي,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · StoryTimelineTest.kt:theShippedStoriesAssetMatchesItsManifest · SurahMapTest.kt:block · TopicIndexReadsTest.kt:?
+شاشة,numbersVault,خزانة الأرقام,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · ScreenProbeDataTest.kt:withoutComments · UiTest.kt:numbersVaultScansTheQuranAndFindsByValue
+شاشة,onthisday,حدث في مثل هذا اليوم,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UiTest.kt:onThisDayShowsTodayEventWithItsSource
+شاشة,facts,حقائق إسلامية وتاريخية,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UiTest.kt:factsShowsAFactWithItsSourceAndNextChangesIt
+شاشة,appIcons,أيقونة التطبيق,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UiTest.kt:appIconsListsTenAndPickingOneSticks · ZadSettingsUiTest.kt:?
+شاشة,pdfReader,قارئ PDF,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · ScreenProbeDataTest.kt:inject
+شاشة,calendars,التقويمات,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · CalendarsTest.kt:screenIsRegisteredWithADataProbe · CalendarsUiTest.kt:declaredHolidaysRenderAsRowsOnTheScreen · DesignV2Test.kt:iconGridIsTwentyFourAtStrokeOnePointNine
+شاشة,hijri,التاريخ,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · CalendarAllKeysTest.kt:hijriHolidayIsInTheUpcomingList · CalendarsTest.kt:officialHolidaysAreReadFromTheirOwnFile · IconDistinctTest.kt:?
+شاشة,prayer,المواقيت,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BackupKeyShapeTest.kt:readerKeysAreLimitedToTheDeclaredFamilies · BehaviorCoverageTest.kt:x · DesignV2Test.kt:iconGridIsTwentyFourAtStrokeOnePointNine · IconDistinctTest.kt:?
+شاشة,clock,المؤقّت والمنبّه,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · ScreenProbeDataTest.kt:withoutComments · StateNameRoundTripTest.kt:everyGeneratedStateNameStillRoundTrips · UiTest.kt:clockTimerArmsAndShowsTheCountdownFromTheScreen
+شاشة,ruler,مسطرة ٢٠ سم,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · ReaderEntryPointsTest.kt:shipped · ReaderToolbarSharedControlsTest.kt:archiveScreenKeepsTheSameTagsAsBefore · ScreenProbeDataTest.kt:inject
+شاشة,wird,ورد القراءة,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · MuhasabaStoreTest.kt:importMergesAndNeverDropsADay · MuhasabaTest.kt:codec_roundTrip_andRejectsGarbage · MuhasabaTest.kt:deedsLink_prefillReadsVault_andWritesOnlyUpwards
+شاشة,clockdate,الساعة والتاريخ,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · ScreenProbeDataTest.kt:withoutComments · UiTest.kt:clockDateManualOffsetAndMonthCorrection · ZadSettingsUiTest.kt:?
+شاشة,muhasaba,محاسبة النفس,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · HomeEntriesParityTest.kt:reportWhereMuhasabaSitsWithoutTheFixedEntry
+شاشة,dailyHadith,حديث اليوم,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x
+شاشة,deeds,خزنة الأعمال,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BackupCoverageTest.kt:? · BehaviorCoverageTest.kt:x · UiTest.kt:deedsShowsTodaysDateAndTogglingADeedChangesTheStoredLog
+شاشة,talqeen,التلقين,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · TalqeenEntryPointsTest.kt:shipped · TalqeenEntryPointsTest.kt:theOldExpressionWouldHaveShownAnEmptyAyah · UiTest.kt:talqeenShowsTheFirstVerseAndSkipMovesToTheNext
+شاشة,recovery,ركن التعافي,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · BehaviorCoverageTest.kt:x · UiTest.kt:recoveryShowsStepsFromContent
+شاشة,guides,الأدلة خطوة بخطوة,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · BehaviorCoverageTest.kt:x · ScreenProbeDataTest.kt:withoutComments · UiTest.kt:guidesOpensAStepFromContent
+شاشة,shareApp,شارك التطبيق,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UiTest.kt:shareAppShowsTheInviteTextAndTheLinkState
+شاشة,rootSearch,بحث بجذر الكلمة,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UiTest.kt:rootSearchShowsTheRootOfATypedWord
+شاشة,blindReader,القراءة المتتابعة,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · UiTest.kt:blindReaderMovesBetweenSurahs
+شاشة,selfcheck,فحص شامل,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · IconDistinctTest.kt:? · ScreenProbeDataTest.kt:withoutComments · SelfCheckDevTest.kt:theSelfCheckButtonIsVisibleInAShippingBuild
+شاشة,libLicenses,تراخيص المكتبات,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BehaviorCoverageTest.kt:x · ScreenProbeDataTest.kt:inject · UiTest.kt:libLicensesListsTheLibrariesFromTheGeneratedResource
+شاشة,ayahframe,إطار مشاركة الآية,مسجّلة — شاشة مكتوبة بجسم Compose حقيقي,اختبار غير مقيس,BackupCoverageTest.kt:? · BehaviorCoverageTest.kt:x · UiTest.kt:ayahframeSelectsAFrameAndKeepsIt
+شاشة,adhkarRem,تذكير الأذكار,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,b10dnd,الكتم التلقائي وقت الصلاة,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,b12Elder,النطق لوضع كبار السن,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · ElderVoiceTest.kt:setUp · UserDataReadPathTest.kt:?
+شاشة,b12Quiet,إشعارات لطيفة,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,focus,وضع التركيز,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,protectionLimits,الحماية والإصلاح: الحدود الحقيقية,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,saver,توفير البطارية,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,silat,صلة الرحم وتذكير الجمعة,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,silence,وضع الصمت الكامل,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · SystemFlagsTest.kt:turningOnWithoutAccessKeepsTheSwitchOffAndSaysWhy · UserDataReadPathTest.kt:?
+شاشة,b2QuoteCard,بطاقات الاقتباس,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,b8Quote,اقتباس اليوم,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,b20Mawarith,حاسبة المواريث,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UdNeedsSourceTest.kt:theThreeSourceScreensAreExactlyTheOnes · UserDataReadPathTest.kt:?
+شاشة,b7Calc,حاسبة الخمس والنصاب والكفارات,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UdNeedsSourceTest.kt:theThreeSourceScreensAreExactlyTheOnes · UserDataReadPathTest.kt:?
+شاشة,b8MirathTree,شجرة المواريث المصوّرة,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UdNeedsSourceTest.kt:theThreeSourceScreensAreExactlyTheOnes · UserDataReadPathTest.kt:?
+شاشة,budget,الميزانية والزكاة,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UdNeedsSourceTest.kt:otherScreensAreNotAffected · UserDataReadPathTest.kt:? · WaveOneScreensTest.kt:budgetShowsRemainingAndPercent
+شاشة,budgetPlan,الادخار وصندوق الطوارئ,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,hijriage,عمرك بالهجري,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,qada,حاسبة قضاء الصيام,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,ahMarks,آياتي المظلَّلة,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:? · WaveOneRecords2Test.kt:marksMergesTheThreeStoresAndWritesOne
+شاشة,b10vnote,ملاحظات على الآيات,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords4Test.kt:? · WaveOneRecords4Test.kt:verseNotesCountAndShowTheLastVerse
+شاشة,b20Countdown,المناسبات الهجرية,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneScreensTest.kt:countdownShowsTheNearestEventAndItsDays · WaveOneScreensTest.kt:setUp
+شاشة,b20Ibadah,سجل العبادات,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords3Test.kt:? · WaveOneRecords3Test.kt:ibadahCountsTodayAndTheTotal
+شاشة,b20Meds,تذكير الدواء,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · RemindersTest.kt:bothMedStoresAreRead · RemindersTest.kt:setUp · UserDataReadPathTest.kt:?
+شاشة,b20Sadaqa,بطاقة صدقة جارية,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:sadaqaOpensTheOneCardScreenAndWritesOneStore · WaveOneScreensTest.kt:sadaqaAddsAndTotalsAndSurvivesReread
+شاشة,b20Shop,قائمة المشتريات,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneScreensTest.kt:setUp · WaveOneScreensTest.kt:shoppingListCountsWhatIsInIt
+شاشة,b3Cert,بطاقة شكر,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords3Test.kt:? · WaveOneRecords3Test.kt:certShowsTheCountAndTheLastCardText
+شاشة,b3Dead,سجل الأموات,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:? · WaveOneRecords2Test.kt:deadLogSaysHowLongSinceTheLatestDate
+شاشة,b3Prio,أولويات اليوم,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneScreensTest.kt:prioritiesProgressMovesWhenToggled · WaveOneScreensTest.kt:setUp
+شاشة,b3Shared,الجهاز المشترك,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords5Test.kt:? · WaveOneRecords5Test.kt:sharedDeviceCountsAndShowsTheLastDevice
+شاشة,b3Teacher,سجل الطالب,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords3Test.kt:? · WaveOneRecords3Test.kt:teacherAveragesTheStoredGrades
+شاشة,cards,بطاقات للمشاركة,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords4Test.kt:? · WaveOneRecords4Test.kt:shareCardsCountAndShowTheLastCard
+شاشة,contacts,دفتر الأرقام والأسماء,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecordsTest.kt:? · WaveOneRecordsTest.kt:contactsKeepTheNumberAndSearchFindsItByNameOrNumber
+شاشة,dates,دفتر المناسبات,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecordsTest.kt:? · WaveOneRecordsTest.kt:datesShowTheNearestEventAndTheDaysLeft
+شاشة,debts,الديون والسلف,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecordsTest.kt:? · WaveOneRecordsTest.kt:debtsNetTheTwoDirectionsFromTheStoredSigns
+شاشة,duanames,الدعاء لمتوفّى بالاسم,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords3Test.kt:? · WaveOneRecords3Test.kt:duaNamesCountAndShowTheLast
+شاشة,expenses,دفتر المصاريف,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecordsTest.kt:? · WaveOneRecordsTest.kt:expensesTotalTodayAndTheLastThirtyDays
+شاشة,fontarch,أرشيف الخطوط,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords5Test.kt:? · WaveOneRecords5Test.kt:fontArchiveTotalsTheSizes
+شاشة,goals,أهدافي ومراحلها,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecordsTest.kt:? · WaveOneRecordsTest.kt:goalsAdvanceStepsAndShowThePercentFromTheStore
+شاشة,hcards,بطاقات الحفظ الجاهزة,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords4Test.kt:? · WaveOneRecords4Test.kt:hifzCardsTotalTheStoredAyahCounts
+شاشة,health,متتبع صحتي,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:? · WaveOneRecords2Test.kt:healthShowsTheLastValueAndTheDifference
+شاشة,highs,مظلَّلاتي,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:? · WaveOneRecords2Test.kt:marksMergesTheThreeStoresAndWritesOne
+شاشة,ideas,صندوق الأفكار,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecordsTest.kt:? · WaveOneRecordsTest.kt:ideasCountTheDoneOnesAndTheirPercent
+شاشة,imgindex144,فهرس الصور الداخلية,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords5Test.kt:? · WaveOneRecords5Test.kt:imageIndexCountsAndShowsTheLastImage
+شاشة,iweek,أسبوعك الإيماني,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords3Test.kt:? · WaveOneRecords3Test.kt:iweekCountsTheLastSevenDays
+شاشة,journal,دفتري الخاص,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecordsTest.kt:? · WaveOneRecordsTest.kt:journalCountsTodayAndSaysWhenTheLastEntryWas
+شاشة,lifeChart,لوحة الحياة الإيمانية,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords3Test.kt:? · WaveOneRecords3Test.kt:lifeChartShowsTheLastScoreAndTheAverage
+شاشة,marks,مظلَّلاتي,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:? · WaveOneRecords2Test.kt:marksMergesTheThreeStoresAndWritesOne
+شاشة,meds,تذكير الدواء,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · RemindersTest.kt:aMedAlarmNotifiesWithTheStoredName · RemindersTest.kt:addingAMedArmsARealAlarmAtItsTime · RemindersTest.kt:bothMedStoresAreRead
+شاشة,myGloss,قاموسي الشخصي,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:? · WaveOneRecords2Test.kt:myGlossCountsWordsAndFiltersToTheQuery
+شاشة,niyyat,دفتر نيّات الختمات,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords4Test.kt:? · WaveOneRecords4Test.kt:niyyatTotalTheStoredParts
+شاشة,noteTags,ملاحظاتي بالوسوم,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:? · WaveOneRecords2Test.kt:noteTagsCountsTheChosenTagFromTheStore
+شاشة,notes,ملاحظاتي وقوائمي,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:everyMappedScreenDeclaresItsDataSource · BehaviorCoverageTest.kt:x · SystemFlagsTest.kt:anOrdinaryKeyDoesNothingSystemWide · UserDataAddEmptyTest.kt:?
+شاشة,plans,قوالب الخطط,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords3Test.kt:? · WaveOneRecords3Test.kt:plansTotalTheStepsOfTheStoredPlans
+شاشة,program,برنامجك اليومي,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:? · WaveOneRecords2Test.kt:programCountsTodaysDoneItems
+شاشة,qr,الباركود و QR,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:matchBraces · UserDataReadPathTest.kt:?
+شاشة,sadaqa,أرشيف الصدقة الجارية,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · MuhasabaTest.kt:deedsLink_prefillReadsVault_andWritesOnlyUpwards · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:?
+شاشة,salahLog,سجلي وإنجازاتي,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:? · WaveOneRecords2Test.kt:salahLogCountsTodayOutOfFiveAndTheStreak
+شاشة,sharecodes,مجتمع التجارب — تبادل برموز بلا خادم,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords4Test.kt:? · WaveOneRecords4Test.kt:shareCodesCountAndShowTheLastCode
+شاشة,spiritDash,لوحتي الروحية,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords3Test.kt:? · WaveOneRecords3Test.kt:spiritDashCountsScoresAndAverages
+شاشة,tadabburLog,مفكرة التدبّر,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords4Test.kt:? · WaveOneRecords4Test.kt:tadabburCountsAllAndTodays
+شاشة,timetrack,ساعة المشاريع,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:? · WaveOneRecords2Test.kt:timetrackTotalsTodaysMinutesAndTheTopProject
+شاشة,tracker,متابعة صلوات اليوم,مسجّلة — شاشة بيانات مستخدم (مفتاح/حاسبة/سجل),اختبار غير مقيس,BehaviorCoverageTest.kt:x · UserDataReadPathTest.kt:? · WaveOneRecords2Test.kt:trackerIsMergedIntoTheSalahLogTemplate
+اختبار,core:CalendarReferenceTest,copticLeapDaySitsInTheYearThatHoldsTheJulianFebruary29,فاشل,,java.lang.AssertionError: ١ توت ١٧٤٠ expected:<2023-09-11> but was:<2023-09-12>
+اختبار,core:CalendarReferenceTest,copticMatchesEveryPublishedReferenceDate,فاشل,,java.lang.AssertionError: صفوف قبطية غلط (التفاصيل فوق) expected:<0> but was:<2>
+اختبار,core:DisplayTextLineMarkTest,keepsHashThatIsPartOfTheText,فاشل,,org.junit.ComparisonFailure: input=[مربع | خط] expected:<مربع [| ]خط> but was:<مربع []خط>
+اختبار,zpk:ShippedPackOpenTest,shippedCorpusOpensAndCoversEveryByte,فاشل,,java.lang.AssertionError: no *.zpkg in /tmp/zs/app/src/main/assets — pass -Dzad.pack to pin the shipped pack
+ميزة,_tone,الوضع الليلي,موصولة وشغالة,,زرار واحد للقارئ والأرشيف
+ميزة,Reader.font,حجم الخط,جزئية,,الزرار في شاشة الأرشيف بس — پاتش في الطابور
+ميزة,bm_btn,الإشارات المرجعية,موصولة وشغالة,,زر حفظ علامة + شاشة bookmarks
+ميزة,Reader.savePos,آخر موضع قراءة,موصولة وشغالة,,تلقائي مع التمرير
+ميزة,AyahNav.search,البحث داخل السورة,في الطابور,,پاتش ayah_nav في طابور الدمج
+ميزة,_listen,التلاوة الصوتية,جزئية,,TTS موصول؛ صفر تسجيل قارئ — قرار المالك
+ميزة,ayah_share_image,مشاركة الآية,موصولة وشغالة,,بطاقة PNG من الآية نفسها بخط المصحف وإطاره، أوفلاين وبلا صلاحيات — الزرار في حوار الآية، والشاشة AyahShareScreen. مشاركة النص القديمة (`cs_share` في ReaderToolbar) لسه موجودة ومسمّاة باسمها
+ميزة,BigClearScreen,الوضع الكبير,موصولة وشغالة,,مفتاح في الإعدادات + فتح تلقائي
+ميزة,topics,الفهرس الموضوعي,موصولة وشغالة,,تايل على الرئيسية
+ميزة,AyahNav.goTo,الانتقال برقم آية,في الطابور,,پاتش ayah_nav في طابور الدمج
+ميزة,surahmap,خرائط السور,موصولة وشغالة,,من داخل السورة
+ميزة,kmap,خريطة العالم,موصولة وشغالة,,بنك المعرفة
+ميزة,onthisday,حدث في مثل هذا اليوم,موصولة وشغالة,,شاشة مسجّلة + تايل
+ميزة,unifiedSearch,البحث الموحّد,موصولة وشغالة,,مدخل ثابت على الرئيسية
+ميزة,BookCover,الأغلفة,موصولة وشغالة,,غلاف لكل كتاب
+ميزة,QuoteCardView,بطاقة الاقتباس,موصولة وشغالة,,زرار اقتباس
+ميزة,WordMeaningDialog,القاموس,جزئية,,شاشة السورة بس؛ قارئ الكتاب في الطابور
+ميزة,highlighted,التظليل,موصولة وشغالة,,تظليل الكلمة وقت القراءة الصوتية
+ميزة,_paper,وضع الورق,موصولة وشغالة,,ورق/حبر
+ميزة,DualReader,القراءة المزدوجة,موصولة وشغالة,,نصّان لنفس الكتاب
+ميزة,BookMapView,خريطة الكتاب,موصولة وشغالة,,أطوال الأبواب الحقيقية
+ميزة,ReadingRuler,المسطرة,موصولة وشغالة,,مسطرة قراءة
+ميزة,BiometricLock,قفل ببصمة,موصولة وشغالة,,قفل الشاشة
+ميزة,Notes.read,ملاحظات القارئ,موصولة وشغالة,,طبقة ملاحظات منفصلة
+ميزة,LibTextSearchPane,بحث المكتبة,موصولة وشغالة,,تبويب بحث في المكتبة
+ميزة,adhkar,مولّد: adhkar,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,adhkarCat,مولّد: adhkarCat,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,appHealth,مولّد: appHealth,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,arbaeenT,مولّد: arbaeenT,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,assistant,مولّد: assistant,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,b15Read,مولّد: b15Read,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,b18Adhan,مولّد: b18Adhan,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,b20Hadith,مولّد: b20Hadith,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,b20Mutash,مولّد: b20Mutash,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,b20Tools,مولّد: b20Tools,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,b3Profile,مولّد: b3Profile,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,b7AlamItem,مولّد: b7AlamItem,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,b7AsbabCards,مولّد: b7AsbabCards,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,b8Cat,مولّد: b8Cat,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,b8Seg,مولّد: b8Seg,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,b8Sit,مولّد: b8Sit,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,bzList,مولّد: bzList,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,bzdList,مولّد: bzdList,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,bzjList,مولّد: bzjList,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,bznList,مولّد: bznList,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,calendar,مولّد: calendar,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,changeLog,مولّد: changeLog,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,dalil47Bab,مولّد: dalil47Bab,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,darkRead202,مولّد: darkRead202,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,deviceCheck,مولّد: deviceCheck,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,devicecheck149,مولّد: devicecheck149,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,duaIndex,مولّد: duaIndex,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,duas14,مولّد: duas14,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,fiqhBook,مولّد: fiqhBook,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,fiqhLib,مولّد: fiqhLib,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,fiqhSec,مولّد: fiqhSec,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,fiqhTopic,مولّد: fiqhTopic,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,hadithBook,مولّد: hadithBook,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,hadithCmp,مولّد: hadithCmp,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,hadithHome,مولّد: hadithHome,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,hadithKit,مولّد: hadithKit,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,hadithPage,مولّد: hadithPage,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,haram190One,مولّد: haram190One,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,harammonths,مولّد: harammonths,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,hday,مولّد: hday,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,hisn106,مولّد: hisn106,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,holidays,مولّد: holidays,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,home,مولّد: home,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,ibadah,مولّد: ibadah,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,ilm,مولّد: ilm,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,ilmHome,مولّد: ilmHome,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,imam169,مولّد: imam169,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,kb,مولّد: kb,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,kbArt,مولّد: kbArt,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,kbLic,مولّد: kbLic,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,khilafBab,مولّد: khilafBab,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,lastread,مولّد: lastread,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,libAll,مولّد: libAll,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,libCat,مولّد: libCat,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,licenseGate393,مولّد: licenseGate393,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,matn,مولّد: matn,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,mnq,مولّد: mnq,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,mutashabih,مولّد: mutashabih,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,mylib,مولّد: mylib,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,oiAbout,مولّد: oiAbout,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,packCenter,مولّد: packCenter,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,prayerGuard,مولّد: prayerGuard,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,prophet,مولّد: prophet,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,protect,مولّد: protect,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,ptreeItem,مولّد: ptreeItem,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,qisa,مولّد: qisa,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,qiyam,مولّد: qiyam,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,qmetrics145,مولّد: qmetrics145,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,qnItem,مولّد: qnItem,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,qstory,مولّد: qstory,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,rawiItem,مولّد: rawiItem,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,reports,مولّد: reports,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,riyadCh,مولّد: riyadCh,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,sadaqaCounter,مولّد: sadaqaCounter,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,securityCenter,مولّد: securityCenter,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,shelves,مولّد: shelves,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,sirpop139Item,مولّد: sirpop139Item,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,siyarQisas,مولّد: siyarQisas,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,srcCards,مولّد: srcCards,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,srcInfo,مولّد: srcInfo,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,srcbrowser148,مولّد: srcbrowser148,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,tdPage,مولّد: tdPage,موصولة وشغالة,,له محتوى في screens_snap
+ميزة,usageGuide,مولّد: usageGuide,موصولة وشغالة,,له مسار في LegacyRoutes
+ميزة,honorBoard,اللوحة الشرفية,موصولة وشغالة,,ترتيب الأعمال الأربعة على السلسلة والأيام — محلي
+ميزة,monthChallenge,تحدّي الشهر,موصولة وشغالة,,هدف شهري لأيام كاملة + تقدّم محسوب من السجل
+ميزة,mosques,مساجد قريبة,موصولة وشغالة,,ترتيب المساجد بالمسافة من مسجد المستخدم — صفر صلاحيات
+ميزة,placeItem,المدينة المنورة (يثرب),جزئية,,الشاشة بتفتح · محتواها من places_content.js: آياتها وتفسيرها على قد اللي في البيانات
+ميزة,hifzHide,مصحف يتكيّف مع حفظك,موصولة وشغالة,,الآيات اللي حفظتها تظهر والباقي مخفي وراء ضغطة — التعليم محلي مشفّر
+ميزة,pdfReader,قارئ PDF,موصولة وشغالة,,PdfRenderer من أندرويد نفسه — صفر ديپندنسي وصفر إذن، ملف المستخدم من SAF وبيترسم محليًا
+ميزة,asmaOrder,ترتيب الأسماء,موصولة وشغالة,,شريط ترتيب فوق قائمة الأسماء: المصحف · الحروف · المعنى
+ميزة,-,إنت حاسس بإيه,ناقصة,,صفر: الپاتش feelings_feature في الطابور ومش على الشجرة
+ميزة,-,صفحة الموضوع المصوّرة,ناقصة,,صفر: الپاتش topic_pages في الطابور ومش على الشجرة
+ميزة,-,قبلة بالكاميرا,ناقصة,,صفر: مفيش Camera/CameraX/Camera2 في أي ملف Kotlin
+ميزة,-,OCR عربي,ناقصة,,صفر: مفيش OCR/Tesseract/MLKit في أي ملف Kotlin
+ميزة,-,تصحيح التلاوة,ناقصة,,صفر: مفيش TilawaCorrect/Tarteel ولا نص «تصحيح التلاوة»
+ميزة,-,معنى الآية بالعامية,ناقصة,,صفر: مفيش «عامية» ولا colloquial في أي ملف
+ميزة,-,المخطط الدراسي,ناقصة,,صفر: مفيش studyPlan ولا «المخطط الدراسي»
+ميزة,-,الألعاب,ناقصة,,صفر: مفيش لعبة/ألعاب/MiniGame في التطبيق
+ميزة,-,تسجيل صوتي,متأخرة (أمر مفتوح),,مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · صفر أثر في الشجرة · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
+ميزة,b3Group,كتالوج: b3Group,متأخرة (أمر مفتوح),,مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
+ميزة,futuhat,كتالوج: futuhat,متأخرة (أمر مفتوح),,مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · مالِك: وكيل الميزات · ميعاد: قبل التسليم — بنود ما بعد التسليم (١١ بندًا)
+ميزة,adhkarRem,كتالوج: adhkarRem,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`adhkarRem` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,ahMarks,كتالوج: ahMarks,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`ahMarks` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,b10dnd,كتالوج: b10dnd,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`b10dnd` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,b10vnote,كتالوج: b10vnote,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`b10vnote` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,b12Elder,كتالوج: b12Elder,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`b12Elder` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,b12Quiet,كتالوج: b12Quiet,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`b12Quiet` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,b20Countdown,كتالوج: b20Countdown,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`b20Countdown` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,b20Ibadah,كتالوج: b20Ibadah,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`b20Ibadah` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,b20Mawarith,كتالوج: b20Mawarith,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`b20Mawarith` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,b20Meds,كتالوج: b20Meds,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`b20Meds` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,b20Sadaqa,كتالوج: b20Sadaqa,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`b20Sadaqa` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,b20Shop,كتالوج: b20Shop,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`b20Shop` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,b2QuoteCard,كتالوج: b2QuoteCard,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`b2QuoteCard` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,b3Cert,كتالوج: b3Cert,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`b3Cert` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,b3Dead,كتالوج: b3Dead,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`b3Dead` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,b3Prio,كتالوج: b3Prio,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`b3Prio` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,b3Shared,كتالوج: b3Shared,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`b3Shared` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,b3Teacher,كتالوج: b3Teacher,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`b3Teacher` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,b7Calc,كتالوج: b7Calc,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`b7Calc` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,b8MirathTree,كتالوج: b8MirathTree,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`b8MirathTree` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,b8Quote,كتالوج: b8Quote,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`b8Quote` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,budget,كتالوج: budget,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`budget` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,budgetPlan,كتالوج: budgetPlan,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`budgetPlan` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,cards,كتالوج: cards,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`cards` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,contacts,كتالوج: contacts,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`contacts` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,dates,كتالوج: dates,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`dates` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,debts,كتالوج: debts,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`debts` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,duanames,كتالوج: duanames,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`duanames` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,expenses,كتالوج: expenses,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`expenses` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,focus,كتالوج: focus,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`focus` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,fontarch,كتالوج: fontarch,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`fontarch` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,goals,كتالوج: goals,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`goals` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,hcards,كتالوج: hcards,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`hcards` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,health,كتالوج: health,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`health` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,hifzSrs,كتالوج: hifzSrs,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`hifzSrs` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,highs,كتالوج: highs,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`highs` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,hijriage,كتالوج: hijriage,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`hijriage` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,ideas,كتالوج: ideas,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`ideas` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,imgindex144,كتالوج: imgindex144,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`imgindex144` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,iweek,كتالوج: iweek,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`iweek` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,journal,كتالوج: journal,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`journal` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,lifeChart,كتالوج: lifeChart,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`lifeChart` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,marks,كتالوج: marks,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`marks` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,meds,كتالوج: meds,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`meds` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,myGloss,كتالوج: myGloss,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`myGloss` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,niyyat,كتالوج: niyyat,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`niyyat` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,noteTags,كتالوج: noteTags,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`noteTags` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,notes,كتالوج: notes,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`notes` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,plans,كتالوج: plans,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`plans` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,program,كتالوج: program,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`program` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,protectionLimits,كتالوج: protectionLimits,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`protectionLimits` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,qada,كتالوج: qada,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`qada` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,qr,كتالوج: qr,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`qr` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,sadaqa,كتالوج: sadaqa,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`sadaqa` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,salahLog,كتالوج: salahLog,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`salahLog` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,saver,كتالوج: saver,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`saver` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,sharecodes,كتالوج: sharecodes,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`sharecodes` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,silat,كتالوج: silat,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`silat` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,silence,كتالوج: silence,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`silence` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,spiritDash,كتالوج: spiritDash,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`spiritDash` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,tadabburLog,كتالوج: tadabburLog,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`tadabburLog` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,timetrack,كتالوج: timetrack,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`timetrack` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+ميزة,tracker,كتالوج: tracker,متاحة الكود، المصدر مش موصول,,مسجّل في الكتالوج كـ`tracker` · صفر محتوى · صفر مسار · صفر كود — **unavailable**: مش معروض للمستخدم، ويفضل في الكتالوج بسببه (فلتر عرض، مش حذف)
+حجم,APK,حجم الـAPK المسلَّم,240.6 ميجا,,deliver-20261213 · 1266 ملف داخل الحزمة · 444.7 ميجا مفكوكة
+حجم,assets/vol,داخل الـAPK,142.4 ميجا,,
+حجم,assets/data,داخل الـAPK,133.2 ميجا,,
+حجم,assets/oi_index.js,داخل الـAPK,58.8 ميجا,,
+حجم,assets/mushaf_pages.pack,داخل الـAPK,42.4 ميجا,,
+حجم,assets/oi_search.idx,داخل الـAPK,23.4 ميجا,,
+حجم,assets/fatawa_plain.pack,داخل الـAPK,8.7 ميجا,,
+حجم,assets/surah_maps,داخل الـAPK,6.9 ميجا,,
+حجم,assets/ar-stems.tsv,داخل الـAPK,5.2 ميجا,,
+حجم,classes.dex,داخل الـAPK,4.2 ميجا,,
+حجم,assets/oi_new6.pack,داخل الـAPK,2.4 ميجا,,
+حجم,assets/riyad.js,داخل الـAPK,1.4 ميجا,,
+حجم,assets/bzn_index.js,داخل الـAPK,1.4 ميجا,,
+حجم,dup,ملفات مكرّرة بايت-ببايت,23 مجموعة / 26 كيلو,,التكرار الحقيقي في الـAPK المسلَّم
