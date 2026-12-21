@@ -29,6 +29,15 @@ PATTERNS = [
 ]
 HEAD = re.compile(r'^(#+)\s*(.*)$')
 HAS_HEAD = re.compile(r'^#+\s*\|', re.M)
+# 2026-12-21: أسطر علامات مش أقسام. كانت بتتحوّل صفوفًا بعنوانها وبلا متن،
+# فطلع «٣٥٬٦٨٩ قسم فاضي» في الكوربس وهي مش محتوى ناقص.
+LINE_MARKER = re.compile(
+    r'^(?:_+|_+\s+\S{1,12}|={3,}|\*+|\d+|ms\d+|PageV\d+P\d+|\$BIO_MAN\$'
+    r'|\(\d+\)\s*سورة[^\n]*)$')
+
+
+def is_marker(s):
+    return bool(LINE_MARKER.match((s or '').strip()))
 
 
 def clean(s):
@@ -38,7 +47,8 @@ def clean(s):
     return re.sub(r'[ \t]+', ' ', s).strip()
 
 
-def convert_headings(text):
+def convert_headings(text, report=None):
+    dropped = report.setdefault('dropped', []) if report is not None else []
     rows = []
     title = None
     paras = []
@@ -64,6 +74,7 @@ def convert_headings(text):
                 c = clean(content.lstrip('|'))
                 flush()
                 if not c:
+                    dropped.append(content.lstrip('|'))
                     continue
                 title, paras, mode = c, [], 'title'
             else:
@@ -92,9 +103,10 @@ def convert_headings(text):
     return out
 
 
-def convert_paragraphs(text):
+def convert_paragraphs(text, report=None):
     rows = []
     cur = None
+    dropped = report.setdefault('dropped', []) if report is not None else []
 
     def flush():
         nonlocal cur
@@ -103,7 +115,21 @@ def convert_paragraphs(text):
             return
         lines = [x for x in cur if x]
         if lines:
-            rows.append([lines[0], ' '.join(lines[1:])])
+            if len(lines) == 1:
+                # 2026-12-21: قسم من سطر واحد (بيت شعر، حديث، مقطع) كان بيتحوّل title=السطر و body فاضي،
+                # فالقسم يتعدّ فاضي والمتن يختفى من العرض. الصح: المتن = السطر كله، والعنوان يفضل فاضي،
+                # والفهرس هو اللى يولّد لافتة من أول ٣٠ حرف (نص المؤلف، مش صياغة مننا).
+                t = lines[0]
+                if is_marker(t):
+                    dropped.append(t)
+                else:
+                    rows.append(['', t])
+            elif is_marker(lines[0]):
+                dropped.append(lines[0])
+                if ' '.join(lines[1:]).strip():
+                    rows.append(['', ' '.join(lines[1:])])
+            else:
+                rows.append([lines[0], ' '.join(lines[1:])])
         cur = None
 
     for raw in text.split('\n'):
@@ -123,6 +149,8 @@ def convert_paragraphs(text):
                 continue
             c = clean(content)
             flush()
+            if not c:
+                dropped.append(content)
             cur = [c] if c else []
             continue
         c = clean(s[2:] if s.startswith('~~') else s)
@@ -136,7 +164,7 @@ def convert_paragraphs(text):
     return rows
 
 
-def convert(text):
+def convert(text, report=None):
     if HAS_HEAD.search(text):
-        return convert_headings(text)
-    return convert_paragraphs(text)
+        return convert_headings(text, report)
+    return convert_paragraphs(text, report)

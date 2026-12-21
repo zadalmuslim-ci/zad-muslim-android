@@ -166,7 +166,12 @@ def cmd_gate(args):
         lp = None
         if os.path.exists(sp) and obj:
             src_body = META.sub('', open(sp, encoding='utf-8', errors='replace').read())
-            ls = len(letters(src_body))
+            # 2026-12-21: المقام لازم يستثني أسطر العلامات اللي المحوّل بيشيلها عن قصد
+            # (__________ · PageV01P015 · (1) سورة : …). حروفها العربية بتنزّل التكافؤ الخام
+            # ١٫٨٪ في «الأسماء والصفات»، فالبوابة كانت هترفض نصًّا سليمًا.
+            rep = {}
+            convert(src_body, rep)
+            ls = len(letters(src_body)) - len(letters('\n'.join(rep.get('dropped', []))))
             lm = len(letters(''.join(a + b for a, b in obj)))
             lp = round((lm - ls) * 100.0 / ls, 3) if ls else None
         lic = (books.get(key) or {}).get('lic') or ''
@@ -208,7 +213,9 @@ def cmd_integrate(args):
             replaced += 1
         else:
             added += 1
-        bundle[k] = [{'id': 1, 'secs': [(r[0] or '').strip() for r in obj]}]
+        # 2026-12-21: القسم اللى نصّه كان فى العنوان بقى عنوانه فاضى (ديوان شعر: البيت كله فى العنوان).
+        # لافتة الفهرس بتتولّد من أول ٣٠ حرف من المتن نفسه (نص المؤلف)، عشان الفهرس مايبقاش فيه عناوين فاضية.
+        bundle[k] = [{'id': 1, 'secs': [((r[0] or '').strip() or (r[1] or '').strip()[:30]) for r in obj]}]
     open(BUNDLE, 'w', encoding='utf-8').write(pre + json.dumps(bundle, ensure_ascii=False, separators=(', ', ': ')) + tail)
     print('integrate: copied %d, index added %d replaced %d, bundle keys %d' % (copied, added, replaced, len(bundle)))
 
