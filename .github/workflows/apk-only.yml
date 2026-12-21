@@ -227,8 +227,6 @@ jobs:
         \ اسمه `verify-debug-apk` من بناء أحمر بيخلّي أي حد يفترض\n# إن البناء سليم. الـAPK بيتنشر على بناء أخضر بس، والفشل بينشر اللوج.\nif [ \"$rc\" = 0 ]; then echo \"BUILD_OK=1\" >> \"$GITHUB_ENV\"\
         ; else echo \"BUILD_OK=0\" >> \"$GITHUB_ENV\"; fi\n# 2026-12-11: الخطوة كانت بترجع 0 دايمًا، فالـjob بيطلع «success» وهو مش بيكومبايل،\n# وإشارة الكومبايل الحقيقية كانت بتضيع. دلوقتي الفشل بيطلع\
         \ فشل.\nexit \"$rc\"\n"
-    - name: Upload the APK (the only output of this workflow)
-      if: always()
     - name: Gate — the APK really exists and carries the assets (a build that produced nothing is not a build)
       run: |
         set -euo pipefail
@@ -240,6 +238,8 @@ jobs:
         unzip -l "$APK" | grep -q 'assets/quran.js' || { echo "::error::APK مفيهوش assets/quran.js"; exit 1; }
         unzip -l "$APK" | grep -q 'classes.dex' || { echo "::error::APK مفيهوش classes.dex"; exit 1; }
 
+    - name: Upload the APK (the only output of this workflow)
+      if: always()
       uses: actions/upload-artifact@v4
       with:
         name: zad-apk-${{ github.sha }}
