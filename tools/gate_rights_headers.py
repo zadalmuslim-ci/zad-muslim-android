@@ -51,6 +51,11 @@ def scan(tree):
                 continue
             p = os.path.join(dp, f)
             h = head_of(p)
+            # 2026-12-21 (قرار main): ملف مولّد عندنا مش طرف تالت. الشرط: الترويسة بتقول
+            # «تطبيق زاد المسلم» **و** فيها سطر مصدر بيشاور على مولّد جوّه الشجرة (`tools/...`).
+            # الاتنين لازم يكونوا موجودين — مجرد ذكر اسم التطبيق مش كفاية.
+            if "تطبيق زاد المسلم" in h and "tools/" in h:
+                continue
             for b in BANNED:
                 if b in h:
                     hits.append((os.path.relpath(p, tree), b))
