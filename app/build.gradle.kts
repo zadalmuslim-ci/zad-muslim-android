@@ -542,6 +542,12 @@ android {
     // الافتراضي false — release · ciTest · ship. وdebug بيقلبه true (النسخة التجريبية اللي بتتسلّم).
     // الحارس: verifyTrialFlag<variant> تحت بيقرا القيمة من BuildConfig المولّد للـvariant اللي بيتغلّف.
     buildConfigField("boolean", "TRIAL", "false")
+    // ٢٠٢٦-١٢-٢١ (قرار main): مكتبة الـOCR (tess-two) بتشحن ٤ معماريات. المطلوب تقليمها.
+    // الافتراضي هنا **٣** مش ٢: x86_64 لازم يفضل عشان المحاكي في الـCI (emulator.yml · motion.yml · book-open.yml
+    // بيثبّتوا APK على محاكي x86_64؛ لو اتشال، الشغل كله بيفشل عند التثبيت).
+    // x86 ٣٢-بت مش مستخدم في أي حاجة ⇒ بيتشال من الكل (توفير 2,965,629 بايت مضغوطة).
+    // نسخة التسليم (release/ship) بتتشال منها x86_64 تحت في buildTypes ⇒ arm64+v7a بس.
+    ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
   }
   buildFeatures { compose = true; buildConfig = true }
   signingConfigs {
@@ -614,6 +620,10 @@ android {
     // المانيفست. ما بتتسلّمش ولا بتتبعت كأرتيفاكت.
     create("benchmark") { initWith(getByName("ciTest")) }
     create("ship") { initWith(getByName("release")); signingConfig = signingConfigs.getByName("release"); isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") }
+  // ٢٠٢٦-١٢-٢١: نسخة التسليم لمحمد arm64+v7a بس — المحاكي مش محتاجها، والـAPK بيوفر 3,105,939 بايت مضغوطة.
+  // المقيس من AAR نفسه (أحجام مضغوطة): arm64 2,763,459 · v7a 2,233,396 · x86 2,965,629 · x86_64 3,105,939.
+  getByName("release") { ndk { abiFilters.clear(); abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a")) } }
+  getByName("ship") { ndk { abiFilters.clear(); abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a")) } }
   }
   testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = (project.findProperty("testHeap") as String?) ?: "1600m"; it.extensions.configure(org.gradle.testing.jacoco.plugins.JacocoTaskExtension::class.java) { isEnabled = false; isIncludeNoLocationClasses = true; excludes = listOf("jdk.internal.*") }; it.jvmArgs("-XX:MaxMetaspaceSize=300m"); if (project.hasProperty("zad.hprof")) it.jvmArgs("-XX:+HeapDumpOnOutOfMemoryError", "-XX:HeapDumpPath=" + (project.findProperty("zad.hprof") as String));  if (project.hasProperty("openOne")) it.systemProperty("openOne", project.property("openOne") as String); if (project.hasProperty("reviewPasses")) it.systemProperty("reviewPasses", project.property("reviewPasses") as String); if (project.hasProperty("fuzzCycles")) it.systemProperty("fuzzCycles", project.property("fuzzCycles") as String); if (project.hasProperty("fuzzSeed")) it.systemProperty("fuzzSeed", project.property("fuzzSeed") as String); if (project.hasProperty("booksRange")) it.systemProperty("booksRange", project.property("booksRange") as String); if (project.hasProperty("books")) it.systemProperty("books", project.property("books") as String)
           if (project.hasProperty("openSabotage")) it.systemProperty("openSabotage", "1"); if (project.hasProperty("repairSabotage")) it.systemProperty("repairSabotage", "1")
