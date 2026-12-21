@@ -145,3 +145,43 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/compile_reason_selftest.py
+
+  # 2026-12-21 (أمر main): كل رقم محتاج توكن عشان يتقري = غلط في التصميم. الجوب ده بيكتب
+  # أرقام الرن في `ci/reports/` على فرع `ci/reports` بـGITHUB_TOKEN الافتراضي — وأي حد بيقراها
+  # بـ`git fetch origin ci/reports` بلا أي صلاحيات. ملفات كيلوبايتات: أرقام وحالات، مش لوجات.
+  publish-report:
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: selftest-shard-*
+          path: shardlogs
+        continue-on-error: true
+      - name: اكتب تقرير السيلفتست
+        run: |
+          set -euo pipefail
+          cat $(find shardlogs -name '*.log' 2>/dev/null | sort) > selftest-shard-1.log 2>/dev/null || true
+          python3 tools/ci_report.py --kind selftest --out /tmp/selftest_report.json
+      - name: انشره على فرع ci/reports
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "ci-reports"
+          git config user.email "ci-reports@users.noreply.github.com"
+          mkdir -p /tmp/reports && cp /tmp/selftest_report.json /tmp/reports/
+          if git fetch origin ci/reports --depth=1 2>/dev/null; then
+            git checkout -B ci/reports origin/ci/reports
+          else
+            git checkout --orphan ci/reports
+            git rm -rf . --quiet || true
+          fi
+          mkdir -p ci/reports && cp /tmp/reports/*.json ci/reports/
+          git add ci/reports
+          git commit -m "selftest report ${GITHUB_SHA}" || echo "مفيش تغيير"
+          git push origin ci/reports

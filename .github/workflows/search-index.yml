@@ -102,9 +102,65 @@ jobs:
           ls -l app/src/main/assets/oi_search.idx.gz app/src/main/assets/zsi_keys.tsv >> $GITHUB_STEP_SUMMARY
           md5sum app/src/main/assets/oi_search.idx.gz app/src/main/assets/zsi_keys.tsv >> $GITHUB_STEP_SUMMARY
           grep -E '^(BUILD|INDEX|KEYS)' build/search_index/build.log >> $GITHUB_STEP_SUMMARY || true
+      # 2026-12-21 (أمر main): الرقم يتكتب في ملف صغير يتنشر على فرع ci/reports — قراءة بلا توكن.
+      - name: اكتب رقم الفهرس لملف
+        if: always()
+        run: |
+          set -euo pipefail
+          GZ=app/src/main/assets/oi_search.idx.gz
+          if [ -f "$GZ" ]; then
+            echo "INDEX_GZIP=$(stat -c%s "$GZ")" > index.log
+          else
+            echo "INDEX_GZIP=0" > index.log
+          fi
+          echo "INDEX_SHA=$(git rev-parse HEAD)" >> index.log
+          cat index.log
       - uses: actions/upload-artifact@v4
         with:
           name: search-index
           path: |
             app/src/main/assets/oi_search.idx.gz
             app/src/main/assets/zsi_keys.tsv
+
+  publish-report:
+    # 2026-12-21 (أمر main): أرقام الرن تتكتب في الشجرة على فرع ci/reports — قراءة بلا توكن.
+    if: always()
+    needs: [index]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/download-artifact@v4
+        with:
+          name: search-index
+          path: idx
+        continue-on-error: true
+      - name: اكتب تقرير الفهرس
+        run: |
+          set -euo pipefail
+          if [ -f idx/oi_search.idx.gz ]; then
+            echo "INDEX_GZIP=$(stat -c%s idx/oi_search.idx.gz)" > index.log
+          else
+            echo "INDEX_GZIP=0" > index.log
+          fi
+          python3 tools/ci_report.py --kind index --out /tmp/index_report.json
+      - name: انشره على فرع ci/reports
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "ci-reports"
+          git config user.email "ci-reports@users.noreply.github.com"
+          mkdir -p /tmp/reports && cp /tmp/index_report.json /tmp/reports/
+          if git fetch origin ci/reports --depth=1 2>/dev/null; then
+            git checkout -B ci/reports origin/ci/reports
+          else
+            git checkout --orphan ci/reports
+            git rm -rf . --quiet || true
+          fi
+          mkdir -p ci/reports && cp /tmp/reports/*.json ci/reports/
+          git add ci/reports
+          git commit -m "index report ${GITHUB_SHA}" || echo "مفيش تغيير"
+          git push origin ci/reports
