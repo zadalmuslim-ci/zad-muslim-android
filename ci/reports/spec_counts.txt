@@ -1,0 +1,24 @@
+cities_sharqiya = 1 — 1/1 — counted: lines matching /الشرقية/ across app/src/main/assets/cities.js — @e11c34ec777723cf6dd8ffce6292fa12d06f3665 — measured  # مدن الشرقية في cities.js
+faqus_present = 1 — 1/1 — found /فاقوس/ in app/src/main/assets/cities.js — @e11c34ec777723cf6dd8ffce6292fa12d06f3665 — measured  # فاقوس موجودة في المدن
+NOT_MEASURED ibn_kathir_sections      أقسام تفسير ابن كثير — no TRUTH.tsv row matches /kathir/
+ibn_kathir_license = 1 — 1/1 — found /ابن كثير[^\n]{0,120}(رخصة|ترخيص)/ in app/src/main/assets/** — @e11c34ec777723cf6dd8ffce6292fa12d06f3665 — measured  # سطر ترخيص ابن كثير
+bidaya_sections = 5532 — 5532/5532 — counted: sum of TRUTH.tsv sections for /bidaya|nihaya|بداية/ (29 files) — @e11c34ec777723cf6dd8ffce6292fa12d06f3665 — measured  # أقسام البداية والنهاية
+ibn_qayyim_tibb = 227 — 227/227 — counted: sum of TRUTH.tsv sections for /tibb|tib|طبالنبوي/ (4 files) — @e11c34ec777723cf6dd8ffce6292fa12d06f3665 — measured  # أقسام الطب النبوي
+ibn_qayyim_dawa = 23 — 23/23 — counted: sum of TRUTH.tsv sections for /dawa|دواء/ (2 files) — @e11c34ec777723cf6dd8ffce6292fa12d06f3665 — measured  # أقسام الداء والدواء
+ibn_qayyim_hadi = 77 — 77/77 — counted: sum of TRUTH.tsv sections for /hadi|arwah|أرواح/ (5 files) — @e11c34ec777723cf6dd8ffce6292fa12d06f3665 — measured  # أقسام حادي الأرواح
+NOT_MEASURED fatawa_taymiyya_volumes  مجلدات ابن تيمية — no TRUTH.tsv row matches /taymiyya|تيمية/
+NOT_MEASURED fatawa_baz               فتاوى ابن باز — no TRUTH.tsv row matches /baz|باز/
+kanz_section = 1 — 1/1 — found /كنوز المعرفة/ in app/src/main/assets/*.js — @e11c34ec777723cf6dd8ffce6292fa12d06f3665 — measured  # «كنوز المعرفة» قسم فعلي
+NOT_MEASURED hadith_cards_count       بطاقات الحديث المولّدة — no file matches app/src/main/assets/cards/**
+NOT_MEASURED qasas_sections           أقسام قصص القرآن والأنبياء — no TRUTH.tsv row matches /qasas|قصص/
+NOT_MEASURED kalila_sections          أقسام كليلة ودمنة — مقام صفر (القيمة 0): counted: sum of TRUTH.tsv sections for /kalila|كليلة/ (1 files)
+sunan_section = 1 — 1/1 — found /السنن/ in app/src/main/assets/*.js — @e11c34ec777723cf6dd8ffce6292fa12d06f3665 — measured  # «السنن» قسم فعلي
+uncommon_prayers_section = 0 — 0/1 — not found: /صلوات غير مشهورة|غير المشهورة/ in app/src/main/assets/*.js — @e11c34ec777723cf6dd8ffce6292fa12d06f3665 — measured  # «الصلوات غير المشهورة» قسم فعلي
+women_screen = 0 — 0/1 — not found: /نساء/ in app/src/main/java/**/Screens.kt — @e11c34ec777723cf6dd8ffce6292fa12d06f3665 — measured  # شاشة قسم النساء بالاسم
+NOT_MEASURED women_fatawa_count       عدّ ١٤٥٧ فتوى نساء — no TRUTH.tsv row matches /women|نساء/
+NOT_MEASURED ideas_map_rows           جدول فكرة↔شاشة من ٦٠١ — tools/ideas_to_screens.tsv is missing
+NOT_MEASURED english_in_ui            نص إنجليزي في الواجهة — docs/english-in-ui.csv is missing
+ayah_number_test = 1 — 1/1 — counted: files matching **/*TopicAyahNumberTest*.kt · target 1 reached — @e11c34ec777723cf6dd8ffce6292fa12d06f3665 — measured  # تست رقم الآية موجودة
+ayah_number_display = 19 — 19/19 — counted: lines matching /رقم الآية|ayahNumber/ across app/src/main/java/** — @e11c34ec777723cf6dd8ffce6292fa12d06f3665 — measured  # العرض بيوري رقم الآية
+count_spec = 13 — 13/22 — spec items counted from the tree, measure lines only — @e11c34ec777723cf6dd8ffce6292fa12d06f3665 — measured
+COUNT_SPEC_ERROR rc=1
