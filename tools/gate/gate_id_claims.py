@@ -55,6 +55,17 @@ def registered_ids(root):
     except SyntaxError:
         return {gid: [GATES] for gid in set(REG_RE.findall(src))}
     found = set()
+    # 2026-12-21 (مقاس على G232: CLAIMED=291 REGISTERED=201): التسجيل في gates.py بيحصل بتلات
+    # أشكال — `GATES = _WrappedGates([...])` (نداء ملفوف حوالين قايمة) · `GATES.extend([...])` ·
+    # `GATES += [...]` — والتحليل القديم كان شايف `append` وبعض الحالات بس، فـ٨٥ بوابة حقيقية
+    # (منها G7 وG9 وG53) كانت بتتحسب «غير مسجّلة». القاعدة دلوقتي على **الشكل** مش على اسم النداء:
+    # أي tuple أول عنصره نص `G<رقم>` = تسجيل. والنص جوّه كاناري مش tuple، فمابيتحسبش.
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Tuple) and node.elts:
+            head = node.elts[0]
+            if isinstance(head, ast.Constant) and isinstance(head.value, str) \
+                    and re.fullmatch(r"G\d{1,4}", head.value):
+                found.add(head.value)
 
     def _first_str(t):
         if isinstance(t, ast.Tuple) and t.elts:
