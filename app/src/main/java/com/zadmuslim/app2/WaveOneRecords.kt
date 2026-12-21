@@ -2,6 +2,7 @@
 package com.zadmuslim.app2
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -127,6 +128,8 @@ private fun NotesScreen() {
     var query by remember(id) { mutableStateOf("") }
     var tick by remember(id) { mutableIntStateOf(0) }
     var fail by remember(id) { mutableStateOf<String?>(null) }
+    // 2026-12-21 (طلب محمد): «تحرير وحذف بس». المحرَّر = فهرس الصف في `rows` (مش في `shown`) — الحفظ والبحث ما اتلمسوش.
+    var editing by remember(id) { mutableIntStateOf(-1) }
     val rows = remember(id, tick) { UserData.rows(id) }
     val shown = remember(rows, query) {
         if (query.isBlank()) rows else rows.filter { it.title.contains(query, true) || it.text.contains(query, true) }
@@ -135,8 +138,16 @@ private fun NotesScreen() {
         Text("ملاحظاتي وقوائمي", style = MaterialTheme.typography.titleLarge)
         WaveField(text, { text = it; fail = null }, "أضف ملاحظة", "notes_input")
         ZadTextButton({
-            if (UserData.add(id, UDRow(text.trim(), "", todayEpoch()))) { text = ""; tick++; fail = null } else fail = SaveNote.FAILED
-        }, Modifier.testTag("notes_add"), enabled = text.isNotBlank()) { Text("أضف") }
+            val at = editing
+            val ok = if (at >= 0) {
+                val old = rows.getOrNull(at)
+                if (old == null) false else UserData.replaceAt(id, at, UDRow(text.trim(), old.text, old.day))
+            } else UserData.add(id, UDRow(text.trim(), "", todayEpoch()))
+            if (ok) { text = ""; editing = -1; tick++; fail = null } else fail = SaveNote.FAILED
+        }, Modifier.testTag("notes_add"), enabled = text.isNotBlank()) { Text(if (editing >= 0) "حفظ التعديل" else "أضف") }
+        if (editing >= 0) {
+            ZadTextButton({ editing = -1; text = "" }, Modifier.testTag("notes_edit_cancel")) { Text("إلغاء التحرير") }
+        }
         SaveNoteLine(fail, "notes_save_note")
         Text(ar(rows.size) + " ملاحظة · ظاهر " + ar(shown.size), Modifier.testTag("notes_out"))
         WaveField(query, { query = it }, "دوّر في الملاحظات", "notes_query")
@@ -144,7 +155,19 @@ private fun NotesScreen() {
             rows.isEmpty() -> Text("مفيش ملاحظات بعد — أضف أول واحدة.", Modifier.testTag("notes_empty"))
             shown.isEmpty() -> Text("مفيش ملاحظة فيها «" + query + "».", Modifier.testTag("notes_none"))
             else -> LazyColumn(Modifier.fillMaxWidth().testTag("notes_list")) {
-                itemsIndexed(shown) { _, r -> Text("• " + r.title, Modifier.padding(vertical = Pad.s6)) }
+                itemsIndexed(shown) { _, r ->
+                    val at = rows.indexOf(r)
+                    Row(Modifier.fillMaxWidth()) {
+                        Text("• " + r.title, Modifier.weight(1f).padding(vertical = Pad.s6))
+                        if (at >= 0) {
+                            ZadTextButton({ text = r.title; editing = at }, Modifier.testTag("notes_edit_" + at)) { Text("تحرير") }
+                            ZadTextButton({
+                                // الحذف: نفس المخزن ونفس الترميز — `removeAt` موجودة ومختبرة، الشاشة كانت مش بتستخدمها.
+                                if (UserData.removeAt(id, at)) { if (editing == at) { editing = -1; text = "" }; tick++; fail = null } else fail = SaveNote.FAILED
+                            }, Modifier.testTag("notes_delete_" + at)) { Text("حذف") }
+                        }
+                    }
+                }
             }
         }
     }

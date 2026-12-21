@@ -85,6 +85,17 @@ object UserData {
         return put(id, encodeRows(r))
     }
 
+    /**
+     * 2026-12-21 (طلب محمد): تحرير صف في مكانه — «تحرير» في ملاحظاتي.
+     * `false` = المؤشر بره النطاق (مفيش صف يتحرّر) أو الكتابة فشلت. مش بنبلع الفشل.
+     */
+    fun replaceAt(id: String, index: Int, row: UDRow): Boolean {
+        val r = rows(id).toMutableList()
+        if (index !in r.indices) return false
+        r[index] = row
+        return put(id, encodeRows(r))
+    }
+
     /** مفاتيح تشغيل/إيقاف: `k=1` أو `k=0`. الغياب = false (القيمة الافتراضية معلنة في السطر نفسه). */
     fun flags(id: String): Map<String, Boolean> = decodeFlags(raw(id))
 

@@ -70,14 +70,25 @@ private sealed class FatwaView {
 
 /** Template for a fatwa collection: categories -> fatwas -> fatwa (question + answer + source). Attribution lines come from the data file's own meta. */
 @Composable
-fun FatawaScreen(idxJs: String, metaName: String, idxName: String, coll: String, tag: String) {
+fun FatawaScreen(
+    idxJs: String,
+    metaName: String,
+    idxName: String,
+    coll: String,
+    tag: String,
+    /**
+     * 2026-12-21 (طلب محمد): تصفية الأبواب قبل العرض — «قسم النساء» بيستخدمها.
+     * `null` = المجموعة كلها زي ما هي (كل المنادين القدامى ما بيتغيّرش عندهم حاجة).
+     */
+    only: ((String) -> Boolean)? = null,
+) {
     val d = ZadIdentity.current
     val p = zadPalette(d)
 
     val meta = remember { Fatawa.meta(idxJs, metaName) }
     val idx = remember { Fatawa.index(idxJs, idxName) }
     if (meta == null || idx == null) { Text("تعذّر قراءة فهرس المجموعة", Modifier.testTag("${tag}_bad")); return }
-    val byCat = remember { idx.groupBy { it.cat } }
+    val byCat = remember(only) { idx.filter { only == null || only(it.cat) }.groupBy { it.cat } }
     val cats = remember { byCat.keys.toList() }
     var view by remember { mutableStateOf<FatwaView>(FatwaView.Cats) }
     var cache by remember { mutableStateOf<Pair<String, List<Fatwa>?>>(Pair("", null)) }
@@ -91,7 +102,7 @@ fun FatawaScreen(idxJs: String, metaName: String, idxName: String, coll: String,
         is FatwaView.Cats -> ZadListState(
             count = cats.size,
             modifier = Modifier.fillMaxSize(),
-            emptyTitle = "مفيش أقسام في هذه المجموعة",
+            emptyTitle = if (only == null) "مفيش أقسام في هذه المجموعة" else "مفيش أبواب مطابقة في هذه المجموعة",
             emptyBody = "حزمة المحتوى ناقصة — استوردها من الإعدادات",
             emptyAction = { Nav.go("corpusImport", 1) },
             emptyActionLabel = "استورد حزمة المحتوى",

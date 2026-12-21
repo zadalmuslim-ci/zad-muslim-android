@@ -118,26 +118,26 @@ jobs:
 
       # 2026-12-13: `zpk.ShippedPackOpenTest` بيدوّر على الباك المشحون (fail-closed من 2026-12-13)،
       # والـjob ده ما كانش بينزّله ⇒ كان بيسقط بـ`no *.zpkg in …` على كل رأس. نفس مصدر job الـapp:
-      # release asset `zad_corpus.pack` على تاج `corpus-v2`.
+      # release asset `zad_corpus.pack` على تاج `corpus-v4`.
       - name: Restore the corpus pack (cache keyed by the release tag)
         id: corpus-cache
         uses: actions/cache@v4
         with:
           path: final_pack/zad_corpus.pack
-          key: corpus-pack-corpus-v2
+          key: corpus-pack-corpus-v4
 
-      # ملاحظة (2026-12-13): عنوان الـrelease `corpus-v2` بيقول «zad_corpus.pack (391 entries)»
+      # ملاحظة (2026-12-13): عنوان الـrelease `corpus-v4` بيقول «zad_corpus.pack (391 entries)»
       # لكن الملف اللي جوّاه ٦٣٧ entry (١١٨٬٠٤٣٬٩٣٩ بايت · sha256 9c7719d2…).
       # العنوان قديم — الملف هو الصح. متغيّرش الفلتر بناءً على العنوان.
-      - name: Download the corpus pack from release corpus-v2 (first run only)
+      - name: Download the corpus pack from release corpus-v4 (first run only)
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p final_pack
-          if ! gh release download corpus-v2 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
-            echo "::error::release corpus-v2 أو الأصل zad_corpus.pack مش موجود — ShippedPackOpenTest محتاجه. ارفع الأصل على التاج."
+          if ! gh release download corpus-v4 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v4 أو الأصل zad_corpus.pack مش موجود — ShippedPackOpenTest محتاجه. ارفع الأصل على التاج."
             exit 1
           fi
           ls -l final_pack/zad_corpus.pack
@@ -217,7 +217,7 @@ jobs:
             core/build/reports/tests/test/
           if-no-files-found: ignore
 
-  # 2026-12-12 (قرار الوكيل): الحزمة المرجعية مكانها **Release asset** على تاج `corpus-v2` — وحجمها وبصمتها
+  # 2026-12-12 (قرار الوكيل): الحزمة المرجعية مكانها **Release asset** على تاج `corpus-v4` — وحجمها وبصمتها
   # مصدرهم الوحيد CorpusImport.kt (مفيش رقم مكتوب هنا؛ الرقم المكتوب بالإيد بيصدأ)
   # في نفس الريبو. الـworkflow بينزّلها بـGITHUB_TOKEN (مفيش سر زيادة)، **ويقيسها قبل أي gradle**،
   # والـpin في CorpusImport.kt هو المصدر الوحيد للحقيقة. سبب البوابة: باك ٢٩١ ميجا قديم عدّى كل التستات
@@ -228,13 +228,13 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Download the corpus asset from release tag corpus-v2
+      - name: Download the corpus asset from release tag corpus-v4
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p final_pack
-          if ! gh release download corpus-v2 --pattern 'zad_corpus.pack' --dir final_pack --clobber; then
-            echo "::error::الحزمة مش موجودة كـasset باسم zad_corpus.pack على التاج corpus-v2 — البوابة ما تقدرش تقيس حاجة، وده أحمر مش «مفيش نتيجة»"
+          if ! gh release download corpus-v4 --pattern 'zad_corpus.pack' --dir final_pack --clobber; then
+            echo "::error::الحزمة مش موجودة كـasset باسم zad_corpus.pack على التاج corpus-v4 — البوابة ما تقدرش تقيس حاجة، وده أحمر مش «مفيش نتيجة»"
             exit 1
           fi
           ls -l final_pack/
@@ -286,26 +286,26 @@ jobs:
         with:
           python-version: '3.12'
 
-      # 2026-12-12 (قرار الوكيل): حزمة الكوربس مرجع برّه الشجرة، ومكانها الرسمي GitHub Release على تاج `corpus-v2`.
+      # 2026-12-12 (قرار الوكيل): حزمة الكوربس مرجع برّه الشجرة، ومكانها الرسمي GitHub Release على تاج `corpus-v4`.
       # بتنزّل مرة واحدة وبتتكاش. **مفيش بصمة ولا حجم مكتوبين هنا بقصد**: مصدرهما الوحيد `CorpusImport.kt`،
-      # و`verifyCorpusSha` بيقيسهم قبل أي تست. مفتاح الكاش على اسم التاج — لو الأصل اتغيّر، ارفع `corpus-v2`
+      # و`verifyCorpusSha` بيقيسهم قبل أي تست. مفتاح الكاش على اسم التاج — لو الأصل اتغيّر، ارفع `corpus-v4`
       # وغيّر المفتاح، وإلا الكاش القديم هيكسب.
       - name: Restore the corpus pack (cache keyed by the release tag)
         id: corpus-cache
         uses: actions/cache@v4
         with:
           path: final_pack/zad_corpus.pack
-          key: corpus-pack-corpus-v2
+          key: corpus-pack-corpus-v4
 
-      - name: Download the corpus pack from release corpus-v2 (first run only)
+      - name: Download the corpus pack from release corpus-v4 (first run only)
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         timeout-minutes: 15
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p final_pack
-          if ! gh release download corpus-v2 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
-            echo "::error::release corpus-v2 أو الأصل zad_corpus.pack مش موجود — التستات محتاجة الباك. اعمل الـrelease وارفع الأصل."
+          if ! gh release download corpus-v4 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v4 أو الأصل zad_corpus.pack مش موجود — التستات محتاجة الباك. اعمل الـrelease وارفع الأصل."
             exit 1
           fi
           ls -l final_pack/zad_corpus.pack

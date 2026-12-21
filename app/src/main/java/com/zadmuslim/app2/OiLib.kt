@@ -650,9 +650,14 @@ fun OiLibScreen(lib: OiLib?, oiIndexJs: String, tag: String, startBook: OiBook? 
                     // 2026-12-12: قسم متنُه كله حاشية محقق بيفضى بعد القصّ. القياس على الهيد بعد إصلاح
                     // نهاية الحاشية: EMPTIED=0 في سير أعلام النبلاء — الفلتر ده شبكة أمان عشان قسم فيه
                     // حاشية ما يختفيش من القايمة لو القاعدة اتغيّرت تاني.
-                    val shown = remember(all) { Books.visibleSections(all) }
-                    val hidden = all.size - shown.size
-                    if (hidden > 0) Text("$hidden عنوانًا بلا نص — مخفي", Modifier.testTag("${tag}_hidden_count"))
+                    // 2026-12-21 (طلب main): الضم قبل الإخفاء — نفس القاعدة المكتوبة في `Books.joinHeadings`.
+                    // كان القارئ الحى بيستخدم `visibleSections` لوحدها، فـ٧٦١ عنوانًا متنه في القسم اللي بعده
+                    // كان بيتشال من القايمة بدل ما يتضم — والعنوان كان بيضيع للمستخدم. الضم مش حذف: النص ما بيتغيّرش.
+                    val joined = remember(all) { Books.joinHeadings(all) }
+                    val shown = remember(joined) { Books.visibleSections(joined) }
+                    val hidden = joined.size - shown.size
+                    // 2026-12-21 (قرار main): سطر واحد — والنص والتاج بيختلفوا لو مصدر الكتاب ناقص في الشجرة.
+                    if (hidden > 0) Text(Books.hiddenLine(hidden, cur.b.key), Modifier.testTag(Books.hiddenTag(tag, cur.b.key)))
                     LazyColumn {
                         items(shown.size, key = { it }) { i -> ListItem(headlineContent = { Text(DisplayText.of(shown[i].title).ifBlank { "${cur.b.name}، مقطع ${i + 1}" }) },
                             modifier = Modifier.zadClickable { view = OiView.Reader(cur.cat, cur.books, cur.b, cur.v, shown[i]) }.testTag("${tag}_sec_$i")) }
@@ -761,4 +766,5 @@ private fun MissingBooksRow(tag: String) {
  * (فاصل أو عنوان فقط) بيظهر في الخريطة وبيوصل لقسم فاضي. دالة واحدة عشان الفلتر ما يتفرّقش تاني.
  */
 fun readerChapters(secs: List<BookSection>?): List<BookSection>? =
-    secs?.let { Books.visibleSections(it) }
+    // 2026-12-21: نفس ترتيب الشاشة بالحرف — ضم أولًا وبعدين إخفاء — عشان الخريطة والقايمة ما يفترقوش تاني.
+    secs?.let { Books.visibleSections(Books.joinHeadings(it)) }

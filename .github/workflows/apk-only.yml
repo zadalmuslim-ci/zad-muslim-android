@@ -220,10 +220,7 @@ jobs:
     # tools/gate/generated_files.tsv — sync_pins لوحده بيرفض ويقول G233). الخطوة دي **بتقارن**
     # هوية الكوربس بثابت مكتوب هنا، مش ببصمة الشجرة ولّدتها — فأي تغيير في الكوربس بيحمرّ.
     - name: بوابة هوية الكوربس (ثابت بره الشجرة)
-      env:
-        EXPECTED_CORPUS_FILES: '1028'
-        EXPECTED_CORPUS_BYTES: '304770112'
-        EXPECTED_CORPUS_IDENTITY: 'e2d3cb89c4b0a8d873701fbbc7a7e671a15195a4e03c327480f69e0d37be074c'
+      # الثوابت بقت في corpus.lock — مصدر واحد (DEC-2069)، مفيش أرقام مكتوبة هنا.
       run: |
         set -euo pipefail
         python3 tools/gate_corpus_identity.py --canary

@@ -406,8 +406,9 @@ val ZAD_READER_IDS: Set<String> = setOf(
     "bukhari", "muslim", "tirmidhi", "abudawud", "nasai", "ibnmajah", "malik", "darimi",
     "ibnhibban", "ibnkhuzaymah", "adabmufrad", "riyad",
     "wd117", "wiki118", "wikt120", "sirpop139", "qisas", "seerah",
-    "asd", "bz", "bzd", "bzj", "bzn", "ulum", "fiqhTopics", "library", "wisdom", "dalil"
-)
+    "asd", "bz", "bzd", "bzj", "bzn", "ulum", "fiqhTopics", "library", "wisdom", "dalil",
+        "nisa", // 2026-12-21: قسم النساء قارئ فتاوى — نص شرعي، مصمت بقاعدة G33.
+    )
 
 /** هل الشاشة دي تاخد طبقة زجاج مميّعة؟ القارئات لأ (نص شرعى على أرضية مصمتة). */
 fun glassFor(id: String): Boolean = id !in ZAD_READER_IDS

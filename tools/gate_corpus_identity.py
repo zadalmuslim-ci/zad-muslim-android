@@ -21,12 +21,34 @@ import zipfile
 
 LOOSE = 'assets/vol/data/oi_lz/'
 TREE = 'app/src/main/assets/vol/data/oi_lz'
-DEF_FILES = 1028
-DEF_BYTES = 304770112
-DEF_IDENTITY = 'e2d3cb89c4b0a8d873701fbbc7a7e671a15195a4e03c327480f69e0d37be074c'
+DEF_FILES = 1006
+DEF_BYTES = 298461154
+DEF_IDENTITY = '9d2ccd901c5e0079069fd437c77a05ce1afc0a9c665c3e98a697badaa8cba05c'
+LOCK = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'corpus.lock')
+
+
+def from_lock():
+    """يقرا tree.files/tree.bytes/tree.identity من corpus.lock — المصدر الواحد (DEC-2069)."""
+    d = {}
+    try:
+        with open(LOCK, encoding='utf-8') as fh:
+            for line in fh:
+                line = line.strip()
+                if '=' in line and not line.startswith('#'):
+                    k, v = line.split('=', 1)
+                    d[k.strip()] = v.strip()
+    except OSError:
+        return None
+    try:
+        return int(d['tree.files']), int(d['tree.bytes']), d['tree.identity']
+    except (KeyError, ValueError):
+        return None
 
 
 def expected():
+    lk = from_lock()
+    if lk:
+        return lk
     f = int(os.environ.get('EXPECTED_CORPUS_FILES', DEF_FILES))
     b = int(os.environ.get('EXPECTED_CORPUS_BYTES', DEF_BYTES))
     i = os.environ.get('EXPECTED_CORPUS_IDENTITY', DEF_IDENTITY).strip()

@@ -1,10 +1,15 @@
 # مصدر واحد لحقيقة حزمة الكوربس المشحونة — DEC-2069.
 # كل وركفلو بينزّل الحزمة بياخد التاج من هنا، وCorpusImport.kt لازم يطابق sha وbytes.
 # البوابة: tools/gate_corpus_lock.py
-version=corpus-v2
+version=corpus-v4
 asset=zad_corpus.pack
-sha256=b71eec5e765dd3417831aea2fa998981243b586cb26ab0b92339ed91ccfe29c5
-bytes=248910141
+sha256=47335db905a6ac89feedbdaf14ac5e9123e24c25b268a07c3dd90fd004d503ee
+bytes=298829185
+entries=1007
+# هوية الشجرة اللي الباك بيتبني منها (بوابة gate_corpus_identity) — مش حجم الباك
+tree.files=1006
+tree.bytes=298461154
+tree.identity=9d2ccd901c5e0079069fd437c77a05ce1afc0a9c665c3e98a697badaa8cba05c
 
 # دمب وحدات الكوربس (يتسلّم لموديل المعاني — مش بيتشحن في الـAPK) — DEC-2072
 units.version=corpus-v3

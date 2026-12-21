@@ -190,6 +190,8 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             SpecRegistry.of("calc"),
             SpecRegistry.of("datecalc"),
             SpecRegistry.of("qibla"),
+            // 2026-12-21 (طلب محمد): بوصلة حية بجوار الاتجاه الحسابي — الحساب بيفضل زي ما هو، والجديد حساس الدوران.
+            ScreenDef("qiblaCompass", "بوصلة القبلة", { "حساس الدوران + زاوية القبلة المحسوبة" }) { QiblaCompassScreen() },
             ScreenDef("quran", "المصحف", { "1. ${quranFirst()}" }, search = ScreenSearch("quran", "المصحف")) {  QuranHost(d.quran) },
             SpecRegistry.of("asma"),
             SpecRegistry.of("azkar"),
@@ -264,6 +266,9 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             ScreenDef("bzd", "فتاوى الدروس", { Fatawa.index(Assets.bzd, "bzdIndex").orEmpty().probeTitle({ it.file }, { it.title }) }) { FatawaScreen(Assets.bzd, "bzdMeta", "bzdIndex", "bzd", "bzd") },
             ScreenDef("bzj", "فتاوى الجامع الكبير", { Fatawa.index(Assets.bzj, "bzjIndex").orEmpty().probeTitle({ it.file }, { it.title }) }) { FatawaScreen(Assets.bzj, "bzjMeta", "bzjIndex", "bzj", "bzj") },
             ScreenDef("bzn", "نور على الدرب", { Fatawa.index(Assets.bzn, "bznIndex").orEmpty().probeTitle({ it.file }, { it.title }) }) { FatawaScreen(Assets.bzn, "bznMeta", "bznIndex", "bzn", "bzn") },
+            // 2026-12-21 (طلب محمد): «قسم النساء» — نفس محرّك الفتاوى، والفرق فلتر على حقل الباب.
+            // العدد المعروض محسوب من الفهرس وقت العرض؛ والقراءة مصمتة بقاعدة G33 (نص شرعي).
+            ScreenDef("nisa", "قسم النساء", { Fatawa.index(Assets.bzj, "bzjIndex").orEmpty().count { Nisa.isWomenCat(it.cat) }.let { ar(it) + " بابًا مطابقًا في الجامع الكبير" } }) { NisaScreen() },
             ScreenDef("fiqhTopics", "الفقه بالموضوع", { if (Assets.oi.isBlank()) "كتالوج المكتبة لسه مااتحمّلش — الفقه بالموضوع" else FiqhTopics.buildFromPack(Oi.load(Assets.oi)).probeTitle({ it.items.firstOrNull()?.title ?: "مفيش عنوان في الفهرس" }, { it.title }) }) { FiqhTopicsScreen(remember { Oi.load(Assets.oi) }) },
             ScreenDef("corpusImport", "استيراد المكتبة", { if (Packs.corpusReady) "مستوردة" else "اختياري" }) { ZadGlassPage { CorpusImportScreen() } },
             ScreenDef("mushafPack", "حزمة صفحات المصحف", { App.ctx?.let { MushafPack.statusLine(it) } ?: "مفيش حزمة مستوردة" }) { ZadGlassPage { MushafPackImportScreen() } },
@@ -287,7 +292,7 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             ScreenDef("permissionScan", "ماسح الأذونات", { ar((App.ctx?.let { c -> requestedPermissions(c).size } ?: 0).toString()) + " إذن مطلوب" }) { PermissionScanScreen() },
             ScreenDef("networkScan", "ماسح الاتصال", { "مفيش إذن INTERNET" }) { NetworkScanScreen() },
             // 2026-12-21 (طلب محمد): الساعة · دفتر الميزانية · جدول المدرسة — أوفلاين، بلا صلاحيات، والمخزن هو UserData.
-            ScreenDef("stopwatch", "الساعة", { "عدّاد بدقة الميلي ثانية من الطابع الزمني" }) { StopwatchScreen() },
+            ScreenDef("stopwatch", "ساعة الإيقاف", { "عدّاد بدقة الميلي ثانية من الطابع الزمني" }) { StopwatchScreen() },
             ScreenDef("budgetBook", "دفتر الميزانية", { "داخل وخارج وباقي على الجهاز" }) { BudgetBookScreen() },
             ScreenDef("schoolTable", "جدول المدرسة", { "حصص الأسبوع بالمادة" }) { SchoolTableScreen() },
             // 2026-12-21 (طلب محمد): «تربية الأبناء» من الأدب المفرد المشحون — صفر نص مؤلّف.

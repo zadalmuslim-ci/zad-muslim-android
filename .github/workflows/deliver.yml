@@ -101,7 +101,7 @@ jobs:
 
       # 2026-12-13 (قرار الوكيل M3): «الحزمة منفصلة والمحتوى كامل، صفر فقدان». الحزمة عمرها ما كانت
       # جوّه نسخة `ship`، والباك اللي التطبيق بيستورده بـSAF هو ده بالظبط. هنا بننزّله من الـRelease
-      # اللي فيه المصدر المعتمد (corpus-v2) وبنقارنه **بالبصمة اللي CorpusImport.kt بيثبتها**،
+      # اللي فيه المصدر المعتمد (corpus-v4) وبنقارنه **بالبصمة اللي CorpusImport.kt بيثبتها**،
       # فالحزمة الغلط بتوقف الخط بدل ما تتنشر.
       - name: Corpus pack (separate by design) — fetch and verify against the app's pin
         env:
@@ -109,7 +109,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p OUT
-          gh release download corpus-v2 --repo "$GITHUB_REPOSITORY" \
+          gh release download corpus-v4 --repo "$GITHUB_REPOSITORY" \
             --pattern zad_corpus.pack --dir OUT --clobber
           CSZ=$(stat -c%s OUT/zad_corpus.pack)
           CSHA=$(sha256sum OUT/zad_corpus.pack | cut -d' ' -f1)

@@ -34,8 +34,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p final_pack
-          if ! gh release download corpus-v2 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
-            echo "::error::release corpus-v2 أو الأصل zad_corpus.pack مش موجود — المولّد محتاج الباك."
+          if ! gh release download corpus-v4 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v4 أو الأصل zad_corpus.pack مش موجود — المولّد محتاج الباك."
             exit 1
           fi
           ls -l final_pack/zad_corpus.pack

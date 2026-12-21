@@ -17,7 +17,7 @@ object Integrity {
     val FILES: Map<String, Pair<String, Long>> = mapOf(
         "HADITH_CODE_MAP.tsv" to Pair("baa9907c0f04436868971a854bbcc286481896e25fc292a392713c74d914c212", 1549L),
         "LICENSES.txt" to Pair("e5590984858003472d2792b1939f3715cd2cc475af5836f3d611bc0370a5f650", 446951L),
-        "MISSING_BOOKS.txt" to Pair("6df72d1938699163da0dc30e9ec01a5b15911884a5870b50740f02b1176e0eb9", 1912L),
+        "MISSING_BOOKS.txt" to Pair("014dcd865148f72ceddad47fb70d895d1f8a0ba94186a209b3a5334c1ea90574", 30L),
         "adhan/muezzins.json" to Pair("d7a79ba74c309177e4384d4f3419e2d3ccd3318a432026d44d2ee561f841c309", 2889L),
         "adhkar_hisn61.json" to Pair("370bb1e0f29ccfc457e66ef654761d745e8fca66587611089ac0f9843955a617", 185783L),
         "answer_topics.tsv" to Pair("f36d9b73967c96872865fa9a08989c4eed4c46aeca2200d41723a8ea9e4f0ec1", 4425L),
@@ -35,7 +35,7 @@ object Integrity {
         "content1.js" to Pair("652a9a6904f69da6d61c31c876b8d343d193bd672792d775af6db53fa4c87428", 82096L),
         "content2.js" to Pair("9f9787b60c4c5b4366b74d15c2fb01c4f1b1a92169c27824859042080364a800", 50625L),
         "content3.js" to Pair("c73e120e766e27d5dd78bbbc4cf763554f0540dae011e5ce84e7a672fbe17e07", 5572943L),
-        "content_manifest.txt" to Pair("aaa331b0fa818a99ce77ad0ea3e0b3c21eecf3c4b0e70adc8ad49327fa86578b", 180462L),
+        "content_manifest.txt" to Pair("46fa32a95e4d9649ceb3d5bbb173164df193982bed4372699b27886db8f4476c", 180462L),
         "daily_hadith.json" to Pair("66e71ada33bf589b7657c5828a73ed3b7d2f0d6c6f744d9e9e16dc0f6b73c08b", 143487L),
         "data/HADITH_LICENSE.txt" to Pair("d86686f7718c9fe81ee40111c39dfdeb812aae216143b178071cbe4a4fe9ad9a", 3814L),
         "data/content-lines.json" to Pair("921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1", 6534L),

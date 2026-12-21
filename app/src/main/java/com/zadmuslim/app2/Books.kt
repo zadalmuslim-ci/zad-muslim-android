@@ -67,6 +67,26 @@ object Books {
         secs.filter { it.text.isNotBlank() || it.notes > 0 }
 
     /**
+     * 2026-12-21 (قرار main): كتب مصدرها ناقص في الشجرة — مفاتيحها **سوابق** مش أسماء كاملة.
+     * المفتاح بييجي `ojx` مرة و`ojx01` مرة، فالمقارنة الحرفية بتفشل على واحد منهم.
+     * المقيس على `oi_books.json` (٩٤١ مفتاحًا): السوابق دي بتمسك **٦** مفاتيح بالظبط
+     * (`x059` · `ojx` · `ojx01` · `x05901` · `x05902` · `x05903`)، والمقارنة بالاسم الكامل
+     * بتمسك **٢** بس — يعني ٤ كانوا بيعدّوا كأن مصدرهم موجود.
+     */
+    val THIN_SOURCE: List<String> = listOf("dthw", "dshf", "mtah", "x059", "ojx")
+
+    fun isThinSource(key: String): Boolean = THIN_SOURCE.any { key.startsWith(it) }
+
+    /** سطر الأبواب المخفية. كتاب ناقص المصدر ليه كلام مختلف: النص مش موجود أصلًا، مش «عنوان بلا نص». */
+    fun hiddenLine(n: Int, key: String): String =
+        if (isThinSource(key)) n.toString() + " بابًا مخفيًا — النص مش موجود في المصدر"
+        else n.toString() + " عنوانًا بلا نص — مخفي"
+
+    fun hiddenTag(tag: String, key: String): String =
+        if (isThinSource(key)) tag + "_thin" else tag + "_hidden_count"
+
+
+    /**
      * 2026-12-13 (جرد التوصيل، هاش 660ef8fa): **ضم العنوان للقسم اللي بعده**.
      *
      * العيب المقيس على أصل «البداية والنهاية» (٢١ ملفًا، ٢٠ جزءًا، ٣٬٨٦٩ قسمًا): **٧٦١ قسمًا متنه فاضي**،
@@ -314,6 +334,7 @@ fun BookScreen(idxJs: String, idxName: String, volPath: (Int) -> String, volName
         }
     }
 }
+
 
 /** Index files carried as byte-identical assets (loaded off the main thread with the other data). */
 object Assets { @Volatile var asd: String = ""; @Volatile var bz: String = ""; @Volatile var bzd: String = ""; @Volatile var bzj: String = ""; @Volatile var bzn: String = ""; @Volatile var oi: String = ""; @Volatile var hijri: String = ""; @Volatile var events: String = ""; @Volatile var holidays: String = ""; @Volatile var guide: String = ""; @Volatile var kmap: String = ""; @Volatile var places: String = ""; @Volatile var stories: String = ""; @Volatile var placeContent: String = ""; @Volatile var feelings: String = ""; @Volatile var placeHist: String = ""
