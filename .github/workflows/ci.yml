@@ -470,6 +470,16 @@ jobs:
           python3 tools/gate_no_rej.py --canary
           python3 tools/gate_no_rej.py .
 
+      # 2026-12-21 (وكيل التستات): اسم المقياس هو العقد بين التست والبوابة اللي بتقرا مخرجاته.
+      # `k059` طبع `books_catalogue_n_matches_files` وبعدها بقى `…_parts` — وأي بوابة بتدوّر على
+      # الاسم القديم مش بتلاقي حاجة، بتعدّي بصفر، وتبان خضرا. البوابة دي بتقارن أسماء المقاييس
+      # المطبوعة من ContentCycleSuite بلقطة `tools/CCYCLE_METRICS.txt`، فأي إعادة تسمية لازم تتكتب
+      # في نفس الدفعة. والـcanary بيثبت إنها بتمسك إعادة تسمية مزروعة.
+      - name: Gate — the metric names a gate greps are the ones the tests print
+        run: |
+          python3 tools/gate_metric_names.py --selftest
+          python3 tools/gate_metric_names.py .
+
       - name: Gate TRUTH-SYNC — the saved numbers match this tree
         if: always() && steps.assets.outputs.present == 'true'
         run: python3 tools/gate_truth_sync.py .

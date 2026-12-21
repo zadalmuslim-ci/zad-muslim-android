@@ -1104,13 +1104,13 @@ class ContentCycleSuite {
     @Test
     fun k060_books_everyDiskFileCatalogued() {
         val onDisk = (listAssets("vol/data") + listAssets("data")).map { it.removePrefix("vol/") }.toHashSet()
-        if (onDisk.isEmpty()) { report(60, "books_disk_file_catalogued", 0, 0, "unmeasured files=0"); return }
+        if (onDisk.isEmpty()) { report(60, "books_disk_file_catalogued_unmeasured", 0, 0, "unmeasured files=0"); return }
         val inCat = catalogueFiles().toHashSet()
         val pinned = pinnedPaths()
         val readers = readerPaths()
         // مصدر البصمات/القارئ مش مقروء = مفيش قياس. ما ينفعش يعدّي ولا يفشل لسبب تاني غير السبب.
         if (pinned.isEmpty() || readers.isEmpty()) {
-            report(60, "books_disk_file_catalogued", 0, 1,
+            report(60, "books_disk_file_catalogued_canary_source", 0, 1,
                 "unmeasured: Integrity.kt=${pinned.size} TakhrijIndex.kt=${readers.size} — مصدر البصمة أو القارئ مش متقرِّي")
             return
         }
@@ -1119,11 +1119,11 @@ class ContentCycleSuite {
             inCat.contains(f) || (pinned.contains(f) && (readers.contains(f) || readers.contains(basePart(f))))
         }
         if (reachable("data/had_zzz_not_real.js")) {
-            report(60, "books_disk_file_catalogued", 0, 1, "canary: شرط الوصول بيقبل ملف مش موجود")
+            report(60, "books_disk_file_catalogued_canary_accept", 0, 1, "canary: شرط الوصول بيقبل ملف مش موجود")
             return
         }
         if (pinned.isNotEmpty() && readers.isNotEmpty() && !reachable("data/had_bukhari.js")) {
-            report(60, "books_disk_file_catalogued", 0, 1, "canary: شرط الوصول بيرفض ملف مبصوم وله قارئ")
+            report(60, "books_disk_file_catalogued_canary_reject", 0, 1, "canary: شرط الوصول بيرفض ملف مبصوم وله قارئ")
             return
         }
         var ok = 0
