@@ -117,6 +117,15 @@ def parse_payload(path):
     return key, json.loads(body[start:i + 1])
 
 
+# ٢١ ديسمبر (قرار main): المتن لازم يدخل الفهرس، والحجم بيتحدد بالقياس مش بالتخمين.
+# 0 = المتن كامل. أي رقم > 0 = أول N حرف من متن كل قسم — بلا ما نرمي أي قسم.
+BODY_CAP = 0
+
+
+def cap_body(b):
+    return b[:BODY_CAP] if BODY_CAP > 0 and len(b) > BODY_CAP else b
+
+
 def build_corpus(assets, names_path, out_path, only=None, routes=None, pairs_path=None):
     names = book_names(names_path)
     files = sorted(f for f in glob.glob(os.path.join(assets, '*.lzma')) if '_idx' not in os.path.basename(f))
@@ -204,9 +213,9 @@ def build_corpus(assets, names_path, out_path, only=None, routes=None, pairs_pat
                     raw_bio[key] = raw_bio.get(key, 0) + 1
                 c = cnt.get(key, 0)
                 cnt[key] = c + 1
-                out.write('\t'.join([key, bn, str(c), search_key(cl(h if h else t), body, assets), body]) + '\n')
+                out.write('\t'.join([key, bn, str(c), search_key(cl(h if h else t), body, assets), cap_body(body)]) + '\n')
                 n += 1
-                chars += len(body)
+                chars += len(cap_body(body))
                 per[key] = per.get(key, 0) + 1
     return dict(files=len(files), docs=n, chars=chars, per=per, skipped=skipped, raw_bio=raw_bio)
 
@@ -336,12 +345,16 @@ def main():
     ap.add_argument('--verify-source', action='store_true', help='check JVM source projection and every ZSI1 row')
     ap.add_argument('--check', action='store_true', help='قارن بالبصمة المثبّتة في tools/oi_search.idx.md5')
     ap.add_argument('--text', default='title', choices=['title', 'body', 'both'])
+    ap.add_argument('--body-cap', type=int, default=0,
+                    help='أقصى حروف من متن كل قسم تدخل الفهرس (0 = كامل). الحجم بيتحدد من القياس في CI')
     ap.add_argument('--title-cap', type=int, default=40, help='أول كام حرف من العنوان يتخزن في جدول المستندات (0 = كامل)')
     ap.add_argument('--no-store-title', action='store_true')
     ap.add_argument('--kotlinc', default=None)
     ap.add_argument('--keys', default=None,
                     help='ملف مفاتيح (مفتاح في كل سطر، أو جدول zsi_keys.tsv) — الفهرس يتبني من المفاتيح دي بس')
     a = ap.parse_args()
+    global BODY_CAP
+    BODY_CAP = a.body_cap
 
     tree = os.path.abspath(a.tree)
     assets = a.assets

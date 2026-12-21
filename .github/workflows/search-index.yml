@@ -16,6 +16,10 @@ on:
         description: 'جدول المفاتيح (فاضي = يتولّد من الأصول في الشجرة)'
         required: false
         default: ''
+      body_cap:
+        description: 'أقصى حروف من المتن تدخل الفهرس (0 = كامل). الحجم بيتحدد من القياس'
+        required: false
+        default: '0'
   push:
     paths:
       - 'app/src/main/assets/vol/data/oi_lz/**'
@@ -70,10 +74,20 @@ jobs:
         run: |
           NAMES=""
           if [ -f build/search_index/names.json ]; then NAMES="--names build/search_index/names.json"; fi
+          # ٢١ ديسمبر (قرار main): الفهرس لازم فيه المتن — العناوين لوحدها خلّت ٣٩٬٧٨٣ مستند
+          # بلا مصطلح واحد (٣٨٬٤٩٨ منهم عنوانه فاضي) ⇒ مستحيل يطلعوا في أي نتيجة.
+          # --body-cap بيقص المتن لكل قسم بلا ما يرمي أي قسم؛ الرقم بيتحدد من القياس.
           python3 tools/search_index_build.py --tree . \
             --keys app/src/main/assets/zsi_keys.tsv \
             $NAMES \
+            --text both \
+            --body-cap ${{ inputs.body_cap || '0' }} \
             --work build/search_index | tee build/search_index/build.log
+          gz=$(stat -c%s build/search_index/oi_search.idx.gz)
+          raw=$(stat -c%s build/search_index/oi_search.idx)
+          echo "INDEX_GZIP=$gz INDEX_RAW=$raw BODY_CAP=${{ inputs.body_cap || '0' }}"
+          python3 tools/zsi_index_gate.py build/search_index/oi_search.idx --sample 3
+          python3 tools/zsi_index_gate.py build/search_index/oi_search.idx --canary --sample 0
           cp build/search_index/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz
           # 2026-12-14 (أمر main): نسخ الفهرس في assets بيغيّر أصلًا مشحونًا، فلازم المولّد
           # يشتغل في نفس الخطوة — وإلا oi_search.stamp وoi_search.idx.md5 وبصمة المانيفست
