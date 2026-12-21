@@ -314,6 +314,10 @@ def build(tree, sections=True, cache_path=None, index_path=None):
     try:
         _r = _sp2.run([_sys.executable, _census], capture_output=True, text=True, cwd=tree, timeout=120)
         _m2 = _re.search(r'بوابات=(\d+) · بكاناري=(\d+) · بلا كاناري=(\d+) · موصولة=(\d+) · مش موصولة=(\d+) · مش بوابات=(\d+)', _r.stdout)
+        # 2026-12-21 (main): «عندها كاناري» ≠ «بتشتغل فعلًا». الفعّالة = موصولة + كاناري،
+        # والرقم بيتقرا من سطر الـcensus نفسه عشان التعريف يفضل واحد في مكان واحد.
+        _m3 = _re.search(r'فعّالة \(موصولة \+ كاناري بيمسك\)=(\d+)/(\d+)', _r.stdout)
+        _eff = int(_m3.group(1)) if _m3 else None
         if _m2:
             _got = tuple(int(x) for x in _m2.groups())
     except Exception:
@@ -325,12 +329,26 @@ def build(tree, sections=True, cache_path=None, index_path=None):
         summary['gates_connected'] = _got[3]
         summary['gates_unwired'] = _got[4]
         summary['gates_not_gates'] = _got[5]
+        summary['gates_effective'] = _eff if _eff is not None else _got[1] - _got[4]
         summary['gates_basis'] = 'tools/gate_census.py'
+        # 2026-12-21 (main): القايمة كانت فاضية في المسار ده، فالسطر بيقول «٠ من ٢٠٨» وهو غلط.
+        # والقايمة لازم تيجي من نفس العدّاد، وإلا العدد اللي فوق يختلف عن اللي تحته.
+        names = []
+        try:
+            _r3 = _sp2.run([_sys.executable, _census, tree, '--list-no-canary'],
+                           capture_output=True, text=True, cwd=tree, timeout=120)
+            for _ln in _r3.stdout.splitlines():
+                _ln = _ln.strip()
+                if _ln.startswith('بلا كاناري:'):
+                    names.append((_ln.split(':', 1)[1].split('·')[0].strip(), False, True))
+        except Exception:
+            names = gates_inventory(tree)[3]
     else:
         total, connected, canary, names = gates_inventory(tree)
         summary['gates'] = total
         summary['gates_connected'] = connected
         summary['gates_with_canary'] = canary
+        summary['gates_effective'] = sum(1 for _p, has, conn in names if has and conn)
         summary['gates_basis'] = 'عدّ أسماء (العدّاد مش متاح)'
     return out, summary, names
 
@@ -348,11 +366,13 @@ def ten_numbers(summary, prev):
         *([('الظاهر وداخل الفهرس', summary['visible_in_index'])] if 'visible_in_index' in summary else []),
         ('ملفات داخل الحزمة', summary['in_pack']),
         ('البوابات الموصولة بمشغّل', summary.get('gates_connected')),
-        ('البوابات اللي كاناريها موجود', summary['gates_with_canary']),
+        ('البوابات الفعّالة (موصولة + كاناري)', summary['gates_effective']),
         ('الشاشات المسجّلة', summary['screens']),
         ('الشاشات الظاهرة في الرئيسية', summary['screens_on_home']),
         ('عدد البوابات', summary['gates']),
         ('بوابات معاها كاناري', summary['gates_with_canary']),
+        ('بكاناري بس مش موصولة', summary['gates_with_canary'] - summary['gates_effective']),
+        ('بوابات بلا كاناري', summary.get('gates_without_canary', summary['gates'] - summary['gates_with_canary'])),
         ('الفرق مع آخر تشغيل', diff),
     ]
 
@@ -438,7 +458,7 @@ def main(argv):
         print('== truth: %d ملف · %d بايت · %s · %s' % (summary['files'], summary['bytes'], tsv, js))
         for label, value in ten_numbers(summary, prev):
             print('  %-32s %s' % (label, value))
-        missing = [n for n, has in names if not has]
+        missing = [n for n, has, _c in names if not has]
         print('== بوابات بلا كاناري: %d من %d' % (len(missing), summary['gates']))
         for n in missing[:20]:
             print('   -', n)
