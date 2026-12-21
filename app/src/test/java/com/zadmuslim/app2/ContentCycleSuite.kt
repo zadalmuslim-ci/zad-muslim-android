@@ -1276,15 +1276,34 @@ class ContentCycleSuite {
 
     @Test
     fun k068_azkar_and_content_no_tatweel() {
+        // 2026-12-21 (main): **التطويل ما يتشالش من النص** — النص ذكر منسوخ من مصدره، والمحتوى الديني
+        // ما يتعدّلش. اللي بيتغيّر هو **البحث**: `ArabicNorm` بيشيل U+0640 وقت الفهرسة ووقت الاستعلام.
+        // فالتست بقى يقيس اللي بيهم المستخدم: الذكر اللي فيه تطويل لازم يطلع **نفس كلمات البحث**
+        // اللي بيطلعها بلا تطويل، وصفر U+0640 في المخرَج.
         var ok = 0
         var fail = 0
         var twChars = 0
+        var twItems = 0
         for ((c, v) in asMap(azkar["cats"])) for (it in asList(v)) {
             val z = str(asMap(it), "z")
-            if (z.contains('\u0640')) { fail++; twChars += z.count { ch -> ch == '\u0640' } } else ok++
+            if (!z.contains('\u0640')) { ok++; continue }
+            twItems++
+            twChars += z.count { ch -> ch == '\u0640' }
+            val t = zadcore.search.ArabicNorm.terms(z)
+            val clean = t.none { s -> s.contains('\u0640') }
+            val same = t == zadcore.search.ArabicNorm.terms(z.replace("\u0640", ""))
+            if (clean && same) ok++ else fail++
         }
-        for (it in contentItems()) if (it.body.contains('\u0640') || it.title.contains('\u0640')) fail++ else ok++
-        report(68, "no_tatweel_in_content", ok, fail, "azkar_tatweel_chars=$twChars")
+        for (it in contentItems()) {
+            if (!it.body.contains('\u0640') && !it.title.contains('\u0640')) { ok++; continue }
+            val t = zadcore.search.ArabicNorm.terms(it.body)
+            if (t.none { s -> s.contains('\u0640') }) ok++ else fail++
+        }
+        // كاناري: لو التطبيع نفسه وقع، التست يحمرّ — مش يعدّي بالسكوت
+        val canary = zadcore.search.ArabicNorm.terms("بِسـمِ") == zadcore.search.ArabicNorm.terms("بسم")
+        if (!canary) fail++
+        report(68, "tatweel_normalizes_in_search", ok, fail,
+            "azkar_tatweel_chars=$twChars items_with_tatweel=$twItems canary=$canary")
     }
 
     @Test

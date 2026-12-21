@@ -94,6 +94,7 @@ object Integrity {
         "places_content.js" to Pair("9101d4ca3a3cbc12b4673519edfd4a3032106e9a2838ed15fb99d57725112009", 27383L),
         "places_hist.js" to Pair("2d3610cc8f5f4bff8390b3aa53ea567270b6f8eb1a59d244b6b07b88048871c5", 7066L),
         "quran.js" to Pair("6bf164744a6d1c0863e873d53d1d103fc8f9cfc5284d37f63e79f2f6fcca60a1", 1368557L),
+        "search_aliases.tsv" to Pair("790c5a807eef52f4e55b876ab7e0855816ca512cb68fe186e7efef2f7711a3be", 290L),
         "quran_pages.json" to Pair("3217690225db9acceb1b6ef0eb4350460f4c25ee9d888f1e0512240815aa421f", 156512L),
         "quran_quote_no_brackets.tsv" to Pair("4f135746ce4065b44783cdb910325828557be201502e05f75050d463d040e837", 43103L),
         "riyad.js" to Pair("e9a2e4e9b00d352bbf373a4f4e95597b60bac00c7b8e6a0f1b78866d1568579d", 1500829L),

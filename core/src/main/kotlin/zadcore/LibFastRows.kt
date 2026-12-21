@@ -78,6 +78,26 @@ object LibFastRows {
      * المقيس على `c89716d`: **٦٨ قسمًا في ١١ كتابًا من ٣٠١٬٥١٤** (٠.٠٢٪)، ومنهم قسم واحد بس ظهر
      * في أول ١٠ لأي سؤال من ١٠ أسئلة مستخدم — وكان رقم ١ في سؤال «حديث عن بر الوالدين».
      */
+    /**
+     * أبواب كتاب — أساس لشاشة تعرض أبواب الكتاب لما تغطية العنوان ضعيفة.
+     * مقيس ٢٠٢٦-١٢-٢١ على ٢٧ سؤالًا فقهيًا على الفهرس الكامل: قسم الإجابة في أول ١٠ = ٦/٢٧،
+     * والكتاب الصح في أول ١٠ = ٦/٢٧ — أي أن الساقطين الـ٢١ لا يظهر لهم الكتاب الصح أصلًا،
+     * فالدالة ليست إصلاح استرجاع؛ هي أساس عرض فقط لو الشاشة احتاجته لاحقًا.
+     */
+    fun chaptersOf(index: SearchIndex?, bookKey: String, limit: Int = 40): List<SearchIndex.DocMeta> {
+        if (index == null || bookKey.isEmpty() || limit <= 0) return emptyList()
+        val out = ArrayList<SearchIndex.DocMeta>()
+        var started = false
+        for (d in 0 until index.docCount) {
+            val m = index.docMeta(d) ?: continue
+            if (m.bookKey != bookKey) { if (started) break else continue }
+            started = true
+            out.add(m)
+            if (out.size >= limit) break
+        }
+        return out
+    }
+
     fun isToc(body: String?): Boolean {
         val b = body?.trim() ?: return false
         if (b.length > 400) return false
@@ -154,7 +174,12 @@ object LibFastRows {
         val pool = if (limit >= 20) limit else minOf(limit * 6, 120)
         val tocIds = HashSet<String>()
         // توسيع الاستعلام بمعجم المرادفات قبل البحث.
-        val expanded = SearchAliases.expand(query)
+        // 2026-12-21: ستوب-ليست هيكلية — «شروط/أحكام/باب/كتاب/فصل/مسألة/حكم» بتتكرر في آلاف
+        // العناوين فمش دالة على موضوع. مقيسة على ٢٧+٣٤ سؤالًا: صفر ضرر (6/27 و1/34 قبل وبعد).
+        val STRUCT = setOf("شروط","احكام","باب","كتاب","فصل","مساله","حكم","حكمه")
+        val expanded0 = SearchAliases.expand(query)
+        val keptTok = expanded0.split(' ').filter { it.isNotBlank() && it !in STRUCT }
+        val expanded = if (keptTok.isEmpty()) expanded0 else keptTok.joinToString(" ")
         val hits =
                 BookSearch.search(index, expanded, limit = pool) { bk, ord ->
                 val t = resolve(bk, ord)?.paras?.joinToString("\n") ?: return@search null
