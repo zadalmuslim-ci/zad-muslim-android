@@ -435,6 +435,13 @@ jobs:
       # فمستحيل رقم قديم يفضل حوالين الشجرة بهدوء.
       # ٢١ ديسمبر ٢٠٢٦ (قرار main): أربع ملفات `.rej` (بقايا باتش فشل) قعدت في الشجرة ومنعت
       # `seal_and_record` إنه يعدّي — يعني منعت أي تعديل محتوى. البوابة دي بتفشل لو أي واحد رجع.
+      # ٢١ ديسمبر ٢٠٢٦ (قرار main): الكتالوج والكوربوس يتغطّوا بعض في الاتجاهين — صف بلا ملف
+      # بيوعد المستخدم بكتاب مش موجود، وملف بلا صف كتاب محدش بيوصله. الراتشيت ما يزيدش، والهدف صفر.
+      - name: Gate — catalogue and corpus cover each other (both directions)
+        run: |
+          python3 tools/gate_catalogue_corpus.py --canary
+          python3 tools/gate_catalogue_corpus.py --tree . --baseline tools/CATALOGUE_BASELINE.json
+
       - name: Gate — no failed-patch leftovers (.rej/.orig)
         run: |
           python3 tools/gate_no_rej.py --canary

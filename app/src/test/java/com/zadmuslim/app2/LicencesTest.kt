@@ -69,6 +69,8 @@ class LicencesTest {
         assertEquals("no two visible books share a name: $dups", 0, dups.size) // design: behavior
         assertEquals("one licence row per visible book", visible.size, Licences.rows(json).size)
         val ccsa = visible.count { licenceOf(it).contains("CC BY-SA") }
+        // ٢١ ديسمبر ٢٠٢٦: الادّعاء «CC BY-NC-SA» كان مكتوب بإيدينا ومش في المصدر. المقياس بقى
+        // عدد الكتب اللي لسه بتدّعي رخصة من المصدر — لازم يكون صفر.
         val ccncsa = visible.count { licenceOf(it).contains("CC BY-NC-SA") }
         println("LIC_BOOKS=${visible.size} ALIASED=${aliased.size} TOTAL=${books.size} " +
             "CC_BY_SA=$ccsa CC_BY_NC_SA=$ccncsa EMPTY=$empty UNNAMED=$unnamed DUP_NAMES=${dups.size}")

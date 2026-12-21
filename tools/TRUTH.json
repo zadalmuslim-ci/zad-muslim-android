@@ -13,14 +13,14 @@
 "visible": null
 },
 {
-"bytes": 441948,
+"bytes": 446951,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:19",
 "in_index": null,
 "in_pack": true,
 "key": "",
 "path": "LICENSES.txt",
 "sections": null,
-"sha256": "3bf688ab08b67757572b341df2f35e084ced5fe68f0fcc4c5ea6420de28d1fe6",
+"sha256": "0073d37d0aebb408d5c732d5af2408286e583768ab259a198eff98e325c0407b",
 "type": "text",
 "visible": null
 },
@@ -212,7 +212,7 @@
 "key": "",
 "path": "content_manifest.txt",
 "sections": null,
-"sha256": "5151934bd762933e02860ec85a77f984917018de13dc29bdfaa03f73f8423568",
+"sha256": "f381c54811d431a2eb4a25bf9a3c855b49d85e27749c61ad57d25ab53c456f9c",
 "type": "text",
 "visible": null
 },
@@ -469,14 +469,14 @@
 "visible": null
 },
 {
-"bytes": 251805,
+"bytes": 177048,
 "code_ref": "app/src/main/java/com/zadmuslim/app2/Guard.kt:389",
 "in_index": null,
 "in_pack": true,
 "key": "",
 "path": "oi_books.json",
 "sections": null,
-"sha256": "931617544eeecf82c37e73587bae309524512007a76f5abdb89228ecee3617f1",
+"sha256": "516eff90267d26fa17a6461df82c784ca1498598527ff24d5b6530f9feeb3fbc",
 "type": "text",
 "visible": null
 },
@@ -2965,110 +2965,110 @@
 "visible": null
 },
 {
-"bytes": 2058193,
+"bytes": 2058345,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:233",
 "in_index": null,
 "in_pack": false,
 "key": "",
 "path": "vol/data/dp/rijal_tahdhib_1.js",
 "sections": null,
-"sha256": "260a4cbfe96fce1b25a1dfc30940b77df39e8edf0ae2102686219373aeecfec4",
+"sha256": "0226b053c7ad890b13e9f204be2495f22396fa398dc64c9a8c82f44c9c5afa2d",
 "type": "text",
 "visible": null
 },
 {
-"bytes": 2057109,
+"bytes": 2057261,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:234",
 "in_index": null,
 "in_pack": false,
 "key": "",
 "path": "vol/data/dp/rijal_tahdhib_2.js",
 "sections": null,
-"sha256": "2a828e9a6ee61aa889d778c6e9e8ecd04f67fa9d2d6725b2b399ad37edd075cd",
+"sha256": "082a0e0f75cdc2866c014cd06ee26a5608ab9b31823efd543924551ae7f1a104",
 "type": "text",
 "visible": null
 },
 {
-"bytes": 2061572,
+"bytes": 2061724,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:235",
 "in_index": null,
 "in_pack": false,
 "key": "",
 "path": "vol/data/dp/rijal_tahdhib_3.js",
 "sections": null,
-"sha256": "eda756e3a89cfc0876971552d53c6b24fd4b1ef59b7c2235ad18a51bd097ef3d",
+"sha256": "6e64c0224600839c05cf3497f895f79fc7f99fb349838dd822a17a12f7b8f4c1",
 "type": "text",
 "visible": null
 },
 {
-"bytes": 2063099,
+"bytes": 2063251,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:236",
 "in_index": null,
 "in_pack": false,
 "key": "",
 "path": "vol/data/dp/rijal_tahdhib_4.js",
 "sections": null,
-"sha256": "6330fcd778b65c470552b02c8e6b44ac0733bef908719202daf6701b0a4d3042",
+"sha256": "859f92900b119491604a72c28fe1985b6c5fe4cdf0533e31cdd520d72caf426d",
 "type": "text",
 "visible": null
 },
 {
-"bytes": 2062385,
+"bytes": 2062537,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:237",
 "in_index": null,
 "in_pack": false,
 "key": "",
 "path": "vol/data/dp/rijal_tahdhib_5.js",
 "sections": null,
-"sha256": "2842cae6c56519b73ee2578af68c90acd37d0812b32295793df27f60477bae1c",
+"sha256": "fd599abaf9ca7bb02e15ada44adb8de8e55428ec87ca603326532d93fa08002a",
 "type": "text",
 "visible": null
 },
 {
-"bytes": 1417423,
+"bytes": 1417575,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:238",
 "in_index": null,
 "in_pack": false,
 "key": "",
 "path": "vol/data/dp/rijal_tahdhib_6.js",
 "sections": null,
-"sha256": "e86135e1d26619f50a47e191f7848b14354822499631ea0c9a2bcb5c52540c5a",
+"sha256": "adaf92cacbf4cb401c3a2c114869048cc1c484e8eeff7d024a886add98993caf",
 "type": "text",
 "visible": null
 },
 {
-"bytes": 703172,
+"bytes": 703324,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:239",
 "in_index": null,
 "in_pack": false,
 "key": "",
 "path": "vol/data/dp/rijal_taqrib_1.js",
 "sections": null,
-"sha256": "9264461c176d87cc088cf64ec04a300d15d3b9545727c5a883195a609a1b9d57",
+"sha256": "7156a42fc3b5087505e90c0ba443bf210621ba0bfef5bbc902bc88830ccb6bb8",
 "type": "text",
 "visible": null
 },
 {
-"bytes": 701892,
+"bytes": 702044,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:240",
 "in_index": null,
 "in_pack": false,
 "key": "",
 "path": "vol/data/dp/rijal_taqrib_2.js",
 "sections": null,
-"sha256": "da91cc419cd9bbfd250009919c07d6021aafd863453001eb155810b463e0ddce",
+"sha256": "d5d9acb553cb99d881ef09d05fd046c7ee7490b5b45bccbfe4535ba382766605",
 "type": "text",
 "visible": null
 },
 {
-"bytes": 583070,
+"bytes": 583222,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:241",
 "in_index": null,
 "in_pack": false,
 "key": "",
 "path": "vol/data/dp/rijal_taqrib_3.js",
 "sections": null,
-"sha256": "0470a027f3da2f597c794b77da7e3b6808c6dc5cdc5925a19d4897a9f6c800d4",
+"sha256": "81020b372fa081ee98396c0815e824269a88081a0e1fcb9c989a3a93a2210e5e",
 "type": "text",
 "visible": null
 },
@@ -4755,26 +4755,26 @@
 {
 "bytes": 142178,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:387",
-"in_index": null,
+"in_index": true,
 "in_pack": true,
-"key": "",
+"key": "frq",
 "path": "vol/data/oi_lz/frq01.lzma",
 "sections": 1006,
 "sha256": "eafaa7c613068e0eba2050f738e1de127eeef318e1da2786d232703c001e8ea6",
 "type": "volume",
-"visible": null
+"visible": true
 },
 {
 "bytes": 8929,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:388",
-"in_index": null,
+"in_index": true,
 "in_pack": true,
-"key": "",
+"key": "frq",
 "path": "vol/data/oi_lz/frq_idx.lzma",
 "sections": null,
 "sha256": "8f268af2cd212ca012515920f8d1141e1aff207aa680803338a1773525cf6f7b",
 "type": "index",
-"visible": null
+"visible": true
 },
 {
 "bytes": 145159,
@@ -6507,26 +6507,26 @@
 {
 "bytes": 21737,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:533",
-"in_index": null,
+"in_index": true,
 "in_pack": true,
-"key": "",
+"key": "khtb",
 "path": "vol/data/oi_lz/khtb01.lzma",
 "sections": 254,
 "sha256": "04cbab08d057ee6e206b36d778ac21e058d362ea4f15594fb33a75164bf40e1d",
 "type": "volume",
-"visible": null
+"visible": true
 },
 {
 "bytes": 1040,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:534",
-"in_index": null,
+"in_index": true,
 "in_pack": true,
-"key": "",
+"key": "khtb",
 "path": "vol/data/oi_lz/khtb_idx.lzma",
 "sections": null,
 "sha256": "4883810d128c68b29049f00592ae09466db17df533ee4a09d6425119b73f41c2",
 "type": "index",
-"visible": null
+"visible": true
 },
 {
 "bytes": 110118,
@@ -8199,26 +8199,26 @@
 {
 "bytes": 59377,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:674",
-"in_index": null,
+"in_index": true,
 "in_pack": true,
-"key": "",
+"key": "oiu",
 "path": "vol/data/oi_lz/oiu01.lzma",
 "sections": 223,
 "sha256": "33925791a8ee809a93dfed883f8f40f4abff4dee70ce2f166fdf4ad662a18b14",
 "type": "volume",
-"visible": null
+"visible": true
 },
 {
 "bytes": 4128,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:675",
-"in_index": null,
+"in_index": true,
 "in_pack": true,
-"key": "",
+"key": "oiu",
 "path": "vol/data/oi_lz/oiu_idx.lzma",
 "sections": null,
 "sha256": "c7d8145127e399c27fb870096210bad71724d99b249e2ab8d37eaee5b96e0548",
 "type": "index",
-"visible": null
+"visible": true
 },
 {
 "bytes": 237868,
@@ -9255,26 +9255,26 @@
 {
 "bytes": 8644,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:762",
-"in_index": null,
+"in_index": true,
 "in_pack": true,
-"key": "",
+"key": "ojz",
 "path": "vol/data/oi_lz/ojz01.lzma",
 "sections": 41,
 "sha256": "d6a942785d87605adf62e0bffcb3a685176043bc431b04ecd93d93bec2baf6b8",
 "type": "volume",
-"visible": null
+"visible": true
 },
 {
 "bytes": 1048,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:763",
-"in_index": null,
+"in_index": true,
 "in_pack": true,
-"key": "",
+"key": "ojz",
 "path": "vol/data/oi_lz/ojz_idx.lzma",
 "sections": null,
 "sha256": "ac9f0e51d9cadb308e35c840286d5d6d2c6f2a5868c1bbfb3f2b8d1cc9909aae",
 "type": "index",
-"visible": null
+"visible": true
 },
 {
 "bytes": 658400,
@@ -9327,26 +9327,26 @@
 {
 "bytes": 203878,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:768",
-"in_index": null,
+"in_index": true,
 "in_pack": true,
-"key": "",
+"key": "okc",
 "path": "vol/data/oi_lz/okc01.lzma",
 "sections": 794,
 "sha256": "fd6ed8da393ef3652ca2d1342d93235ae852984024b086477d5f6a0910300567",
 "type": "volume",
-"visible": null
+"visible": true
 },
 {
 "bytes": 108,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:769",
-"in_index": null,
+"in_index": true,
 "in_pack": true,
-"key": "",
+"key": "okc",
 "path": "vol/data/oi_lz/okc_idx.lzma",
 "sections": null,
 "sha256": "f1233a940e887b4b4618005547b37ab062bbb09d7276dc35b24daba4317bb707",
 "type": "index",
-"visible": null
+"visible": true
 },
 {
 "bytes": 1908718,
@@ -9375,50 +9375,50 @@
 {
 "bytes": 223228,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:772",
-"in_index": null,
+"in_index": true,
 "in_pack": true,
-"key": "",
+"key": "oke",
 "path": "vol/data/oi_lz/oke01.lzma",
 "sections": 34,
 "sha256": "1eb8aebff382b236a30bf3d4e16a4af66d3c91a7f6af752ea27b439016757f40",
 "type": "volume",
-"visible": null
+"visible": true
 },
 {
 "bytes": 92,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:773",
-"in_index": null,
+"in_index": true,
 "in_pack": true,
-"key": "",
+"key": "oke",
 "path": "vol/data/oi_lz/oke_idx.lzma",
 "sections": null,
 "sha256": "f1d2ad71bbab18449a2d08d478682b62b4fb3d3392324d2d2fa55bc34a902526",
 "type": "index",
-"visible": null
+"visible": true
 },
 {
 "bytes": 116635,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:774",
-"in_index": null,
+"in_index": true,
 "in_pack": true,
-"key": "",
+"key": "okf",
 "path": "vol/data/oi_lz/okf01.lzma",
 "sections": 68,
 "sha256": "29d20b2abb35e760d27787438533aa10dea45e80e714211ffe31ebf091cee4bc",
 "type": "volume",
-"visible": null
+"visible": true
 },
 {
 "bytes": 919,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:775",
-"in_index": null,
+"in_index": true,
 "in_pack": true,
-"key": "",
+"key": "okf",
 "path": "vol/data/oi_lz/okf_idx.lzma",
 "sections": null,
 "sha256": "01746cfce24e3c094aaadde0d408c5749e5dc3135a8b339d5d6acb531f2f6bc7",
 "type": "index",
-"visible": null
+"visible": true
 },
 {
 "bytes": 143748,
@@ -12015,26 +12015,26 @@
 {
 "bytes": 98906,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:992",
-"in_index": null,
+"in_index": true,
 "in_pack": true,
-"key": "",
+"key": "omr",
 "path": "vol/data/oi_lz/omr01.lzma",
 "sections": 20,
 "sha256": "022416d2acd808f9353416932c30ff31dc56890377fe94213ee3863a39af52cb",
 "type": "volume",
-"visible": null
+"visible": true
 },
 {
 "bytes": 448,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:993",
-"in_index": null,
+"in_index": true,
 "in_pack": true,
-"key": "",
+"key": "omr",
 "path": "vol/data/oi_lz/omr_idx.lzma",
 "sections": null,
 "sha256": "c025663bea80dbad5b47be708abb6932ce7cf63532251a90cd637a7ed9b38c53",
 "type": "index",
-"visible": null
+"visible": true
 },
 {
 "bytes": 1265396,
@@ -12579,26 +12579,26 @@
 {
 "bytes": 240896,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1039",
-"in_index": null,
+"in_index": true,
 "in_pack": true,
-"key": "",
+"key": "riyad",
 "path": "vol/data/oi_lz/riyad01.lzma",
 "sections": 471,
 "sha256": "ba125c2a5694bc9b7cc53aa70302477ae1b3428db8958174eb59036929fd28ff",
 "type": "volume",
-"visible": null
+"visible": true
 },
 {
 "bytes": 13170,
 "code_ref": "pin:app/src/main/java/com/zadmuslim/app2/Integrity.kt:1040",
-"in_index": null,
+"in_index": true,
 "in_pack": true,
-"key": "",
+"key": "riyad",
 "path": "vol/data/oi_lz/riyad_idx.lzma",
 "sections": null,
 "sha256": "9a43c38d88b66c13984c85b7ba3d3304131b6aed41c2d84da87e0e01bd0ad0ce",
 "type": "index",
-"visible": null
+"visible": true
 },
 {
 "bytes": 136260,
@@ -15603,20 +15603,20 @@
 ],
 "summary": {
 "book_volume_files": 730,
-"book_volume_files_uncatalogued": 80,
-"books": 312,
-"bytes": 585067715,
+"book_volume_files_uncatalogued": 71,
+"books": 321,
+"bytes": 584999329,
 "files": 1300,
-"gates": 202,
-"gates_with_canary": 120,
+"gates": 203,
+"gates_with_canary": 121,
 "in_pack": 1236,
 "in_pack_basis": "cover-all لـvol/data/oi_lz/*.lzma (build_pack --dry-run: 1045/1045) + مسار في content_manifest.txt",
 "screens": 148,
 "screens_hidden": 2,
 "screens_on_home": 146,
-"uncatalogued_book_keys": 46,
-"visible": 305,
-"visible_with_text": 305,
+"uncatalogued_book_keys": 37,
+"visible": 314,
+"visible_with_text": 314,
 "volume_files": 730
 }
 }
