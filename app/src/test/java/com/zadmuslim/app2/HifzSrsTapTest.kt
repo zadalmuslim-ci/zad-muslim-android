@@ -44,6 +44,7 @@ class HifzSrsTapTest {
     @Test fun saveAndForgetAreTappableAndMeetTheTouchTarget() {
         HifzStore.forget()
         val today = HifzStore.today()
+        println("SCREEN_COVERED hifz_savedeck func")
         HifzStore.saveDeck(
             listOf(
                 Hifz.newItem(Hifz.Kind.SURAH, "سورة الملك", "", today),

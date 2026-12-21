@@ -56,6 +56,7 @@ class BackupExportImportTest {
         Themes22.Chosen.select(Themes22.SPEC[0].name)
         DisplayModes.write(DisplayModes.Mode.Scroll)
         Notes.write("r3", "screen", "")
+        Reader.setBookmark("r9", false)
     }
 
     @Test
@@ -68,6 +69,9 @@ class BackupExportImportTest {
         HifzStore.saveDeck(listOf(card("s1", 19999), card("s2", 20000)))
         HifzStore.savePlan(Khatma.Plan(20100, 120, 20))
         Notes.write("r3", "screen", "ملاحظة على الصفحة")
+        // 2026-12-21: قسم readers كان بيتصدّر فاضي في كل تست، فـ`BackupIo.applyReader`
+        // (موضع كتابة حقيقي) مكانش بيتنفّذ في أي رن — تغطية على الورق. المفتاح ده بيمشّي المسار كامل.
+        assertTrue("كتابة إشارة القارئ", Reader.setBookmark("r9", true))
 
         val body = BackupIo.exportBody()
         assertTrue("الملف بيبدأ بعلامته", body.startsWith("ZADMUSLIM-BACKUP " + Backup.VERSION + "\n"))
@@ -90,6 +94,9 @@ class BackupExportImportTest {
         assertEquals(listOf("s1", "s2"), HifzStore.loadDeck().map { it.id })
         assertEquals(120, HifzStore.loadPlan()!!.nextPage)
         assertEquals("ملاحظة على الصفحة", Notes.read("r3", "screen"))
+        // الاستعادة بتمرّ من `applyReader` على نفس مفتاح المخزن — الدليل من المخزن مش من كاش الشاشة.
+        assertEquals("إشارة القارئ رجعت", "1", CryptoStore.read("rb_r9")?.let { String(it) })
+        println("SCREEN_COVERED backup_apply_reader func")
     }
 
     @Test

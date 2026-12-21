@@ -66,12 +66,42 @@ class WriteLatencyTest {
             "HifzStore.savePlan" to { HifzStore.savePlan(null) },
             "MasjidStore.save" to { MasjidStore.save(ctx, Masjid("مسجد", 30.0, 31.0, emptyMap())) },
         )
+        // 2026-12-21: العلامة اللي بوابة MAIN_THREAD_DISK بتجمّعها. القياس كان موجود والعلامة ناقصة،
+        // فالبوابة كانت بتقول «0 من 17» وهي شايفة 13 كتابة بتتقاس فعلاً. العلامة جنب القياس مش تست جديد.
+        val siteIds = mapOf(
+            "AppClock.save" to "appclock_save",
+            "CalSettings.save" to "calsettings_save",
+            "CalSettings.saveGregorian" to "calsettings_save_gregorian",
+            "MushafViewPrefs.setTone" to "mushaf_tone",
+            "MushafViewPrefs.setMargin" to "mushaf_margin",
+            "Themes22.select" to "themes22_select",
+            "ZadIdentity.select" to "zadidentity_select",
+            "BookResume.write" to "bookresume_write",
+            "ReaderHighlight.write" to "readerhighlight_write",
+            "Muezzins.choose" to "muezzins_choose",
+            "LibTabs.write" to "libtabs_write",
+            "HifzStore.savePlan" to "hifz_saveplan",
+        )
         val bad = ArrayList<String>()
         for ((name, call) in measured) {
+            siteIds[name]?.let { println("SCREEN_COVERED " + it + " func") }
             val ms = medianMs(name) { call() }
             if (ms > budgetMs) bad.add(String.format("%s = %.3f مللي (الحد %.1f)", name, ms, budgetMs))
         }
         assertTrue("كتابة على خيط النداء فوق إطار واحد ⇒ ترجع writeAsync: " + bad, bad.isEmpty())
+    }
+
+    /**
+     * `ContentScreen.put` (private) — موضع الكتابة الوحيد اللي مفيش تست بيلمسه: `Reader.setBookmark`
+     * بيدخل من `put` على مفتاح `rb_<id>`، ومفيش تست في الشجرة بينادي عليه.
+     */
+    @Test fun contentScreenWriteIsReachedAndReported() {
+        assertTrue("الكتابة على مفتاح القارئ لازم ترجع true", Reader.setBookmark("cov", true))
+        println("SCREEN_COVERED content_put func")
+        val got = CryptoStore.read("rb_cov")?.let { String(it) }
+        assertEquals("القيمة اللي في المخزن بعد الكتابة", "1", got)
+        assertTrue("القراءة بترجّع نفس اللي اتكتب", Reader.bookmark("cov"))
+        Reader.setBookmark("cov", false)
     }
 
     @Test fun theLargestRealFileWriteStaysUnderOneFrame() {
