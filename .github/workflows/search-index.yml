@@ -90,11 +90,13 @@ jobs:
           # 21 Dec (main): the three numbers are recorded next to the run, not buried in the log.
           mkdir -p ci/reports
           skip=$(grep -o 'SKIPPED_EMPTY=[0-9]*' build/search_index/build.log | tail -1 | cut -d= -f2)
+          hidden=$(grep -o 'HIDDEN_EMPTY=[0-9]*' build/search_index/build.log | tail -1 | cut -d= -f2)
           {
             echo "INDEX_GZIP=$gz"
             echo "INDEX_RAW=$raw"
             echo "BODY_CAP=${{ inputs.body_cap || '0' }}"
             echo "SKIPPED_EMPTY=${skip:-0}"
+            echo "HIDDEN_EMPTY=${hidden:-0}"
           } > ci/reports/search-index.env
           cat ci/reports/search-index.env
           # البوابة: exit 1 لو فيه مستند بصفر مصطلح ⇒ الخطوة تفشل ⇒ البناء مرفوض.

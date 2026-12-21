@@ -165,6 +165,7 @@ def build_corpus(assets, names_path, out_path, only=None, routes=None, pairs_pat
     cnt = {}
     raw_bio = {}
     skipped_empty = 0
+    hidden_empty = 0
     pairs_io = open(pairs_path, 'w', encoding='utf-8') if pairs_path else nullcontext()
     with open(out_path, 'w', encoding='utf-8') as out, pairs_io as source:
 
@@ -217,14 +218,20 @@ def build_corpus(assets, names_path, out_path, only=None, routes=None, pairs_pat
                 # 21 Dec (main): a section with both title and body empty has nothing to index.
                 # It is dropped from the index, and the ordinal counter still advances so that
                 # `ordinal` stays equal to the section's position in the source.
-                if not str(t).strip() and not str(x).strip():
-                    skipped_empty += 1
+                # 21 Dec (main): a section with no body cannot answer anything — showing it means
+                # the user taps through to an empty screen. It leaves the index; ordinals still
+                # advance so `ordinal` stays equal to the section's position in the source.
+                if not str(x).strip():
+                    if not str(t).strip():
+                        skipped_empty += 1
+                    else:
+                        hidden_empty += 1
                     continue
                 out.write('\t'.join([key, bn, str(c), search_key(cl(h if h else t), body, assets), cap_body(body)]) + '\n')
                 n += 1
                 chars += len(cap_body(body))
                 per[key] = per.get(key, 0) + 1
-    return dict(files=len(files), docs=n, chars=chars, per=per, skipped=skipped, raw_bio=raw_bio, skipped_empty=skipped_empty)
+    return dict(files=len(files), docs=n, chars=chars, per=per, skipped=skipped, raw_bio=raw_bio, skipped_empty=skipped_empty, hidden_empty=hidden_empty)
 
 
 
@@ -421,6 +428,7 @@ def main():
     st = build_corpus(assets, names, docs, only, routes, pairs)
     print('RAW_BIO total=%d keys=%s' % (sum(st['raw_bio'].values()), st['raw_bio']))
     print('SKIPPED_EMPTY=%d' % st.get('skipped_empty', 0))
+    print('HIDDEN_EMPTY=%d' % st.get('hidden_empty', 0))
     print('CORPUS files=%d docs=%d chars=%d bytes=%d md5=%s' % (st['files'], st['docs'], st['chars'],
                                                                os.path.getsize(docs), md5(docs)))
     print('CORPUS books=%d unparsed=%d' % (len(st['per']), len(st['skipped'])))
