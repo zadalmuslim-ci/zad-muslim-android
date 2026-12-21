@@ -2002,6 +2002,17 @@ def build(base):
     _plant_bid(base)
     # 2026-12-11: موديول app لازم يكون له build.gradle.kts، وإلا G23 مش هتلاقي موديول يقيسه
     _plant_file(base, "app/build.gradle.kts", 'tasks.named<Jar>("jar") { exclude("**/K1Check*") }\n')
+    # 2026-12-21 (أمر main): G1000 كانت N/A لأن الشجرة المصنوعة مفيهاش screensSnapConsumers —
+    # فالبوابة بتقيس ملف ناقص، والكاناري بيدوّر على نص مش موجود ويعدّي من غير ما يزرع.
+    # السطر ده بيخلي الاتنين قابلين للقياس، والقيمة السليمة هي اللي البوابة بتقبلها.
+    try:
+        _bgp = os.path.join(base, "app", "build.gradle.kts")
+        _cur = open(_bgp, encoding="utf-8").read() if os.path.isfile(_bgp) else ""
+        if "screensSnapConsumers" not in _cur:
+            open(_bgp, "w", encoding="utf-8").write(
+                _cur + '\nval screensSnapConsumers = listOf("mergeShipDebugAssets", "mergeCiTestDebugAssets")\n')
+    except Exception:
+        pass
     # 2026-12-11: كتالوج مصنوع + ملفاته + بصمته في Integrity.kt عشان G49/G53/G55 يتقاسوا
     _plant_catalogue(base)
     # 2026-12-13 (R20): بوابات كانت **مستثناة** من السيلفتست (_REQUIRES_REAL_DATA) لأن ملفاتها
@@ -5518,8 +5529,8 @@ CANARY["G1001"] = ("__newlzma__", "bagh01.lzma")
 # كاناري G1000: لو `screensSnapConsumers` ضمّت `mergeDebugAssets`، المولّد بيرجع لمسار التست
 # — ودي بالظبط الحالة اللي موّتت أربع رنات (STARTED=0 · NEVER_RAN=2426 · NO XML).
 CANARY["G1000"] = ("__edit__", [("app/build.gradle.kts",
-    '"mergeShipAssets", "mergeShipDebugAssets"',
-    '"mergeDebugAssets", "mergeShipAssets"')])
+    '"mergeShipDebugAssets", "mergeCiTestDebugAssets"',
+    '"mergeDebugAssets", "mergeShipDebugAssets"')])
 
 GATES.append(("G157", "initialLayout مطابق للكلاس", G157))
 CANARY["G157"] = ("__edit__", [("app/src/main/res/xml/widget_zad_info.xml",
