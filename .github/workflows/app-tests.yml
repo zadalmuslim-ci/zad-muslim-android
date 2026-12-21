@@ -26,6 +26,9 @@ on:
       - 'build.gradle.kts'
       - 'settings.gradle.kts'
       - 'gradle.properties'
+      # 2026-12-21: أي تغيير في البصمة أو البوابات لازم يشغّل التستات — من غير كده
+      # كوميت بيلمس tools/ بس بيعدّي بلا قياس، وD1 بيفضل بلا سجل.
+      - 'tools/**'
   # 2026-12-13: تشغيل ليلي كامل — الشرط اللي وضعه main: مفيش سوييت تختفي من غير بديل شغال.
   schedule:
     - cron: '0 2 * * *'
@@ -117,17 +120,21 @@ jobs:
         with:
           path: final_pack/zad_corpus.pack
           key: corpus-pack-corpus-v4
-      - name: Download the corpus pack from release corpus-v4 (first run only)
+      # 2026-12-21 (مقاس، رنّة 50873319298): الخطوة كانت بتستنى release اسمه corpus-v4
+      # وهو مش موجود ⇒ `compile` بيفشل ⇒ كل العشرين شارد skipped ⇒ صفر تست ⇒ ci_status.json
+      # بـpass=0 وبوابة التسليم D1 مستحيل تبقى خضرا. الحل: نبني الباك من الشجرة زي apk-only
+      # بالظبط (نفس الأمرين)، والكاش بنفس المفتاح بيتحفظ مرة واحدة وبيترجع للشاردات.
+      - name: Build the corpus pack from the tree (first run only)
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        timeout-minutes: 15
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        timeout-minutes: 20
         run: |
+          set -euo pipefail
           mkdir -p final_pack
-          if ! gh release download corpus-v4 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
-            echo "::error::release corpus-v4 أو الأصل zad_corpus.pack مش موجود — التجربة محتاجة الباك."
-            exit 1
-          fi
+          VOL=app/src/main/assets/vol
+          python3 tools/build_pack.py --keys-from-tree final_pack/keys_from_tree.txt --src "$VOL"
+          python3 tools/build_pack.py --keys final_pack/keys_from_tree.txt --src "$VOL" \
+            --out final_pack/zad_corpus.pack --manifest-out final_pack/zad_corpus.manifest
+          echo "CORPUS_BYTES=$(stat -c%s final_pack/zad_corpus.pack) ENTRIES=$(grep -c . final_pack/zad_corpus.manifest || echo 0)"
       - name: Point every task at the corpus pack, then verify sha256 + bytes
         run: |
           P="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
@@ -314,17 +321,21 @@ jobs:
           name: compiled-classes
           path: .
 
-      - name: Download the corpus pack from release corpus-v4 (first run only)
+      # 2026-12-21 (مقاس، رنّة 50873319298): الخطوة كانت بتستنى release اسمه corpus-v4
+      # وهو مش موجود ⇒ `compile` بيفشل ⇒ كل العشرين شارد skipped ⇒ صفر تست ⇒ ci_status.json
+      # بـpass=0 وبوابة التسليم D1 مستحيل تبقى خضرا. الحل: نبني الباك من الشجرة زي apk-only
+      # بالظبط (نفس الأمرين)، والكاش بنفس المفتاح بيتحفظ مرة واحدة وبيترجع للشاردات.
+      - name: Build the corpus pack from the tree (first run only)
         if: steps.corpus-cache.outputs.cache-hit != 'true'
-        timeout-minutes: 15
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        timeout-minutes: 20
         run: |
+          set -euo pipefail
           mkdir -p final_pack
-          if ! gh release download corpus-v4 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
-            echo "::error::release corpus-v4 أو الأصل zad_corpus.pack مش موجود — التجربة محتاجة الباك."
-            exit 1
-          fi
+          VOL=app/src/main/assets/vol
+          python3 tools/build_pack.py --keys-from-tree final_pack/keys_from_tree.txt --src "$VOL"
+          python3 tools/build_pack.py --keys final_pack/keys_from_tree.txt --src "$VOL" \
+            --out final_pack/zad_corpus.pack --manifest-out final_pack/zad_corpus.manifest
+          echo "CORPUS_BYTES=$(stat -c%s final_pack/zad_corpus.pack) ENTRIES=$(grep -c . final_pack/zad_corpus.manifest || echo 0)"
 
       - name: Point every task at the corpus pack, then verify sha256 + bytes
         run: |
