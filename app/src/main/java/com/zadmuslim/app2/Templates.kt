@@ -57,6 +57,9 @@ fun ZadListRow(
     }
 }
 
+/** رجوع للرئيسية: الرئيسية مش مسار في السجل — بتترجع بتفريغ الهدف (نفس اللي MainActivity بيعمله). */
+internal fun backToHome() { Nav.target = null }
+
 /** Template 1: flat list (rows from data). */
 @Composable
 fun ListTemplate(
@@ -70,7 +73,7 @@ fun ListTemplate(
     emptyTitle = emptyTitle,
     emptyBody = emptyBody,
     emptyActionLabel = "رجوع للرئيسية",
-    emptyAction = { Nav.go("home", 1) },
+    emptyAction = { backToHome() },
 ) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = dockReserve())) {
         // 2026-12-13 (قرار main): المفتاح كان `rows[i].title` — أي عنوان مكرر بيوقع الشاشة.
@@ -93,6 +96,8 @@ fun CategoryTemplate(
     var cat by remember { mutableStateOf<Row?>(null) }
     var item by remember { mutableStateOf<Row?>(null) }
     val c = cat; val it = item
+    // خطوة رجوع جاهزة للحالة الفاضية (قاعدة A5): بترجّع للقايمة الكاملة.
+    val goBack: () -> Unit = { cat = null }
     when {
         // 2026-12-13 (قرار main): «مفيش شاشة تفتح بيضا». القالب كان بيرسم `items(0)` على بيانات
         // فاضية = شاشة فاضية بلا كلمة. الحالتين (أقسام/عناصر) بقوا تحت `ZadListState` اللي بيرسم
@@ -103,7 +108,7 @@ fun CategoryTemplate(
             emptyBody = "الشاشة دي ملهاش أقسام في البيانات المشحونة.",
             modifier = if (tag.isEmpty()) Modifier else Modifier.testTag(tag),
             emptyActionLabel = "رجوع للرئيسية",
-            emptyAction = { Nav.go("home", 1) },
+            emptyAction = { backToHome() },
         ) { LazyColumn(
             if (tag.isEmpty()) Modifier.fillMaxSize() else Modifier.fillMaxSize().testTag(tag),
             contentPadding = PaddingValues(bottom = dockReserve()),
@@ -122,7 +127,7 @@ fun CategoryTemplate(
                 emptyTitle = "مفيش عناصر",
                 emptyBody = "القسم ده ملهوش عناصر في البيانات المشحونة.",
                 emptyActionLabel = "رجوع للأقسام",
-                emptyAction = { cat = null },
+                emptyAction = goBack,
             ) { LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = dockReserve())) { items(l.size, key = { i -> i }) { i -> val r = l[i]
                 ZadListRow(
                     d, p, r.title, r.sub,

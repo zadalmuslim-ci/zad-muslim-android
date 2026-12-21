@@ -52,8 +52,16 @@ def main():
             return 2
     out = tempfile.mkdtemp()
     try:
-        cp = subprocess.run([kotlinc, "-nowarn", "-d", out, core, hiero, harness],
-                            capture_output=True, text=True)
+        # 2026-12-21: core بقى بيعتمد على adhan-java (com.batoulapps.adhan) من tools/m2repo —
+        # من غير الجار ده kotlinc بيفشل على AdhanJavaTimes.kt (Coordinates/DateComponents).
+        jars = []
+        for d, _, fs in os.walk(os.path.join(root, "tools", "m2repo")):
+            jars += [os.path.join(d, f) for f in fs if f.endswith(".jar")]
+        cmd = [kotlinc, "-nowarn", "-d", out]
+        if jars:
+            cmd += ["-classpath", os.pathsep.join(sorted(jars))]
+        cmd += [core, hiero, harness]
+        cp = subprocess.run(cmd, capture_output=True, text=True)
         if cp.returncode != 0:
             print("فشل الكومبايل:\n" + (cp.stderr or cp.stdout)[-3000:])
             return 1

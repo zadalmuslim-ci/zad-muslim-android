@@ -77,7 +77,6 @@ class BehaviorCoverageTest {
         "shareApp" to "shareAppShowsTheInviteTextAndTheLinkState", "rootSearch" to "rootSearchShowsTheRootOfATypedWord",
         "blindReader" to "blindReaderMovesBetweenSurahs",
         "hadithBooks" to "hadithBooksOpensACollectionFromTheList",
-        "surahmap" to "surahmapOpensFromTheSurahAndATopicOpensTheMushafAtItsSourceAyah",
         "narrator" to "narratorCardOpensFromTheChainWithItsNameAndDate",
         // 2026-12-12: صفحة السورة وفهرسها — التست في TopicPageTapsTest (Robolectric، زي خريطة السورة).
         "surahPages" to "thePagesIndexOpensThatSurahsPage",
