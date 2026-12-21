@@ -139,22 +139,48 @@ jobs:
     # ناقصة (94,175 قسم) مش قياس الشحنة — والأرتيفاكت هو الطريق الوحيد لقياس المحرك على الفهرس الكامل.
     # 2026-12-21 (أمر main): تقرير للقراية بس — مش مصدر للبوابة. البوابة بتقارن بالبصمة
     # المكتوبة في الريبو، والملف ده بيخلّي الرقم الحقيقي مقروء بلا توكن بدل ما نطلب من حد ينزّل أرتفاكت.
-    - name: انشر بصمة فهرس البحث على ci/reports (تقرير للقراية، مش مصدر بوابة)
+    # 2026-12-21 (أمر main): تقرير للقراية بس — مش مصدر للبوابة. البوابة بتقارن بالبصمة
+    # المكتوبة في الريبو. التقرير بيغطي التلاتة اللي `tools/oi_search.idx.md5` بيقارنهم،
+    # عشان تثبيتهم يبقى مرة واحدة وبالأرقام، مش بإيد.
+    # قاعدة: ملف مش موجود = "present": false + ::error:: صريح. مفيش تخطي صامت.
+    - name: انشر بصمات فهرس البحث الثلاثة على ci/reports (تقرير للقراية، مش مصدر بوابة)
       if: always()
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         set +e
-        F=app/src/main/assets/oi_search.idx.gz
-        if [ -f "$F" ]; then
-          S=$(stat -c%s "$F"); H=$(sha256sum "$F" | cut -d' ' -f1); M=$(md5sum "$F" | cut -d' ' -f1)
-          mkdir -p ci/reports
-          printf '{\n "kind": "index_pin",\n "file": "app/src/main/assets/oi_search.idx.gz",\n "size": %s,\n "sha256": "%s",\n "md5": "%s",\n "run_id": "%s",\n "sha": "%s",\n "workflow": "apk-only"\n}\n' "$S" "$H" "$M" "${GITHUB_RUN_ID}" "${GITHUB_SHA}" > ci/reports/index_pin.json
-          cat ci/reports/index_pin.json
-          python3 tools/ci_publish_report.py --src ci/reports/index_pin.json --label "index-pin"
-        else
-          echo "::error::الفهرس مش موجود — مفيش بصمة تتنشر"
-        fi
+        mkdir -p ci/reports
+        python3 - "$GITHUB_RUN_ID" "$GITHUB_SHA" <<'PYEOF' > ci/reports/index_pin.json
+        import hashlib, json, os, sys
+
+        FILES = [
+            'app/src/main/assets/oi_search.idx.gz',
+            'build/search_index/oi_search.idx',
+            'build/search_index/docs.tsv',
+        ]
+
+        def digest(path):
+            md5 = hashlib.md5(); sha = hashlib.sha256(); size = 0
+            with open(path, 'rb') as fh:
+                for block in iter(lambda: fh.read(1 << 22), b''):
+                    size += len(block); md5.update(block); sha.update(block)
+            return size, md5.hexdigest(), sha.hexdigest()
+
+        out = {'kind': 'index_pin', 'run_id': sys.argv[1], 'sha': sys.argv[2],
+               'workflow': 'apk-only', 'files': []}
+        for p in FILES:
+            if os.path.isfile(p) and os.path.getsize(p) > 0:
+                size, md5, sha = digest(p)
+                out['files'].append({'path': p, 'present': True, 'size': size,
+                                     'md5': md5, 'sha256': sha})
+            else:
+                out['files'].append({'path': p, 'present': False,
+                                     'reason': 'الملف مش موجود وقت التقرير'})
+        print(json.dumps(out, ensure_ascii=False, indent=1))
+        PYEOF
+        cat ci/reports/index_pin.json
+        python3 -c "import json;[print('::error::%s مش موجود — \"present\": false' % f['path']) for f in json.load(open('ci/reports/index_pin.json'))['files'] if not f.get('present')]"
+        python3 tools/ci_publish_report.py --src ci/reports/index_pin.json --label "index-pin"
         exit 0
     - name: Upload the shipped search index (the only way to measure the real engine)
       uses: actions/upload-artifact@v4
