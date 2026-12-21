@@ -15,6 +15,7 @@
   python3 tools/ci_publish_report.py --src x.json --branch ci/reports --retries 3
 """
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -50,6 +51,42 @@ def redact(s):
     return s
 
 
+def _report_sha(files):
+    """الشا اللي التقرير بيتكلم عنه — من جوه الملف نفسه، مش من البيئة.
+
+    2026-12-21 (أمر main): رنّة قديمة خلصت بعد ٢٤ دقيقة وكتبت `ci_status.json` بتاعها
+    فوق الأحدث، فبقى فى نفس المجلد `ci_status.json` بيقول 5d8d5737 و`apk_pin.json`
+    بيقول 6d543041. الشا لازم يتقري من التقرير نفسه عشان المقارنة تبقى على الحقيقة.
+    """
+    for f in files:
+        if not f.lower().endswith('.json'):
+            continue
+        try:
+            d = json.load(open(f, encoding='utf-8'))
+        except Exception:
+            continue
+        if isinstance(d, dict):
+            v = d.get('sha')
+            if isinstance(v, str) and v:
+                return v
+    return ''
+
+
+def _tip(url, ref):
+    """رأس الفرع الحالي، أو '' لو مش معروف (شبكة/فرع مش موجود)."""
+    if not ref:
+        return ''
+    rc, out = run(['git', 'ls-remote', url, 'refs/heads/%s' % ref])
+    if rc != 0:
+        return ''
+    want = 'refs/heads/%s' % ref
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[1] == want:
+            return parts[0]
+    return ''
+
+
 def run(cmd, cwd=None):
     p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
     return p.returncode, redact((p.stdout or '') + (p.stderr or ''))
@@ -63,15 +100,30 @@ def warn(msg):
     print('::warning::%s' % msg)
 
 
-def publish(files, branch, retries, label):
+def publish(files, branch, retries, label, sha=None, tip_ref=None):
     missing = [f for f in files if not (os.path.isfile(f) and os.path.getsize(f) > 0)]
     if missing:
         err('%s: ملفات مش موجودة أو فاضية: %s — مفيش حاجة تتنشر' % (label, ', '.join(missing)))
         return False
 
+    # 2026-12-21 (أمر main): SKIP_STALE_SHA — تقرير شا مش رأس الفرع ميجوزش يكتب فوق الأحدث.
+    # والقيد: لو الشا مش معروف، **بننشر** ونكتب SHA_UNVERIFIED. الشك مش سبب لمنع النشر.
+    sha = (sha or _report_sha(files) or '').strip()
+    tip_ref = (tip_ref if tip_ref is not None else os.environ.get('GITHUB_REF_NAME', '')).strip()
+    url = _repo_url()
+    tip = _tip(url, tip_ref)
+    if sha and tip:
+        if sha != tip:
+            print('SKIP_STALE_SHA report=%s tip=%s ref=%s — الرنّة دي على شا مش رأس الفرع، '
+                  'مش هتكتب فوق الأحدث' % (sha[:8], tip[:8], tip_ref))
+            return True
+        print('SHA_MATCH %s ref=%s — التقرير لرأس الفرع' % (sha[:8], tip_ref))
+    else:
+        print('SHA_UNVERIFIED report_sha=%s tip=%s ref=%s — بننشر (الشك مش سبب لمنع النشر)'
+              % (sha or '-', tip or '-', tip_ref or '-'))
+
     tmp = tempfile.mkdtemp(prefix='ci-reports-')
     wt = os.path.join(tmp, 'wt')
-    url = _repo_url()
     if not _token():
         warn('%s: مفيش GH_TOKEN/GITHUB_TOKEN في البيئة — الدفع غالبًا هيفشل' % label)
     rc, out = run(['git', 'clone', '--depth=1', '--branch', branch, '--single-branch', url, wt])
@@ -131,6 +183,15 @@ def publish(files, branch, retries, label):
             shutil.rmtree(tmp, ignore_errors=True)
             return True
         last = out.strip()
+        # 2026-12-21 (مقاس): الاستنساخ بيحصل مرة واحدة، فكل المحاولات كانت بتعيد نفس
+        # الدفع المرفوض (non-fast-forward) وتفشل. لازم نعيد المزامنة ونعيد نسخ الملفات.
+        rc5, _ = run(['git', 'fetch', '--depth=1', 'origin', branch], cwd=wt)
+        if rc5 == 0:
+            run(['git', 'reset', '--hard', 'FETCH_HEAD'], cwd=wt)
+            for f in files:
+                shutil.copy2(f, os.path.join(dest, os.path.basename(f)))
+            run(['git', 'add', 'ci/reports'], cwd=wt)
+            run(['git', 'commit', '-m', '%s %s resync %d' % (label, os.environ.get('GITHUB_SHA', 'local'), attempt)], cwd=wt)
         time.sleep(2 * attempt)
 
     err('%s: الدفع على %s فشل بعد %d محاولات: %s' % (label, branch, retries, last))
@@ -144,11 +205,14 @@ def main():
     ap.add_argument('--branch', default='ci/reports')
     ap.add_argument('--retries', type=int, default=3)
     ap.add_argument('--label', default='report')
+    ap.add_argument('--sha', default='', help='شا التقرير (افتراضي: من جوه ملف JSON)')
+    ap.add_argument('--tip-ref', default=None,
+                    help='الفرع اللي بيتقاس عليه رأس الفرع (افتراضي: GITHUB_REF_NAME)')
     a = ap.parse_args()
     if not a.src:
         err('مفيش --src — مفيش حاجة تتنشر')
         return 0
-    publish(a.src, a.branch, max(1, a.retries), a.label)
+    publish(a.src, a.branch, max(1, a.retries), a.label, sha=a.sha, tip_ref=a.tip_ref)
     return 0  # التقارير ما تفشّلش البناء أبدًا
 
 
