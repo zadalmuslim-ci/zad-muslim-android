@@ -101,19 +101,23 @@ def main():
     ser = [r for r in rows if r[0] in series]
     total = len(per_book)
     good = sum(1 for r in per_book if r[7])
-    print('BOOKS-SYNC %d/%d كتاب فهرسه مساوي لمتنه (مجلد بمجلد) — الرقم المعتمد' % (good, total))
+    # 2026-12-21 (main): كتاب بلا متن مش «فشل فهرس» — دي مشكلة تانية ولها سطرها.
+    # فالمقام = كتب ليها متن فعلًا (298 − NO_BODY)، والحساب مقفول: 310 = 295 + 3 + 12.
+    no_body = [r[0] for r in per_book if r[1] == 0]
+    with_body = [r for r in per_book if r[1] != 0]
+    print('NO_BODY %d — ليها فهرس ومالهاش ولا ملف متن: %s' % (len(no_body), ', '.join(no_body)))
+    print('BOOKS-SYNC %d/%d كتاب فهرسه مساوي لمتنه (مجلد بمجلد) — الرقم المعتمد'
+          % (sum(1 for r in with_body if r[7]), len(with_body)))
     print('SERIES-SYNC %d/%d فهرس سلسلة (طبقة تانية، مش رقم الكتاب)'
           % (sum(1 for r in ser if r[7]), len(ser)))
     # 2026-12-21 (main): الرقم مش بيتعتمد وهو مش مفهوم. السطرين دول بيسمّوا الفئتين اللي
     # بتفسّر الفرق: كتب ليها فهرس ومالهاش متن (فئة مستقلة، مش فشل فهرس)، وفهارس سلسلة
     # مستبعدة من المقام (طبقة تانية). من غيرهم 251/298 رقم بلا تفسير.
-    no_body = [r[0] for r in per_book if r[1] == 0]
-    print('NO_BODY %d — ليها فهرس ومالهاش ولا ملف متن: %s' % (len(no_body), ', '.join(no_body)))
-    print('EXCLUDED %d — فهارس سلسلة مستبعدة من الـ%d (طبقة تانية، بتتقاس في SERIES-SYNC): %s'
-          % (len(ser), total, ', '.join(b for b, *_ in ser)))
+    print('EXCLUDED %d — فهارس سلسلة مستبعدة من المقام (طبقة تانية، بتتقاس في SERIES-SYNC): %s'
+          % (len(ser), ', '.join(b for b, *_ in ser)))
     if unassigned:
         print('BODY-WITHOUT-INDEX %d: %s' % (len(unassigned), unassigned[:8]))
-    bad = sorted([r for r in per_book if not r[7]], key=lambda r: -abs(r[3]))
+    bad = sorted([r for r in with_body if not r[7]], key=lambda r: -abs(r[3]))
     print('FAIL %d كتاب · أسوأ ١٥:' % len(bad))
     for b, bt, it, d, mi, ex, mm, _ in bad[:15]:
         print('   %-14s متن=%-6d فهرس=%-6d فرق=%-6d مجلدات-ناقصة=%d زيادة=%d عدم-تطابق=%d'
