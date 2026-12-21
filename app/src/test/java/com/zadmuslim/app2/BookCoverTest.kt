@@ -97,7 +97,20 @@ class BookCoverTest {
         }
         // مقيس على الكتالوج المشحون: سنة الوفاة في كل الـ٦٢، والمؤلف في ٢٢ صفًا (اللي بيقول
         // المصدر فيهم «مؤلف الكتاب» بيفضل بلا سطر مؤلف — مفيش اسم مختلق).
-        assertTrue("authors resolved: " + named, named >= 20)
+        // 2026-12-21 (قرار main): التست بيحمي **السلوك**، والعدد بيتطبع ويتحذّر — مش بوابة على داتا.
+        // كل كتاب الكتالوج فيه له اسم صريح (`author_ar`) الغلاف لازم يعرض له اسم. والعدد الكلي
+        // بيطلع في التقرير؛ لما ينزل بيطلع تحذير ظاهر بدل ما يوقّع التست.
+        var withAuthorInData = 0
+        for (b in lib.books) {
+            if (b.authorAr.isEmpty()) continue
+            withAuthorInData++
+            assertTrue("الكتالوج فيه اسم والغلاف مش بيعرضه: " + b.key,
+                BookCoverArt.authorOf(b).isNotEmpty())
+        }
+        println("COVERAUTHORS with=" + withAuthorInData + " of=" + lib.books.size + " shown=" + named)
+        if (named < withAuthorInData) {
+            println("::warning::COVERAUTHORS اسم في الكتالوج مش واصل للغلاف: shown=" + named + " with=" + withAuthorInData)
+        }
         // السنة المعروضة لازم تكون سنة وفاة، مش تاريخ تحقق: «(تحقق ١٠ ديسمبر ٢٠٢٦)» كان بيطلع
         // «توفي حقق ١٠ ديسمبر ٢٠٢٦» على الغلاف. الصيغة مقفولة، والعدد مسموح ينقص واحد
         // (omm: سنة وفاته في معرّف ملف المصدر بس، فمفيش سطر سنة بدل رقم غلط).
@@ -108,7 +121,19 @@ class BookCoverTest {
                     Regex("^توفي [٠-٩]+هـ$").matches(y))
             }
         }
-        assertTrue("death years: " + years + " of " + lib.books.size, years >= lib.books.size - 1)
+        // 2026-12-21: نفس القاعدة — كل كتاب الكتالوج فيه سنة وفاة، الغلاف لازم يعرضها. والعدد
+        // اللي مش عنده سنة هو حالة المكتبة، بيتطبع ويتحذّر عليه ومش بيفشّل التست.
+        var withYearInData = 0
+        for (b in lib.books) {
+            if (!Regex("\\(ت\\s*[0-9٠-٩]").containsMatchIn(b.note)) continue
+            withYearInData++
+            assertTrue("الكتالوج فيه سنة والغلاف مش بيعرضها: " + b.key,
+                BookCoverArt.yearsOf(b).isNotEmpty())
+        }
+        println("COVERYEARS with=" + withYearInData + " of=" + lib.books.size + " shown=" + years)
+        if (years < withYearInData) {
+            println("::warning::COVERYEARS سنة في الكتالوج مش واصلة للغلاف: shown=" + years + " with=" + withYearInData)
+        }
         println("COVERBYLINE authors=" + named + " years=" + years + " of=" + lib.books.size)
     }
 
