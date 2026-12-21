@@ -50,7 +50,7 @@ class ZsiBooksTableFaultTest {
         assertTrue("السبب لازم يسمّي الأصل اللي دوّر عليه: $fault", fault!!.contains("zsi_keys.tsv"))
         assertEquals("الجدول مش مقروء ⇒ صفر مفتاح", 0, ZsiBooks.tableKeyCount())
         assertEquals("الفشل لازم يتعدّ مرة واحدة", 1, ReadFail.count)
-        assertEquals("zsi.table", ReadFail.lastOrNull()!!.tag)
+        assertEquals("zsi.table", (ReadFail.lastOrNull() ?: throw AssertionError("سجل الفشل لازم يكون فيه صف لجدول zsi الفاشل")).tag)
     }
 
     @Test fun theFailureIsNotCachedAsRead() {

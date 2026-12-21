@@ -85,21 +85,6 @@ jobs:
       if: false
       run: "set -euo pipefail\npython3 -m pip install --quiet --break-system-packages cryptography 2>/dev/null \\\n  || python3 -m pip install --quiet cryptography 2>/dev/null || true\npython3 tools/zpk_unseal.py\
         \ --keys-bin app/src/main/assets/keys.bin \\\n  --from-pin \"$RELEASE_CERT_PIN\" --to-pin \"$CI_CERT_SHA\" --out app/src/debug/assets/keys.bin\n"
-    - name: Re-pin keys.bin after the re-wrap (the dex and the asset must agree)
-      # 2026-12-14: معطّل مع خطوة الـre-wrap اللي فوقها — بيقرا ملفها الناتج (app/src/debug/assets/keys.bin)
-      # وبيعيد تثبيت بصمته في Integrity.kt. الرن 49213592253 وقع هنا بعد تعطيل الـre-wrap.
-      if: false
-      run: "set -euo pipefail\nK=app/src/debug/assets/keys.bin\nH=$(sha256sum \"$K\" | cut -d' ' -f1)\nS=$(stat -c%s \"$K\")\necho \"REWRAPPED_KEYS_BIN=$H $S\"\npython3 - \"$H\" \"$S\" <<'PY'\nimport re,\
-        \ sys\nh, s = sys.argv[1], sys.argv[2]\np = 'app/src/main/java/com/zadmuslim/app2/Integrity.kt'\nt = open(p, encoding='utf-8').read()\nnew, n = re.subn(r'\"keys\\.bin\" to Pair\\(\"[0-9a-f]{64}\"\
-        , \\d+L\\)',\n                 '\"keys.bin\" to Pair(\"%s\", %sL)' % (h, s), t)\nassert n == 1, 'keys.bin pin not found in Integrity.kt (%d)' % n\nprint('repinned keys.bin ->', h, s)\n# 2026-12-13\
-        \ (قرار main · I01): اللفّ بيغيّر assets/keys.bin، وcontent_manifest.txt فضل على\n# بصمة الملف القديمة ⇒ الـAPK المشحون بيقول «١ ملف بيانات» في الفحص الذاتي (مقيس على رن\n# 49033588094: assets/keys.bin\
-        \ manifest 582bde7c != file 4523551876). المانيفست يتبع الملف،\n# وبصمة المانيفست نفسه (متثبتة في Integrity.kt) تتبع المانيفست. تلاتة ورا بعض، مش واحدة.\nimport hashlib\nmp = 'app/src/main/assets/content_manifest.txt'\n\
-        mt = open(mp, encoding='utf-8').read()\nmt2, mn = re.subn(r'(?m)^[0-9a-f]{64}([ \\t]+\\*?(?:data/)?keys\\.bin[ \\t]*)$', h + r'\\1', mt)\nassert mn == 1, 'keys.bin line not found in content_manifest.txt\
-        \ (%d)' % mn\nopen(mp, 'w', encoding='utf-8').write(mt2)\nmb = mt2.encode('utf-8')\nmh = hashlib.sha256(mb).hexdigest()\nnew2, n2 = re.subn(r'\"content_manifest\\.txt\" to Pair\\(\"[0-9a-f]{64}\"\
-        , \\d+L\\)',\n                   '\"content_manifest.txt\" to Pair(\"%s\", %dL)' % (mh, len(mb)), new)\nassert n2 == 1, 'content_manifest pin not found in Integrity.kt (%d)' % n2\nopen(p, 'w', encoding='utf-8').write(new2)\n\
-        print('repinned content_manifest ->', mh, len(mb))\nPY\n# الحارس: البصمة في dex لازم تساوي الملف المشحون، وإلا الرن يفشل هنا مش عند المستخدم.\ngrep -q \"$H\" app/src/main/java/com/zadmuslim/app2/Integrity.kt\
-        \ || {\n  echo \"::error::keys.bin repin did not land in Integrity.kt\"; exit 1; }\nMH=$(sha256sum app/src/main/assets/content_manifest.txt | cut -d' ' -f1)\ngrep -q \"$MH\" app/src/main/java/com/zadmuslim/app2/Integrity.kt\
-        \ || {\n  echo \"::error::content_manifest pin did not follow the re-wrap — the shipped APK would report 1 bad content file\"; exit 1; }\necho \"CONTENT_MANIFEST_SHA=$MH\"\n"
     - name: kotlinc (for the index builder)
       run: 'set -euo pipefail
 
