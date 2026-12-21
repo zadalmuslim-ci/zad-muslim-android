@@ -13,10 +13,11 @@ L4_cancelled_reason every cancelled row carries the cause in notes
   python3 tools/gate_ledger.py --root . --todos-json /tmp/todos.json
   python3 tools/gate_ledger.py --root . --canary
 """
-import argparse, json, os, subprocess, sys, tempfile, time
+import argparse, json, os, re, subprocess, sys, tempfile, time
 
-STATUSES = ("done", "partial", "open", "standing", "unproven", "cancelled", "superseded")
+STATUSES = ("done", "partial", "open", "standing", "unproven", "cancelled", "superseded", "parked")
 KINDS = ("file", "message", "behavior", "none")
+MSG_ID_RE = re.compile(r"(wamid\.|ingressevent-|chatevent-|phonemsg-|agentmsg-|todo-)")
 COLS = ["order_id", "date", "verbatim_quote", "source_message_id",
         "status", "evidence_path", "notes", "evidence_kind"]
 RULES = ["L1_done_evidence", "L2_rows_well_formed", "L3_todos_mapped", "L4_cancelled_reason"]
@@ -117,12 +118,15 @@ def check_todos(rows, todos_path, max_age_h=24):
 def check_cancelled(rows):
     bad = []
     for ln, r in rows:
-        if r.get("status") in ("cancelled", "superseded") and len((r.get("notes") or "").strip()) < 10:
+        if r.get("status") in ("cancelled", "superseded", "parked") and len((r.get("notes") or "").strip()) < 10:
             bad.append("line %d (%s)" % (ln, r.get("order_id")))
+        if r.get("status") == "parked" and not MSG_ID_RE.search((r.get("notes") or "")):
+            bad.append("line %d (%s) parked without the stopping message id"
+                       % (ln, r.get("order_id")))
     if bad:
         return False, "%d cancelled rows without a stated cause: %s" % (len(bad), ", ".join(bad[:4]))
-    n = sum(1 for _, r in rows if r.get("status") in ("cancelled", "superseded"))
-    return True, "%d cancelled/superseded rows, every one states its cause" % n
+    n = sum(1 for _, r in rows if r.get("status") in ("cancelled", "superseded", "parked"))
+    return True, "%d cancelled/superseded/parked rows, every one states its cause" % n
 
 
 def run_all(root, ledger, todos_path, max_age_h=24):

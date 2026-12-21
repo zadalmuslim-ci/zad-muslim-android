@@ -27,7 +27,7 @@ except Exception as exc:  # no number may be printed outside the harness
 COLS = ["order_id", "date", "verbatim_quote", "source_message_id", "status",
         "evidence_path", "notes", "evidence_kind"]
 METHODS = {
-    "orders_without_any_evidence": "rows whose evidence_kind is none: no file, no message, no behavior proves them",
+    "unproven_orders": "rows with status unproven: no evidence of any kind. The only number that gets quoted",
     "open_orders_without_active_work": "open rows not named in STATE.md (no active work traced to them)",
     "todos_without_ledger_row": "open todos with neither an order_id nor their title text in the ledger",
     "gates_not_measured": "tools/gate_*.py files that carry no canary, so a green result proves nothing",
@@ -83,15 +83,15 @@ def main(argv=None):
     state_path = args.state if os.path.isabs(args.state) else os.path.join(args.root, args.state)
     state = open(state_path, encoding="utf-8").read() if os.path.exists(state_path) else ""
 
-    no_ev = [r for r in rows if (r.get("evidence_kind") or "none") == "none"]
+    no_ev = [r for r in rows if r["status"] == "unproven"]
     open_rows = [r for r in rows if r["status"] == "open"]
     idle = [r for r in open_rows if r["order_id"] not in state and (r["notes"] or "")[:25] not in state]
 
     results = {}
     if rows:
-        results["orders_without_any_evidence"] = (len(no_ev), len(rows))
+        results["unproven_orders"] = (len(no_ev), len(rows))
     else:
-        sys.stderr.write("NOT_MEASURED orders_without_any_evidence: ledger is empty\n")
+        sys.stderr.write("NOT_MEASURED unproven_orders: ledger is empty\n")
     results["open_orders_without_active_work"] = (len(idle), max(len(open_rows), 1))
 
     if args.todos_json and os.path.exists(args.todos_json):
