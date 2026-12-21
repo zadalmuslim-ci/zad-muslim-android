@@ -1,7 +1,7 @@
 PASS G1_branch          on integration/fix-all
 PASS G2_corpus_lock     gate_corpus_lock green
 PASS G3_patch_canary    3/3 patches have a canary
-PASS G4_state_fresh     STATE.md 0.0h old, TRUTH.json at bf6906e3
+PASS G4_state_fresh     STATE.md 0.0h old, TRUTH.json at 72f4079e
 PASS G5_canary_coverage measure.py canary green; gate_delivery canary green; gate_ledger canary green
-gate_governance = 5 — 5/5 — five governance rules checked mechanically, one pass per rule — @bf6906e327f7eb41b28d54d007f1e171eda2ad8f — measured
+gate_governance = 5 — 5/5 — five governance rules checked mechanically, one pass per rule — @72f4079e744218bbc7b6c947c13eb20f40b38628 — measured
 EXIT=0
