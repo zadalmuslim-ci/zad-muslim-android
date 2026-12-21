@@ -80,11 +80,49 @@ jobs:
           ls -l app/src/main/assets/oi_search.idx.gz
 
       - name: Build the signed ship APK
+        # 2026-12-21 (أمر main): `continue-on-error` كان بيخبّي فشل البناء — الرن 50669484302
+        # طلّع «Process completed with exit code 1» على الخطوة دي وفي نفس الوقت الخطوة طلعت
+        # success، وبعدها القياس مات بـ«no release APK produced». الرقم اللي مش مقيس كان
+        # مخبّي ورا نجاح كدّاب. بقى `id: build` + حكم منفصل بعد رفع الأثر.
+        id: build
         continue-on-error: true
         # بوابات التوقيع بتقارن الشهادة ببصمة مثبّتة، والمفتاح المؤقت مش هيعدهاش — وده بالظبط سبب
         # فشل الرن الأول (`:app:verifySigning`): البناء فشل فمافيش APK يتحسب. بنتخطاهم هنا فقط،
         # لأن الهدف رقم الحجم مش التحقق من الشهادة.
-        run: gradle :app:assembleShip -Pzad.allowOversize=YES -x lintVitalAnalyzeRelease -x lintVitalAnalyzeShip -x verifySigning -x verifyApkSigned --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          gradle :app:assembleShip -Pzad.allowOversize=YES -x lintVitalAnalyzeRelease -x lintVitalAnalyzeShip -x verifySigning -x verifyApkSigned --no-daemon --stacktrace 2>&1 | tee release-build.log
+
+      # 2026-12-21 (أمر main): الأثر قبل الحكم. **مهم:** `.ci/rel-key/` مستثنى بالقصد —
+      # جواه مفتاح التوقيع، ومفتاح خاص ميجوزش يطلع في artifact.
+      - name: احتفظ بأثر بناء الإصدار (لوج + hs_err) — بلا مفتاح
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trace-release-${{ github.sha }}-${{ steps.build.outcome || 'skipped' }}
+          path: |
+            release-build.log
+            RESULTS/
+            hs_err_pid*
+            **/hs_err_pid*
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: احكم على بناء الإصدار (بعد ما الأثر اترفع)
+        if: always()
+        run: |
+          set +e
+          O="${{ steps.build.outcome }}"
+          echo "RELEASE_BUILD_OUTCOME=$O"
+          if [ "$O" != "success" ]; then
+            echo "----- آخر ٤٠ سطر من release-build.log -----"
+            tail -40 release-build.log 2>/dev/null || echo "(مفيش لوج)"
+            L=$(grep -aE '^e: |error:|FAILURE:|What went wrong|Could not resolve|OutOfMemoryError|Integrity pins do not match|> Task .* FAILED' release-build.log 2>/dev/null | head -12 | tr '\n' ' ')
+            [ -n "$L" ] || L="مفيش سطر يطابق فلتر الأخطاء — السبب في آخر ٤٠ سطر فوق"
+            echo "::error::RELEASE_BUILD=FAIL — $L"
+            exit 1
+          fi
+          echo "RELEASE_BUILD=PASS"
 
       - name: Measure size, top entries, dex and class counts
         run: |
