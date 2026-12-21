@@ -77,3 +77,4 @@ tools/gate_ud_reach.py	wire	سكانر على الشجرة + java	pos
 tools/spell/gates_spell.py	wire	سكانر على الشجرة	pos	
 tools/spelling/gate_quran_guard.py	wire	سكانر على الشجرة	pos	
 tools/spelling/gate_spelling_regression.py	wire	سكانر على الشجرة	pos	
+tools/gate_mawarith_ayat.py	wire	سكانر على الشجرة: آيات المصادر مقابل quran.js	pos	
