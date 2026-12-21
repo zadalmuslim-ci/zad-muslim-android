@@ -148,10 +148,14 @@ object MawarithUi {
                 return@Column
             }
             val st = MawarithScreens.b20(out)
+            // قاعدة العرض: مسألة فيها خلاف ⇒ سطر واضح للمستخدم، بلا رقم مخترع وبلا رسالة خطأ.
             Text(
-                if (st.statusIsWarning) "تحتاج مراجعة شرعية: " + st.reason else st.statusText,
+                if (st.statusIsWarning) st.statusLine else st.statusText,
                 Modifier.testTag("mw_status"),
             )
+            if (st.statusIsWarning) {
+                Text(st.reason, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("mw_status_reason"))
+            }
             if (!st.statusIsWarning) {
                 Text(st.aslText, Modifier.testTag("mw_asl"))
                 st.awlText?.let { Text(it, Modifier.testTag("mw_awl")) }
@@ -213,6 +217,11 @@ object MawarithUi {
                 ZadTextButton({ }, Modifier.testTag("mw_send_review")) { Text("أرسل للمراجعة الشرعية") }
             }
             HeirPicker(id, { tick++ })
+
+            // الأحوال الخاصة: الوصية الواجبة · المناسخات · الغرقى (MawarithExtraUi).
+            MawarithExtraUi.WasiyyaPanel(id) { tick++ }
+            MawarithExtraUi.MunasakhatPanel(id) { tick++ }
+            MawarithExtraUi.GharqaPanel(id) { tick++ }
         }
     }
 
@@ -228,9 +237,12 @@ object MawarithUi {
             if (out == null) return@Column
             val t = MawarithScreens.b8(out)
             Text(
-                if (t.statusIsWarning) "تحتاج مراجعة شرعية: " + t.reason else "الشجرة جاهزة",
+                if (t.statusIsWarning) t.statusLine else "الشجرة جاهزة",
                 Modifier.testTag("mw_tree_status"),
             )
+            if (t.statusIsWarning) {
+                Text(t.reason, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("mw_tree_status_reason"))
+            }
             if (!t.statusIsWarning) {
                 val groups = t.nodes.groupBy { it.group }
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = 240.dp).testTag("mw_tree_nodes")) {

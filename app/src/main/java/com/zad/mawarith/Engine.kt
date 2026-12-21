@@ -13,6 +13,7 @@ class MawarithEngine {
         val basis: LinkedHashMap<Heir, Basis> = LinkedHashMap(),
         val notes: ArrayList<String> = ArrayList(),
         val excluded: ArrayList<Pair<Heir, String>> = ArrayList(),
+        val hajb: ArrayList<HajbNuqsan> = ArrayList(),
         var awlFrom: Long? = null,
         var awlTo: Long? = null,
         var radd: Boolean = false,
@@ -91,14 +92,13 @@ class MawarithEngine {
             d.notes.add("مفقود: يوقف نصيبه (" + was + ") حتى يتبين حاله — م45.")
         }
 
-        // فرع محروم بمانع: أثره على فروض الغير محل خلاف — لا يخرج رقم مخترع
+        // فرع محروم بمانع: م24 «المحروم من الإرث لمانع من موانعه لا يحجب أحداً من الورثة» —
+        // فلا يُحسب فرعاً وارثاً في فروض الغير (الزوجية والأم)، ولا يحجب أحداً.
         val farBlocked = mahrums.filter {
             it == Heir.SON || it == Heir.DAUGHTER || it == Heir.SON_SON || it == Heir.SON_DAUGHTER
         }
-        if (farBlocked.isNotEmpty() && d.status == Status.OK) {
-            d.f.clear(); d.basis.clear()
-            d.status = Status.NEEDS_REVIEW
-            d.reason = "فرع محروم بمانع (قتل/اختلاف دين): هل يُحسب فرعاً وارثاً في فروض الغير (الزوجية والأم)؟ مسألة خلافية تحتاج مراجعة شرعية."
+        if (farBlocked.isNotEmpty()) {
+            d.notes.add("فرع محروم بمانع: لا يحجب أحداً ولا يُحسب فرعاً وارثاً في فروض الغير — م24.")
         }
         notes.addAll(d.notes)
         return build(d, base, mahrums, divergences, notes)
@@ -128,7 +128,7 @@ class MawarithEngine {
         for ((h, why) in d.excluded) excl.add(Excluded(h, why, false))
         for (h in mahrums) excl.add(Excluded(h, "مانع من موانع الإرث (م5 قتل عمد / م6 اختلاف دين)", true))
         return Outcome(shares, excl, asl, d.awlFrom, d.awlTo, d.radd, d.arham,
-            d.status, d.reason, divs, notes)
+            d.status, d.reason, divs, notes, tashihOf(shares, asl), d.hajb)
     }
 
     // ------------------------- التوزيع -------------------------
@@ -149,6 +149,7 @@ class MawarithEngine {
         val fullBro0 = n(counts, Heir.FULL_BROTHER)
         val fullSis0 = n(counts, Heir.FULL_SISTER)
         val patBro0 = n(counts, Heir.PAT_BROTHER)
+        val patSis0 = n(counts, Heir.PAT_SISTER)
         val matCount0 = n(counts, Heir.MAT_BROTHER) + n(counts, Heir.MAT_SISTER)
 
         // ================= الحجب =================
@@ -161,7 +162,12 @@ class MawarithEngine {
             blocked[Heir.GRANDMOTHER_MAT] = "الأم تحجب الجدة (م25)"
             blocked[Heir.GRANDMOTHER_PAT] = "الأم تحجب الجدة (م25)"
         }
-        if (n(counts, Heir.GRANDMOTHER_MAT) > 0) blocked[Heir.GRANDMOTHER_PAT] = "القربى تحجب البعدى (م25)"
+        // م25: «كما يحجب الجد الصحيح الجدة إذا كانت أصلاً له» — والجد الصحيح هنا أبو الأب، فيحجب أم الأب.
+        if (n(counts, Heir.GRANDFATHER) > 0 && !hasFather0) {
+            blocked[Heir.GRANDMOTHER_PAT] = "الجد الصحيح يحجب الجدة التي هي أصله (م25)"
+        }
+        // الجدات في الدرجة نفسها (أم الأم وأم الأب) يتقاسمن السدس، ولا تحجب إحداهما الأخرى (م14).
+        // الحجب بالقربى (م25) يقع بين جدات مختلفات في الدرجة، والنموذج هنا لا يحمل الدرجة.
         if (hasSon0) {
             blocked[Heir.SON_SON] = "الابن يحجب ابن الابن (م27)"
             blocked[Heir.SON_DAUGHTER] = "الابن يحجب بنت الابن (م27)"
@@ -187,6 +193,10 @@ class MawarithEngine {
             blocked[Heir.PAT_SISTER] = "الأخ الشقيق يحجب الأخت لأب (م29)"
         }
         if (fullSis0 >= 2 && patBro0 == 0) blocked[Heir.PAT_SISTER] = "الأختان الشقيقتان تحجبهما (م29)"
+        // م29: «كما يحجبها الأخ لأبوين والأخت لأبوين إذا كانت عصبة مع غيرها طبقاً للمادة 20» —
+        // فالأخت الشقيقة مع البنات (عصبة مع الغير) تحجب الأخت لأب، ولو كانت واحدة.
+        if (fullSis0 >= 1 && patBro0 == 0 && !hasSon0 && !hasSonSon0 && (hasDaughter0 || hasSonDaughter0))
+            blocked[Heir.PAT_SISTER] = "الأخت الشقيقة عصبة مع الغير (مع البنات) فتحجب الأخت لأب (م20/م29)"
 
         val uncleChain = hasFather0 || hasSon0 || hasSonSon0 || fullBro0 > 0 || patBro0 > 0 ||
             n(counts, Heir.FULL_NEPHEW) > 0 || n(counts, Heir.PAT_NEPHEW) > 0
@@ -246,7 +256,9 @@ class MawarithEngine {
         } else Frac.ZERO
 
         if (hasMother) {
-            val sibAll = fullBro + fullSis + patBro + patSis + matCount
+            // م23: «والمحجوب يحجب غيره» — فالإخوة المحجوبون بالأب يحجبون الأم من الثلث إلى السدس (م14).
+            // والمحروم بمانع لا يحجب (م24)، وقد أُخرج من `counts` قبل الحساب. فنعدّ الإخوة قبل الحجب.
+            val sibAll = fullBro0 + fullSis0 + patBro0 + patSis0 + matCount0
             val umariyya = !hasFar && sibAll == 0 && hasFather && spouse.isPositive()
             val rem = Frac.ONE - spouse
             val v = when {
@@ -258,8 +270,13 @@ class MawarithEngine {
             if (umariyya) d.notes.add("المسألة العمرية: الأم تأخذ ثلث الباقي بعد فرض الزوج/الزوجة — م14.")
         }
 
-        if (n(counts, Heir.GRANDMOTHER_MAT) > 0) { f[Heir.GRANDMOTHER_MAT] = Frac.of(1, 6); basis[Heir.GRANDMOTHER_MAT] = Basis.FARD }
-        if (n(counts, Heir.GRANDMOTHER_PAT) > 0) { f[Heir.GRANDMOTHER_PAT] = Frac.of(1, 6); basis[Heir.GRANDMOTHER_PAT] = Basis.FARD }
+        val gmSlots = (if (n(counts, Heir.GRANDMOTHER_MAT) > 0) 1 else 0) + (if (n(counts, Heir.GRANDMOTHER_PAT) > 0) 1 else 0)
+        if (gmSlots > 0) {
+            val each = Frac.of(1, 6L * gmSlots)
+            if (n(counts, Heir.GRANDMOTHER_MAT) > 0) { f[Heir.GRANDMOTHER_MAT] = each; basis[Heir.GRANDMOTHER_MAT] = Basis.FARD }
+            if (n(counts, Heir.GRANDMOTHER_PAT) > 0) { f[Heir.GRANDMOTHER_PAT] = each; basis[Heir.GRANDMOTHER_PAT] = Basis.FARD }
+            if (gmSlots > 1) d.notes.add("الجدات: السدس يقسم بينهن على السواء — م14.")
+        }
 
         if (hasFather && hasFar) { f[Heir.FATHER] = Frac.of(1, 6); basis[Heir.FATHER] = Basis.FARD }
         if (hasGrandfather && hasFar) { f[Heir.GRANDFATHER] = Frac.of(1, 6); basis[Heir.GRANDFATHER] = Basis.FARD }
@@ -319,19 +336,39 @@ class MawarithEngine {
             if (ns > 0) { f[Heir.MAT_SISTER] = Frac.of(total.n * ns, total.d * matCount); basis[Heir.MAT_SISTER] = Basis.FARD }
         }
 
-        // ================= العول =================
-        var sum = sumOf(f)
-        if (sum > Frac.ONE) {
-            d.awlFrom = sum.d
-            d.awlTo = sum.n
-            d.notes.add("عول: زادت الفروض على التركة (" + sum + ") فقسمت بينهم بنسبة أنصبائهم — م15.")
-            scaleTo(f, sum)
-        }
+        // ================= حجب النقصان (م23) =================
+        // الانتقال من فرض إلى أقل منه لوجود وارث آخر. لا يُخفى عن المستخدم: يظهر مع سببه ومادته.
+        val sibAllN = fullBro + fullSis + patBro + patSis + matCount
+        if (n(counts, Heir.HUSBAND) > 0 && hasFar)
+            d.hajb.add(HajbNuqsan(Heir.HUSBAND, Frac.of(1, 2), Frac.of(1, 4),
+                "الفرع الوارث ينقل الزوج من النصف إلى الربع", listOf(Sources.Q4_12, Sources.A_11, Sources.A_23)))
+        if (n(counts, Heir.WIFE) > 0 && hasFar)
+            d.hajb.add(HajbNuqsan(Heir.WIFE, Frac.of(1, 4), Frac.of(1, 8),
+                "الفرع الوارث ينقل الزوجة من الربع إلى الثمن", listOf(Sources.Q4_12, Sources.A_11, Sources.A_23)))
+        if (hasMother && (hasFar || sibAllN >= 2))
+            d.hajb.add(HajbNuqsan(Heir.MOTHER, Frac.of(1, 3), Frac.of(1, 6),
+                if (hasFar) "الفرع الوارث ينقل الأم من الثلث إلى السدس" else "تعدد الإخوة (اثنان فأكثر) ينقل الأم من الثلث إلى السدس",
+                listOf(Sources.Q4_11, Sources.A_14, Sources.A_23)))
+        if (hasMother && !hasFar && sibAllN == 0 && hasFather && spouse.isPositive())
+            d.hajb.add(HajbNuqsan(Heir.MOTHER, Frac.of(1, 3), Frac.of(1, 6),
+                "المسألة العمرية: الأم تأخذ ثلث الباقي بعد فرض الزوج/الزوجة (وهو أقل من الثلث)",
+                listOf(Sources.A_14, Sources.S_FURUD)))
+        if (hasSonDaughter && n(counts, Heir.DAUGHTER) == 1)
+            d.hajb.add(HajbNuqsan(Heir.SON_DAUGHTER, Frac.of(1, 2), Frac.of(1, 6),
+                "البنت الأعلى درجة تنقل بنت الابن من النصف إلى السدس", listOf(Sources.A_12, Sources.A_27)))
+        if (patSis > 0 && fullSis == 1)
+            d.hajb.add(HajbNuqsan(Heir.PAT_SISTER, Frac.of(1, 2), Frac.of(1, 6),
+                "الأخت الشقيقة تنقل الأخت لأب من النصف إلى السدس", listOf(Sources.Q4_176, Sources.A_13, Sources.A_29)))
 
-        // ================= العصبة =================
+        // ================= العصبة (تُحسب قبل العول) =================
+        // العول يُطبَّق مرة واحدة في النهاية على مجموع الأنصباء كلها؛ لأن الجد مع الإخوة قد يضيف
+        // سدسه بعد أن تكون الفروض قد استغرقت التركة، فلو عُلّت المسألة قبل إدخاله لنال أكثر من حقه.
         var residue = Frac.ONE - sumOf(f)
-        if (residue.isPositive()) {
-            applyAsaba(counts, f, basis, residue, hasSon, hasSonSon, hasFather, hasGrandfather,
+        // الجد مع الإخوة: قد تستغرق الفروض التركة بالعول ومع ذلك يبقى للجد حدُّه الأدنى (السدس — م22)،
+        // فيُدخل في الحساب ولو كان الباقي صفراً، ثم يُعالَج الزائد بالعول بعد ذلك.
+        if (residue.isPositive() || hasGrandfather) {
+            val res = if (residue.isPositive()) residue else Frac.ZERO
+            applyAsaba(counts, f, basis, res, hasSon, hasSonSon, hasFather, hasGrandfather,
                 sistersAsabaMaa, divs, d)
             residue = Frac.ONE - sumOf(f)
         }
@@ -350,21 +387,28 @@ class MawarithEngine {
                 d.radd = true
                 d.notes.add("رد: لم تستغرق الفروض التركة ولا عصبة، فرد الباقي على غير الزوجين بنسبة فروضهم — م30.")
             } else if (f.containsKey(Heir.HUSBAND) || f.containsKey(Heir.WIFE)) {
+                // م30: الرد على أحد الزوجين مشروط بألا يوجد عصبة ولا صاحب فرض نسبي **ولا ذوو أرحام**.
+                // فذوو الأرحام يُقدَّمون على الزوجين — ولا تُعطى التركة للزوج/الزوجة إلا بعد نفادهم.
+                val arhamOkSp = applyArham(counts, f, basis, residue, d)
+                if (arhamOkSp) {
+                    d.notes.add("ذوو الأرحام مُقدَّمون على الرد على الزوج/الزوجة — م30/م31.")
+                } else {
                 val sp = if (f.containsKey(Heir.HUSBAND)) Heir.HUSBAND else Heir.WIFE
                 f[sp] = Frac.ONE
                 basis[sp] = Basis.RADD
                 d.radd = true
-                d.notes.add("رد على الزوج/الزوجة عند عدم وجود وارث آخر — م30.")
+                d.notes.add("رد على الزوج/الزوجة عند عدم وجود وارث آخر ولا ذوي أرحام — م30.")
                 divs.add(Divergence(
                     "الرد على أحد الزوجين عند عدم وجود وارث آخر",
                     "م30: يرد باقي التركة إلى أحد الزوجين إذا لم يوجد عصبة ولا صاحب فرض نسبي ولا ذوو أرحام.",
                     "الحنفية: لا رد على الزوجين؛ الباقي بعدهما لذوي الأرحام ثم لبيت المال (ترتيب السراجية).",
                     listOf(Sources.A_30, Sources.S_RADD)))
+                }
             } else {
                 val arhamOk = applyArham(counts, f, basis, residue, d)
                 if (!arhamOk && d.status == Status.OK) {
                     d.status = Status.NEEDS_REVIEW
-                    d.reason = "لا وارث مدعوم بهذه المدخلات — تحتاج مراجعة شرعية (م4: الباقي للخزينة العامة)."
+                    d.reason = "لا وارث مدعوم بهذه المدخلات — م4: «آلت التركة أو ما بقي منها إلى الخزانة العامة»."
                 }
             }
         }
@@ -373,8 +417,10 @@ class MawarithEngine {
 
         val finalSum = sumOf(f)
         if (finalSum > Frac.ONE) {
+            d.awlFrom = finalSum.d
+            d.awlTo = finalSum.n
             scaleTo(f, finalSum)
-            d.notes.add("عول بعد إدخال العصبة: قُسمت بنسبة الأنصباء — م15.")
+            d.notes.add("عول: زادت الفروض على التركة (" + finalSum + ") فقسمت بينهم بنسبة أنصبائهم — م15.")
         }
         if (f.isEmpty() && d.status == Status.OK) {
             d.status = Status.NEEDS_REVIEW
@@ -564,22 +610,194 @@ class MawarithEngine {
             for (k in class1.keys) bs[k] = Basis.ARHAM
             shareUnits(f, basis, residue, class1, bs)
             d.arham = true
-            d.notes.add("ذوو الأرحام — الصنف الأول (أولاد البنات): للذكر مثل حظ الأنثيين — م31/م38.")
+            d.notes.add("ذوو الأرحام — الصنف الأول (أولاد البنات): للذكر مثل حظ الأنثيين — م31/م32/م38.")
             return true
         }
+        // الصنف الثاني بجهة صريحة (م33): عند اختلاف الحيز الثلثان لقرابة الأب والثلث لقرابة الأم.
+        val c2pat = HashMap<Heir, Long>()
+        val c2mat = HashMap<Heir, Long>()
+        if (n(counts, Heir.FALSE_GRANDFATHER_PAT) > 0) c2pat[Heir.FALSE_GRANDFATHER_PAT] = n(counts, Heir.FALSE_GRANDFATHER_PAT) * 2L
+        if (n(counts, Heir.FALSE_GRANDMOTHER_PAT) > 0) c2pat[Heir.FALSE_GRANDMOTHER_PAT] = n(counts, Heir.FALSE_GRANDMOTHER_PAT).toLong()
+        if (n(counts, Heir.FALSE_GRANDFATHER_MAT) > 0) c2mat[Heir.FALSE_GRANDFATHER_MAT] = n(counts, Heir.FALSE_GRANDFATHER_MAT) * 2L
+        if (n(counts, Heir.FALSE_GRANDMOTHER_MAT) > 0) c2mat[Heir.FALSE_GRANDMOTHER_MAT] = n(counts, Heir.FALSE_GRANDMOTHER_MAT).toLong()
+        if (c2pat.isNotEmpty() || c2mat.isNotEmpty()) {
+            val bs = HashMap<Heir, Basis>()
+            for (k in c2pat.keys) bs[k] = Basis.ARHAM
+            for (k in c2mat.keys) bs[k] = Basis.ARHAM
+            when {
+                c2pat.isNotEmpty() && c2mat.isNotEmpty() -> {
+                    shareUnits(f, basis, Frac.of(residue.n * 2L, residue.d * 3L), c2pat, bs)
+                    shareUnits(f, basis, Frac.of(residue.n, residue.d * 3L), c2mat, bs)
+                    d.notes.add("ذوو الأرحام — الصنف الثاني: الثلثان لقرابة الأب والثلث لقرابة الأم — م33.")
+                }
+                c2pat.isNotEmpty() -> shareUnits(f, basis, residue, c2pat, bs)
+                else -> shareUnits(f, basis, residue, c2mat, bs)
+            }
+            d.arham = true
+            return true
+        }
+
         if (class2.isNotEmpty()) {
+            // م33: الأقرب درجة أولاً، ثم من يدلي بصاحب فرض، ثم الاشتراك. والنموذج هنا يحمل
+            // الجد/الجدة غير الصحيحين بلا تحديد جهة (أب/أم)، فإذا اجتمعا وكانا في درجة واحدة
+            // قسما ٢:١ (م38). وإن اختلفت الجهة فالمادة ٣٣ تجعل الثلثين لقرابة الأب والثلث لقرابة الأم،
+            // وهذا يحتاج جهةً لكل وارث — مسجَّل في «يحتاج مصدر/نموذج»، لا يُخمَّن.
             val bs = HashMap<Heir, Basis>()
             for (k in class2.keys) bs[k] = Basis.ARHAM
             shareUnits(f, basis, residue, class2, bs)
             d.arham = true
-            d.notes.add("ذوو الأرحام — الصنف الثاني (الجد/الجدة غير الصحيحين) — م31/م38.")
+            d.notes.add("ذوو الأرحام — الصنف الثاني (الجد/الجدة غير الصحيحان) — م31/م33/م38. " +
+                "لو اختلفت جهة القرابة بينهم فالتقسيم ٢:١ بين الأب والأم (م33) يحتاج تحديد جهة كل وارث.")
             return true
         }
         if (class3 > 0) {
-            d.status = Status.NEEDS_REVIEW
-            d.reason = "الصنف الثالث من ذوي الأرحام (أبناء الإخوة لأم وأولاد الأخوات وبنات الإخوة): ترتيب الطوائف فيه يحتاج مراجعة شرعية قبل الإفتاء به — م31/م34."
-            return false
+            // م34: الأقرب درجة أولاً؛ فإن استووا فولد العاصب أولى من ولد ذي الرحم؛
+            // وإلا فأقواهم قرابة (أصل لأبوين > لأب > لأم)؛ فإن اتحدوا اشتركوا ٢:١ (م38).
+            val nBD = n(counts, Heir.BROTHER_DAUGHTER)   // بنت الأخ — أبوها عاصب
+            val nSs = n(counts, Heir.SISTER_SON)         // ابن الأخت — أمها صاحبة فرض
+            val nSd = n(counts, Heir.SISTER_DAUGHTER)
+            val nMm = n(counts, Heir.MAT_NEPHEW)         // ابن الأخ لأم — أضعف القرابة (م34)
+            val units = HashMap<Heir, Long>()
+            val bs = HashMap<Heir, Basis>()
+            var note: String
+            if (nBD > 0) {
+                units[Heir.BROTHER_DAUGHTER] = nBD.toLong()
+                bs[Heir.BROTHER_DAUGHTER] = Basis.ARHAM
+                note = "ذوو الأرحام — الصنف الثالث: بنت الأخ (ولد العاصب) أولى من ولد ذي الرحم — م34/م31."
+            } else if (nSs + nSd > 0) {
+                if (nSs > 0) { units[Heir.SISTER_SON] = nSs * 2L; bs[Heir.SISTER_SON] = Basis.ARHAM }
+                if (nSd > 0) { units[Heir.SISTER_DAUGHTER] = nSd.toLong(); bs[Heir.SISTER_DAUGHTER] = Basis.ARHAM }
+                note = "ذوو الأرحام — الصنف الثالث: أولاد الأخت (قرابة الأبوين/الأب) مقدَّمون على ابن الأخ لأم — م34/م31."
+                if (nMm > 0) note += " وابن الأخ لأم محجوب بأقوى القرابة (م34)."
+            } else {
+                units[Heir.MAT_NEPHEW] = nMm.toLong()
+                bs[Heir.MAT_NEPHEW] = Basis.ARHAM
+                note = "ذوو الأرحام — الصنف الثالث: ابن الأخ لأم — م31/م34."
+            }
+            shareUnits(f, basis, residue, units, bs)
+            d.arham = true
+            d.notes.add(note)
+            return true
         }
+
+        // ===== الصنف الرابع — الطائفة الأولى (م31/م35) =====
+        // فريق الأب: الأعمام لأم والعمات. فريق الأم: الأخوال والخالات.
+        // عند الاجتماع: الثلثان لقرابة الأب والثلث لقرابة الأم؛ وعند الانفراد: الفريق كله.
+        val patTeam = HashMap<Heir, Long>()
+        val matTeam = HashMap<Heir, Long>()
+        if (n(counts, Heir.PAT_UNCLE_MAT) > 0) patTeam[Heir.PAT_UNCLE_MAT] = n(counts, Heir.PAT_UNCLE_MAT) * 2L
+        if (n(counts, Heir.PAT_AUNT) > 0) patTeam[Heir.PAT_AUNT] = n(counts, Heir.PAT_AUNT).toLong()
+        if (n(counts, Heir.MAT_UNCLE) > 0) matTeam[Heir.MAT_UNCLE] = n(counts, Heir.MAT_UNCLE) * 2L
+        if (n(counts, Heir.MAT_AUNT) > 0) matTeam[Heir.MAT_AUNT] = n(counts, Heir.MAT_AUNT).toLong()
+
+        if (patTeam.isNotEmpty() || matTeam.isNotEmpty()) {
+            val bs = HashMap<Heir, Basis>()
+            for (k in patTeam.keys) bs[k] = Basis.ARHAM
+            for (k in matTeam.keys) bs[k] = Basis.ARHAM
+            when {
+                patTeam.isNotEmpty() && matTeam.isNotEmpty() -> {
+                    shareUnits(f, basis, Frac.of(residue.n * 2L, residue.d * 3L), patTeam, bs)
+                    shareUnits(f, basis, Frac.of(residue.n, residue.d * 3L), matTeam, bs)
+                    d.notes.add("ذوو الأرحام — الصنف الرابع، الطائفة الأولى: الثلثان لقرابة الأب والثلث لقرابة الأم — م31/م35.")
+                }
+                patTeam.isNotEmpty() -> {
+                    shareUnits(f, basis, residue, patTeam, bs)
+                    d.notes.add("ذوو الأرحام — الصنف الرابع، الطائفة الأولى (فريق الأب وحده) — م31/م35.")
+                }
+                else -> {
+                    shareUnits(f, basis, residue, matTeam, bs)
+                    d.notes.add("ذوو الأرحام — الصنف الرابع، الطائفة الأولى (فريق الأم وحده) — م31/م35.")
+                }
+            }
+            d.notes.add("تنبيه: تمييز القوة (لأبوين/لأب/لأم) داخل الفريق يحتاج جهةً لكل وارث — غير ممثَّل، فيُقسم ٢:١ (م38).")
+            d.arham = true
+            return true
+        }
+
+        // ===== الصنف الرابع — الطائفة الثانية بجهة صريحة (م36) =====
+        val t2pat = HashMap<Heir, Long>()
+        val t2mat = HashMap<Heir, Long>()
+        if (n(counts, Heir.T2_PAT_M) > 0) t2pat[Heir.T2_PAT_M] = n(counts, Heir.T2_PAT_M) * 2L
+        if (n(counts, Heir.T2_PAT_F) > 0) t2pat[Heir.T2_PAT_F] = n(counts, Heir.T2_PAT_F).toLong()
+        if (n(counts, Heir.T2_MAT_M) > 0) t2mat[Heir.T2_MAT_M] = n(counts, Heir.T2_MAT_M) * 2L
+        if (n(counts, Heir.T2_MAT_F) > 0) t2mat[Heir.T2_MAT_F] = n(counts, Heir.T2_MAT_F).toLong()
+        if (t2pat.isNotEmpty() || t2mat.isNotEmpty()) {
+            val bs = HashMap<Heir, Basis>()
+            for (k in t2pat.keys) bs[k] = Basis.ARHAM
+            for (k in t2mat.keys) bs[k] = Basis.ARHAM
+            when {
+                t2pat.isNotEmpty() && t2mat.isNotEmpty() -> {
+                    shareUnits(f, basis, Frac.of(residue.n * 2L, residue.d * 3L), t2pat, bs)
+                    shareUnits(f, basis, Frac.of(residue.n, residue.d * 3L), t2mat, bs)
+                    d.notes.add("ذوو الأرحام — الطائفة الثانية: الثلثان لفريق الأب والثلث لفريق الأم — م36.")
+                }
+                t2pat.isNotEmpty() -> shareUnits(f, basis, residue, t2pat, bs)
+                else -> shareUnits(f, basis, residue, t2mat, bs)
+            }
+            d.arham = true
+            return true
+        }
+
+        // ===== الصنف الرابع — الطائفة الثانية (م31/م36) =====
+        val t2 = HashMap<Heir, Long>()
+        val nPcd = n(counts, Heir.PAT_COUSIN_DAUGHTER)
+        val nT2m = n(counts, Heir.T2_MALE)
+        val nT2f = n(counts, Heir.T2_FEMALE)
+        if (nPcd > 0) {
+            // بنت العم ولد عاصب، فتُقدَّم على ولد ذي الرحم — م36
+            t2[Heir.PAT_COUSIN_DAUGHTER] = nPcd.toLong()
+        } else {
+            if (nT2m > 0) t2[Heir.T2_MALE] = nT2m * 2L
+            if (nT2f > 0) t2[Heir.T2_FEMALE] = nT2f.toLong()
+        }
+        if (t2.isNotEmpty()) {
+            val bs = HashMap<Heir, Basis>()
+            for (k in t2.keys) bs[k] = Basis.ARHAM
+            shareUnits(f, basis, residue, t2, bs)
+            d.arham = true
+            d.notes.add("ذوو الأرحام — الصنف الرابع، الطائفة الثانية: ولد العاصب أولى من ولد ذي الرحم — م31/م36. " +
+                "واختلاف الحيز (٢/٣ لأب و١/٣ لأم) يحتاج جهةً لكل وارث — غير ممثَّل.")
+            return true
+        }
+
+        // ===== الصنف الرابع — الطوائف ٣ و٥ و٦ (م31/م35/م36) =====
+        // كل طائفة فريقان: فريق الأب وفريق الأم. عند الاجتماع: الثلثان لأب والثلث لأم (م35)،
+        // وداخل الفريق للذكر مثل حظ الأنثيين (م38). والطائفة الأسبق في الترتيب تحجب ما بعدها (م31).
+        fun taifa(name: String, pm: Heir, pf: Heir, mm: Heir, mf: Heir): Boolean {
+            val pat = HashMap<Heir, Long>()
+            val mat = HashMap<Heir, Long>()
+            if (n(counts, pm) > 0) pat[pm] = n(counts, pm) * 2L
+            if (n(counts, pf) > 0) pat[pf] = n(counts, pf).toLong()
+            if (n(counts, mm) > 0) mat[mm] = n(counts, mm) * 2L
+            if (n(counts, mf) > 0) mat[mf] = n(counts, mf).toLong()
+            if (pat.isEmpty() && mat.isEmpty()) return false
+            val bs = HashMap<Heir, Basis>()
+            for (k in pat.keys) bs[k] = Basis.ARHAM
+            for (k in mat.keys) bs[k] = Basis.ARHAM
+            when {
+                pat.isNotEmpty() && mat.isNotEmpty() -> {
+                    shareUnits(f, basis, Frac.of(residue.n * 2L, residue.d * 3L), pat, bs)
+                    shareUnits(f, basis, Frac.of(residue.n, residue.d * 3L), mat, bs)
+                    d.notes.add("ذوو الأرحام — " + name + ": الثلثان لفريق الأب والثلث لفريق الأم — م31/م35.")
+                }
+                pat.isNotEmpty() -> {
+                    shareUnits(f, basis, residue, pat, bs)
+                    d.notes.add("ذوو الأرحام — " + name + " (فريق الأب وحده) — م31/م35.")
+                }
+                else -> {
+                    shareUnits(f, basis, residue, mat, bs)
+                    d.notes.add("ذوو الأرحام — " + name + " (فريق الأم وحده) — م31/م35.")
+                }
+            }
+            d.notes.add("تنبيه: تمييز القوة (لأبوين/لأب/لأم) داخل الفريق يحتاج جهةً لكل وارث — غير ممثَّل، فيُقسم ٢:١ (م38).")
+            d.arham = true
+            return true
+        }
+
+        if (taifa("الصنف الرابع — الطائفة الثالثة", Heir.T3_PAT_M, Heir.T3_PAT_F, Heir.T3_MAT_M, Heir.T3_MAT_F)) return true
+        if (taifa("الصنف الرابع — الطائفة الخامسة", Heir.T5_PAT_M, Heir.T5_PAT_F, Heir.T5_MAT_M, Heir.T5_MAT_F)) return true
+        if (taifa("الصنف الرابع — الطائفة السادسة", Heir.T6_PAT_M, Heir.T6_PAT_F, Heir.T6_MAT_M, Heir.T6_MAT_F)) return true
+
         return false
     }
 
@@ -611,6 +829,33 @@ class MawarithEngine {
     private fun scaleTo(f: LinkedHashMap<Heir, Frac>, sum: Frac) {
         val inv = Frac.ONE / sum
         for (k in f.keys.toList()) f[k] = f[k]!! * inv
+    }
+
+    /**
+     * تصحيح المسألة (الرحبية ١٣٦–١٥٣): أصغر مضاعف يجعل نصيب كل فرد سهاماً صحيحة.
+     * لا قسمة عشرية هنا: الحساب كله أعداد صحيحة، فما لا ينقسم يُصحَّح بضرب الأصل.
+     */
+    private fun tashihOf(shares: List<Share>, asl: Long): Tashih {
+        val live = shares.filter { !it.frac.isZero() && it.count > 0 }
+        var m = 1L
+        var found = false
+        while (m <= 100000L) {
+            var ok = true
+            for (s in live) {
+                if (asl % s.frac.d != 0L) { ok = false; break }
+                val units = s.frac.n * (asl / s.frac.d) * m
+                if (units % s.count != 0L) { ok = false; break }
+            }
+            if (ok) { found = true; break }
+            m++
+        }
+        if (!found) return Tashih(asl, 1L, asl, emptyMap())
+        val perHead = LinkedHashMap<Heir, Long>()
+        for (s in live) {
+            val units = s.frac.n * (asl / s.frac.d) * m
+            perHead[s.heir] = (perHead[s.heir] ?: 0L) + units / s.count
+        }
+        return Tashih(asl, m, asl * m, perHead)
     }
 
     private fun lcm(a: Long, b: Long): Long {
