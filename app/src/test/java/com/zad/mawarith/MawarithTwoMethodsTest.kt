@@ -18,7 +18,7 @@ class MawarithTwoMethodsTest {
     private val engine = MawarithEngine()
 
     @Test fun everyCaseAgreesOnBothMethods() {
-        val cases = Cases.all()
+        val cases = Cases.all() + CasesExtra.all()
         var agree = 0
         var skipped = 0
         val diffs = ArrayList<String>()
@@ -29,13 +29,13 @@ class MawarithTwoMethodsTest {
             if (d.isEmpty()) agree++ else diffs.add(c.id + " (" + c.title + "): " + d.joinToString(" ; "))
         }
         assertTrue("اختلاف بين الطريقتين:\n" + diffs.joinToString("\n"), diffs.isEmpty())
-        assertEquals("الحالات التي عدّت الطريقتين", 40, agree)
+        assertEquals("الحالات التي عدّت الطريقتين", 72, agree)
         assertEquals("حالات بلا رقم (تحتاج مراجعة)", 3, skipped)
     }
 
     /** كل حكم معروض يحمل مصدره وقناة الوصول، والقناة المنقولة معلّمة لا مخفية. */
     @Test fun everyRulingCarriesItsSourceAndChannel() {
-        for (c in Cases.all()) {
+        for (c in Cases.all() + CasesExtra.all()) {
             val out = engine.solve(c)
             for (s in out.shares) {
                 if (s.basis == Basis.MAHRUM) continue
