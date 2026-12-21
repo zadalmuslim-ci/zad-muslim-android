@@ -458,8 +458,11 @@ if (embedCorpus) {
 // 2026-12-21 (تصحيح main، مقيس على رن 50716626686): القاعدة «يمنع البناء، مش يمنع التست».
 // قبل التعديل ده كان المولّد مربوط بمهام التستات كمان، فلما فشل (SEARCH shards=0) **صفر تست اشتغل**
 // — يعني منعنا الأرقام اللي محتاجينها عشان نصلّح. اتشالوا من القايمة، والـAPK لسه مستحيل يطلع من غير اللقطة.
+// 2026-12-21 (قرار main): المولّد **مايدخلش مسار التست خالص**. `mergeDebugAssets` كانت في القايمة،
+// و`:app:testDebugUnitTest` بيسحبها (Robolectric بيقرا assets المدموجة)، فكان فشل المولّد بيقتل
+// التستات قبل أول تست — رن 50718475610 و50721037737 و50721366604 كلهم STARTED=0. التستات مش
+// محتاجة صور الشاشات: بتقرا من `screens_snap.json` لو موجود، ومش بتفشل لو مش موجود.
 val screensSnapConsumers = listOf(
-    "mergeDebugAssets",
     "mergeShipAssets", "mergeShipDebugAssets", "packageShip", "assembleShip",
     "mergeCiTestAssets", "mergeCiTestDebugAssets", "packageCiTest", "assembleCiTest",
 )
