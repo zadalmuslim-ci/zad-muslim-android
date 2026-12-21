@@ -53,7 +53,10 @@ def wiring():
             mod = mod[:-3]
         if c[1] == 'wire':
             arg = c[3].strip() if len(c) > 3 else 'pos'
-            mode = {'flag': 'tree', 'root': 'rootflag'}.get(arg, 'root')
+            # 2026-12-21: 'root-branch' = --root + --expected-branch بالفرع اللي الـCI شغّال عليه.
+            # gate_governance بيفترض integration/fix-all، فمن غير الفرع الحقيقي كان هيحمرّ على
+            # أي PR من فرع تاني — حمرا كاذبة على شجرة سليمة.
+            mode = {'flag': 'tree', 'root': 'rootflag', 'root-branch': 'rootbranch'}.get(arg, 'root')
             to = 90
             if len(c) > 4 and c[4].strip().isdigit():
                 to = int(c[4].strip())      # مهلتها من الجدول: البوابات التقيلة ليها وقتها
@@ -159,9 +162,12 @@ def _subproc_job(args):
              os.path.join(root, "app/src/main/assets/vol/data/oi_lz")] if mode == "dir"
             else ([sys.executable, os.path.join(HERE, mod + ".py"), "--tree", root]
                   if mode == "tree"
-                  else ([sys.executable, os.path.join(HERE, mod + ".py"), "--root", root]
-                        if mode == "rootflag"
-                        else [sys.executable, os.path.join(HERE, mod + ".py"), root])))
+                  else ([sys.executable, os.path.join(HERE, mod + ".py"), "--root", root,
+                         "--expected-branch", os.environ.get("GITHUB_REF_NAME") or "integration/fix-all"]
+                        if mode == "rootbranch"
+                        else ([sys.executable, os.path.join(HERE, mod + ".py"), "--root", root]
+                              if mode == "rootflag"
+                              else [sys.executable, os.path.join(HERE, mod + ".py"), root]))))
     try:
         p = subprocess.run(argv, capture_output=True, text=True, timeout=to)
     except subprocess.TimeoutExpired:
