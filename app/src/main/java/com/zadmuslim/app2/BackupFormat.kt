@@ -6,7 +6,7 @@ package com.zadmuslim.app2
  *
  * الشكل (ثابت، مقروء، وبيتفتح بأي محرر):
  * ```
- * ZADMUSLIM-BACKUP 3
+ * ZADMUSLIM-BACKUP 4
  * {"format":"zad-backup","version":4,"createdAt":"…","appVersion":"…","sections":{…}}
  * SHA256 <٦٤ حرف hex>
  * ```

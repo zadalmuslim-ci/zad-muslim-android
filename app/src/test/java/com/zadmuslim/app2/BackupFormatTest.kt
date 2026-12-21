@@ -65,7 +65,7 @@ class BackupFormatTest {
     fun fileCarriesMagicVersionAndChecksum() {
         val lines = Backup.export(sample(), "2026-12-11T06:00:00Z", "1.0.0").trimEnd('\n').split('\n')
         assertEquals(3, lines.size) // design: behavior
-        assertEquals("ZADMUSLIM-BACKUP 3", lines[0])
+        assertEquals("ZADMUSLIM-BACKUP " + Backup.VERSION, lines[0])
         assertTrue("سطر البصمة", lines[2].matches(Regex("^SHA256 [0-9a-f]{64}$")))
         assertEquals(Backup.sha256Hex(lines[1].toByteArray()), lines[2].removePrefix("SHA256 "))
         // مفيش مفتاح ولا سر بيسافر
@@ -151,7 +151,7 @@ class BackupFormatTest {
     @Test
     fun newerVersionIsRejected() {
         val file = Backup.export(sample(), "2026-12-11T06:00:00Z", "1.0.0")
-            .replaceFirst("ZADMUSLIM-BACKUP 3", "ZADMUSLIM-BACKUP 9")
+            .replaceFirst("ZADMUSLIM-BACKUP " + Backup.VERSION, "ZADMUSLIM-BACKUP " + (Backup.VERSION + 5))
         val err = (Backup.read(file) as Backup.Outcome.Rejected).reason
         assertTrue(err.contains("أحدث"))
     }
@@ -216,7 +216,7 @@ class BackupFormatTest {
                 ),
             )
         )
-        val file = "ZADMUSLIM-BACKUP 3\n" + payload + "\nSHA256 " + Backup.sha256Hex(payload.toByteArray()) + "\n"
+        val file = "ZADMUSLIM-BACKUP " + Backup.VERSION + "\n" + payload + "\nSHA256 " + Backup.sha256Hex(payload.toByteArray()) + "\n"
         val err = (Backup.read(file) as Backup.Outcome.Rejected).reason
         assertTrue("لازم يقول القسم الناقص: $err", err.contains("ناقص قسم"))
         assertTrue(err.contains("خطة الختمة"))
@@ -235,7 +235,7 @@ class BackupFormatTest {
     fun passwordLayerRoundTripsAndRefusesWithoutIt() {
         val state = sample()
         val file = Backup.export(state, "2026-12-11T06:00:00Z", "1.0.0", "كلمة-سر-قوية-٢٠٢٦".toCharArray())
-        assertTrue("البنية زي ما هي", file.startsWith("ZADMUSLIM-BACKUP 3\n"))
+        assertTrue("البنية زي ما هي", file.startsWith("ZADMUSLIM-BACKUP " + Backup.VERSION + "\n"))
         assertTrue("المحتوى بقى حاوية", file.contains("\"mode\":\"password\""))
         assertFalse("المحتوى ما بقاش مقروء", file.contains("\"lastRead\""))
         assertEquals(3, file.trimEnd('\n').split('\n').size) // design: behavior

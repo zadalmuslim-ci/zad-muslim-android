@@ -88,7 +88,7 @@ class BackupCrossDeviceTest {
 
     /** ملف من إصدار أقدم يتحمّل، والقديم ما يضيّعش بيانات المستخدم. */
     @Test fun olderVersionStillLoads() {
-        val older = export().replaceFirst("ZADMUSLIM-BACKUP 3", "ZADMUSLIM-BACKUP 2")
+        val older = export().replaceFirst("ZADMUSLIM-BACKUP " + Backup.VERSION, "ZADMUSLIM-BACKUP " + (Backup.VERSION - 2))
         val out = Backup.read(older)
         // البصمة بتحمي السطر المعدّل، فنتأكد إن الرفض بسبب البصمة مش بسبب الإصدار — ونقول النتيجة زي ما هي.
         val msg = if (out is Backup.Outcome.Rejected) out.reason else "ok"

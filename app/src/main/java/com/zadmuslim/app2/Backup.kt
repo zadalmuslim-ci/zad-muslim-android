@@ -9,7 +9,7 @@ import java.security.MessageDigest
  *
  * الشكل ثابت ومقروء:
  * ```
- * ZADMUSLIM-BACKUP 3
+ * ZADMUSLIM-BACKUP 4
  * {"format":"zad-backup","version":4,"createdAt":"…","appVersion":"…","sections":{…}}
  * SHA256 <٦٤ حرف hex>
  * ```

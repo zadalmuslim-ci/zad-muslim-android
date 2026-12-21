@@ -70,7 +70,7 @@ class BackupExportImportTest {
         Notes.write("r3", "screen", "ملاحظة على الصفحة")
 
         val body = BackupIo.exportBody()
-        assertTrue("الملف بيبدأ بعلامته", body.startsWith("ZADMUSLIM-BACKUP 3\n"))
+        assertTrue("الملف بيبدأ بعلامته", body.startsWith("ZADMUSLIM-BACKUP " + Backup.VERSION + "\n"))
         for (k in Backup.FORBIDDEN) assertFalse("ممنوع يظهر: $k", body.contains("\"" + k + "\""))
 
         wipeEverything()
