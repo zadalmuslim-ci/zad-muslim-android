@@ -168,6 +168,23 @@ class UiTest {
         assertEquals(2, Store.resume[2]); assertEquals(2, Store.lastRead)
     }
 
+
+    /**
+     * 2026-12-14 (عائلة ب): بيطبع الشجرة والحالة عند الفشل، وبس — مفيش أي تغيير في السلوك.
+     * السؤال الوحيد اللي بيجاوبه: الرئيسية هي الشاشة المركّبة، ولا شاشة تانية (استيراد/تحميل)؟
+     */
+    private fun diagOnFamilyB(e: Throwable) {
+        val tags = try {
+            Regex("TestTag\\s*=\\s*'([^']+)'").findAll(rule.onRoot().printToString(maxDepth = 14))
+                .map { it.groupValues[1] }.toList()
+        } catch (t: Throwable) { listOf("TREE_UNPRINTABLE:" + t.javaClass.simpleName) }
+        val scrollables = try { rule.onAllNodes(hasScrollAction()).fetchSemanticsNodes().size } catch (t: Throwable) { -1 }
+        println("DIAG_B test=surahBehaviour fail=" + e.javaClass.simpleName + " msg=" + (e.message ?: "").take(180))
+        println("DIAG_B needed=" + CorpusImport.needed + " skipped=" + CorpusImport.skipped +
+            " dataReady=" + Data.ready.value + " loadFailed=" + Data.loadFailed.value + " scrollables=" + scrollables)
+        println("DIAG_B tags(" + tags.size + ")=" + tags)
+    }
+
     /** «خريطة السورة»: بتتفتح من السورة، والدوسة على موضوع بتفتح المصحف على `src_ayah` — مش على أول نطاق الموضوع. */
     @Test fun surahmapOpensFromTheSurahAndATopicOpensTheMushafAtItsSourceAyah() {
         openHomeScreen("surah")
