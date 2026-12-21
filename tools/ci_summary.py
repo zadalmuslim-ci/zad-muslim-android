@@ -118,8 +118,10 @@ def main() -> int:
     if unmeasured_names:
         lines.append("UNMEASURED (input legitimately absent, not counted as pass): " + ", ".join(unmeasured_names))
     if failures:
-        lines.append("first failures:")
-        for i, f in enumerate(failures[:10], 1):
+        # 2026-12-21 (طلب main): الملخص كان بيطبع أول ١٠ فاشلين بس، فأي تصنيف بعد كده
+        # كان بيقف على ١٠ ويحتاج أرتيفاكت مش متاح لكل وكيل. كل فاشل بيطلع بالاسم، ومعاه عدده.
+        lines.append("ALL failures (%d):" % len(failures))
+        for i, f in enumerate(failures, 1):
             lines.append("  %d. %s" % (i, f))
 
     bad_reason = None
