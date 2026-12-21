@@ -1,0 +1,11 @@
+{
+ "kind": "apk_pin",
+ "what": "حجم ملف الـAPK نفسه (مش حجم الأرتيفاكت المضغوط)",
+ "file": "app-debug.apk",
+ "size": 470711850,
+ "md5": "519b75152ff82cd7a2305e25d4631817",
+ "sha256": "1ce5ab7ffc62916aafaa8c11acabd94c752d66685733fd2705024ffbafee3f40",
+ "run_id": "50892724861",
+ "sha": "6d543041f70107ccdd3a5c1bc9d5e67d30471ff9",
+ "workflow": "apk-only"
+}
