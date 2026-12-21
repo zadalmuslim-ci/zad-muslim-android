@@ -64,6 +64,7 @@ jobs:
           git config user.name "ci-reports"
           git config user.email "ci-reports@users.noreply.github.com"
           rm -rf /tmp/reports && mkdir -p /tmp/reports && cp ci/reports/* /tmp/reports/
+          rm -rf ci/reports   # الملفات دي اتنقلت /tmp، ولازم تتمسح قبل الـcheckout
           if git fetch origin ci/reports --depth=1 2>/dev/null; then
             git checkout -B ci/reports origin/ci/reports
           else
