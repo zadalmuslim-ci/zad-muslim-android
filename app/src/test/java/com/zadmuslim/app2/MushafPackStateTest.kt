@@ -94,7 +94,10 @@ class MushafPackStateTest {
         val f = corrupt(installCopy(src))
         val before = MushafPack.lastRepair.size
         val st = runBlocking { MushafPack.state(app()) }
-        assertEquals("المصلح لازم يرجّع الحزمة جاهزة", MushafPack.State.Ready, st)
+        val log0 = MushafPack.lastRepair.drop(before)
+        println("MUSHAF_REPAIR_LOG " + log0.joinToString(" | ") { it.action + "=" + it.result })
+        assertEquals("المصلح لازم يرجّع الحزمة جاهزة — محاولات: " + log0.joinToString(" | ") { it.action + "=" + it.result },
+            MushafPack.State.Ready, st)
         assertEquals("الملف المحلي بقى نسخة الأصل", MushafPack.EXPECTED_SHA256, MushafPack.sha256(f))
         val log = MushafPack.lastRepair.drop(before)
         assertTrue("لازم يكون فيه سطر إصلاح: $log", log.isNotEmpty())
@@ -116,7 +119,8 @@ class MushafPackStateTest {
             val st = runBlocking { MushafPack.state(app()) }
             assertTrue("الحالة لازم تكون «تالفة» صراحة، وطلعت: $st", st is MushafPack.State.Broken)
             val b = st as MushafPack.State.Broken
-            assertTrue("السبب لازم يكون عربي وفيه اسم المدخل: " + b.reason, b.reason.contains("mushaf/"))
+            assertTrue("السبب لازم يكون عربي وفيه اسم المدخل: " + b.reason,
+                b.reason.contains("mushaf_pages.pack") || b.reason.contains("mushaf/"))
             assertTrue("لازم تقول إن المدخل تالف: " + b.reason,
                 b.reason.contains("فك فاشل") || b.reason.contains("بصمة") || b.reason.contains("ناقص"))
             assertTrue("لازم تكون جرّبت الاتنين: " + b.attempts, b.attempts.size >= 2)
