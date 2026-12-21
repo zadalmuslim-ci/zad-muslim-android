@@ -183,29 +183,6 @@ jobs:
         cat ci/reports/index_pin.json
         python3 -c "import json;[print('::error::%s مش موجود — \"present\": false' % f['path']) for f in json.load(open('ci/reports/index_pin.json'))['files'] if not f.get('present')]"
         python3 tools/ci_publish_report.py --src ci/reports/index_pin.json --label "index-pin"
-        # 2026-12-21 (أمر main): حجم الـAPK **الحقيقي** — مش حجم الأرتيفاكت المضغوط.
-        # `size_in_bytes` في GitHub API هو حجم الـzip، والفرق خلّى رقم معلن غلط مرة.
-        # القاعدة: كل رقم حجم في أي تقرير بيبقى مكتوب جنبه «ده حجم X».
-        APK="$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1 || true)"
-        if [ -n "$APK" ] && [ -f "$APK" ]; then
-          python3 - "$APK" "$GITHUB_RUN_ID" "$GITHUB_SHA" <<'PYEOF2' > ci/reports/apk_pin.json
-        import hashlib, json, os, sys
-        p, run_id, sha = sys.argv[1], sys.argv[2], sys.argv[3]
-        md5 = hashlib.md5(); h = hashlib.sha256(); size = 0
-        with open(p, 'rb') as fh:
-            for block in iter(lambda: fh.read(1 << 22), b''):
-                size += len(block); md5.update(block); h.update(block)
-        print(json.dumps({'kind': 'apk_pin', 'what': 'حجم ملف الـAPK نفسه (مش حجم الأرتيفاكت المضغوط)',
-                          'file': os.path.basename(p), 'size': size,
-                          'md5': md5.hexdigest(), 'sha256': h.hexdigest(),
-                          'run_id': run_id, 'sha': sha, 'workflow': 'apk-only'},
-                         ensure_ascii=False, indent=1))
-        PYEOF2
-          cat ci/reports/apk_pin.json
-          python3 tools/ci_publish_report.py --src ci/reports/apk_pin.json --label "apk-pin"
-        else
-          echo "::error::مفيش APK في app/build/outputs/apk/debug — مفيش حجم يتنشر"
-        fi
         exit 0
     - name: Upload the shipped search index (the only way to measure the real engine)
       uses: actions/upload-artifact@v4
@@ -380,6 +357,40 @@ jobs:
     # فالخطوة دي بتاخد آخر ٥٠ سطر وتنشرهم على ci/reports. مايقدرش تفشّل الجوب.
     # 2026-12-21: النشر بقى في tools/ci_publish_report.py (clone مؤقت + retry + خطأ ظاهر).
     # النسخة القديمة كانت بتدفع بلا صلاحية كتابة وتبلع الفشل، فـfailure.log عمره ما وصل.
+    # 2026-12-21 (مقاس، 50891298275): الخطوة كانت محطوطة في «انشر بصمات فهرس البحث»
+    # اللي بتشتغل قبل assembleDebug — فالـAPK لسه مش موجود، فكانت بتطبع
+    # «مفيش APK في app/build/outputs/apk/debug» وما بتنشرش. النشر بقى بعد بوابات الـAPK.
+    - name: انشر حجم الـAPK الحقيقي على ci/reports (apk_pin.json)
+      if: always()
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        set +e
+        mkdir -p ci/reports
+        # 2026-12-21 (أمر main): حجم الـAPK **الحقيقي** — مش حجم الأرتيفاكت المضغوط.
+        # `size_in_bytes` في GitHub API هو حجم الـzip، والفرق خلّى رقم معلن غلط مرة.
+        # القاعدة: كل رقم حجم في أي تقرير بيبقى مكتوب جنبه «ده حجم X».
+        APK="$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1 || true)"
+        if [ -n "$APK" ] && [ -f "$APK" ]; then
+          python3 - "$APK" "$GITHUB_RUN_ID" "$GITHUB_SHA" <<'PYEOF2' > ci/reports/apk_pin.json
+        import hashlib, json, os, sys
+        p, run_id, sha = sys.argv[1], sys.argv[2], sys.argv[3]
+        md5 = hashlib.md5(); h = hashlib.sha256(); size = 0
+        with open(p, 'rb') as fh:
+            for block in iter(lambda: fh.read(1 << 22), b''):
+                size += len(block); md5.update(block); h.update(block)
+        print(json.dumps({'kind': 'apk_pin', 'what': 'حجم ملف الـAPK نفسه (مش حجم الأرتيفاكت المضغوط)',
+                          'file': os.path.basename(p), 'size': size,
+                          'md5': md5.hexdigest(), 'sha256': h.hexdigest(),
+                          'run_id': run_id, 'sha': sha, 'workflow': 'apk-only'},
+                         ensure_ascii=False, indent=1))
+        PYEOF2
+          cat ci/reports/apk_pin.json
+          python3 tools/ci_publish_report.py --src ci/reports/apk_pin.json --label "apk-pin"
+        else
+          echo "::error::مفيش APK في app/build/outputs/apk/debug — مفيش حجم يتنشر"
+        fi
+        exit 0
     - name: سجّل سبب الفشل على ci/reports (يتقري بلا توكن)
       if: failure()
       env:
