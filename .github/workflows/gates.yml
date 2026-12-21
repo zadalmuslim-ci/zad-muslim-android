@@ -201,6 +201,15 @@ jobs:
         run: python3 tools/gate_ktsrc_use.py .
       - name: Every book has a display name
         run: python3 tools/gate_names_cover.py .
+      # 2026-12-21 (أمر main): «أي workflow فيه مفتاح مكرر = FAIL بالاسم».
+      # السبب مقيس: `cancel-in-progress` اتكتب مرتين في `concurrency`، وGitHub بيرفض الملف
+      # كله ⇒ الرن اسمه مسار الملف و`jobs=0` و`failure` — ١٠ رنّات «عدّت» بلا بوابة واحدة.
+      # الفاحص بيشتغل على الشجرة وبيثبت نفسه في نفس الخطوة (--selftest).
+      - name: No workflow repeats a key in one mapping
+        run: |
+          set -uo pipefail
+          python3 tools/gate/gate_workflow_dup_keys.py --selftest
+          python3 tools/gate/gate_workflow_dup_keys.py .
       - name: Upload the gate log
         if: always()
         uses: actions/upload-artifact@v4

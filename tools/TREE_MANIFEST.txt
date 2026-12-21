@@ -22,7 +22,7 @@ de21d6022f5fa69b0151a7443ada032c46c145da07d0519e48b724c481d1039e  ./.github/work
 8ac9e5f2db1c3b5ba14319a71034c5cd82772dbe581d079264d12b1e913308ae  ./.github/workflows/fast-lane.yml
 ba9a2651478cac9265da77f43d3b9afb3ffc06775b470c99259cd2d7000b5517  ./.github/workflows/gate-ledger.yml
 f0f1663fb62d4c4896de3cb05dabc39367860d9d7b1668acf1cbd77d1a8d63f5  ./.github/workflows/gate-selftest.yml
-72ed4eb24c6e1e35ff0d8498a249583a3dc2ae66bebc629d8ac3ef772c71685d  ./.github/workflows/gates.yml
+45edef9ba209747206cc5053f57c57fea5592e1b8e87d0373d832cd2068db67b  ./.github/workflows/gates.yml
 20d4f91ada6d89236a23432fe9800038b96112563fe17e2c024709676ecdf34e  ./.github/workflows/gen-calendar-ref.yml
 c56bb4a2a15f3e8ef2760f02e5cc4c9ce4deb15de4ea1dac18780a1e2526d677  ./.github/workflows/judge.yml
 61db12d4866c7e5e2f38739fc1f8fca9277b5055c1b8d56504426d249a06bcc9  ./.github/workflows/main-thread-disk.yml
@@ -2109,7 +2109,7 @@ ef6a3dd65ad88b3671442c4f8dc877f288a86286e5d48c97ddf138160db5841a  ./app/src/test
 c7b30006b0609dfe25f99b7d21b45d6ba66b99dff6b5a59157f0e6655f5b0ff5  ./app/src/test/java/com/zadmuslim/app2/CalcSimpleTest.kt
 d6bb450fd9fb5adac185160ffbb7e9b584051fc96bd12177f5a7f05b2fc9972f  ./app/src/test/java/com/zadmuslim/app2/CalendarAllKeysTest.kt
 f7939f8d5db2fc3d9ee7b72984af3201996e39d3151e21129990992953972e54  ./app/src/test/java/com/zadmuslim/app2/CalendarGapsTest.kt
-f21877742641579beee3e19266c67ee8709f494762bc8904cd405ad35e1e1de8  ./app/src/test/java/com/zadmuslim/app2/CalendarTest.kt
+91d8ac8eb4844537b23911ad3601be8ff65f98ec482f3a08a56638278b35c8f0  ./app/src/test/java/com/zadmuslim/app2/CalendarTest.kt
 64d9d23f1ae7a58df3865fe1ba70c3aa16ad27e6e2baf2cb5da8e252b7a60a06  ./app/src/test/java/com/zadmuslim/app2/CalendarsTest.kt
 9b2bfe695b35559da93d0528aa2819fef58597618a73227fd2de7c1af7536fb3  ./app/src/test/java/com/zadmuslim/app2/CalendarsUiTest.kt
 73bc8818b1090ec67b0456e525799c9b586b3fb276f15fbcf42f695af8cf75d8  ./app/src/test/java/com/zadmuslim/app2/CastRatchetTest.kt
@@ -2608,11 +2608,11 @@ abf277152b04e8822a01cd84b968d2f262df703233c646a001545ec5041d4eed  ./core/build.g
 88efe40b56ddbc1f9f539f3359be1e33a41bcd38c3cd4c1c138a601732056681  ./core/src/main/kotlin/zadcore/AnswerEngine.kt
 491f9fbda8ea077fc91b05cff54cb37807cd7ce1fdc753a66dceda9b61c66a51  ./core/src/main/kotlin/zadcore/AsmaOrder.kt
 0fcbbdc05d47d76987d5ee349ced5577d112c6f8878a23b55ccd4b5f1e390a0f  ./core/src/main/kotlin/zadcore/ClockPlan.kt
-6ef88e0391afe1c08967438d55c9579673ca2817a358a942444a920285b77552  ./core/src/main/kotlin/zadcore/Coptic.kt
+6df08906d48d73d2fe382dc1add71858c4e58523a1308611f8a43782836e26df  ./core/src/main/kotlin/zadcore/Coptic.kt
 f89a0ff1e7321e5f0e73ba9e16c392274631321ad9883ae873c01bfe1461f735  ./core/src/main/kotlin/zadcore/Data.kt
 6bb40c6eba56ba0ffe537c82c4305720ed8e3c3f00dd02c680840a13b3c7159a  ./core/src/main/kotlin/zadcore/Dbg.kt
 0da05788efac5f51ef7fb48ae54f9b51f509f3686cba0230efec84ca5a83ab6b  ./core/src/main/kotlin/zadcore/DeathYear.kt
-15cd60aa20f3b73e32f6bf68d42645bb0b622e6498883e04b15622d593d75ef2  ./core/src/main/kotlin/zadcore/DisplayText.kt
+5feddbb164fb01992ebcb1186813de9df77f8804aa4e1b2b16906871481dc731  ./core/src/main/kotlin/zadcore/DisplayText.kt
 cbf322b1d9e50ffaf414acc7fe37b08f06269537540b60e9e4363e98ff472f89  ./core/src/main/kotlin/zadcore/EgyptDst.kt
 1f27982f7b92fedb1e1ecd212f7c7485d39f3d5f07528d9fc4ee062a0b005b75  ./core/src/main/kotlin/zadcore/EgyptHolidays.kt
 407d8596cc8377142d7f2256f4ce161234afb8e7fe87cb98703afee79aa73ea6  ./core/src/main/kotlin/zadcore/Egyptian.kt
@@ -2671,7 +2671,7 @@ e0d5f4ec435c93d111106d41099c45642241b64dfab588fbda1d8be81d74ef39  ./core/src/tes
 6bb40c6eba56ba0ffe537c82c4305720ed8e3c3f00dd02c680840a13b3c7159a  ./core/src/test/kotlin/zadcore/Dbg.kt
 056daca433734d6fdf387f3ee55dc89c94dd546fea45047f9b747f4d733b47ec  ./core/src/test/kotlin/zadcore/DeathYearTest.kt
 ef6141a33ee170530ac401cc736384ef35f59487753a823c91cf3bb7884410c7  ./core/src/test/kotlin/zadcore/DisplayTextCategoryCoverageTest.kt
-0f4f1e0285244f68f8f8b5e24cd350556883168f1b4941f5ca24d3b56b0c1e4c  ./core/src/test/kotlin/zadcore/DisplayTextLineMarkTest.kt
+273eb0a3bbe8ed108d34e6c82a3daceb7118e592735321928ad58599955870fa  ./core/src/test/kotlin/zadcore/DisplayTextLineMarkTest.kt
 75144bd1eb2440ff4ee3e49af05fbffc331e8e062a28a50e93ebeba41646fdba  ./core/src/test/kotlin/zadcore/DisplayTextMarkerTest.kt
 577a5121ae2fafa2438a63f210c8754ebd7504ac00164b66338b83e3ff3b8e32  ./core/src/test/kotlin/zadcore/EgyptianCalendarTest.kt
 7dde1057f03594a166a1037a874919b58c8d507e21fdfd14981539568cd899f0  ./core/src/test/kotlin/zadcore/HifzHideTest.kt
@@ -3656,7 +3656,7 @@ e60b4c7ff6b40cdbecb45371e2024efe214fde84c124fd06a79f03921fc18c3a  ./tools/gate/g
 6334958158a25a2ee60c9af9de0f9a908da735979ad7ef43e4d929febb546d28  ./tools/gate/gate_font_cov.py
 09020b02dd4735d42fb6cb0a9a72ce3d7b857c0d196bca8108e92cf4eb63a360  ./tools/gate/gate_generated_files.py
 4db698a9db6d9a655c393291a74e7d1f2a4af401dd0397178913c88fdb89b7ad  ./tools/gate/gate_gradle_heap.py
-bce1c2614cca394201a820d1566cbd5e9c89d23a1bc5fb7205dd56963302a2d6  ./tools/gate/gate_grep_head.py
+e62e572bad3e9e5c1024c28de38943f4529add15ef3e3e8aa36c1b1b52d964af  ./tools/gate/gate_grep_head.py
 ddddf5179cd83baccad326d38fbfc263a7e4ad0cbf15f63edc72937da6479714  ./tools/gate/gate_guard_discard.py
 f066ed03bc903647e5ab041d42311a58b8084e85d71fb21a7f5e5b7b932425ea  ./tools/gate/gate_harness_called.py
 d39b8356cfe8df2e987633f6836793cd2a8ecee537e9ce62521a375274784f6e  ./tools/gate/gate_icon_label.py
@@ -3704,7 +3704,7 @@ d48e5f309379a73e4091b63720fb35b7d624d864cc34b7c208bb27865e7538cd  ./tools/gate/g
 0765be00129218f4f3fd5588084bb83b876c671f0e6093adf13247f8264f52dd  ./tools/gate/gate_volumes.py
 5933a4dd6f6770ae5c1f3ecb56354e043d498b041f061650e26fea7fc7b3d8b9  ./tools/gate/gate_write_results.py
 64b0e17581948be369d7950215e48ce53a22d522271c139254b1c6d6674dddeb  ./tools/gate/generated_files.tsv
-d2a7c1abd4e4f48c1da7325de14853af8985e365086b808e04f96505b5f0b6e4  ./tools/gate/grep_head_allow.tsv
+22218bc1e508bfc84dce8edf4410ed1e9b094261b970678a9142adc12318038c  ./tools/gate/grep_head_allow.tsv
 42b2a6e05df61a73743ae7ef89c4f415fe682152af882e7a51c0ae3a8f2e1e3f  ./tools/gate/marker_coverage_allow.tsv
 fee12665511d45ee49055326100246ebbe2d91cf635d66d3c0eec343f26c7500  ./tools/gate/marker_fixtures/real.txt
 81b96569f36b4fa6c2178687ea3c8d680cf9e8a5aa3ac74482c826c577c7f0a7  ./tools/gate/min_small_not_applicable.md
