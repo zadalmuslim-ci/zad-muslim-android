@@ -807,7 +807,9 @@ jobs:
       - name: Aggregate all twenty shards into ONE line
         run: |
           set -euo pipefail
-          python3 - <<'PY'
+          # 2026-12-21 (مقاس): الرقم كان بيطبع في اللوج وخلاص — والأرتيفاكتس هي XML الشاردات بس،
+          # فالمقام (TESTS=) كان بيضيع في كل رن. tee بيحفظه في ملف عشان الملخّص والأرتيفاكت.
+          python3 - <<'PY' 2>&1 | tee app-tests-summary.txt
           import glob, os, xml.etree.ElementTree as ET, collections
           files = sorted(glob.glob("shards/**/*.xml", recursive=True))
           tests = fail = skip = 0
@@ -877,3 +879,28 @@ jobs:
               print("::error::%d فشل من %d — الأسماء والسبب فوق." % (fail, tests))
               raise SystemExit(1)
           PY
+
+      # 2026-12-21 (أمر main): الرقم لازم يفضل بعد الرن. الاتنين تحت `if: always()` لأن الخطوة
+      # اللي فوق بتخرج بـ1 عند أي فشل — والرقم أهم لحظة بالظبط.
+      - name: احفظ الرقم في ملخّص الرن
+        if: always()
+        run: |
+          set -euo pipefail
+          f=app-tests-summary.txt
+          if [ ! -f "$f" ]; then
+            echo "APP_TESTS_SUMMARY=ABSENT — الخطوة اللي فاتت ماكتبتش ملف" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          {
+            echo '### أرقام التستات (من summarize)'
+            echo '```'
+            grep -E '^(SHARDS=|SHARDS_WITH_XML=|TESTS=|TESTS_PARTIAL|FAIL_GROUPS=)' "$f" || echo 'TESTS=ABSENT'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: ارفع الرقم كأرتيفاكت (السطر اللي كان بيضيع)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-tests-summary
+          path: app-tests-summary.txt
+          if-no-files-found: warn
