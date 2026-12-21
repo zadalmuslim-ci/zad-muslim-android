@@ -292,6 +292,9 @@ private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateE
             ScreenDef("schoolTable", "جدول المدرسة", { "حصص الأسبوع بالمادة" }) { SchoolTableScreen() },
             // 2026-12-21 (طلب محمد): «تربية الأبناء» من الأدب المفرد المشحون — صفر نص مؤلّف.
             ScreenDef("tarbiya", "تربية الأبناء", { Tarbiya.SOURCE }) { TarbiyaScreen() },
+            // 2026-12-21 (طلب main): «قراءة نص من صورة» — محرّك ضوئي مضموم جوّه التطبيق، أوفلاين، بلا أي صلاحية.
+            // البروب بيقرا حجم القاموس من بصمته في Integrity (مش رقم مكتوب)، والشاشة بتعرض نفس السطر.
+            ScreenDef("ocr", "قراءة نص من صورة", { OcrEngine.summary() }) { OcrScreen() },
             // 2026-12-21 (قرار main «ب»): «من فهرس المكتبة» — الكتاب ⇒ أبوابه ⇒ متنه، كله مولّد من الفهرس.
             ScreenDef("libIndex", "من فهرس المكتبة", { Oi.load(Assets.oi)?.let { oi -> need("كتب", oi.books.size) } ?: "الفهرس مش محمّل" }) { LibIndexScreen() },
             // 2026-12-21 (طلب محمد): «الصلوات غير المفروضة» — ٥ أبواب من رياض الصالحين بنصها ومصدرها، بلا تعليق.

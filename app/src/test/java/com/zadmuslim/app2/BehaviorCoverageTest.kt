@@ -46,6 +46,8 @@ class BehaviorCoverageTest {
         "appIcons" to "appIconsListsTenAndPickingOneSticks",
         "aboutApp" to "aboutAppShowsItsVersionAndEveryDoorNavigates",
         "blocking" to "theTopOfTheScreenShowsTheStepsAndTheButton",
+        // 2026-12-21: «قراءة نص من صورة» — تستها في OcrTest: الحالة الفاضية + الزرار + سطر المحرّك.
+        "ocr" to "ocrScreenShowsItsEmptyStateAndThePickButton",
         "ayahframe" to "ayahframeSelectsAFrameAndKeepsIt",
         "bigclear" to "bigclearExitsBackToSettings",
         "gharib" to "gharibSearchFiltersToNothing",

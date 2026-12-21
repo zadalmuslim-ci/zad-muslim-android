@@ -973,4 +973,8 @@ tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Res") }.config
 // يتطبق لوحده. 12.2.4 بتطلب androidx.core 1.16.0 اللي عايز AGP 8.6+.
 dependencies {
   implementation("com.mikepenz:aboutlibraries-compose-m3:11.6.3")
+  // 2026-12-21: قراءة نص من صورة (OCR) — مكتبة أصلية أوفلاين، رخصة أباتشي ٢٫٠، ومانيفست الـAAR نفسه
+  // فيه صفر صلاحيات (اتفحص في الملف نفسه، مش من التوثيق). منشورة على Maven Central، فمفيش مستودع
+  // جديد في البناء. الحجم: AAR ١١٬١١٥٬٠٤٨ بايت (٤ معماريات) + قاموس ١٢٬٦٠٣٬٧٢٤ بايت.
+  implementation("com.rmtheis:tess-two:9.1.0")
 }

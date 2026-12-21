@@ -3,7 +3,6 @@
 # owed: لازم owner وdue · missing: لازم note · الاتنين لازم code يكون غايب فعلًا.
 صفحة الموضوع المصوّرة	-	missing			صفر: الپاتش topic_pages في الطابور ومش على الشجرة
 قبلة بالكاميرا	-	missing			صفر: مفيش Camera/CameraX/Camera2 في أي ملف Kotlin
-OCR عربي	-	deferred			مؤجل بقرار main 2026-12-21 (ج): fast ٤٣٫٦٪ حروف على صورة شبه فوتوغرافية (٩٤٫٧٪ على نضيفة) · best ٩٤٫٧٪ على الاتنين بس +٢٠ ميجا (AAR 12.85MB + best 12,603,724). مفيش كود OCR ولا AAR ولا traineddata في الشجرة.
 تصحيح التلاوة	-	missing			صفر: مفيش TilawaCorrect/Tarteel ولا نص «تصحيح التلاوة»
 الألعاب	-	missing			صفر: مفيش لعبة/ألعاب/MiniGame في التطبيق
 تسجيل صوتي	-	owed	وكيل الميزات	قبل التسليم — بنود ما بعد التسليم (١١ بندًا)	مرجع: todo-01M9KD7CEMYD99E8S5T71SRCGE · صفر أثر في الشجرة
