@@ -54,7 +54,7 @@ val verifySigning by tasks.registering {
         // لازم تطلع بقرارها المتوقع. بوابة بتقول PASS على كل حاجة ما بتفرقش بين صح وغلط، وده أسوأ من غيابها.
         // تشغيلها هنا معناه إنها بتتفحص مع كل بناء موقّع، مش لما حد يفتكر.
         val st = ByteArrayOutputStream()
-        val stRc = exec { commandLine("python3", py.path, "--selftest"); standardOutput = st; errorOutput = st; isIgnoreExitValue = true }.exitValue
+        val stRc = providers.exec { commandLine("python3", py.path, "--selftest"); standardOutput = st; errorOutput = st; isIgnoreExitValue = true }.result.get().exitValue
         val stText = st.toString()
         logger.lifecycle(stText.trim().lines().lastOrNull() ?: "")
         if (stRc != 0 || !stText.contains("verdict=PASS"))
@@ -67,7 +67,7 @@ val verifySigning by tasks.registering {
                                 "--alias", System.getenv("ZAD_KEY_ALIAS") ?: "zad", "--tree", ".")
         if (apk != null) { cmd.add("--apk"); cmd.add(apk) }
         val out = ByteArrayOutputStream()
-        val rc = exec { commandLine(cmd); standardOutput = out; errorOutput = out; isIgnoreExitValue = true }.exitValue
+        val rc = providers.exec { commandLine(cmd); standardOutput = out; errorOutput = out; isIgnoreExitValue = true }.result.get().exitValue
         val text = out.toString()
         logger.lifecycle(text.trim())
         if (rc != 0 || !text.contains("VERDICT: PASS")) throw GradleException("signing gate did not pass (exit " + rc + ")")
@@ -98,7 +98,7 @@ val verifyApkSigned by tasks.registering {
                                 "--tree", rootDir.path, "--apk", apk.path)
         ksList.forEach { cmd.add("--keystore"); cmd.add(it) }
         val buf = ByteArrayOutputStream()
-        val rc = exec { commandLine(cmd); standardOutput = buf; errorOutput = buf; isIgnoreExitValue = true }.exitValue
+        val rc = providers.exec { commandLine(cmd); standardOutput = buf; errorOutput = buf; isIgnoreExitValue = true }.result.get().exitValue
         val text = buf.toString()
         logger.lifecycle(text.trim())
         if (rc != 0 || !text.contains("VERDICT: PASS")) throw GradleException("APK signature gate failed on " + apk.name + " (exit " + rc + ")")
@@ -276,10 +276,10 @@ val verifyContentParity by tasks.registering {
             val f = file("../" + script)
             if (!f.isFile) throw GradleException("PREPACKAGE FAIL — البوابة نفسها مش موجودة: " + f.path)
             val out = ByteArrayOutputStream()   // مستورد فوق — java.io.X مش بيتحل في الـKotlin DSL
-            val rc = exec {
+            val rc = providers.exec {
                 commandLine(listOf("python3", f.path) + args)
                 standardOutput = out; errorOutput = out; isIgnoreExitValue = true
-            }.exitValue
+            }.result.get().exitValue
             val text = out.toString().trim()
             logger.lifecycle("PREPACKAGE " + script + " rc=" + rc + " :: " + (text.lines().lastOrNull() ?: ""))
             if (rc != 0) throw GradleException("PREPACKAGE FAIL " + script + " rc=" + rc + "\n" + text.takeLast(3000))
@@ -301,7 +301,7 @@ val stagePacks by tasks.registering {
         // — فمفيش مفاتيح جديدة كل بناء، والبصمة المثبَّتة تفضل نقطة مرجع حقيقية. أول بناء على شجرة فيها v2 لسه
         // بيختم عادي، والفحص اللي بعده بيفضل إلزامي.
         val pre = ByteArrayOutputStream()
-        val prc = exec { commandLine("python3", script.path, "--check"); standardOutput = pre; errorOutput = pre; isIgnoreExitValue = true }.exitValue
+        val prc = providers.exec { commandLine("python3", script.path, "--check"); standardOutput = pre; errorOutput = pre; isIgnoreExitValue = true }.result.get().exitValue
         // startsWith("READY") مش contains: نص الرفض "NOT READY: ..." فيه "READY" جواه، فـcontains كان هيعدّي
         // شجرة مش مختومة على إنها مختومة. الشرط: rc=0 وسطر يبدأ بـREADY.
         val ready = prc == 0 && pre.toString().lines().any { it.trim().startsWith("READY") }
@@ -310,13 +310,13 @@ val stagePacks by tasks.registering {
             return@doLast
         }
         val out = ByteArrayOutputStream()
-        val rc = exec { commandLine("python3", script.path); standardOutput = out; errorOutput = out; isIgnoreExitValue = true }.exitValue
+        val rc = providers.exec { commandLine("python3", script.path); standardOutput = out; errorOutput = out; isIgnoreExitValue = true }.result.get().exitValue
         logger.lifecycle(out.toString().trim())
         if (rc != 0) throw GradleException("stage_packs.py exited " + rc + " — refusing to package unsealed content")
         // "It ran" is not "the packs are sealed": read the result back with the same script before anything is merged.
         // A run that half-finished, or a tree reverted to v2 afterwards, stops here instead of shipping plaintext.
         val check = ByteArrayOutputStream()
-        val crc = exec { commandLine("python3", script.path, "--check"); standardOutput = check; errorOutput = check; isIgnoreExitValue = true }.exitValue
+        val crc = providers.exec { commandLine("python3", script.path, "--check"); standardOutput = check; errorOutput = check; isIgnoreExitValue = true }.result.get().exitValue
         val report = check.toString().trim()
         logger.lifecycle(report)
         if (crc != 0 || !report.contains("READY")) throw GradleException("content packs are not sealed after staging (exit " + crc + "): " + report)
@@ -326,7 +326,7 @@ val revertPacks by tasks.registering {
     doLast {
         val script = file("../tools/stage_packs.py")
         val out = ByteArrayOutputStream()
-        val rc = exec { commandLine("python3", script.path, "--revert"); standardOutput = out; errorOutput = out; isIgnoreExitValue = true }.exitValue
+        val rc = providers.exec { commandLine("python3", script.path, "--revert"); standardOutput = out; errorOutput = out; isIgnoreExitValue = true }.result.get().exitValue
         logger.lifecycle(out.toString().trim())
         if (rc != 0) throw GradleException("stage_packs.py --revert exited " + rc)
     }
