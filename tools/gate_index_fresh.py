@@ -12,7 +12,29 @@
 """
 import argparse, csv, sys
 
+def canary() -> int:
+    """كاناري في الاتجاهين: فهرس أقل من الكوربوس يحمر، وفهرس مساوي يعدّي."""
+    import os, subprocess, tempfile
+    hdr = "corpus_sha\tsections_corpus\tsections_index\tsha256_index\n"
+    ok = True
+    with tempfile.TemporaryDirectory() as d:
+        for name, idx, want_rc in (("good.tsv", 725532, 0), ("stale.tsv", 304599, 1)):
+            p = os.path.join(d, name)
+            open(p, "w", encoding="utf-8").write(hdr + "x\t725532\t%d\tdeadbeef\n" % idx)
+            rc = subprocess.run([sys.executable, __file__, "--meta", p],
+                                capture_output=True, text=True).returncode
+            good = (rc == want_rc)
+            ok = ok and good
+            print("CANARY gate_index_fresh %-10s sections_index=%d rc=%d %s" % (
+                name, idx, rc, "OK" if good else "FAIL — اتجاه غلط"))
+    print("CANARY gate_index_fresh %s" % ("OK" if ok else "FAIL"))
+    return 0 if ok else 1
+
+
 def main():
+    # 2026-12-21 (main): كاناري في الاتجاهين.
+    if '--canary' in sys.argv:
+        return canary()
     ap = argparse.ArgumentParser()
     ap.add_argument('--meta', default='tools/index_meta.tsv')
     # ٢١ ديسمبر ٢٠٢٦ (قرار main): الرقم من صف الـmeta اللي الباني كتبه، مش مكتوب بالإيد في ci.yml.

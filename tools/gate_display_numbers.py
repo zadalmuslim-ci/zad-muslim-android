@@ -39,6 +39,10 @@ def strip_comments(line):
 
 
 def main() -> int:
+    # 2026-12-21 (main): كاناري في الاتجاهين — شجرة نضيفة تعدّي، وعيب مزروع يحمر.
+    if '--canary' in sys.argv:
+        import canary_planted
+        return canary_planted.run('gate_display_numbers')
     root = sys.argv[1] if len(sys.argv) > 1 else '.'
     hits = []
     for f in sorted(glob.glob(os.path.join(root, 'app/src/main/java/**/*.kt'), recursive=True)):

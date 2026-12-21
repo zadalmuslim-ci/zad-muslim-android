@@ -97,6 +97,10 @@ def audit(root):
 
 
 def main(root):
+    # 2026-12-21 (main): كاناري في الاتجاهين — شجرة نضيفة تعدّي، وعيب مزروع يحمر.
+    if '--canary' in sys.argv:
+        import canary_planted
+        return canary_planted.run('gate_drawable_refs')
     data = audit(root)
     if not data["files"]:
         print("G-DRAWABLE-REFS FAIL مفيش_ملفات")
