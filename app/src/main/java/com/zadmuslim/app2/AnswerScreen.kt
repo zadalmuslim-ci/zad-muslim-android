@@ -73,10 +73,12 @@ fun AnswerScreen() {
         }
         if (generation != my) return@LaunchedEffect
         ans = r
-        when {
-            r == null || r.status == AnswerEngine.Status.NO_INDEX ->
+        if (r == null) {
+            note = "فهرس المكتبة مش متاح دلوقتي"
+        } else when (r.status) {
+            AnswerEngine.Status.NO_INDEX ->
                 note = "فهرس المكتبة مش متاح دلوقتي"
-            r.status == AnswerEngine.Status.ANSWER -> { note = null; hits = emptyList() }
+            AnswerEngine.Status.ANSWER -> { note = null; hits = emptyList() }
             else -> {
                 note = "مفيش نص في المكتبة بكلامك ده"
                 hits = r.nearest.map { ref ->
