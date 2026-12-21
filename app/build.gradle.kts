@@ -455,8 +455,11 @@ if (embedCorpus) {
 }
 // 2026-12-21 (قرار main): أي مهمة بتدمج assets أو بتحزم لازم تكون ولّدت `screens_snap.json` قبلها،
 // وإلا الـAPK يطلع بشاشات مولّدة مالهاش نص (رسالة «تعذّر تحميل محتوى هذه الشاشة» للمستخدم).
+// 2026-12-21 (تصحيح main، مقيس على رن 50716626686): القاعدة «يمنع البناء، مش يمنع التست».
+// قبل التعديل ده كان المولّد مربوط بمهام التستات كمان، فلما فشل (SEARCH shards=0) **صفر تست اشتغل**
+// — يعني منعنا الأرقام اللي محتاجينها عشان نصلّح. اتشالوا من القايمة، والـAPK لسه مستحيل يطلع من غير اللقطة.
 val screensSnapConsumers = listOf(
-    "mergeDebugAssets", "mergeDebugUnitTestAssets", "processDebugUnitTestJavaRes", "testDebugUnitTest",
+    "mergeDebugAssets",
     "mergeShipAssets", "mergeShipDebugAssets", "packageShip", "assembleShip",
     "mergeCiTestAssets", "mergeCiTestDebugAssets", "packageCiTest", "assembleCiTest",
 )
