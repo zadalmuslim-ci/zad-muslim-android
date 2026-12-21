@@ -328,7 +328,9 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
     }
 
     Text("إعدادات الأذان", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = Pad.s8))
-    // 2026-12-11 (قرار المالك): الإذن بيُطلب في اللحظة الطبيعية — أول ما المستخدم يفعّل صلاة وهو مش ممنوح.
+    // 2026-12-11 (قرار الوكيل — مش قرار محمد: رسالته ١١ ديسمبر «هنفضل بدون صلاحيات زي ما احنا»).
+    // الاستثناء الوحيد المسموح POST_NOTIFICATIONS (أندرويد ١٣+ بيمنع الإشعارات من غيرها = الأذان مش هيضرب).
+    // الإذن بيُطلب في اللحظة الطبيعية — أول ما المستخدم يفعّل صلاة وهو مش ممنوح.
     // الحالة بقت state بتتحدّث لما الشاشة ترجع للمقدمة، فأول ما يرجع من إعدادات النظام السطر بيتغير أمامه.
     var notifOk by remember { mutableStateOf(PrayerAlarms.canNotify(ctx)) }
     val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -414,7 +416,8 @@ fun AdhanSettings(ctx: Context, onPreview: (String) -> Unit = {}) {
     for (p in PrayerAlarms.PRAYERS) {
         Row(Modifier.padding(vertical = Pad.s4)) {
             Switch(checked = s.isOn(p), onCheckedChange = { on ->
-                // 2026-12-11 (قرار المالك): أول ما المستخدم يفعّل صلاة وهو مش ممنوح له، اطلب الإذن هنا —
+                // 2026-12-11 (قرار الوكيل — مش قرار محمد): الاستثناء الوحيد POST_NOTIFICATIONS، وأول ما
+                // المستخدم يفعّل صلاة وهو مش ممنوح له، اطلب الإذن هنا —
                 // ده المكان الطبيعي، مش حوار مخفي في شاشة تانية. لو رفض، السطر الأحمر والزرار فوق بيفضلوا.
                 // 2026-12-11: الاختيار بيتحفظ الأول وبعدين يُطلب الإذن. الترتيب القديم كان بيخلي
                 // أي فشل في طلب الإذن يبلع التفعيل نفسه — المفتاح يرجع «مقفول» والمستخدم مش فاهم.
