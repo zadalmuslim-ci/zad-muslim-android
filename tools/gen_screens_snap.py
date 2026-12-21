@@ -427,6 +427,23 @@ def search_refs(src, probes, need, max_refs=3):
 HUB_MARK = '\u062a\u064f\u0641\u062a\u062d \u0645\u0646 \u062f\u0627\u062e\u0644 \u0627\u0644\u062a\u0637\u0628\u064a\u0642'  # "تُفتح من داخل التطبيق"
 
 
+def is_hub(probe):
+    """شاشة بلا نص من عندها: إما معلَّمة «تُفتح من داخل التطبيق»، أو نصها فاضي.
+
+    2026-12-21 (مقاس على d507852d): ٦٩/٧٧ شاشة متسجّلة GenEntry وهي شاشات أدوات (برنامجك اليومي ·
+    اتجاه القبلة · الميزانية والزكاة) مالهاش نص في الكوربس. الحالة دي كانت بتتحسب `unresolved`
+    زي الشاشة الناقصة بالظبط، فالبناء كان بيفشل على حالة مشروعة. الفرق بين «شاشة مالهاش نص
+    بطبيعتها» و«شاشة كان المفروض ليها نص وضاع» هو الفرق بين تسجيل غلط ونقص حقيقي.
+    """
+    return HUB_MARK in (probe or '') or not (probe or '').strip()
+
+
+def blocking(unresolved, hubs):
+    """اللي بيوقف الكتابة: الشاشات الناقصة. الـhub مش ناقص — هو مسجّل في المكان الغلط."""
+    h = set(hubs)
+    return [i for i in unresolved if i not in h]
+
+
 def norm_ar(t):
     """Letters only, diacritics and punctuation gone: what is left is comparable text."""
     import re as _re
@@ -448,8 +465,27 @@ def main():
     ap.add_argument('--report', default='tools/SCREENS_SNAP_REPORT.tsv')
     ap.add_argument('--max-lines', type=int, default=120)
     ap.add_argument('--allow-unresolved', action='store_true')
+    ap.add_argument('--selftest', action='store_true', help='كاناري القاعدة: hub ما يوقفش، والناقص يوقف')
     ap.add_argument('--assets', default='app/src/main/assets', help='fallback root for files the pack does not carry')
     args = ap.parse_args()
+    if args.selftest:
+        for name, probe, want in [('hub marked', 'هذه الصفحة تُفتح من داخل التطبيق.', True),
+                                  ('hub empty', '', True),
+                                  ('hub whitespace', '   ', True),
+                                  ('real screen', 'متابعة القراءة', False)]:
+            got = is_hub(probe)
+            print('SELFTEST is_hub %-16s want=%-5s got=%-5s %s' % (name, want, got, 'OK' if got == want else 'FAIL'))
+            if got != want:
+                sys.exit(2)
+        if blocking(['program', 'qibla'], ['program']) != ['qibla']:
+            print('SELFTEST blocking: FAIL — hub لسه بيوقف')
+            sys.exit(2)
+        if blocking(['qibla'], []) != ['qibla']:
+            print('SELFTEST blocking: FAIL — الناقص ما وقفش')
+            sys.exit(2)
+        print('SELFTEST blocking: OK — hub مش بيوقف، والناقص بيوقف')
+        print('SELFTEST OK')
+        return
 
     if not args.pack and not args.dir:
         sys.exit('gen_screens_snap: مطلوب --pack أو --dir')
@@ -470,6 +506,7 @@ def main():
     out, report = {}, []
     rows = 0
     unresolved = []
+    hubs = []
     bad = []
     for i in need:
         refs = topics.get(i) or []
@@ -515,9 +552,10 @@ def main():
             report.append((i, 'مش_محلول', why or 'no_lines', len(refs), 0))
             continue
         # A hub screen is opened from inside the app: it has no text of its own.
-        if HUB_MARK in probes[i] or not probes[i].strip():
-            unresolved.append(i)
-            report.append((i, 'مش_محلول', 'hub_screen', len(refs), 0))
+        # 2026-12-21: بيتسجّل 'hub' في التقرير، ومش بيدخل `unresolved` — الحالة مشروعة، مش فشل.
+        if is_hub(probes[i]):
+            hubs.append(i)
+            report.append((i, 'hub', 'hub_screen', len(refs), 0))
             continue
         # The probe itself must appear in the lines it was matched to, or the match is a coincidence.
         if norm_ar(probes[i]) not in norm_ar(' '.join(lines)):
@@ -538,7 +576,8 @@ def main():
         for r in report:
             f.write('\t'.join(str(x) for x in r) + '\n')
 
-    print('SNAP rows=%d unresolved=%d line_errors=%d of %d' % (rows, len(unresolved), len(bad), len(need)))
+    print('SNAP rows=%d unresolved=%d hubs=%d line_errors=%d of %d'
+          % (rows, len(unresolved), len(hubs), len(bad), len(need)))
     if bad:
         sys.exit('gen_screens_snap: رفض: %d صف فيهم سطر بلا مصدر: %s' % (len(bad), ','.join(bad[:10])))
     if unresolved and not args.allow_unresolved:
