@@ -83,6 +83,8 @@ def main():
     ap.add_argument('--pairs', default=None)
     ap.add_argument('--kotlinc', default=None)
     ap.add_argument('--limit', type=int, default=10)
+    ap.add_argument('--dump', default=None,
+                    help='اكتب توب-N لكل سؤال (مفتاح + عنوان) في الملف ده — ده أساس المعيار الرسمي')
     ap.add_argument('--openable', default=None,
                     help='zsi_keys.tsv — الأسئلة اللي إجابتها في كتاب مش قابل للفتح بتتشال وتتعدّ')
     a = ap.parse_args()
@@ -120,7 +122,7 @@ def main():
         classes = os.path.join(tmp, 'classes')
         src = [os.path.join(tree, 'core/src/main/kotlin/zadcore', f) for f in
                ('SearchNorm.kt', 'SearchIndex.kt', 'SearchEngine.kt', 'LibFast.kt', 'LibFastRoute.kt',
-                'LibFastRows.kt', 'LibSearch.kt', 'ZsiDocs.kt')]
+                'LibFastRows.kt', 'LibSearch.kt', 'ZsiDocs.kt', 'ReadFail.kt')]
         src.append(os.path.join(tree, 'tools/SearchGold.kt'))
         kc = a.kotlinc or KOTLINC
         r = subprocess.run([kc, '-nowarn', '-d', classes] + src, capture_output=True, text=True)
@@ -158,6 +160,7 @@ def main():
         return 2
 
     t1 = t3 = t10 = 0
+    b1 = b3 = b10 = 0
     times = []
     misses = []
     not_in_index = []
@@ -177,14 +180,31 @@ def main():
             t3 += 1
         if target in ids[:10]:
             t10 += 1
+        # مطابقة على مستوى الكتاب: هل الكتاب الصح موجود في توب-١٠؟ (آلي، مش محتاج عين)
+        got_books = [k.split('#')[0] for k in ids]
+        if got_books[:1] == [want]:
+            b1 += 1
+        if want in got_books[:3]:
+            b3 += 1
+        if want in got_books[:10]:
+            b10 += 1
         else:
             misses.append((p[1], target, ids[:3], ids[:10], dfs.get(p[1], []), q))
 
+    if a.dump:
+        with open(a.dump, 'w', encoding='utf-8') as w:
+            for (q, want, sec), line in zip(gold, lines):
+                p = line.split('\t')
+                ids = p[4].split(',') if len(p) > 4 and p[4] else []
+                w.write('Q%s\t%s\twant=%s#%s\n' % (p[1], q, want, sec))
+                for i, k in enumerate(ids[:a.limit], 1):
+                    w.write('   %d) %s | %s\n' % (i, k, ' '.join(corpus.get(k, '').split())[:90]))
     n = len(gold)
     s = sorted(times)
     p50 = statistics.median(times) if times else 0
     p95 = s[min(len(s) - 1, int(len(s) * 0.95))]
     print('GOLD n=%d top1=%d top3=%d top10=%d p50=%dms p95=%dms slow_path=%d' % (n, t1, t3, t10, p50, p95, slow))
+    print('BOOK n=%d top1=%d top3=%d top10=%d (الكتاب الصح في التوب-١٠، مش القسم)' % (n, b1, b3, b10))
     if dropped:
         print('DROPPED %d سؤال إجابته في كتاب مش قابل للفتح (مش بيتقاس)' % len(dropped))
     if opens:

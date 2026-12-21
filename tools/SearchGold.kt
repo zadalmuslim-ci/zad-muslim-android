@@ -9,6 +9,10 @@ import java.io.File
  * المخرج سطر لكل سؤال: `Q <qid> <ms> <source> <book#section,…>`، والمقارنة والـrc في `tools/search_gold.py`.
  */
 fun main(args: Array<String>) {
+    // القياس بيقرا المرادفات من مجلد (ZAD_ALIAS_DIR) لأن أصول الـassets مش في الشجرة وقت الـbench.
+    System.getenv("ZAD_ALIAS_DIR")?.let { d ->
+        zadcore.SearchAliases.ensure { p -> java.io.File(d, p).takeIf { it.isFile }?.readText(Charsets.UTF_8) }
+    }
     var indexPath = ""; var goldPath = ""; var pairsPath = ""; var limit = 10
     var i = 0
     while (i < args.size) {
