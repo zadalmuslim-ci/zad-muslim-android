@@ -204,11 +204,59 @@ def build_corpus(assets, names_path, out_path, only=None, routes=None, pairs_pat
                     raw_bio[key] = raw_bio.get(key, 0) + 1
                 c = cnt.get(key, 0)
                 cnt[key] = c + 1
-                out.write('\t'.join([key, bn, str(c), cl(h if h else t), body]) + '\n')
+                out.write('\t'.join([key, bn, str(c), search_key(cl(h if h else t), body, assets), body]) + '\n')
                 n += 1
                 chars += len(body)
                 per[key] = per.get(key, 0) + 1
     return dict(files=len(files), docs=n, chars=chars, per=per, skipped=skipped, raw_bio=raw_bio)
+
+
+
+# ---------- عنوان البحث: مفتاح لكل قسم ----------
+# 2026-12-21 (قياس): ٣٨٬٤٩٨ قسمًا في الفهرس المشحون عنوانهم فاضي — وكلهم عنوانهم فاضي في المصدر
+# كمان (صفر ضاع في البناء، `tools/bench/empty_titles.py`). و١٬٩٩٨ عنوان شكلهم نطاق آية (`18.1-7`)
+# فمش بيلاقوا سؤال. القاعدة هنا بتحط **مفتاح بحث** لكل قسم من غير ما تلمس النص المعروض:
+#   عنوان فاضي  ⇒ أول ١٢ كلمة من المتن.
+#   نطاق آية    ⇒ اسم السورة قبله، والاسم من رقمه في `quran.js`.
+VERSE_RANGE = re.compile(r'^\s*(\d{1,3})\s*[\.\-]\s*\d')
+KEY_WORDS = 12
+SURA_NAMES = {}
+
+
+def load_sura_names(assets):
+    """اسم السورة من رقمها — من `quran.js` نفسه، مش جدول مكتوب بالإيد."""
+    if SURA_NAMES:
+        return SURA_NAMES
+    path = None
+    d = os.path.abspath(assets)
+    for _ in range(5):
+        cand = os.path.join(d, 'quran.js')
+        if os.path.isfile(cand):
+            path = cand
+            break
+        d = os.path.dirname(d)
+    if path is None:
+        return SURA_NAMES
+    try:
+        s = open(path, encoding='utf-8').read()
+    except OSError:
+        return SURA_NAMES
+    for m in re.finditer(r'\{\s*"n"\s*:\s*(\d{1,3})\s*,\s*"name"\s*:\s*"([^"]+)"', s):
+        SURA_NAMES[int(m.group(1))] = m.group(2)
+    return SURA_NAMES
+
+
+def search_key(title, body, assets):
+    """مفتاح البحث للقسم: العنوان لو موجود، وإلا أول كلمات المتن، ونطاق الآية باسم سورته."""
+    k = title
+    if not k:
+        k = ' '.join(cl(body).split()[:KEY_WORDS])
+    m = VERSE_RANGE.match(k)
+    if m:
+        nm = load_sura_names(assets).get(int(m.group(1)))
+        if nm:
+            k = nm + ' ' + k
+    return k
 
 
 # ---------- ٢ · البناء ----------
