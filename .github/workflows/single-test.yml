@@ -104,7 +104,17 @@ jobs:
         id: compile
         run: |
           set -o pipefail
-          if ! gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin --no-daemon 2>&1 | tee compile.log; then
+          # 2026-12-21 (قرار main): 429 من Maven Central مش فشل كود. رن 50730900327 مات في التكوين
+          # على `Could not resolve org.apache.ivy:ivy:2.5.2 ... status code 429` وصفر سطر كود اتقاس.
+          # إعادة بتباعد أسّي على **فشل شبكة بس**؛ أي خطأ كود بيطلع فورًا زي الأول.
+          rc=1
+          for attempt in 1 2 3; do
+            if gradle :app:compileDebugKotlin :app:compileDebugUnitTestKotlin --no-daemon 2>&1 | tee compile.log; then rc=0; break; fi
+            if ! grep -qE 'status code (429|5[0-9][0-9])|Could not GET|Read timed out|Connection reset' compile.log; then break; fi
+            echo "::warning::شبكة — محاولة $attempt فشلت على خطأ شبكة، إعادة بعد $(( attempt == 1 ? 30 : 90 )) ثانية"
+            sleep $(( attempt == 1 ? 30 : 90 ))
+          done
+          if [ "$rc" -ne 0 ]; then
             # 2026-12-14 (أمر main · صنف أ): `grep` بيرجع 1 على صفر مطابقات، والرَنَر بيشغّل
             # `bash -e` ⇒ الخطوة كانت بتموت **قبل** الأنوتيشن، فيطلع `COMPILE=FAIL — ` بلا سبب.
             L=$(grep -E "^e: |error:" compile.log | head -40 | sed ':a;N;$!ba;s/\n/%0A/g') || true
