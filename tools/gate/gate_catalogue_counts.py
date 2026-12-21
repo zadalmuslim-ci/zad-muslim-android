@@ -30,13 +30,18 @@ PIN_UNRESOLVED_DELTA = 1    # okd — 97 حرف / 56 نافذة مش مفسّر�
 
 
 def kotlin_constant(root):
-    p = os.path.join(root, "app", "src", "test", "java", "com", "zadmuslim", "app2", "OiBooksAssetTest.kt")
+    """الثابت بقى مولّد: CataloguePins.kt بيتكتب بـtools/gen_catalogue_pins.py.
+
+    2026-12-21 (main): قبل كده كان بيقرا الرقم من assertEquals جوه OiBooksAssetTest.kt —
+    رقم مكتوب بالإيد، فضل 321 والملف بقى 1528. المصدر بقى مولّد، والبوابة بتقارن المولّد بالملف.
+    """
+    p = os.path.join(root, "app", "src", "test", "java", "com", "zadmuslim", "app2", "CataloguePins.kt")
     if not os.path.isfile(p):
-        return None, "OiBooksAssetTest.kt مش موجود"
+        return None, "CataloguePins.kt مش موجود — شغّل tools/gen_catalogue_pins.py"
     txt = open(p, encoding="utf-8").read()
-    m = re.search(r'assertEquals\("catalogue rows in the file",\s*(\d+)\s*,', txt)
+    m = re.search(r'const val ROWS\s*=\s*(\d+)', txt)
     if not m:
-        return None, "مفيش سطر assertEquals للثابت في OiBooksAssetTest.kt"
+        return None, "مفيش const val ROWS في CataloguePins.kt"
     return int(m.group(1)), None
 
 
