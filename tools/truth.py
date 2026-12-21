@@ -245,8 +245,7 @@ def build(tree, sections=True, cache_path=None, index_path=None):
                                                   or os.path.isfile(os.path.join(root, f)) for f in b['files']):
             vis_with_text += 1
     # 2026-12-21 (قرار main): الرقم ده كان بيتحسب على فهرس **مش موجود في الشجرة** فطلع ١٣١
-    # وهو مش قياس. القاعدة الجديدة: **يا يتقاس على فهرس حقيقي (`--index docs.tsv`) يا ميتكتبش خالص.**
-    # مفيش رقم ناقص في التقرير — الرقم الغلط أسوأ من غياب الرقم.
+    # وهو مش قياس. القاعدة: **يا يتقاس على فهرس حقيقي (`--index docs.tsv`) يا ميتكتبش خالص.**
     vis_in_index = None
     if index_path:
         idx_keys = set()
@@ -256,8 +255,7 @@ def build(tree, sections=True, cache_path=None, index_path=None):
                 idx_keys.add(k)
 
         def _book_in_measured_index(b):
-            k = b['key']
-            if k in idx_keys:
+            if b['key'] in idx_keys:
                 return True
             for f in (b.get('files') or []):
                 f = str(f)
@@ -377,7 +375,6 @@ def main(argv):
     ap.add_argument('--no-sections', action='store_true')
     ap.add_argument('--canary', action='store_true')
     ap.add_argument('--quiet', action='store_true')
-    # docs.tsv اللي بيطلع من tools/search_index_build.py — بدونه الرقم ميتكتبش خالص.
     ap.add_argument('--index', default=None, help='docs.tsv من بناء الفهرس: الرقم بيتقاس عليه أو ميتكتبش')
     a = ap.parse_args(argv)
     if a.canary:

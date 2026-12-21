@@ -212,7 +212,7 @@
 "key": "",
 "path": "content_manifest.txt",
 "sections": null,
-"sha256": "a51dd43fbc96070314b58a43b52c3d466c7c261f549aaf057d219e606e2d263a",
+"sha256": "c6550dfb94a27e0d28d3955c4b4075a5549cbd9a0f73d609b7c96a63af711510",
 "type": "text",
 "visible": null
 },
@@ -469,14 +469,14 @@
 "visible": null
 },
 {
-"bytes": 143348,
+"bytes": 142878,
 "code_ref": "app/src/main/java/com/zadmuslim/app2/Guard.kt:389",
 "in_index": null,
 "in_pack": true,
 "key": "",
 "path": "oi_books.json",
 "sections": null,
-"sha256": "145dd1891aa18a560d01f2260370fb0038d61d7905fac1cfe4a57d959ba084ff",
+"sha256": "436e93cc4961415cafe100627d016f26b12a4950dc0dc0efb782c625f56e9d60",
 "type": "text",
 "visible": null
 },
@@ -15605,7 +15605,7 @@
 "book_volume_files": 730,
 "book_volume_files_uncatalogued": 231,
 "books": 149,
-"bytes": 584959258,
+"bytes": 584958788,
 "files": 1300,
 "gates": 202,
 "gates_with_canary": 120,
