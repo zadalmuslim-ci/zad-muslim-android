@@ -42,6 +42,10 @@ cryptolab/	core
 src/	struct
 .gitignore	struct
 README.txt	main
+# 2026-12-22 (قرار الأب): مالك للملفات التلاتة — NEXT.md ملف حالة الشغل بتاعه، والباقي ملك المشروع.
+NEXT.md	main	ملف حالة الشغل — ملك الأب (main)، الوكلاء بيقروا بس
+OPS-LESSONS.md	struct	دروس التشغيل — ملك المشروع
+README.md	struct	واجهة المستودع — ملك المشروع
 LIMITS.md	main
 MANIFEST.md	main
 PROJECT_INDEX.md	main
