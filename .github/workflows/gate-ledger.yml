@@ -5,7 +5,11 @@ name: Gate ledger + governance + delivery
 # مفيش todos.json متخزّن: gate_ledger بياخده لحظة التشغيل، ولو مش موجود بيطلع NOT_MEASURED.
 
 concurrency:
-  group: ci-reports-publish
+  # 2026-12-21 (مقاس): مجموعة مشتركة مع spec-report بقت تلغي الرن الجاري.
+  # GitHub بيحتفظ بطلب معلّق واحد لكل مجموعة، ولما يوصل طلب أحدث بيلغي الشغّال
+  # (annotation: «Canceling since a higher priority waiting request for ci-reports-publish exists»).
+  # النتيجة: gate-ledger #34/#35 اتلغوا ولا قياس اتنشر. المجموعة على الكوميت زى app-tests.
+  group: ${{ github.workflow }}-${{ github.sha }}
   cancel-in-progress: false
 
 on:

@@ -4,7 +4,7 @@ name: Spec inventory
 # بـ GITHUB_TOKEN الافتراضي — مش بتوكن شخصي ومش من اللوج.
 
 concurrency:
-  group: ci-reports-publish
+  group: ${{ github.workflow }}-${{ github.sha }}
   cancel-in-progress: false
 
 on:
