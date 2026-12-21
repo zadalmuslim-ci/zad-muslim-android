@@ -96,7 +96,7 @@ fun FolkSiraScreen() {
                     }
                 }
                 item(key = "have_not") {
-                    ZadGroup(d, p, title = "مش متاح بترخيص مفتوح", tag = "folksira_have_not") {
+                    ZadGroup(d, p, title = "مش متاح", tag = "folksira_have_not") {
                         FolkSira.unavailable.forEachIndexed { i, e ->
                             ZadRow(
                                 d = d, p = p, icon = ZadIcons.BOOK,
@@ -122,7 +122,9 @@ fun FolkSiraScreen() {
                 modifier = Modifier.padding(horizontal = Pad.s12).testTag("folksira_lic"))
         }
         if (!entry.available) {
-            Text(FolkSira.MISSING, style = MaterialTheme.typography.bodySmall,
+            // ٢٠٢٦-١٢-٢١: السبب بقى **بتاع المدخل نفسه**، مش فقرة واحدة عن كتب تانية.
+            // قبل كده ضغطة على «سيرة بني هلال» كانت بتقول كلام عن عنترة وبيبرس — سبب مش بتاعه.
+            Text(entry.note.ifBlank { FolkSira.MISSING }, style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(Pad.s12).testTag("folksira_missing2"))
             return@Column
         }
