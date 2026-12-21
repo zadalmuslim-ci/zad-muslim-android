@@ -512,9 +512,12 @@ fun App(quran: List<Surah>) {
     }
     ZadScreenSwitch(o, Modifier.fillMaxSize()) { target ->
         when (target) {
-            null -> GlassSurface(level = "surface", modifier = Modifier.fillMaxSize()) {
-                // قرار المالك: نظام زجاج واحد (Glass.kt). HomeScreen بيرسم الـbackdrop المموّه،
-                // وGlassSurface بيحط فوقه الصبغة والإطار واللمعة. طبقة تمويه واحدة، مش اتنين.
+            // 2026-12-21 (قرار main): `GlassSurface` اتشال من الشجرة والرئيسية بقت على `ZadGlassPage`.
+            // المرجع القديم كان بيكسر الترجمة (Unresolved reference 'GlassSurface'). `pageInset = false`
+            // زي ما الـdoc بيقول للرئيسية: لوحها بيغطي الشاشة، فالدوك والشريط على الحرف.
+            null -> ZadGlassPage(id = "home", pageInset = false) {
+                // قرار المالك: نظام زجاج واحد. HomeScreen بيرسم الـbackdrop المموّه،
+                // وZadGlassPage بيحط فوقه الصبغة والإطار واللمعة. طبقة تمويه واحدة، مش اتنين.
                 Box(Modifier.fillMaxSize()) {
                     // الشريط الجانبي بيحجز عرضه من المحتوى؛ باقي الأشكال بتحجز تحت أو بتطفو.
                     val endPad = if (navShape.endRail) Modifier.padding(end = navRailReserve()) else Modifier
