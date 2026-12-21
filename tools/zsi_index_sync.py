@@ -104,6 +104,13 @@ def main():
     print('BOOKS-SYNC %d/%d كتاب فهرسه مساوي لمتنه (مجلد بمجلد) — الرقم المعتمد' % (good, total))
     print('SERIES-SYNC %d/%d فهرس سلسلة (طبقة تانية، مش رقم الكتاب)'
           % (sum(1 for r in ser if r[7]), len(ser)))
+    # 2026-12-21 (main): الرقم مش بيتعتمد وهو مش مفهوم. السطرين دول بيسمّوا الفئتين اللي
+    # بتفسّر الفرق: كتب ليها فهرس ومالهاش متن (فئة مستقلة، مش فشل فهرس)، وفهارس سلسلة
+    # مستبعدة من المقام (طبقة تانية). من غيرهم 251/298 رقم بلا تفسير.
+    no_body = [r[0] for r in per_book if r[1] == 0]
+    print('NO_BODY %d — ليها فهرس ومالهاش ولا ملف متن: %s' % (len(no_body), ', '.join(no_body)))
+    print('EXCLUDED %d — فهارس سلسلة مستبعدة من الـ%d (طبقة تانية، بتتقاس في SERIES-SYNC): %s'
+          % (len(ser), total, ', '.join(b for b, *_ in ser)))
     if unassigned:
         print('BODY-WITHOUT-INDEX %d: %s' % (len(unassigned), unassigned[:8]))
     bad = sorted([r for r in per_book if not r[7]], key=lambda r: -abs(r[3]))
