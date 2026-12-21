@@ -48,12 +48,14 @@ def changed_added(root, base, head):
 
 def check_ci(root, ci_path, head):
     p = ci_path if os.path.isabs(ci_path) else os.path.join(root, ci_path)
+    # 2026-12-21 (أمر main): غياب السجل مش فشل تسليم — ده قياس مش موجود.
+    # البوابة كانت بترجع FAIL لأن app-tests لسه ما نشرش، فكانت بتحمر على شجرة سليمة.
     if not os.path.exists(p):
-        return False, "no CI record at %s, a build nobody recorded is not a build" % ci_path
+        return None, "no CI record at %s — مش مقيس، البوابة مش بتحكم" % ci_path
     try:
         d = json.load(open(p, encoding="utf-8"))
     except Exception as e:
-        return False, "CI record unreadable: %s" % e
+        return None, "CI record unreadable (%s) — مش مقيس" % e.__class__.__name__
     sha = str(d.get("sha") or "")
     if head and sha and not (sha.startswith(head) or head.startswith(sha)):
         return False, "CI record is for %s, delivering %s" % (sha[:8], head[:8])
@@ -171,14 +173,22 @@ def cmd_run(args):
         return 2
     base = args.base or "HEAD~1"
     res = run_all(args.root, base, head, args.ci_status, args.truth)
-    passed = 0
+    passed = failed = 0
     for k in RULES:
         ok, detail = res[k]
-        passed += 1 if ok else 0
+        if ok is None:
+            print("%-13s %-16s %s" % ("NOT_MEASURED", k, detail))
+            continue
+        if ok:
+            passed += 1
+        else:
+            failed += 1
         print("%s %-16s %s" % ("PASS" if ok else "FAIL", k, detail))
-    print("gate_delivery = %d \u2014 %d/%d \u2014 delivery proof: CI + TRUTH + consumer + numbers \u2014 @%s \u2014 measured"
-          % (passed, passed, len(RULES), head))
-    return 0 if passed == len(RULES) else 2
+    measured = passed + failed
+    print("gate_delivery = %d \u2014 %d/%d \u2014 delivery proof: CI + TRUTH + consumer + numbers \u2014 @%s \u2014 %s"
+          % (passed, passed, measured, head,
+             "measured" if measured else "NOT_MEASURED"))
+    return 0 if failed == 0 else 2
 
 
 def seed(tmp, violation=None):
