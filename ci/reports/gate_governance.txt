@@ -1,7 +1,7 @@
-FAIL G1_branch          on 'feat/gates-fixes4', must be 'integration/fix-all'
+PASS G1_branch          on integration/fix-all
 PASS G2_corpus_lock     gate_corpus_lock green
 PASS G3_patch_canary    3/3 patches have a canary
 PASS G4_state_fresh     STATE.md مطابق لأرقام TRUTH.json (5 مقياس)
 PASS G5_canary_coverage measure.py canary green; gate_delivery canary green; gate_ledger canary green
-gate_governance = 4 — 4/5 — five governance rules checked mechanically, one pass per rule — @02ed4e2999f8e522bb5b9d0ae02c10ab8db39adb — measured
-EXIT=2
+gate_governance = 5 — 5/5 — five governance rules checked mechanically, one pass per rule — @02ed4e2999f8e522bb5b9d0ae02c10ab8db39adb — measured
+EXIT=0
