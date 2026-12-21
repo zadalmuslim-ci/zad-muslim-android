@@ -57,6 +57,6 @@ class MawarithTotalGateTest {
         }
 
         assertTrue("تركيبات فشلت:\n" + failures.take(40).joinToString("\n"), failures.isEmpty())
-        assertEquals("عدد التركيبات المفحوصة", 49728, checked)
+        assertEquals("عدد التركيبات المفحوصة", 69864, checked)
     }
 }

@@ -205,8 +205,8 @@ object CasesExtra {
 
         // ذوو الأرحام — الصنف الرابع، الطوائف ٣ و٥ و٦
         c("C71", "الطائفة الثالثة: فريقا الأب والأم (الثلثان للأب والثلث للأم)",
-            mapOf(Heir.T3_PAT_M to 1, Heir.T3_PAT_F to 1, Heir.T3_MAT_M to 1),
-            mapOf(Heir.T3_PAT_M to "4/9", Heir.T3_PAT_F to "2/9", Heir.T3_MAT_M to "1/3"),
+            mapOf(Heir.T3_PAT_M_ABWYN to 1, Heir.T3_PAT_F_ABWYN to 1, Heir.T3_MAT_M_ABWYN to 1),
+            mapOf(Heir.T3_PAT_M_ABWYN to "4/9", Heir.T3_PAT_F_ABWYN to "2/9", Heir.T3_MAT_M_ABWYN to "1/3"),
             listOf(Sources.A_31, Sources.A_35, Sources.A_38),
             "DERIVED: الثلثان لفريق الأب (وفيه للذكر مثل حظ الأنثيين) والثلث لفريق الأم — م35/م38.")
 
@@ -242,6 +242,13 @@ object CasesExtra {
             mapOf(Heir.DAUGHTER to "1/2", Heir.MOLA_MASTER to "1/2"),
             listOf(Sources.A_39, Sources.A_40, Sources.A_12),
             "DERIVED: البنت النصف فرضاً (م12)، والباقي للمعتِق تعصيباً بالولاء (م39/م40).")
+
+        // م35: «فمن كان لأبوين فهو أولى ممن كان لأب» — الأقوى يحجب الأضعف، مش يقاسمه.
+        c("C78", "عم الأب لأبوين + عم الأب لأب (القوة تحجب — م35)",
+            mapOf(Heir.T3_PAT_M_ABWYN to 1, Heir.T3_PAT_M_AB to 1),
+            mapOf(Heir.T3_PAT_M_ABWYN to "1"),
+            listOf(Sources.A_31, Sources.A_35),
+            "DERIVED: م35: لأبوين أولى من لأب ⇒ يأخذ الكل، والآخر محجوب بلا نصيب.")
 
         c("C75", "الطائفة الثانية بجهتين (الثلثان للأب والثلث للأم)",
             mapOf(Heir.T2_PAT_M to 1, Heir.T2_MAT_F to 1),

@@ -163,7 +163,10 @@ object MawarithScreens {
         Heir.DAUGHTER_SON, Heir.DAUGHTER_DAUGHTER -> "أرحام · الصنف ١"
         Heir.T2_MALE, Heir.T2_FEMALE, Heir.T2_PAT_M, Heir.T2_PAT_F, Heir.T2_MAT_M, Heir.T2_MAT_F ->
             "أرحام · الصنف ٤ · طائفة ٢"
-        Heir.T3_PAT_M, Heir.T3_PAT_F, Heir.T3_MAT_M, Heir.T3_MAT_F -> "أرحام · الصنف ٤ · طائفة ٣"
+        Heir.T3_PAT_M_ABWYN, Heir.T3_PAT_M_AB, Heir.T3_PAT_M_UM,
+        Heir.T3_PAT_F_ABWYN, Heir.T3_PAT_F_AB, Heir.T3_PAT_F_UM,
+        Heir.T3_MAT_M_ABWYN, Heir.T3_MAT_M_AB, Heir.T3_MAT_M_UM,
+        Heir.T3_MAT_F_ABWYN, Heir.T3_MAT_F_AB, Heir.T3_MAT_F_UM -> "أرحام · الصنف ٤ · طائفة ٣"
         Heir.T4_PAT_M, Heir.T4_PAT_F, Heir.T4_MAT_M, Heir.T4_MAT_F -> "أرحام · الصنف ٤ · طائفة ٤"
         Heir.T5_PAT_M, Heir.T5_PAT_F, Heir.T5_MAT_M, Heir.T5_MAT_F -> "أرحام · الصنف ٤ · طائفة ٥"
         Heir.T6_PAT_M, Heir.T6_PAT_F, Heir.T6_MAT_M, Heir.T6_MAT_F -> "أرحام · الصنف ٤ · طائفة ٦"
@@ -182,7 +185,10 @@ object MawarithScreens {
         Heir.MAT_NEPHEW, Heir.SISTER_SON, Heir.SISTER_DAUGHTER, Heir.BROTHER_DAUGHTER,
         Heir.PAT_UNCLE_MAT, Heir.PAT_AUNT, Heir.MAT_UNCLE, Heir.MAT_AUNT,
         Heir.T2_MALE, Heir.T2_FEMALE, Heir.PAT_COUSIN_DAUGHTER,
-        Heir.T3_PAT_M, Heir.T3_PAT_F, Heir.T3_MAT_M, Heir.T3_MAT_F,
+        Heir.T3_PAT_M_ABWYN, Heir.T3_PAT_M_AB, Heir.T3_PAT_M_UM,
+        Heir.T3_PAT_F_ABWYN, Heir.T3_PAT_F_AB, Heir.T3_PAT_F_UM,
+        Heir.T3_MAT_M_ABWYN, Heir.T3_MAT_M_AB, Heir.T3_MAT_M_UM,
+        Heir.T3_MAT_F_ABWYN, Heir.T3_MAT_F_AB, Heir.T3_MAT_F_UM,
         Heir.T4_PAT_M, Heir.T4_PAT_F, Heir.T4_MAT_M, Heir.T4_MAT_F,
         Heir.T5_PAT_M, Heir.T5_PAT_F, Heir.T5_MAT_M, Heir.T5_MAT_F,
         Heir.T6_PAT_M, Heir.T6_PAT_F, Heir.T6_MAT_M, Heir.T6_MAT_F,

@@ -23,7 +23,7 @@ class MawarithCasesTest {
     @Test fun thereAreAtLeastFiftyReferenceCases() {
         val n = allCases().size + WasiyyaCases.all().size + MunasakhatCases.all().size + GharqaCases.all().size
         assertTrue("عدد المسائل المرجعية لازم ٥٠ على الأقل، والموجود " + n, n >= 50)
-        assertEquals("عدد حالات المحرك الأساسية", 77, allCases().size)
+        assertEquals("عدد حالات المحرك الأساسية", 78, allCases().size)
     }
 
     @Test fun everyCaseMatchesItsExpectedShares() {

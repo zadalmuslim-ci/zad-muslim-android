@@ -811,7 +811,48 @@ class MawarithEngine {
             return true
         }
 
-        if (taifa("الصنف الرابع — الطائفة الثالثة", Heir.T3_PAT_M, Heir.T3_PAT_F, Heir.T3_MAT_M, Heir.T3_MAT_F)) return true
+        // الطائفة الثالثة: قوة صريحة (م35). داخل كل فريق الأقوى يحجب الأضعف، ثم ٢:١ بالجنس (م38).
+        fun team(rows: List<Triple<Heir, Int, Int>>): Map<Heir, Long> {
+            // rows: (heir, strength 0=لأبوين 1=لأب 2=لأم, weight 2 ذكر / 1 أنثى)
+            val present = rows.filter { n(counts, it.first) > 0 }
+            if (present.isEmpty()) return emptyMap()
+            val best = present.minOf { it.second }
+            val out = HashMap<Heir, Long>()
+            for ((h, st, w) in present) if (st == best) out[h] = n(counts, h) * w.toLong()
+            return out
+        }
+        run {
+            val pat = team(listOf(
+                Triple(Heir.T3_PAT_M_ABWYN, 0, 2), Triple(Heir.T3_PAT_M_AB, 1, 2), Triple(Heir.T3_PAT_M_UM, 2, 2),
+                Triple(Heir.T3_PAT_F_ABWYN, 0, 1), Triple(Heir.T3_PAT_F_AB, 1, 1), Triple(Heir.T3_PAT_F_UM, 2, 1)))
+            val mat = team(listOf(
+                Triple(Heir.T3_MAT_M_ABWYN, 0, 2), Triple(Heir.T3_MAT_M_AB, 1, 2), Triple(Heir.T3_MAT_M_UM, 2, 2),
+                Triple(Heir.T3_MAT_F_ABWYN, 0, 1), Triple(Heir.T3_MAT_F_AB, 1, 1), Triple(Heir.T3_MAT_F_UM, 2, 1)))
+            if (pat.isNotEmpty() || mat.isNotEmpty()) {
+                val bs = HashMap<Heir, Basis>()
+                for (k in pat.keys) bs[k] = Basis.ARHAM
+                for (k in mat.keys) bs[k] = Basis.ARHAM
+                val nm = "الصنف الرابع — الطائفة الثالثة"
+                when {
+                    pat.isNotEmpty() && mat.isNotEmpty() -> {
+                        shareUnits(f, basis, Frac.of(residue.n * 2L, residue.d * 3L), pat, bs)
+                        shareUnits(f, basis, Frac.of(residue.n, residue.d * 3L), mat, bs)
+                        d.notes.add("ذوو الأرحام — " + nm + ": الثلثان لفريق الأب والثلث لفريق الأم — م31/م35.")
+                    }
+                    pat.isNotEmpty() -> {
+                        shareUnits(f, basis, residue, pat, bs)
+                        d.notes.add("ذوو الأرحام — " + nm + " (فريق الأب وحده) — م31/م35.")
+                    }
+                    else -> {
+                        shareUnits(f, basis, residue, mat, bs)
+                        d.notes.add("ذوو الأرحام — " + nm + " (فريق الأم وحده) — م31/م35.")
+                    }
+                }
+                d.notes.add("القوة مميَّزة داخل الفريق: لأبوين يحجب لأب، ولأب يحجب لأم — م35.")
+                d.arham = true
+                return true
+            }
+        }
         if (taifa("الصنف الرابع — الطائفة الرابعة", Heir.T4_PAT_M, Heir.T4_PAT_F, Heir.T4_MAT_M, Heir.T4_MAT_F)) return true
         if (taifa("الصنف الرابع — الطائفة الخامسة", Heir.T5_PAT_M, Heir.T5_PAT_F, Heir.T5_MAT_M, Heir.T5_MAT_F)) return true
         if (taifa("الصنف الرابع — الطائفة السادسة", Heir.T6_PAT_M, Heir.T6_PAT_F, Heir.T6_MAT_M, Heir.T6_MAT_F)) return true
