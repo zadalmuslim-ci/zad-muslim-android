@@ -32,7 +32,7 @@ b099e0605d8fd4692a2975dae52267c1485a3089935d81b1091512147ed5fa79  ./.github/work
 2f8d597260261cec1b9d1a3bd704ddba50623da0e78602501f577709493c8943  ./.github/workflows/mutammim-daily.yml
 02e53f1fe98cb3495ab4001dc726add1185c0c395f81f89a37908d8c6ce2f53d  ./.github/workflows/mutammim.yml
 ca3f7d39f3ac57d8139e8c764046aa35606722e77e7e5e0536faa1c8b076d980  ./.github/workflows/prayer-times-engine.yml
-a5e8e031a2ceec80e38f517efbe01323a659a47f3f0bae82bfde2d90790f04ef  ./.github/workflows/release-size.yml
+3fadb846ba54029667eafed39563b16b504bae4ccb626e9aa4e9025812f90a46  ./.github/workflows/release-size.yml
 e85ab08f467000ec7889e97633f39a849af213e76cf0c4ff094ff74c6e5f74e2  ./.github/workflows/seal-pins.yml
 fe47cb2afce5992a94ae302aba17b47883c526e0959aa4f6750bd480ecfce83f  ./.github/workflows/search-index.yml
 430d5e6334c38b81d1d09e22ec4a3bbe56535fa37292bcd5aa9e3c2b1f8a8248  ./.github/workflows/ship-import.yml
@@ -3781,7 +3781,7 @@ c65dd53fb56736029d35acfea32ad612f41eb6a45bdff7b2c28e366dcdebef7f  ./tools/gate_i
 9722b5f86a996de4d6ab6c2393be0f8f1a06fbc3a16f56bb3ef606ccaab1c0c3  ./tools/gate_index_map.py
 967b85f2caeed6d83e961dc6eb87190926f4a71ed345c019f9af7952d1a76ef5  ./tools/gate_index_pack_align.py
 08e31fccc8d721fa906343e35dc828362bd77fec35871ab8f177d35bd09dcec9  ./tools/gate_ktsrc_use.py
-47bdf8aae39b107e7d275bde9ed68446fadc9c06cb18afd59cc3f742f5877006  ./tools/gate_ledger.py
+687cf47783a3a34d98b4f01106ab0c3105dc6c06934978ea3b81f35970336e5c  ./tools/gate_ledger.py
 c7a9c45b559e40bf6ddfd01df08fe5d11fd9ec8e4c76d1e95e0749979d2ec285  ./tools/gate_lib_licenses.py
 0ac06c9233e11542ee77c5942059c8c5d83f41f40c1a5a403ee78f90aab56157  ./tools/gate_library_visibility.py
 9a5fbb3ab57b3c09a66629da3cd095b05a18ab63e690ae58e48b33c1ddd2144d  ./tools/gate_lic_shape.py
