@@ -106,16 +106,12 @@ jobs:
       # بتتغيّر وG58 بتحمر — البوابة كانت بتفشل بسبب حاجة البوابة نفسها عملتها.
       # دلوقتي: بيتكتب بره الشجرة، وG300 بيقراه من ZAD_CANARY_PROOF، وبيتنشر على ci/reports
       # عشان يتقري بلا توكن. **مش استثناء الملف من المانيفست — الملف اتشال من الشجرة خلاص.**
-      - name: Canary proof fresh — بيتكتب بره الشجرة (G300 reads ZAD_CANARY_PROOF)
-        run: |
-          set -uo pipefail
-          python3 tools/canary_proof.py --out "$RUNNER_TEMP/CANARY_PROOF.tsv"
-          rc=$?
-          echo "ZAD_CANARY_PROOF=$RUNNER_TEMP/CANARY_PROOF.tsv" >> "$GITHUB_ENV"
-          echo "CANARY_PROOF_RC=$rc BYTES=$(stat -c%s "$RUNNER_TEMP/CANARY_PROOF.tsv" 2>/dev/null || echo 0)"
-          if [ "$rc" -ne 0 ]; then
-            echo "::error::canary_proof exited $rc — G300 will report PROOF STALE (مفيش دليل، والبوابة هتحمر بالاسم)"
-          fi
+      # 2026-12-21 (أمر main): خطوة الكاناري **اتشالت**. كانت بتاخد 16.25 دقيقة
+      # (مقاس: started_at/completed_at بتاع الرن 50877434408) وتخلص بـ`PROOF STALE` —
+      # يعني وقت مدفوع وإشارة كدابة. والقرار: «يا تطلع دليل طازة أو MISSING صريح، ومتسيبش
+      # خطوة بتخلص stale وتعدّي». لحد ما يبقى فيه توليد سريع (أو تقسيم على شاردات)،
+      # **G300 هتطلع MISSING بالاسم** — أحمر صادق بدل أخضر كدّاب.
+      # الفراغ ده معروف ومكتوب: tools/canary_proof.py موجود، وبيتولّد في الـCI بس مش هنا.
       - name: Tree fingerprint before the gates
         run: |
           # 2026-12-14 (تصحيح main): البصمة على **الملفات المتتبعة** بس (`git ls-files`).
@@ -202,20 +198,6 @@ jobs:
         run: python3 tools/gate_ktsrc_use.py .
       - name: Every book has a display name
         run: python3 tools/gate_names_cover.py .
-      # 2026-12-21 (أمر main): الدليل بره الشجرة لازم يبقى مقروء بره الريبو كمان.
-      - name: انشر إثبات الكاناري على ci/reports
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set +e
-          if [ -s "$RUNNER_TEMP/CANARY_PROOF.tsv" ]; then
-            python3 tools/ci_publish_report.py --src "$RUNNER_TEMP/CANARY_PROOF.tsv" --label "canary-proof" || true
-          else
-            echo "::warning::مفيش CANARY_PROOF.tsv في RUNNER_TEMP — مفيش حاجة تتنشر"
-          fi
-          exit 0
-
       - name: Upload the gate log
         if: always()
         uses: actions/upload-artifact@v4

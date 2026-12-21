@@ -49,6 +49,17 @@ class DisplayTextLineMarkTest {
         }
     }
 
+    /**
+     * 2026-12-21: القاعدة في الاتجاهين — `|` **ملتصق** بكلمتين لسه علامة كسر، واللي بين
+     * مسافتين محتوى. (التست اللي فوق بيثبّت اتجاه واحد؛ ده بيثبّت التاني.)
+     */
+    @Test
+    fun pipeMarkIsOnlyWhenItIsNotSurroundedBySpaces() {
+        assertEquals("input=[باب|كتاب]", "باب كتاب", DisplayText.of("باب|كتاب"))
+        assertEquals("input=[باب | كتاب]", "باب | كتاب", DisplayText.of("باب | كتاب"))
+        assertEquals("input=[أ|ب|ج]", "أ ب ج", DisplayText.of("أ|ب|ج"))
+    }
+
     /** كاناري: الوسم بيتشال مهما كانت الفئة — الشرط كان في `OiLib` على `cat == "sira"`. */
     @Test
     fun lineMarkIsStrippedRegardlessOfBookCategory() {
