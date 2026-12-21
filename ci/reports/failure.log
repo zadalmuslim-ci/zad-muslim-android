@@ -1,6 +1,6 @@
 # failure.log — آخر 50 سطر من لوج جوب فشل
-sha: 2dbac7fe893ef69355d25b0328892b2cce9af6a4
-run_id: 50929110803
+sha: 8c65770ad5875368bd24d3be2690d858115a48da
+run_id: 50929387018
 workflow: APK only (build, no tests, no gates)
 job: apk
 step: assembleDebug
@@ -15,4 +15,4 @@ LOG_CANDIDATES:
   app-tests-summary.txt        مش موجود
   (مفيش أي لوج اتولد في مساحة العمل)
 
-GATE_LINE: step=assembleDebug exit=? sha=2dbac7fe893ef69355d25b0328892b2cce9af6a4 run=50929110803
+GATE_LINE: step=assembleDebug exit=? sha=8c65770ad5875368bd24d3be2690d858115a48da run=50929387018
