@@ -2511,7 +2511,8 @@ def selftest():
     print("CANARY_PASS_COUNTER %d/%d" % (len(_pc), len(_pc)))
     base = tempfile.mkdtemp(); build(base)
     print("== selftest: شجرة نظيفة")
-    st0 = status_all(base)
+    _no_clean = os.environ.get("ZAD_SELFTEST_NO_CLEAN", "").strip() == "1"
+    st0 = {} if _no_clean else status_all(base)
     unmeasured_clean = []
     for gid, name, fn in GATES:
         # 2026-12-11 (الأب): البوابة اللي مش موجودة في st0 (مسجّلة CI_ONLY) كانت بتوقع السيلفتست
@@ -2522,6 +2523,8 @@ def selftest():
             print(f"{gid} غير مقيسة — {name} — مش موجودة في قياس الشجرة المصنوعة: {why}")
             continue
         print(f"{gid} {st0[gid][0]} {name} — {st0[gid][1]}")
+    if _no_clean:
+        print("# CLEAN_PASS_SKIPPED=1 — الشارد ده مابيقيسش الشجرة النضيفة (الشارد 1 هو اللي بيقيسها)")
     clean_bad = [g for g in st0 if st0[g][0] == "FAIL"]
     clean_broken = [g for g in st0 if st0[g][0] == "BROKEN"]
     clean_na = [g for g in st0 if st0[g][0] == "N/A"]
@@ -2546,6 +2549,18 @@ def selftest():
         _want = {x.strip() for x in _only.split(",") if x.strip()}
         _cases = [c for c in _cases if c[0] in _want]
         print("# ZAD_SELFTEST_ONLY=%s ⇒ %d حالة" % (_only, len(_cases)))
+    # 2026-12-21 (أمر main): السيلفتست الكامل مش بيخلص في نافذة الرن (٢٤٥ بوابة + ٢٤٥ كاناري
+    # + قياس الشجرة النضيفة). فبقى ينقسم زي التستات: ZAD_SELFTEST_SHARD=N/M بياخد نصيب ثابت
+    # (مرتّب على gid) وكل شارد بيطبع الأربع خانات بتاعته، وtools/selftest_merge.py بيجمعهم.
+    _shard = os.environ.get("ZAD_SELFTEST_SHARD", "").strip()
+    if _shard and "/" in _shard:
+        try:
+            _n, _m = [int(x) for x in _shard.split("/", 1)]
+            _cases = [c for _i, c in enumerate(sorted(_cases, key=lambda x: (x[0], str(x[1]))))
+                      if _i % _m == _n - 1]
+            print("# ZAD_SELFTEST_SHARD=%s ⇒ %d حالة" % (_shard, len(_cases)))
+        except Exception as _se:
+            print("!! شارد غير مقروء %r: %s" % (_shard, _se))
     results = []
     broken = []
     planted_ok = 0
@@ -2821,8 +2836,9 @@ def selftest():
     # 2026-12-21 (أمر main): أربع خانات منفصلة، ومفيش «رقم فشل» مجموع.
     # MISSED = كاناري اتزرع والبوابة عدّته · BROKEN = كاناري مستهدف نص مش موجود (مش قياس)
     # فوتت_مسموح = بوابة بياناتها الحقيقية بس · أحمر_دائم = بوابة بترجع غير PASS على شجرة نضيفة.
-    print("SELFTEST_BUCKETS MISSED=%d BROKEN=%d فوتت_مسموح=%d أحمر_دائم=%d"
-          % (len(missed), len(broken), len(allowed_miss), len(clean_bad)))
+    print("SELFTEST_BUCKETS SHARD=%s MISSED=%d BROKEN=%d فوتت_مسموح=%d أحمر_دائم=%s"
+          % (_shard or "1/1", len(missed), len(broken), len(allowed_miss),
+             "SKIPPED" if _no_clean else str(len(clean_bad))))
     if missed:
         print("MISSED_LIST=" + " · ".join(missed))
     if broken:

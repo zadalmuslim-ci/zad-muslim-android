@@ -56,8 +56,15 @@ jobs:
           python3 tools/gate_member_assert_imports.py --canary
           python3 tools/gate_member_assert_imports.py .
 
-      - name: selftest — الأرقام والأسماء
-        run: python3 tools/gate_selftest_report.py .
+      # 2026-12-21 (أمر main): الرن الكامل مش بيخلص في نافذة الجوب (٢٤٥ بوابة + ٢٤٥ كاناري +
+      # قياس الشجرة النضيفة = ٢٢ دقيقة مقاسة). فالسيلفتست بقى شاردات زي التستات: كل شارد بياخد
+      # نصيبه ويطبع الأربع خانات، والشارد 1 هو اللي بيقيس الشجرة النضيفة، وجوب تاني بيجمع.
+      # مفيش شارد بيعدّي على نفسه: أي شارد مالهوش سطر SELFTEST_BUCKETS = شارد بلا رقم.
+      - name: selftest — شارد 1/12 (وبيقيس الشجرة النضيفة)
+        run: |
+          set -euo pipefail
+          ZAD_SELFTEST_SHARD=1/12 python3 tools/gates.py --selftest | tee selftest-shard-1.log
+          python3 tools/selftest_merge.py --shards 1 selftest-shard-1.log
       # 2026-12-14 (أمر main · صنف ج): تأكيدين كانوا بيفشلوا بـ`exit 1` بلا سبب مسمّى.
       - name: كاناري — التأكيد يقول سببه
         run: |
@@ -71,6 +78,59 @@ jobs:
           name: gate-selftest
           path: gate_selftest.log
           if-no-files-found: warn
+      - name: أرتيفاكت شارد 1 (الجمع محتاجه)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selftest-shard-1
+          path: selftest-shard-1.log
+          if-no-files-found: warn
+
+  selftest-shards:
+    name: "selftest شارد ${{ matrix.shard }}/12"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Python deps
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --quiet 'cryptography==43.0.3' 'pillow==11.0.0' 'pyyaml==6.0.2'
+      - name: شارد ${{ matrix.shard }}/12
+        run: |
+          set -euo pipefail
+          ZAD_SELFTEST_SHARD=${{ matrix.shard }}/12 ZAD_SELFTEST_NO_CLEAN=1 \
+            python3 tools/gates.py --selftest | tee selftest-shard-${{ matrix.shard }}.log
+          python3 tools/selftest_merge.py --shards 1 selftest-shard-${{ matrix.shard }}.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selftest-shard-${{ matrix.shard }}
+          path: selftest-shard-${{ matrix.shard }}.log
+          if-no-files-found: warn
+
+  selftest-merge:
+    name: "selftest — جمع الـ١٢ شارد"
+    runs-on: ubuntu-latest
+    needs: [selftest-shards]
+    if: always()
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: selftest-shard-*
+          path: shardlogs
+      - name: جمع الأربع خانات
+        run: python3 tools/selftest_merge.py --shards 12 $(find shardlogs -name '*.log' | sort)
 
   compile-fail-has-reason:
     # 2026-12-14 (أمر main · صنف أ): ٩ مواضع في الوركفلوات كان الأنوتيشن فيها بيطلع
