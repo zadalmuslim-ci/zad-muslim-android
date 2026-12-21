@@ -289,3 +289,4 @@ G706	agent-01M9S7VXMZFRZPZ868GT7QHKF3	محجوز لبواابة fake_zero (ال�
 G444	agent-01M9QG8JGH2CQRZYNTJHSRRQ5F	أصل مشحون أو اسم في الكود لازم يحلّه Integrity.pin() باسم مدخل الـAPK — تمنع رجوع شكل، مش بتمسك عطل حي (مقيسة صفر على 4f10be1f و8863a1f1) — tools/gate/gate_asset_pin_name.py	2026-12-14
 G445	agent-01M9QG8JGH2CQRZYNTJHSRRQ5F	دالة Unit فيها كتابة وفشلها مهضوم — النتيجة مش مستخدمة ومش متحوّلة لرسالة/عدّاد/استثناء — tools/gate/gate_swallowed_write.py	2026-12-14
 G1000	agent-01MA911QX3SQBBY8Y1SR8B5MHS	المولّد (genScreensSnap) ممنوع يدخل مسار التست — قتل أربع رنات (50718475610 · 50721037737 · واثنين قبلهم) وخلّى STARTED=0	2026-12-21	active	نعم	tools/gates.py
+G1001	agent-01MA911QX3SQBBY8Y1SR8B5MHS	ملف متن مشحون بلا صف في الكتالوج — ١٨٦ مفتاح · ٤١٣ ملف · ١٧٧.٥ ميجا متن محدش بيشوفه. القايمة بتنقص بس (ratchet). بلوك G1000–G1009 من مالك السجل.	2026-12-21	active	نعم	tools/gates.py

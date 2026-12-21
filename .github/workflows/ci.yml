@@ -175,6 +175,14 @@ jobs:
       - name: Visible books have a title and text
         run: python3 tools/gate_visible_books.py .
 
+      # 2026-12-21: متن كتب مشحونة في الأصول بلا صف في الكتالوج = المستخدم عمره ما يشوفها.
+      # الأداة `tools/assets_uncatalogued.py` كانت موجودة وبتفشل (exit 1) ومحدش بيندهها، فـ٢٣١ مجلد
+      # (١٨١٧٩١٠١٦ بايت) شاحنين بلا طريق. البوابة بتلفّها بقايمة أساس بتنقص بس (ratchet).
+      - name: Uncatalogued book text — gate (ratchet may only fall)
+        run: python3 tools/gate_uncatalogued_assets.py .
+      - name: Uncatalogued book text — canary (the gate catches a planted file)
+        run: python3 tools/gate_uncatalogued_assets.py --selftest
+
       # 2026-12-12: قواعد نهج آبل الثمانية (لمس ٤٤ · سلّم خط · قاموس · فعل بطل · مفيش طريق مسدود
       # · إذن لحظة الحاجة · رد فعل وحركة · وصول). البوابة بتقيس الشجرة، والـ--selftest بيزرع
       # عطل في كل قاعدة ويشترط إنها تمسكه — البوابة اللي مش بتمسك عطل مش بوابة.

@@ -5436,6 +5436,21 @@ def G157(root):
 import gate_snap_test_path as _g1000
 GATES.append(("G1000", _g1000.NAME, _g1000.gate_snap_test_path))
 
+# ===== G1001: ملف متن مشحون بلا صف في الكتالوج (2026-12-21) — ملف مستقل =====
+# ١٨٦ مفتاح · ٤١٣ ملف · ١٧٧.٥ ميجا متن مشحون ومحدش بيشوفه. القايمة بتنقص بس (ratchet).
+import gate_uncatalogued_assets as _g1001
+
+
+def G1001(root):
+    """غلاف: `gate()` بترجّع rc (0 = سليم)، والمسجّل بيقرا (ok, detail)."""
+    rc = _g1001.gate(root)
+    if rc == 0:
+        return True, "مفيش ملف متن جديد بلا مفتاح · القايمة بتنقص بس"
+    return False, "ملفات متن جديدة بلا مفتاح في الكتالوج (المستخدم مش هيشوفها) — التفاصيل فوق"
+
+
+GATES.append(("G1001", "ملف متن مشحون بلا صف في الكتالوج (قايمة أساس بتنقص بس)", G1001))
+
 GATES.append(("G157", "initialLayout مطابق للكلاس", G157))
 CANARY["G157"] = ("__edit__", [("app/src/main/res/xml/widget_zad_info.xml",
     'android:initialLayout="@layout/w"', 'android:initialLayout="@layout/other"')])
