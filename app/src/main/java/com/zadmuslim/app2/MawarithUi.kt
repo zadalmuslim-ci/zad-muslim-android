@@ -213,6 +213,11 @@ object MawarithUi {
                 ZadTextButton({ }, Modifier.testTag("mw_send_review")) { Text("أرسل للمراجعة الشرعية") }
             }
             HeirPicker(id, { tick++ })
+
+            // الأحوال الخاصة: الوصية الواجبة · المناسخات · الغرقى (MawarithExtraUi).
+            MawarithExtraUi.WasiyyaPanel(id) { tick++ }
+            MawarithExtraUi.MunasakhatPanel(id) { tick++ }
+            MawarithExtraUi.GharqaPanel(id) { tick++ }
         }
     }
 

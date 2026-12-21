@@ -21,7 +21,9 @@ object MawarithScreens {
         val count: Int,
         val basisText: String,      // فرض / تعصيب / رد / ذوو الأرحام / موقوف
         val layers: List<Layer>,
-        val held: Boolean
+        val held: Boolean,
+        /** سهام الفرد الواحد بعد تصحيح المسألة (فارغ إذا لم يقع تصحيح). */
+        val unitsText: String = ""
     )
 
     class CalculatorState(
@@ -35,7 +37,11 @@ object MawarithScreens {
         val reason: String,
         val warnings: List<String>,
         val divergences: List<Divergence>,
-        val sourcesSummary: String
+        val sourcesSummary: String,
+        /** نص التصحيح: «المسألة صحيحة من 24 (أصلها 8 × 3 للتصحيح)». */
+        val tashihText: String = "",
+        /** حجب النقصان: كل وارث انتقل من فرض إلى أقل منه، بسببه ومادته. */
+        val hajbNuqsan: List<HajbNuqsan> = emptyList()
     )
 
     fun b20(o: Outcome): CalculatorState {
@@ -43,18 +49,24 @@ object MawarithScreens {
             Row(
                 s.heir.ar, s.frac.toString(), s.frac.percent(),
                 if (s.count > 1) s.perHead.toString() else "",
-                s.count, s.basis.ar, Layers.forShare(s), s.basis == Basis.MAUQUF
+                s.count, s.basis.ar, Layers.forShare(s), s.basis == Basis.MAUQUF,
+                if (o.tashih.needsCorrection && s.count > 1)
+                    "سهم الفرد بعد التصحيح: " + (o.tashih.perHeadUnits[s.heir] ?: 0L) + " من " + o.tashih.total
+                else ""
             )
         }
-        val asl = "أصل المسألة: " + o.asl
+        // التصحيح يظهر مع أصل المسألة في نفس السطر: «أصل المسألة: 8 — المسألة صحيحة من 24 (8 × 3 للتصحيح)».
+        val asl = "أصل المسألة: " + o.asl + " — " + o.tashih.text()
         val awl = if (o.awlFrom != null && o.awlTo != null) "عالت من " + o.awlFrom + " إلى " + o.awlTo else null
         val status = if (o.status == Status.OK) "تم الحساب" else "تحتاج مراجعة شرعية"
         val warn = ArrayList<String>()
         for (n in o.notes) if (n.startsWith("محجوب") || n.contains("مفقود") || n.contains("حمل") || n.contains("خنثى")) warn.add(n)
+        for (h in o.hajbNuqsan) warn.add("حجب نقصان: " + h.heir.ar + " من " + h.from + " إلى " + h.to + " — " + h.cause)
         return CalculatorState(
             rows, asl, awl, o.raddApplied, o.arhamApplied, status, o.status == Status.NEEDS_REVIEW,
             o.reason, warn, o.divergences,
-            "المصادر: " + Sources.all().size + " نصاً مسجلاً (آيات وأحاديث ومواد قانون ونصوص حنفية)"
+            "المصادر: " + Sources.all().size + " نصاً مسجلاً (آيات وأحاديث ومواد قانون ونصوص حنفية)",
+            o.tashih.text(), o.hajbNuqsan
         )
     }
 
@@ -109,7 +121,15 @@ object MawarithScreens {
         Heir.HUSBAND, Heir.WIFE -> "الزوجية"
         Heir.KHANTHA, Heir.UNBORN -> "الفروع"
         Heir.DAUGHTER_SON, Heir.DAUGHTER_DAUGHTER, Heir.FALSE_GRANDFATHER, Heir.FALSE_GRANDMOTHER,
-        Heir.MAT_NEPHEW, Heir.SISTER_SON, Heir.SISTER_DAUGHTER, Heir.BROTHER_DAUGHTER -> "ذوو الأرحام"
+        Heir.MAT_NEPHEW, Heir.SISTER_SON, Heir.SISTER_DAUGHTER, Heir.BROTHER_DAUGHTER,
+        Heir.PAT_UNCLE_MAT, Heir.PAT_AUNT, Heir.MAT_UNCLE, Heir.MAT_AUNT,
+        Heir.T2_MALE, Heir.T2_FEMALE, Heir.PAT_COUSIN_DAUGHTER,
+        Heir.T3_PAT_M, Heir.T3_PAT_F, Heir.T3_MAT_M, Heir.T3_MAT_F,
+        Heir.T5_PAT_M, Heir.T5_PAT_F, Heir.T5_MAT_M, Heir.T5_MAT_F,
+        Heir.T6_PAT_M, Heir.T6_PAT_F, Heir.T6_MAT_M, Heir.T6_MAT_F,
+        Heir.FALSE_GRANDFATHER_PAT, Heir.FALSE_GRANDMOTHER_PAT,
+        Heir.FALSE_GRANDFATHER_MAT, Heir.FALSE_GRANDMOTHER_MAT,
+        Heir.T2_PAT_M, Heir.T2_PAT_F, Heir.T2_MAT_M, Heir.T2_MAT_F -> "ذوو الأرحام"
         else -> "الحواشي"
     }
 }
