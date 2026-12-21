@@ -12247,6 +12247,29 @@ def _wrap_selftest():
     return 0 if good == len(cases) else 1
 
 
+# ---------------------------------------------------------------- G1002: مسار ملف التست = الـpackage
+# 2026-12-22 (عيب مقاس على `6d54304`): سبع ملفات تست الـ`package` بتاعها مش مطابق لمجلدها، والـCI
+# بيبني اسم الفلتر من **مسار الملف** (`app-tests.yml:371-398`) ⇒ `--tests com.zadmuslim.app2.DeedsTest`
+# ما طابقش `com.zadmuslim.app2.deeds.DeedsTest`، و٥٣ تست ما اتنفّذوا ولا مرة، والشِردات بتاعتهم طلّعت
+# `NO_XML` بلا سبب مفهوم. الأداة نفسها في `tools/gate/gate_test_package_path.py`.
+def _g1002(root):
+    # DENOM: كل ملف .kt/.java تحت <module>/src/test/java — كل واحد لازم الـpackage بتاعه يطابق مجلده | else: شجرة بلا تستات ⇒ FAIL «صفر مدخل ≠ PASS»
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    p = os.path.join(here, 'gate', 'gate_test_package_path.py')
+    spec = importlib.util.spec_from_file_location('g1002_test_pkg_path', p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    verdict, rep = mod.check(root)
+    return verdict == 'PASS', ' · '.join(rep[:6])
+
+GATES.append(("G1002", "اسم كلاس التست بيطابق مساره (وإلا الفلتر ما بيلاقيهوش)", _g1002))
+# كاناري G1002: ملف تست الـpackage بتاعه مش مطابق لمجلده — نفس العيب اللي البوابة اتولدت عشانه.
+CANARY["G1002"] = [("__files__", [
+    ("app/src/test/java/com/zadmuslim/app2/ZzCanaryPkgPathTest.kt",
+     'package com.zadmuslim.app2.deeds\n\nimport org.junit.Test\n\nclass ZzCanaryPkgPathTest { @Test fun x() { } }\n'),
+]), ("__empty__", "")]
+
 if __name__ == "__main__":
     _args = sys.argv[1:]
     if not _args or _args[0].startswith("--"):
