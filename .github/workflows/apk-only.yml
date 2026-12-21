@@ -109,18 +109,22 @@ jobs:
         path: |
           app/src/main/assets/oi_search.idx.gz
           app/src/main/assets/zsi_keys.tsv
-        key: oi-search-${{ steps.srchash.outputs.hash }}
+        key: oi-search-v2-${{ steps.srchash.outputs.hash }}
         # بلا restore-keys عن قصد: استرجاع بمفتاح قديم = فهرس محتوى تاني جوّه الـAPK.
 
+    # 2026-12-21 (main، مقيس): cache HIT بيقفّل الخطوة دى، والبوابة بتقرا zsi_keys.tsv
+    # فبتحمرّ «البصمة غلط» والسبب إن المدخل مش متولّد. الملف رخيص (ثوانى) ⇒ يتولّد دايمًا لو مش موجود.
     - name: Generate zsi_keys.tsv (generated, not committed — the next step reads it)
-      if: steps.idxcache.outputs.cache-hit != 'true'
-      run: 'set -euo pipefail
-
-        python3 tools/zsi_openable.py --tree . --out app/src/main/assets/zsi_keys.tsv
-
+      run: |
+        set -euo pipefail
+        if [ -s app/src/main/assets/zsi_keys.tsv ]; then
+          echo "zsi_keys.tsv موجود (من الـcache) — مش هعيد توليده"
+        else
+          echo "zsi_keys.tsv مش موجود — بتولّد دلوقتى"
+          python3 tools/zsi_openable.py --tree . --out app/src/main/assets/zsi_keys.tsv
+        fi
+        test -s app/src/main/assets/zsi_keys.tsv || { echo "::error::zsi_keys.tsv فاضى أو مش موجود"; exit 1; }
         ls -l app/src/main/assets/zsi_keys.tsv
-
-        '
     - name: Build the search index into assets (the verify build must carry it)
       if: steps.idxcache.outputs.cache-hit != 'true'
       run: "set -euo pipefail\npython3 tools/search_index_build.py --tree . \\\n  --keys app/src/main/assets/zsi_keys.tsv \\\n  --work build/search_index\ncp build/search_index/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz\n\
