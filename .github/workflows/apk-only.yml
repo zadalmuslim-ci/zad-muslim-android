@@ -150,6 +150,15 @@ jobs:
         ls -l app/src/main/assets/oi_search.idx.gz\n"
     - name: Gate SEARCH-INDEX-PRESENT (before assemble)
       run: "set -euo pipefail\ntest -s app/src/main/assets/oi_search.idx.gz || {\n  echo \"::error::assets/oi_search.idx.gz مش موجود — البحث هيموت في الـAPK\"; exit 1; }\n"
+    # 2026-12-21 (main): الفهرس المشحون لازم يطلع artifact. القياس على فهرس مبني محليًا من شجرة
+    # ناقصة (94,175 قسم) مش قياس الشحنة — والأرتيفاكت هو الطريق الوحيد لقياس المحرك على الفهرس الكامل.
+    - name: Upload the shipped search index (the only way to measure the real engine)
+      uses: actions/upload-artifact@v4
+      with:
+        name: zad-search-index-${{ github.sha }}
+        path: app/src/main/assets/oi_search.idx.gz
+        if-no-files-found: error
+        retention-days: 14
     # 2026-12-21 (أمر main): البصمة في Integrity.kt بتقيس حاجة بتتولّد في نفس الرن، فمصدرها لازم
     # يكون المولّد الرسمي — مش رقم مكتوب بالإيد من لوج CI. كل الوركفلوات التانية بتنده
     # seal_and_record في نفس الخطوة بعد نسخ الفهرس؛ apk-only.yml كان الوحيد الناقص، وده سبب فشل
