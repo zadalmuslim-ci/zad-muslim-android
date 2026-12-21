@@ -7,7 +7,7 @@
    "num": "1",
    "den": "1",
    "method": "counted: lines matching /الشرقية/ across app/src/main/assets/cities.js",
-   "sha": "2dbac7fe893ef69355d25b0328892b2cce9af6a4",
+   "sha": "8c65770ad5875368bd24d3be2690d858115a48da",
    "status": "measured"
   },
   {
@@ -16,7 +16,7 @@
    "num": "1",
    "den": "1",
    "method": "found /فاقوس/ in app/src/main/assets/cities.js",
-   "sha": "2dbac7fe893ef69355d25b0328892b2cce9af6a4",
+   "sha": "8c65770ad5875368bd24d3be2690d858115a48da",
    "status": "measured"
   },
   {
@@ -25,7 +25,7 @@
    "num": "1908",
    "den": "1908",
    "method": "counted: sum of TRUTH.tsv sections for books named /ابن كثير/ joined through their files",
-   "sha": "2dbac7fe893ef69355d25b0328892b2cce9af6a4",
+   "sha": "8c65770ad5875368bd24d3be2690d858115a48da",
    "status": "measured"
   },
   {
@@ -39,7 +39,7 @@
    "num": "3870",
    "den": "3870",
    "method": "counted: sum of TRUTH.tsv sections for books named /البداية والنهاية/ joined through their files",
-   "sha": "2dbac7fe893ef69355d25b0328892b2cce9af6a4",
+   "sha": "8c65770ad5875368bd24d3be2690d858115a48da",
    "status": "measured"
   },
   {
@@ -48,7 +48,7 @@
    "num": "1721",
    "den": "1721",
    "method": "counted: sum of TRUTH.tsv sections for books named /الطب النبوي/ joined through their files",
-   "sha": "2dbac7fe893ef69355d25b0328892b2cce9af6a4",
+   "sha": "8c65770ad5875368bd24d3be2690d858115a48da",
    "status": "measured"
   },
   {
@@ -57,7 +57,7 @@
    "num": "47",
    "den": "47",
    "method": "counted: sum of TRUTH.tsv sections for books named /الداء والدواء/ joined through their files",
-   "sha": "2dbac7fe893ef69355d25b0328892b2cce9af6a4",
+   "sha": "8c65770ad5875368bd24d3be2690d858115a48da",
    "status": "measured"
   },
   {
@@ -66,7 +66,7 @@
    "num": "77",
    "den": "77",
    "method": "counted: sum of TRUTH.tsv sections for books named /حادي الأرواح/ joined through their files",
-   "sha": "2dbac7fe893ef69355d25b0328892b2cce9af6a4",
+   "sha": "8c65770ad5875368bd24d3be2690d858115a48da",
    "status": "measured"
   },
   {
@@ -75,7 +75,7 @@
    "num": "36",
    "den": "36",
    "method": "counted: TRUTH.tsv rows matching /^majmuc/ · target 36 reached",
-   "sha": "2dbac7fe893ef69355d25b0328892b2cce9af6a4",
+   "sha": "8c65770ad5875368bd24d3be2690d858115a48da",
    "status": "measured"
   },
   {
@@ -84,7 +84,7 @@
    "num": "10",
    "den": "10",
    "method": "counted: lines matching /فتاوى الجامع الكبير|فتاوى الدروس|مجموع فتاوى ومقالات|نور على الدرب/ across app/src/main/assets/bz*_index.js · target 4 NOT reached",
-   "sha": "2dbac7fe893ef69355d25b0328892b2cce9af6a4",
+   "sha": "8c65770ad5875368bd24d3be2690d858115a48da",
    "status": "measured"
   },
   {
@@ -93,7 +93,7 @@
    "num": "1",
    "den": "1",
    "method": "found /كنوز المعرفة/ in app/src/main/assets/content*.js",
-   "sha": "2dbac7fe893ef69355d25b0328892b2cce9af6a4",
+   "sha": "8c65770ad5875368bd24d3be2690d858115a48da",
    "status": "measured"
   },
   {
@@ -107,7 +107,7 @@
    "num": "20",
    "den": "20",
    "method": "counted: sum of TRUTH.tsv sections for books named /كليلة/ joined through their files",
-   "sha": "2dbac7fe893ef69355d25b0328892b2cce9af6a4",
+   "sha": "8c65770ad5875368bd24d3be2690d858115a48da",
    "status": "measured"
   },
   {
@@ -116,7 +116,7 @@
    "num": "1",
    "den": "1",
    "method": "found /السنن/ in app/src/main/assets/content*.js",
-   "sha": "2dbac7fe893ef69355d25b0328892b2cce9af6a4",
+   "sha": "8c65770ad5875368bd24d3be2690d858115a48da",
    "status": "measured"
   },
   {
@@ -125,7 +125,7 @@
    "num": "0",
    "den": "1",
    "method": "not found: /غير المشهورة/ in app/src/main/assets/content*.js",
-   "sha": "2dbac7fe893ef69355d25b0328892b2cce9af6a4",
+   "sha": "8c65770ad5875368bd24d3be2690d858115a48da",
    "status": "measured"
   },
   {
@@ -134,7 +134,7 @@
    "num": "1",
    "den": "1",
    "method": "found /نساء/ in app/src/main/java/**/Screens.kt",
-   "sha": "2dbac7fe893ef69355d25b0328892b2cce9af6a4",
+   "sha": "8c65770ad5875368bd24d3be2690d858115a48da",
    "status": "measured"
   },
   {
@@ -143,16 +143,16 @@
    "num": "431",
    "den": "431",
    "method": "counted: lines matching /نساء/ across app/src/main/assets/bz*_index.js",
-   "sha": "2dbac7fe893ef69355d25b0328892b2cce9af6a4",
+   "sha": "8c65770ad5875368bd24d3be2690d858115a48da",
    "status": "measured"
   },
   {
    "id": "english_in_ui",
-   "value": "9455",
-   "num": "9455",
-   "den": "9455",
+   "value": "9459",
+   "num": "9459",
+   "den": "9459",
    "method": "counted: data rows in docs/english-in-ui.csv (header excluded) · target 0 NOT reached",
-   "sha": "2dbac7fe893ef69355d25b0328892b2cce9af6a4",
+   "sha": "8c65770ad5875368bd24d3be2690d858115a48da",
    "status": "measured"
   },
   {
@@ -166,7 +166,7 @@
    "num": "1",
    "den": "1",
    "method": "found /StaticLayout|Canvas/ in app/src/main/java/com/zadmuslim/app2/HadithCardGenerator.kt",
-   "sha": "2dbac7fe893ef69355d25b0328892b2cce9af6a4",
+   "sha": "8c65770ad5875368bd24d3be2690d858115a48da",
    "status": "measured"
   },
   {
@@ -175,7 +175,7 @@
    "num": "1",
    "den": "1",
    "method": "counted: files matching app/src/test/java/com/zadmuslim/app2/AyahNavTest.kt · target 1 reached",
-   "sha": "2dbac7fe893ef69355d25b0328892b2cce9af6a4",
+   "sha": "8c65770ad5875368bd24d3be2690d858115a48da",
    "status": "measured"
   },
   {
@@ -184,7 +184,7 @@
    "num": "5",
    "den": "5",
    "method": "counted: lines matching /ayahNumber/ across app/src/main/java/com/zadmuslim/app2/*.kt",
-   "sha": "2dbac7fe893ef69355d25b0328892b2cce9af6a4",
+   "sha": "8c65770ad5875368bd24d3be2690d858115a48da",
    "status": "measured"
   },
   {
@@ -193,7 +193,7 @@
    "num": "19",
    "den": "22",
    "method": "spec items counted from the tree, measure lines only",
-   "sha": "2dbac7fe893ef69355d25b0328892b2cce9af6a4",
+   "sha": "8c65770ad5875368bd24d3be2690d858115a48da",
    "status": "measured"
   },
   {
