@@ -39,6 +39,8 @@ object EmergencyV3 {
         // بيرجّع `""` ⇒ NO_DATA على بيانات موجودة (١٤٣ صفًا في `emergency_v3.json`، ١١٨ معروضًا).
         // القارئ بقى على `zadcore.Json` (Kotlin خالص، نفس اللي `EmergencyCorner.load` بيستخدمه) — مطابق في
         // الدلالة: `optString` الغايب ⇒ `""`، و`optBoolean` الغايب ⇒ `false`.
+        // 2026-12-21: نص فاضي (ملف غايب) = «مفيش ملف»، مش JSON تالف — `Json("")` بترمي `eof`.
+        if (json.isBlank()) return emptyList()
         val root = zadcore.Jx.map(zadcore.Json(json).parse()) ?: return emptyList()
         val sections = zadcore.Jx.list(root["sections"]) ?: return emptyList()
         val out = ArrayList<Row>()

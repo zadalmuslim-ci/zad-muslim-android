@@ -29,7 +29,8 @@ class RepairPassLineTest {
         assertTrue("مفيش ملفات بتتفحص — الخريطة فاضية؟", onDisk > 0)
         assertEquals(
             "المفحوص + الحزم لازم يساوي المشحون كله",
-            Integrity.FILES.size - Integrity.EXPECTED_MISSING.count { it in Integrity.FILES },
+            Integrity.FILES.size - Integrity.EXPECTED_MISSING.count { it in Integrity.FILES } -
+                Integrity.NOT_IN_APK.count { it in Integrity.FILES },
             onDisk + inPlace,
         )
         val full = report().full()

@@ -1371,6 +1371,22 @@ object Integrity {
     val EXPECTED_MISSING: Set<String> = emptySet()
 
     /**
+     * 2026-12-21 (عطل مقيس، رن 50703557973: ٣٨/٣٨ في SelfRepairTest): أسماء **مبصومة وموجودة في الشجرة
+     * بس مش جوّه الـAPK**، فمفيش أصل تتصلّح منه — وكل إقلاع كان بيقول للمستخدم
+     * «تعذّر إصلاح ٢ ملف بيانات … أعد تثبيت التطبيق»، وإعادة التثبيت بتجيب نفس النسخة.
+     *
+     *  · `oi_index.js` — ١٩ ميجا منتَج بناء للاختبارات. التطبيق ما بيشحنهوش (`*.js` في
+     *    `ignoreAssetsPattern`، وBooks.kt سابه من زمان و`Assets.oiIndex` ثابت فاضي)، والتستات
+     *    بتقراه من القرص. البصمة بتفضل: الملف موجود في الشجرة ومتحقَّق في `SelfRepairTest`.
+     *  · `oi_search.idx.gz` — فهرس البحث المولَّد (مش في الشجرة، بيتولّد في وركفلو التسليم).
+     *    البصمة **لازمة**: `ZsiIndex` بيرفض يفك الفهرس من غير بصمة (`Integrity.pin`).
+     *
+     * الاتنين مش «مؤجلين» (مش حزمة المحتوى)، فمش مكانهم في [EXPECTED_MISSING] — دي معناها «مبصوم
+     * ومش في الشجرة»، والبوابة `gate_pins_complete` بتحمرّ على اسم فيها وموجود في assets.
+     */
+    val NOT_IN_APK: Set<String> = setOf("oi_index.js", "oi_search.idx.gz")
+
+    /**
      * Pin of any shipped file, in whichever of the three maps carries it.
      * 2026-12-14: `Guard.verifyServed` asked `FILES` only, so every file pinned in `HADITH_FILES` or
      * `VOL_FILES` was served and repaired with no verification at all. Measured before this: 198 of the

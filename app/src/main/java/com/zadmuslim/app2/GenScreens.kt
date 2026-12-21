@@ -16,7 +16,18 @@ object Snaps {
     var raw: String = "{}"
     private var cached: Pair<String, Map<*, *>>? = null
     /** Parsed once per distinct raw text; a broken raw text throws every time (the screen then shows its safe fallback). */
-    val map: Map<*, *> get() { val c = cached; if (c != null && c.first === raw) return c.second; val m = Json(raw).parse() as Map<*, *>; cached = Pair(raw, m); return m }
+    val map: Map<*, *> get() {
+        val r = raw
+        val c = cached
+        if (c != null && c.first === r) return c.second
+        // 2026-12-21 (عطل مقيس، رن 50703557973): `screens_snap.json` اتشال من الشجرة، و`txtOpt` بترجّع
+        // "" للملف الغايب، فـ`Json("").parse()` بترمي `JsonError: eof` من `Showable.yes` جوّه
+        // `Registry.all()` — يعني **الإقلاع** بيموت، مش شاشة واحدة: ٣٨/٣٨ تست فشلوا.
+        // النص الفاضي = «مفيش ملف» ⇒ خريطة فاضية. النص المكسور اللي مش فاضي لسه بيرمي زي ما
+        // `brokenSnapshotDataDoesNotCloseTheApp` بيتوقع.
+        val m = if (r.isBlank()) emptyMap<Any?, Any?>() else Json(r).parse() as Map<*, *>
+        cached = Pair(r, m); return m
+    }
 }
 
 

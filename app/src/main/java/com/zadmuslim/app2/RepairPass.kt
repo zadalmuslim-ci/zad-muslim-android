@@ -23,7 +23,7 @@ object RepairPass {
 
     /** اللي التطبيق بيبصمه فعلًا: المشحون في الشجرة، من غير المؤجل. */
     private fun shipped(): Map<String, Pair<String, Long>> =
-        Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING }
+        Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING && it !in Integrity.NOT_IN_APK }
 
     /** الملفات اللي بتتفحص على القرص — محسوبة من المصدر، مش رقم مكتوب. */
     val onDiskCount: Int get() = shipped().count { (n, _) -> !n.endsWith(".pack") }

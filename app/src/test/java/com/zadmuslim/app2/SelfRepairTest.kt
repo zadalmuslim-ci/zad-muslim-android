@@ -62,15 +62,21 @@ class SelfRepairTest {
     @Test fun integrityListMatchesAssets() {
         val dir = File("src/main/assets"); val names = dir.listFiles()!!.filter { it.isFile }.map { it.name }.toSet()
         // The six sealed names are pinned but not shipped here: the pin set is the assets plus exactly that list.
-        assertEquals(names + Integrity.EXPECTED_MISSING, Integrity.FILES.keys)
+        // 2026-12-21: `NOT_IN_APK` أسماء مبصومة بس **مش جوّه الـAPK** (منتَج بناء للاختبارات زي
+        // `oi_index.js`، وفهرس بحث مولَّد زي `oi_search.idx.gz`). قبل السطر ده الحساب كان بيفترض إن كل
+        // بصمة ليها أصل في الـAPK، والاتنين كانوا بيطلعوا «غير قابلين للإصلاح» كل إقلاع.
+        assertEquals(names + Integrity.EXPECTED_MISSING + Integrity.NOT_IN_APK, Integrity.FILES.keys)
         assertTrue("EXPECTED_MISSING must be a subset of FILES", Integrity.FILES.keys.containsAll(Integrity.EXPECTED_MISSING))
+        assertTrue("NOT_IN_APK must be a subset of FILES", Integrity.FILES.keys.containsAll(Integrity.NOT_IN_APK))
         assertEquals("an EXPECTED_MISSING name is present in assets, so it is not missing", emptySet<String>(), names.intersect(Integrity.EXPECTED_MISSING))
-        for ((n, e) in Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING }) { val b = File(dir, n).readBytes(); assertEquals(n, e.first, sha256Hex(b)); assertEquals(n, e.second, b.size.toLong()) }
+        assertEquals("pinned file neither on disk nor declared not-in-APK", emptySet<String>(), Integrity.FILES.keys - names - Integrity.EXPECTED_MISSING - Integrity.NOT_IN_APK)
+        // كل بصمة ليها أصل على القرص بتتحقق — بما فيها أسماء NOT_IN_APK اللي أصلها موجود (oi_index.js).
+        for ((n, e) in Integrity.FILES.filterKeys { File(dir, it).isFile }) { val b = File(dir, n).readBytes(); assertEquals(n, e.first, sha256Hex(b)); assertEquals(n, e.second, b.size.toLong()) }
     }
 
     @Test fun startupIsCleanWhenNothingIsDamaged() {
         val r = DataStore.init(ctx)
-        assertEquals(Integrity.FILES.size - Integrity.EXPECTED_MISSING.size, r.checked); assertEquals(emptyList<String>(), r.restored); assertEquals(emptyList<String>(), r.unrecoverable); assertNull(DataStore.userLine())
+        assertEquals(Integrity.FILES.size - Integrity.EXPECTED_MISSING.size - Integrity.NOT_IN_APK.size, r.checked); assertEquals(emptyList<String>(), r.restored); assertEquals(emptyList<String>(), r.unrecoverable); assertNull(DataStore.userLine())
     }
 
     @Test fun damagedAndMissingAndTruncatedFilesAreRestored() {
@@ -80,7 +86,7 @@ class SelfRepairTest {
         val q = File(d, "quran.js"); q.writeBytes(q.readBytes().copyOf(1000))      // truncated
         val r = DataStore.init(ctx)
         assertEquals(setOf("cities.js", "asma.js", "quran.js"), r.restored.toSet()); assertEquals(emptyList<String>(), r.unrecoverable)
-        for ((n, e) in Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING }) assertEquals(n, e.first, sha256Hex(File(d, n).readBytes()))
+        for ((n, e) in Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING && it !in Integrity.NOT_IN_APK }) assertEquals(n, e.first, sha256Hex(File(d, n).readBytes()))
         assertTrue(DataStore.userLine()!!.contains("3"))
         assertTrue(ErrLog.snapshot().any { it.contains("REPAIR") && it.contains("cities.js") })
         assertNull(run { DataStore.init(ctx); DataStore.userLine() })              // second start: nothing left to repair
@@ -189,7 +195,7 @@ class SelfRepairTest {
                 val r = DataStore.init(ctx)
                 check(r.unrecoverable.isEmpty()) { "unrecoverable ${r.unrecoverable}" }
                 check(r.restored.isNotEmpty()) { "nothing restored" }
-                for ((n, e) in Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING }) check(sha256Hex(File(d, n).readBytes()) == e.first) { "$n differs after repair" }
+                for ((n, e) in Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING && it !in Integrity.NOT_IN_APK }) check(sha256Hex(File(d, n).readBytes()) == e.first) { "$n differs after repair" }
                 check(DataStore.init(ctx).restored.isEmpty()) { "second start still repairs" }
                 done++
             } catch (e: Throwable) { failed.add("$name: ${e.message}") }

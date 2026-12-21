@@ -227,7 +227,8 @@ object DataStore {
         val cache = HmacManifest.load(File(dir, "data.sums"))
         // V90: a pin whose file this tree does not ship is not damage. Skip it here and everywhere the report is
         // built, so startup stays clean and the six sealed names do not show up as unrecoverable on every launch.
-        val shipped = files.filterKeys { it !in Integrity.EXPECTED_MISSING }
+        // 2026-12-21: `NOT_IN_APK` برّه الإصلاح كمان — بصمة لأصل مش جوّه الـAPK مالهاش مصدر تالت.
+        val shipped = files.filterKeys { it !in Integrity.EXPECTED_MISSING && it !in Integrity.NOT_IN_APK }
         // 2026-12-06 (قرار المالك): المؤجل = مبصوم ومش متشحن. اللوب بيلف على `shipped` اللي V90 شاله منهم،
         // فالفرع بتاع DEFERRED جوه اللوب مش بيوصلهم أبدًا؛ القايمة بتتحسب من `files` مباشرة.
         val deferred = Integrity.EXPECTED_MISSING.filter { it in files }.toList()
@@ -658,7 +659,7 @@ object SelfCheck {
             if (!ok) { failed++; failedByName[name] = (failedByName[name] ?: 0) + 1; if (name !in ENV_CHECKS) contentFails++; if (fails.size < 5) fails.add(name) } }
         // The self check measures what this tree ships: the sealed names are pinned but absent here, and counting
         // them would report 12 permanent failures on every run.
-        val shipped = Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING }
+        val shipped = Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING && it !in Integrity.NOT_IN_APK }
         // 2026-12-12 (عيب مقيس): الحزم (*.pack) بتتقرا من مكانها في الـAPK ومابينسخهاش على الجهاز
         // (قرار 2026-12-11 في DataStore.init، توفير 95.9 ميجا). الفحص كان بيبصمها من filesDir وهي مش
         // موجودة هناك، فتفشل كلها في أول فحص، وبعدها repairOne ينسخ ~56 ميجا في مساحة المستخدم. بقت برّه
