@@ -209,9 +209,13 @@ jobs:
           comm -13 /tmp/pack_names.txt /tmp/vol_names.txt | head -40
           exit 1
         fi
+        # 2026-12-21: البصمة والحجم الاتنين لازم يتحدّثوا. الرن 50762948213 وقع على
+        # 'corpus size mismatch: file=305139813 CorpusImport=248910141' لأني كنت بحدّث الـsha بس.
         sed -i -E 's/EXPECTED_SHA = "[0-9a-f]{64}"/EXPECTED_SHA = "'"$GOT"'"/' \
           app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
-        grep -n 'EXPECTED_SHA' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | head -2
+        sed -i -E 's/const val BYTES = [0-9]+L/const val BYTES = '"$BYTES"'L/' \
+          app/src/main/java/com/zadmuslim/app2/CorpusImport.kt
+        grep -nE 'EXPECTED_SHA|const val BYTES' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | head -3
     - name: Cache the corpus pack (key = content of vol/, not a release name)
       uses: actions/cache@v4
       with:
