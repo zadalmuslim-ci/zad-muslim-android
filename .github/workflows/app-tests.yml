@@ -905,6 +905,52 @@ jobs:
           path: app-tests-summary.txt
           if-no-files-found: warn
 
+      # 2026-12-21 (أمر main): الشارد الملغي كان بيرفع test.log وبلا XML، فعدد تستاته كان مستنتج
+      # مش مقيس. الخطوة دي بتقرا كل شارد: XML لو موجود، وإلا test.log (سطر Gradle "N tests completed"
+      # و"Gradle Test Executor … finished executing"). الشارد اللي مالوش الاتنين بيتقال بالاسم.
+      - name: أرقام كل شارد على حدة (XML أو test.log)
+        if: always()
+        run: |
+          set -uo pipefail
+          python3 - <<'PY' 2>&1 | tee -a app-tests-summary.txt
+          import glob, os, re, xml.etree.ElementTree as ET
+          rows = []
+          for d in sorted(glob.glob("shards/app-shard-*")):
+              n = d.rsplit("-", 1)[-1]
+              if not n.isdigit():
+                  continue
+              x = glob.glob(os.path.join(d, "**", "*.xml"), recursive=True)
+              if x:
+                  t = 0
+                  for f in x:
+                      try:
+                          t += len(list(ET.parse(f).getroot().iter("testcase")))
+                      except Exception:
+                          pass
+                  rows.append((int(n), "XML", t, "-", "-"))
+                  continue
+              log = os.path.join(d, "test.log")
+              done = comp = fail = None
+              if os.path.isfile(log):
+                  txt = open(log, encoding="utf-8", errors="replace").read()
+                  comp = len(re.findall(r"^> Task :app:testDebugUnitTest", txt, re.M))
+                  fin = len(re.findall(r"Gradle Test Executor \d+ finished executing", txt))
+                  m = re.findall(r"(\d+) tests completed(?:, (\d+) failed)?", txt)
+                  done = sum(int(a) for a, _ in m) if m else None
+                  fail = sum(int(b or 0) for _, b in m) if m else None
+                  rows.append((int(n), "NO_XML", done if done is not None else "-", fin, fail if fail is not None else "-"))
+              else:
+                  rows.append((int(n), "NO_ARTIFACT", "-", "-", "-"))
+          print("PER_SHARD_BEGIN")
+          for n, kind, tests, fin, fail in rows:
+              print("SHARD=%d KIND=%s TESTS=%s GRADLE_FINISHED=%s FAIL=%s" % (n, kind, tests, fin, fail))
+          print("PER_SHARD_END")
+          no_xml = [r[0] for r in rows if r[1] != "XML"]
+          measured = sum(r[2] for r in rows if isinstance(r[2], int))
+          print("PER_SHARD_NO_XML=%d (%s)" % (len(no_xml), ",".join(str(i) for i in no_xml) or "-"))
+          print("PER_SHARD_TESTS_FROM_LOG=%d" % measured)
+          PY
+
       # 2026-12-21 (أمر main): gate_delivery.py بند D1 بيقرا build/ci_status.json
       # ({sha, compile:{ok}, tests:{pass,fail,skip}}) — ومن غيره بوابة التسليم بتفضل ٣/٤.
       # الرقم بيتكتب من نفس السطر المحفوظ فوق، و`fail` بيتسجّل -1 لو السطر مش موجود:
@@ -928,6 +974,51 @@ jobs:
           json.dump(rec, open("build/ci_status.json", "w"), ensure_ascii=False)
           print("CI_STATUS=" + json.dumps(rec, ensure_ascii=False))
           PY
+      - name: انشر أرقام التستات على فرع ci/reports (tests.json)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 - "${{ github.sha }}" "${{ github.run_id }}" <<'PY'
+          import json, os, re, sys
+          sha, run_id = sys.argv[1], sys.argv[2]
+          f = "app-tests-summary.txt"
+          txt = open(f, encoding="utf-8").read() if os.path.isfile(f) else ""
+          def one(pat, cast=int):
+              m = re.search(pat, txt, re.M)
+              return cast(m.group(1)) if m else None
+          shards = one(r"^SHARDS=(\d+)/")
+          announced = one(r"^SHARDS=(?:\d+)/(\d+)")
+          with_xml = one(r"^SHARDS_WITH_XML=(\d+)/")
+          rec = {
+              "kind": "tests", "sha": sha, "run_id": run_id, "workflow": "app-tests",
+              "shards_reported": shards, "shards_announced": announced, "shards_with_xml": with_xml,
+              "tests": one(r"^TESTS=(\d+)"), "pass": one(r"^PASS=(\d+)"),
+              "fail": one(r"^FAIL=(\d+)"), "skip": one(r"^SKIP=(\d+)"),
+              "partial": "TESTS_PARTIAL=true" in txt,
+              "per_shard": re.findall(r"^SHARD=.*$", txt, re.M),
+              "summary_present": bool(txt),
+          }
+          json.dump(rec, open("tests.json", "w"), ensure_ascii=False, indent=1)
+          print("TESTS_JSON=" + json.dumps({k: rec[k] for k in ("tests", "pass", "fail", "skip", "shards_with_xml", "partial")}, ensure_ascii=False))
+          PY
+          git config user.name "ci-reports"
+          git config user.email "ci-reports@users.noreply.github.com"
+          mkdir -p /tmp/reports && cp tests.json /tmp/reports/
+          cp build/ci_status.json /tmp/reports/ 2>/dev/null || echo "::warning::ci_status.json مش موجود"
+          rm -rf ci/reports
+          if git fetch origin ci/reports --depth=1 2>/dev/null; then
+            git checkout -B ci/reports origin/ci/reports
+          else
+            git checkout --orphan ci/reports
+            git rm -rf . --quiet || true
+          fi
+          mkdir -p ci/reports && cp /tmp/reports/* ci/reports/
+          git add ci/reports
+          git commit -m "tests report ${GITHUB_SHA}" || echo "مفيش تغيير"
+          git push origin ci/reports
+
       - name: ارفع سجل الـCI كأرتيفاكت (gate_delivery بيقراه)
         if: always()
         uses: actions/upload-artifact@v4

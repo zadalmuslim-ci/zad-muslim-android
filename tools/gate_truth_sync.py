@@ -38,7 +38,11 @@ def compare(saved, fresh, limit=20):
             if old[p].get(f) != new[p].get(f):
                 diffs.append('%s · %s: %r → %r' % (p, f, old[p].get(f), new[p].get(f)))
     so, sn = saved.get('summary') or {}, fresh.get('summary') or {}
-    for k in sorted(set(so) | set(sn)):
+    # 2026-12-21: المفاتيح دي بتتكتب في `write()` ومش موجودة في `build()`، و`generated_at`
+    # بيتغيّر كل توليد — فمقارنتها في الملخص بتخلّي البوابة تفشل **دايمًا** على شجرة سليمة.
+    # مكانها `meta` ومقارنة الجذر، مش مقارنة الملخص.
+    _META = {'generated_by', 'generated_at', 'tree_sha', 'gates_basis', 'in_pack_basis'}
+    for k in sorted((set(so) | set(sn)) - _META):
         if so.get(k) != sn.get(k):
             diffs.append('ملخص · %s: %r → %r' % (k, so.get(k), sn.get(k)))
     return diffs[:limit], len(diffs)

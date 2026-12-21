@@ -21,6 +21,22 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 1 }
 
+      # 2026-12-21 (أمر main): D1_ci_green بيدوّر على build/ci_status.json — وهو بيتكتب في
+      # جوب app-tests summarize وبيتنشر على ci/reports. من غير السطر ده البوابة بتفشل دايمًا
+      # لأن الـworkflow بيبدأ من شجرة نضيفة مفيهاش سجل بناء.
+      - name: هات سجل الـCI وأرقام التستات من فرع ci/reports
+        if: always()
+        run: |
+          set -uo pipefail
+          mkdir -p build
+          if git fetch origin ci/reports --depth=1 2>/dev/null; then
+            git show origin/ci/reports:ci/reports/ci_status.json > build/ci_status.json 2>/dev/null \
+              && echo "CI_STATUS_OK" || echo "::warning::ci_status.json مش موجود على ci/reports"
+            git show origin/ci/reports:ci/reports/tests.json > build/tests.json 2>/dev/null || true
+          else
+            echo "::warning::فرع ci/reports لسه مش موجود"
+          fi
+
       - name: شغّل البوابات التلاتة (كل مخرج وexite بتاعه)
         run: |
           set -uo pipefail

@@ -220,12 +220,19 @@ def build(tree, sections=True, cache_path=None, index_path=None):
             n, kind = (None, None)
             if f.endswith('.lzma'):
                 n, kind = measure_sections(tree, rel, cache, sections, sha)
-            typ = kind or ('book-index' if f.endswith('_idx.lzma') else
-                           ('volume' if f.endswith('.lzma') else
-                           ('text' if f.endswith(TEXT_EXT) else
-                            ('pack' if f.endswith('.pack') else
-                             ('font' if f.endswith('.ttf') else
-                              ('image' if f.endswith('.png') else 'other'))))))
+            # 2026-12-21 (قرار main): النوع من **المسار بس**. قبل كده كان `kind or (...)`،
+            # و`kind` جاي من القياس/الكاش — فنفس الملف كان بيطلع `index` مرة و`book-index` مرة
+            # على نفس الشجرة. مولّد مش حتمى بيلبس البوابة تهمة إن الشجرة اتغيّرت.
+            # والكاش يفضل للقياسات (أقسام)، مش للتصنيف. الكلمة الواحدة: `index`.
+            typ = ('index' if f.endswith('_idx.lzma') else
+                   ('volume' if f.endswith('.lzma') else
+                    ('text' if f.endswith(TEXT_EXT) else
+                     ('pack' if f.endswith('.pack') else
+                      ('font' if f.endswith('.ttf') else
+                       ('image' if f.endswith('.png') else
+                        ('manifest' if f.endswith('.manifest') else
+                         ('binary' if f.endswith('.bin') else
+                          ('stamp' if f.endswith('.stamp') else 'other')))))))))
             # مرجع في Integrity.kt = **بصمة** مش مستهلك. الخلط بينهم هو نفس غلطة «عدد ظهور المعرّف = تنقّل».
             hit = code.get(f) or code.get(rel)
             if hit and 'Integrity.kt' in hit:
@@ -390,7 +397,9 @@ def write(out, summary, prefix):
     # 2026-12-21 (main): الملف لازم يقول مصدره. لقطة محلية ما تكتبش hash محلي —
     # ده رقم كدّاب بيتقرا كأنه حقيقي. الـCI هو اللي بيكتب الـhash الحقيقي وقت التوليد.
     _ci_sha = os.environ.get('TRUTH_TREE_SHA', '').strip()
-    summary['tree_sha'] = _ci_sha or 'generated-in-ci'
+    # 2026-12-21 (قرار main): ملف TRUTH بلا بصمة شجرة مش بيثبت هو من أنهى شجرة.
+    # في الـCI البصمة بتيجي من TRUTH_TREE_SHA؛ وفي اللقطة المحلية بنكتب HEAD وبنعلّم
+    # `generated_by=snapshot` — البصمة بتقول «الشجرة دي»، والعلامة بتقول «مش من الـCI».
     summary['generated_by'] = 'ci' if _ci_sha else 'snapshot'
     summary['generated_at'] = os.environ.get('TRUTH_GENERATED_AT', '').strip() or \
         datetime.datetime.now().astimezone().isoformat(timespec='seconds')
@@ -406,6 +415,9 @@ def write(out, summary, prefix):
             return ''
 
     head_sha = _ci_sha if re.match(r'^[0-9a-f]{40}$', _ci_sha or '') else _head_sha()
+    # 2026-12-21 (قرار main): البصمة تتكتب. في الـCI من TRUTH_TREE_SHA، وبره الـCI من HEAD
+    # و`generated_by=snapshot` بتقول إنها لقطة. بصمة ناقصة = الملف مش بيثبت هو من أنهى شجرة.
+    summary['tree_sha'] = head_sha or 'generated-in-ci'
     metrics = []
     try:
         import measure as _measure
@@ -431,7 +443,8 @@ def write(out, summary, prefix):
     # في الجذر — منفصلين عن `metrics`، ومحدش بيخلط الاتنين.
     _META_KEYS = ('generated_by', 'generated_at', 'tree_sha', 'gates_basis', 'in_pack_basis')
     meta = {k: summary[k] for k in _META_KEYS if k in summary}
-    json.dump({'generated_by': 'truth.py', 'sha': head_sha, 'metrics': metrics,
+    json.dump({'generated_by': 'truth.py', 'sha': head_sha, 'tree_sha': summary.get('tree_sha'),
+               'metrics': metrics,
                'meta': meta, 'summary': summary, 'files': out}, open(js, 'w', encoding='utf-8'),
               ensure_ascii=False, sort_keys=True, indent=0)
     return tsv, js
