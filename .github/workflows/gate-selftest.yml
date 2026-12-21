@@ -35,12 +35,25 @@ jobs:
       #   AssertionError: محتاج cryptography
       # `ci.yml` و`ci-apk.yml` بينصّبوا `cryptography`، وده الوركفلو كان ناسيها — فبناء الشجرة المصنوعة
       # نفسه بيقع قبل أي كاناري. النتيجة: «٠ اتمسك» كل مرة، ومحدش عرف الأرقام.
-      - name: Python deps (cryptography · pillow) — بناء الشجرة المصنوعة وبوابة الكاروسيل محتاجينهم
+      # 2026-12-21 (main، مقيس على أرتيفاكت الرن 50766418152): الـjob ده كان بيطلع `GATES=245 CANARIES=245
+      # MISSED=0 UNMEASURED=0` وبعدها يفشل بـEXIT=1 — والسبب مش بوابة فوتت: آخر سطر في
+      # `gate_selftest.log` كان `FAIL: محتاج PyYAML — python3 -m pip install pyyaml`. مكتبة ناقصة
+      # بتبان بالظبط زي عيب في بوابة. `pyyaml` اتضاف، والتحقق بقى خطوة صريحة تفشل باسم المكتبة الناقصة.
+      - name: Python deps (cryptography · pillow · pyyaml) — بناء الشجرة المصنوعة وبوابات الكاروسيل والـYAML محتاجينهم
         run: |
           set -euo pipefail
-          python3 -m pip install --disable-pip-version-check --quiet 'cryptography==43.0.3' 'pillow==11.0.0'
+          python3 -m pip install --disable-pip-version-check --quiet 'cryptography==43.0.3' 'pillow==11.0.0' 'pyyaml==6.0.2'
           python3 -c "import cryptography; print('cryptography', cryptography.__version__)"
           python3 -c "import PIL; print('pillow', PIL.__version__)"
+
+      # خطوة واحدة تفشل باسم المكتبة قبل أي بوابة تشتغل — `returncode != 0` مش دليل على فشل بوابة.
+      - name: Python deps present — تفشل باسم المكتبة الناقصة قبل أي بوابة
+        run: |
+          set -euo pipefail
+          for m in yaml cryptography PIL; do
+            python3 -c "import $m" || { echo "::error::مكتبة ناقصة — $m"; exit 1; }
+          done
+          python3 -c "import yaml, cryptography, PIL; print('DEPS_OK pyyaml=%s cryptography=%s pillow=%s' % (yaml.__version__, cryptography.__version__, PIL.__version__))"
       # 2026-12-14 (أربع مرات في ليلة واحدة): `assertExists` و`assertDoesNotExist` دوال **عضوية**
       # في `SemanticsNodeInteraction`، مش دوال حرة — فـ`import androidx.compose.ui.test.assertExists`
       # بيكسر `compileDebugUnitTestKotlin` بعد ~٢٠ دقيقة رن. البوابة دي بتلاقيه في ثانية.
