@@ -1,0 +1,16 @@
+{
+ "kind": "tests",
+ "sha": "9ad12e9487c8f17c7e404edab6aea67ab94149f0",
+ "run_id": "50873319298",
+ "workflow": "app-tests",
+ "shards_reported": 0,
+ "shards_announced": 20,
+ "shards_with_xml": 0,
+ "tests": 0,
+ "pass": null,
+ "fail": null,
+ "skip": null,
+ "partial": true,
+ "per_shard": [],
+ "summary_present": true
+}
