@@ -118,26 +118,26 @@ jobs:
 
       # 2026-12-13: `zpk.ShippedPackOpenTest` بيدوّر على الباك المشحون (fail-closed من 2026-12-13)،
       # والـjob ده ما كانش بينزّله ⇒ كان بيسقط بـ`no *.zpkg in …` على كل رأس. نفس مصدر job الـapp:
-      # release asset `zad_corpus.pack` على تاج `corpus-v1`.
+      # release asset `zad_corpus.pack` على تاج `corpus-v2`.
       - name: Restore the corpus pack (cache keyed by the release tag)
         id: corpus-cache
         uses: actions/cache@v4
         with:
           path: final_pack/zad_corpus.pack
-          key: corpus-pack-corpus-v1
+          key: corpus-pack-corpus-v2
 
-      # ملاحظة (2026-12-13): عنوان الـrelease `corpus-v1` بيقول «zad_corpus.pack (391 entries)»
+      # ملاحظة (2026-12-13): عنوان الـrelease `corpus-v2` بيقول «zad_corpus.pack (391 entries)»
       # لكن الملف اللي جوّاه ٦٣٧ entry (١١٨٬٠٤٣٬٩٣٩ بايت · sha256 9c7719d2…).
       # العنوان قديم — الملف هو الصح. متغيّرش الفلتر بناءً على العنوان.
-      - name: Download the corpus pack from release corpus-v1 (first run only)
+      - name: Download the corpus pack from release corpus-v2 (first run only)
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p final_pack
-          if ! gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
-            echo "::error::release corpus-v1 أو الأصل zad_corpus.pack مش موجود — ShippedPackOpenTest محتاجه. ارفع الأصل على التاج."
+          if ! gh release download corpus-v2 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v2 أو الأصل zad_corpus.pack مش موجود — ShippedPackOpenTest محتاجه. ارفع الأصل على التاج."
             exit 1
           fi
           ls -l final_pack/zad_corpus.pack
@@ -459,6 +459,9 @@ jobs:
           # وبتعدّي ملفنا المولّد (ترويسة «تطبيق زاد المسلم» + سطر مصدر يشاور على tools/).
           python3 tools/gate_rights_headers.py --canary
           python3 tools/gate_rights_headers.py --tree .
+          # 2026-12-21 (DEC-2069): الحزمة ليها مصدر واحد — tools/corpus.lock.
+          python3 tools/gate_corpus_lock.py --canary
+          python3 tools/gate_corpus_lock.py
 
       - name: Gate — no failed-patch leftovers (.rej/.orig)
         run: |

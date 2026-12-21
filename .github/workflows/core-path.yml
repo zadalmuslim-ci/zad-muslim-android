@@ -78,15 +78,15 @@ jobs:
         uses: actions/cache@v4
         with:
           path: final_pack/zad_corpus.pack
-          key: corpus-pack-corpus-v1
-      - name: Download the corpus pack from release corpus-v1 (first run only)
+          key: corpus-pack-corpus-v2
+      - name: Download the corpus pack from release corpus-v2 (first run only)
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         timeout-minutes: 15
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p final_pack
-          gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"
+          gh release download corpus-v2 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"
       - name: Point every task at the corpus pack
         run: |
           P="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"

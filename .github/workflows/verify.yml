@@ -206,7 +206,7 @@ jobs:
             echo "::error::assets/oi_search.idx.xz مش موجود — البحث هيموت في الـAPK"; exit 1; }
 
       # 2026-12-12 (قرار main): نسخة التسليم بتحتاج الحزمة على القرص عند `final_pack/zad_corpus.pack`
-      # (المسار اللي build.gradle.kts بيقراه). بتنزّل من release `corpus-v1` وبتتقارن ببصمة
+      # (المسار اللي build.gradle.kts بيقراه). بتنزّل من release `corpus-v2` وبتتقارن ببصمة
       # `CorpusImport.kt` نفسها — مصدر واحد للبصمة، مش رقم مكتوب في الـworkflow.
       # 2026-12-21 (قرار main): الكوربس دايماً — نفس قرار apk-only.yml.
       - name: Fetch the corpus pack (always)
@@ -215,7 +215,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p final_pack
-          gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --clobber
+          gh release download corpus-v2 --pattern zad_corpus.pack --dir final_pack --clobber
           WANT=$(grep -oE 'EXPECTED_SHA = "[0-9a-f]{64}"' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | grep -oE '[0-9a-f]{64}')
           GOT=$(sha256sum final_pack/zad_corpus.pack | cut -d' ' -f1)
           echo "CORPUS_BYTES=$(stat -c%s final_pack/zad_corpus.pack) CORPUS_SHA256=$GOT"

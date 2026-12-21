@@ -94,7 +94,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p final_pack
-          gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY" \
+          gh release download corpus-v2 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY" \
             || { echo "::error::CORPUS_RELEASE_MISSING"; exit 1; }
           echo "ZAD_CORPUS=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
       - name: المفتاح الثابت (secrets الريبو) — بس لما نبني ship

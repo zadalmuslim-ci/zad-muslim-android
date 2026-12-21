@@ -63,7 +63,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out
-          gh release download corpus-v1 --pattern zad_corpus.pack --dir out --repo "$GITHUB_REPOSITORY" --clobber
+          gh release download corpus-v2 --pattern zad_corpus.pack --dir out --repo "$GITHUB_REPOSITORY" --clobber
           echo "PACK_BYTES=$(stat -c%s out/zad_corpus.pack)"
       # 2026-12-14 (أمر main): بناء ship بيتحقق من ١٢٩٣ pin في `Integrity.kt`، وواحد منهم
       # لـ`oi_search.idx.gz` (50,781,386 بايت) — مولَّد مش ملتزم. بدونه البناء بيقع قبل R8 بـ

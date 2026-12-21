@@ -1,0 +1,7 @@
+# مصدر واحد لحقيقة حزمة الكوربس المشحونة — DEC-2069.
+# كل وركفلو بينزّل الحزمة بياخد التاج من هنا، وCorpusImport.kt لازم يطابق sha وbytes.
+# البوابة: tools/gate_corpus_lock.py
+version=corpus-v2
+asset=zad_corpus.pack
+sha256=b71eec5e765dd3417831aea2fa998981243b586cb26ab0b92339ed91ccfe29c5
+bytes=248910141
