@@ -1420,7 +1420,7 @@ ce86ccb7974766402ebc94c8dde20a17d7efb69c755198ad96e0468c025897ed  ./app/src/main
 d305b9eb74998daf604991aa9773be209b16e0226a86d4df3aa853f42487fb26  ./app/src/main/java/com/zadmuslim/app2/AdhanService.kt
 07a2c133ec858c48e0019908974afd9ef1859015a91e06fcb0e8fa44507bea67  ./app/src/main/java/com/zadmuslim/app2/AdhanSettingsUi.kt
 1513472d875e77fdaedce3bd2a12118f580cf8e5309b5d2f0496b7f264fff0da  ./app/src/main/java/com/zadmuslim/app2/AdhkarData.kt
-6f65b94bf02c8c77149f5cbadd8f9c3462cb6fa63d9fea06e59b2a1f0d96c9f2  ./app/src/main/java/com/zadmuslim/app2/AdhkarScreen.kt
+e5fbb67e0379213fd15e18a4eabd37c06bf87e7e10de9667bcdd7db4f8213038  ./app/src/main/java/com/zadmuslim/app2/AdhkarScreen.kt
 4108b82f1b185917e913f332073b68d17904b941fd28cfaf0bac5b036a241c7d  ./app/src/main/java/com/zadmuslim/app2/AdhkarWidget.kt
 c80f4f3ada9a5186c751967bf971be753f84ffbeeb50cd77a24bdfc0340fea3b  ./app/src/main/java/com/zadmuslim/app2/AlarmScheduler.kt
 ec71268f1a2ee96655e5675604538459774bd8765ab9a845d19d87f9ac4ea69b  ./app/src/main/java/com/zadmuslim/app2/AnswerScreen.kt
@@ -1664,7 +1664,7 @@ dacbe8a7e3b46293c16410cb839146b69ddedd15eddf7f11ee9f7125a4b07873  ./app/src/main
 babbe69df31ea6ba0bb70b7d62b2001d12133c0df2eee0578706cdd701b0739e  ./app/src/main/java/com/zadmuslim/app2/SecureScreen.kt
 c0a454303d5eb0bc073673c46997d8ce4328476a2ee9d225be05f1dd26cec17c  ./app/src/main/java/com/zadmuslim/app2/Security.kt
 e50c22b7d3570bc14996276bf20300f1e58c4605220418ae05316be3973e342a  ./app/src/main/java/com/zadmuslim/app2/SecurityAudit.kt
-94a039b0d0ae804b144629b7c725f0ae7ea37276ad1749497277d0d52e9d3821  ./app/src/main/java/com/zadmuslim/app2/SelfCheckScreen.kt
+285c8724413bb04e87c8c81e2ae4fb2798138ed2a7e4ffeb23c825ef27c0a567  ./app/src/main/java/com/zadmuslim/app2/SelfCheckScreen.kt
 9149841436c6e7095d6ff3245c714f4306457b6c8b97b68c32735c537b1d8a40  ./app/src/main/java/com/zadmuslim/app2/SelfCheckVerdict.kt
 ca40da3ad4228fe70bf36265fa5c8662638a238415dec1b144403963756c419d  ./app/src/main/java/com/zadmuslim/app2/SelfHeal.kt
 3a0e668c0ef94b7256bb2c764b5ad7a752d9260bed28b00343225f3fbbdfad9d  ./app/src/main/java/com/zadmuslim/app2/Seq.kt
@@ -2089,7 +2089,7 @@ e08ba9d9c68035b4ad29d1043a3004aa843c1849150cbe3e011f19c9837f73d7  ./app/src/test
 70744c4f858d2a86e8c0a5ea7c76413daa9d3fcc87af1dc474ae83ac1b185a24  ./app/src/test/java/com/zadmuslim/app2/BehaviorCoverageTest.kt
 b0aceae7613c98fb9a796d35c393850fcbbee8cdb6dda5970adeb64bbc58520c  ./app/src/test/java/com/zadmuslim/app2/BigClearLaunchTest.kt
 421e1511cf4572d480596214978b1f2b3c4b22cfbc168b80069b06830a732f9c  ./app/src/test/java/com/zadmuslim/app2/BigClearRestartTest.kt
-8910c529770cb34a4b3e6557625d994eb0f614ad509ebfc8f1b8c5d243ff1a9e  ./app/src/test/java/com/zadmuslim/app2/BigClearShotsTest.kt
+b088eff9fe77638760a4e2f874366c909ecc1ce090072c0a8545283ebb551f15  ./app/src/test/java/com/zadmuslim/app2/BigClearShotsTest.kt
 78c7b6d9eed329a6ef7a919c459e86a81fd4685b728e744e4e2048dce8618ae8  ./app/src/test/java/com/zadmuslim/app2/BigClearToggleTest.kt
 b564fb2962a4e63f6e550dca78b91ffb9ff5cc7bb2af307a946faf7fe21082f9  ./app/src/test/java/com/zadmuslim/app2/BilstmChunksTest.kt
 8794aeff3367a56e52595a1668052ceb35b8511429bebbda709f5c88e5c2b985  ./app/src/test/java/com/zadmuslim/app2/BioPromptTest.kt
@@ -3874,7 +3874,7 @@ c82ba92f50335662c1799434abc393ae5413569141263a25e0ce38b4ce190c84  ./tools/gate_w
 0e2b3dbc325fbf38b3bf960fb35c81053d85627519e6d15da593ea712c37770f  ./tools/gate_workflows.py
 323fb3831a4ce19de4c7d27398cb50c1056f7f73efb607d7cd2e72a88d757f31  ./tools/gate_xz_coverage.py
 0592209c44f7c01c130d7ed0aeb25f173037a71222b77bda5d1ab46127473216  ./tools/gate_xz_ext.py
-f838ad05fe6dc9e6ea5dee20b5028527aefc2f067804240f2ffe68a916736b17  ./tools/gates.py
+de8f836a2c749b71010bc54af4f4bdff1fa986aa156faf98ac9b0973c93d7a07  ./tools/gates.py
 b022bc25505a8dee890e0fcf64d5a17fbd23796bee23f17fc7133465bc65710a  ./tools/gen_app_icons.py
 3c641aa396744a28907f04e3ab0e471264f66d79a510e291fb9e88e489951120  ./tools/gen_catalogue.py
 99a64b3de002e3e2516b951b78c9471a0a60c771ac6f47c7c7e0e1875f853c70  ./tools/gen_catalogue_pins.py
