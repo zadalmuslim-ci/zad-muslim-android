@@ -37,20 +37,25 @@ fun main(args: Array<String>) {
     // ---- قبطي ----
     var tOk = 0; var tBad = 0
     for (gy in 1900..2099) {
-        val c = Coptic.fromGregorian(LocalDate.of(gy, 9, 11))
+        // 2026-12-21 (main): نيروز بيبقى ١٢ سبتمبر فى السنة اللى قبل الكبيسة، مش ١١ دايماً.
+        val nayrouz = if ((gy - 283) % 4 == 3) LocalDate.of(gy, 9, 12) else LocalDate.of(gy, 9, 11)
+        val c = Coptic.fromGregorian(nayrouz)
         if (c[0] == gy - 283 && c[1] == 1 && c[2] == 1) tOk++ else tBad++
     }
     line("COPTIC_THOUT", tOk, tBad)
     var xOk = 0; var xBad = 0
     for (gy in 1901..2100) {
-        val c = Coptic.fromGregorian(LocalDate.of(gy, 1, 7))
+        // 2026-12-21 (main): ٢٩ كيهك = ٨ يناير فى السنة اللى قبل الكبيسة، مش ٧ دايماً.
+        val xmas = if ((gy - 283) % 4 == 3) LocalDate.of(gy, 1, 8) else LocalDate.of(gy, 1, 7)
+        val c = Coptic.fromGregorian(xmas)
         if (c[1] == 4 && c[2] == 29) xOk++ else xBad++
     }
     line("COPTIC_XMAS", xOk, xBad)
     var cOk = 0; var cBad = 0
     for (cy in 1700..1799) {
         val start = Coptic.toGregorian(cy, 1, 1)
-        val len = if (cy % 4 == 0) 366 else 365
+        // 2026-12-21 (main): السنة الكبيسة القبطية y % 4 == 3 مش % 4 == 0 — Coptic.kt:37
+        val len = if (cy % 4 == 3) 366 else 365
         for (i in 0 until len) {
             val b = Coptic.fromGregorian(start.plusDays(i.toLong()))
             val em = if (i < 360) i / 30 + 1 else 13

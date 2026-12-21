@@ -46,6 +46,18 @@ jobs:
           chmod +x /opt/kotlinc/bin/kotlinc-cp
           head -2 /opt/kotlinc/bin/kotlinc-cp
 
+      # 2026-12-21 (أمر main): اختبار سالب — الهارنس لازم يمسك عيب الكبيسة بعد التصليح.
+      # بنرجّع القاعدة القديمة (٤ == 0 بدل ٣) وبنشترط إن العدّادات تحمر.
+      - name: كانارى الهارنس (لازم يمسك عيب الكبيسة)
+        env:
+          ZAD_KOTLINC: /opt/kotlinc/bin/kotlinc-cp
+        run: |
+          set -uo pipefail
+          python3 tools/calendar_ref.py . --canary 2>&1 | tail -5
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ]; then echo "::error::CALENDAR_CANARY BROKEN — الهارنس مش بيمسك العيب"; exit 1; fi
+          exit 0
+
       - name: توليد المرجع
         env:
           ZAD_KOTLINC: /opt/kotlinc/bin/kotlinc-cp
