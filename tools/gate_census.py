@@ -181,6 +181,8 @@ def main(argv):
     print('بوابات=%d · بكاناري=%d · بلا كاناري=%d · موصولة=%d · مش موصولة=%d · مش بوابات=%d'
           % (len(gates), len(with_canary), len(gates) - len(with_canary),
              len(wired_ok), len(gates) - len(wired_ok), len(not_gate)))
+    # 2026-12-21 (main): الأسماء مش العدد. «٧٣ بلا كاناري» رقم بلا اسم = رقم بلا فعل.
+    print('بلا-كاناري: ' + ' '.join(sorted(os.path.basename(r['path'])[:-3] for r in gates if not r['canary'])))
     # 2026-12-21 (main): بوابة بلا كاناري أو بلا مشغّل = NOT_MEASURED، مش شغالة.
     effective = [r for r in gates if r['canary'] and r['wired']]
     print('فعّالة (موصولة + كاناري بيمسك)=%d/%d · NOT_MEASURED=%d/%d'

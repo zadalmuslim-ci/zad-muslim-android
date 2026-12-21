@@ -433,6 +433,18 @@ def main(argv):
         except Exception:
             prev = None
     out, summary, names = build(a.tree, sections=not a.no_sections, cache_path=a.cache, index_path=a.index)
+    # 2026-12-21 (main): الأسماء مش العدد، و«متحقَّق منها» مش «موجودة».
+    # بنقرا السطر من مخرج العدّاد نفسه — متغير بين دالتين = هشاشة، والمخرج هو العقد.
+    summary['gates_measured'] = summary.get('gates_with_canary')
+    try:
+        import subprocess as _sp3
+        _c = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gate_census.py')
+        _o = _sp3.run([sys.executable, _c], capture_output=True, text=True, cwd=a.tree, timeout=120).stdout
+        _mm = re.search(r'^بلا-كاناري: (.*)$', _o, re.M)
+        summary['gates_without_canary_list'] = _mm.group(1).split() if _mm else []
+    except Exception as _e:
+        summary['gates_without_canary_list'] = []
+        summary['gates_without_canary_error'] = type(_e).__name__ + ': ' + str(_e)[:120]
     tsv, js = write(out, summary, a.out_prefix)
     if not a.quiet:
         print('== truth: %d ملف · %d بايت · %s · %s' % (summary['files'], summary['bytes'], tsv, js))
