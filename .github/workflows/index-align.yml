@@ -63,10 +63,17 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/zsi_openable.py --tree . --out app/src/main/assets/zsi_keys.tsv
+          # فهرس نص المتن: --text both = عنوان + متن. الحجم والزمن بيتطبعوا في المخرجات،
+          # وسقف الحجم ٦٠ ميجا (قرار main ٢١ ديسمبر): لو عدّاه، الخطوة بتفشل قبل الشحن.
           python3 tools/search_index_build.py --tree . \
             --keys app/src/main/assets/zsi_keys.tsv \
+            --text both \
+            --write-meta tools/index_meta_body.tsv \
             --verify-source \
             --work build/search_index
+          gz=$(stat -c%s build/search_index/oi_search.idx.gz)
+          echo "BODY_INDEX_GZIP=$gz bytes"
+          test "$gz" -le 62914560
           cp build/search_index/oi_search.idx.gz app/src/main/assets/oi_search.idx.gz
           python3 tools/seal_and_record.py . --index-work build/search_index
 
