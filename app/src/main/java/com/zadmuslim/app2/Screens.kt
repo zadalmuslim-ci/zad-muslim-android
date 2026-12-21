@@ -89,7 +89,10 @@ private fun oiBookProbe(key: String, what: String): String {
     if (js.isBlank()) return "كتالوج المكتبة لسه مااتحمّلش — $what"
     val oi = Oi.load(js) ?: return "كتالوج المكتبة تلف — $what مش مقروء"
     val name = oi.book(key)?.name
-    return if (name.isNullOrBlank()) "مفيش كتاب $what في الكتالوج" else name
+    // 2026-12-21 (مقيس · رن 50710343000 على 3154a80): لما المفتاح مش في الكتالوج، اللي المستخدم بيشوفه
+    // فعلاً هو كارت «الكتاب مش جاهز» (`OiBookHost.kt`، الحالة NOT_IN_CATALOGUE ⇒ الفرع else)، مش رسالة
+    // تشخيص. البروب بيرجّع نص الكارت نفسه، والتست بتصنّفه LITERAL — فالتست بتتأكد من اللي المستخدم شايفه.
+    return if (name.isNullOrBlank()) BOOK_NOT_READY else name
 }
 private fun need(what: String, n: Int): String { if (n <= 0) throw IllegalStateException("no data for $what"); return what + " " + n }
 

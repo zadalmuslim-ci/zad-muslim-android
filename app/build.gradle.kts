@@ -50,6 +50,56 @@ val stageCorpus by tasks.registering(Copy::class) {
     into(layout.buildDirectory.dir("generated/corpusAssets"))
     rename { "zad_corpus.pack" }
 }
+
+// 2026-12-21 (قرار main): `screens_snap.json` **مش متكمّت في الشجرة** — بيتولّد من الـcorpus وقت البناء.
+// السبب: الملف مشتق من الكوربس؛ لو تكمّت، أي تحديث للكوربس بيسيبه قديم والشاشات المولّدة ترسم محتوى
+// مش مطابق من غير ما حد ياخد باله — وده أسوأ من الغياب لأنه مش بيبان.
+// المخرج في مجلد مولّد (مش `src/main/assets`) ومتسجّل في `sourceSets`، والتاسك بيفشل بصوت عالي لو
+// الـcorpus غايب أو لو المولّد طلّع ملف فاضي/`{}` — الفشل الصامت ده هو اللي خلّى العيب يوصل للجهاز.
+val screensSnapDir = layout.buildDirectory.dir("generated/screensSnapAssets")
+val genScreensSnap by tasks.registering(Exec::class) {
+    group = "build"
+    description = "يولّد screens_snap.json من الـcorpus pack (الملف مش متكمّت في الشجرة)."
+    val outFile = screensSnapDir.get().asFile.resolve("screens_snap.json")
+    val reportFile = screensSnapDir.get().asFile.resolve("SCREENS_SNAP_REPORT.tsv")
+    val genKt = project.file("src/main/java/com/zadmuslim/app2/Gen713.kt")
+    val screensKt = project.file("src/main/java/com/zadmuslim/app2/Screens.kt")
+    val routesKt = project.file("src/main/java/com/zadmuslim/app2/LegacyRoutes.kt")
+    val script = rootProject.file("tools/gen_screens_snap.py")
+    inputs.file(corpusSource)
+    inputs.file(script)
+    inputs.file(genKt)
+    inputs.file(screensKt)
+    inputs.file(routesKt)
+    outputs.file(outFile)
+    doFirst {
+        if (!corpusSource.isFile) {
+            throw GradleException("corpus pack missing: " + corpusSource.path + " — screens_snap.json مش بيتولّد من غير الكوربس")
+        }
+        screensSnapDir.get().asFile.mkdirs()
+    }
+    commandLine(
+        "python3", script.path,
+        "--pack", corpusSource.path,
+        "--search",
+        "--gen", genKt.path,
+        "--screens", screensKt.path,
+        "--routes", routesKt.path,
+        "--out", outFile.path,
+        "--report", reportFile.path,
+    )
+    doLast {
+        val f = outFile
+        if (!f.isFile) throw GradleException("المولّد ما كتبش الملف: " + f.path)
+        val txt = f.readText()
+        if (txt.isBlank() || txt.trim() == "{}") {
+            throw GradleException("screens_snap.json طلع فاضي/{} — ممنوع البناء يكمل بملف فاضي بصمت (" + f.path + ")")
+        }
+        val keys = Regex("\"[^\"]+\"\\s*:").findAll(txt).count()
+        if (keys == 0) throw GradleException("screens_snap.json مفيش فيه ولا مفتاح: " + f.path)
+        logger.lifecycle("screens_snap.json: " + f.length() + " بايت · " + keys + " مفتاح · مصدر " + corpusSource.path)
+    }
+}
 // Every sha256 pinned in Integrity.kt is checked against the file that actually ships in this build. A pin that no
 // longer matches its asset is how the app shows "تعذّر إصلاح ١ ملف بيانات" on every launch, and re-installing does not
 // fix it. -Pzad.assets=<dir> points the check at another asset folder, which is how the check itself is proved to catch
@@ -403,6 +453,15 @@ if (embedCorpus) {
     tasks.matching { it.name in corpusConsumers }.configureEach { dependsOn(verifyCorpusSha) }
     tasks.matching { it.name in corpusConsumers }.configureEach { dependsOn(stageCorpus) }
 }
+// 2026-12-21 (قرار main): أي مهمة بتدمج assets أو بتحزم لازم تكون ولّدت `screens_snap.json` قبلها،
+// وإلا الـAPK يطلع بشاشات مولّدة مالهاش نص (رسالة «تعذّر تحميل محتوى هذه الشاشة» للمستخدم).
+val screensSnapConsumers = listOf(
+    "mergeDebugAssets", "mergeDebugUnitTestAssets", "processDebugUnitTestJavaRes", "testDebugUnitTest",
+    "mergeShipAssets", "mergeShipDebugAssets", "packageShip", "assembleShip",
+    "mergeCiTestAssets", "mergeCiTestDebugAssets", "packageCiTest", "assembleCiTest",
+)
+tasks.matching { it.name in screensSnapConsumers }.configureEach { dependsOn(genScreensSnap) }
+
 // Lint reads the merged ship assets, so it must wait for the corpus to be staged: Gradle 8 fails the build on the
 // implicit dependency otherwise, and a lint run against a stale asset dir would be a false green.
 tasks.matching { it.name.contains("LintVital") || it.name.contains("lintVital") }.configureEach { dependsOn(stageCorpus) }
@@ -634,6 +693,8 @@ tasks.matching { it.name == "mergeDebugAssets" }.configureEach {
   // كان بيكتب أرقامه بإيده. مصدر واحد للاتنين بدل نسختين من الرقم.
   sourceSets.getByName("test").java.srcDir("src/testShared/java")
   sourceSets.getByName("androidTest").java.srcDir("src/testShared/java")
+  // 2026-12-21 (قرار main): اللقطة مولّدة وقت البناء، ومجلدها متسجّل هنا — مش مكتوبة في `src/main/assets`.
+  sourceSets.getByName("main").assets.srcDir(screensSnapDir)
   compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
   kotlinOptions { jvmTarget = "17" }
 }

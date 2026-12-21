@@ -26,11 +26,32 @@ jobs:
         with:
           python-version: '3.12'
       # فشل المولّد لازم يفشل الخطوة: pipefail + timeout، ومفيش `|| true` على التوليد نفسه.
-      - name: Generate screens_snap.json from the shipped assets
+      # 2026-12-21 (قرار main): `screens_snap.json` مش في الشجرة، فالتوليد من `--dir app/src/main/assets`
+      # بقى بيولّد من غير مصدر. التوليد بقى من الـcorpus pack نفسه، وبنفس وسيطات البناء (`:app:genScreensSnap`).
+      - name: Fetch the corpus pack
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          mkdir -p final_pack
+          if ! gh release download corpus-v1 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::release corpus-v1 أو الأصل zad_corpus.pack مش موجود — المولّد محتاج الباك."
+            exit 1
+          fi
+          ls -l final_pack/zad_corpus.pack
+      - name: Generate screens_snap.json from the corpus pack
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/snapout
           timeout 900 python3 tools/gen_screens_snap.py \
-            --dir app/src/main/assets --search --assets app/src/main/assets 2>&1 | tail -40
+            --pack final_pack/zad_corpus.pack --search \
+            --gen app/src/main/java/com/zadmuslim/app2/Gen713.kt \
+            --screens app/src/main/java/com/zadmuslim/app2/Screens.kt \
+            --routes app/src/main/java/com/zadmuslim/app2/LegacyRoutes.kt \
+            --out /tmp/snapout/screens_snap.json \
+            --report /tmp/snapout/SCREENS_SNAP_REPORT.tsv 2>&1 | tail -40
+          test -s /tmp/snapout/screens_snap.json || { echo "::error::المولّد ما طلّعش ملف — مش هيكمّل بصمت"; exit 1; }
+          wc -c /tmp/snapout/screens_snap.json
       - name: Count the keys G111 needs
         if: always()
         run: |
@@ -53,8 +74,8 @@ jobs:
         with:
           name: screens-snap
           path: |
-            app/src/main/assets/screens_snap.json
-            tools/SCREENS_SNAP_REPORT.tsv
+            /tmp/snapout/screens_snap.json
+            /tmp/snapout/SCREENS_SNAP_REPORT.tsv
 
   spell-pin:
     name: "G84 spell pin"

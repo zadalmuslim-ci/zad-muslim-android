@@ -70,6 +70,9 @@ class AyahCardTest {
     @Test
     fun onlyThreeFailurePaths() {
         val s = src("AyahCardGenerator.kt")
-        assertEquals(3, Regex("CardResult[.]Failed[(]").findAll(s).count()) // design: behavior
+        // 2026-12-21: أربعة مسارات فشل حقيقية في المولّد، مش تلاتة — والرقم ده مقروء من الكود مش مقدَّر:
+        // (١) `Data.quran` فاضي · (٢) الآية مش موجودة في السورة · (٣) القالب رقمه مش معروف
+        // (`MushafFrames.valid`) · (٤) مساحة الصورة مش اتجهّزت. التست كان بيثبّت ٣ (رقم تصميم قديم).
+        assertEquals(4, Regex("CardResult[.]Failed[(]").findAll(s).count()) // design: behavior
     }
 }

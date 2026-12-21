@@ -158,8 +158,18 @@ jobs:
           if len(rows) == 0 or measured != len(rows):
               sys.exit('SNAPS: %d صف، %d مقيس — النسبة مش 100%%' % (len(rows), measured))
           PY_SNAP
-          if ! cmp -s /tmp/screens_snap.json app/src/main/assets/screens_snap.json; then
-            echo "::error::المشحون قديم — المولّد طلّع ملف مختلف. نزّل الأرتفاكت وارفع المشحون."
+          # 2026-12-21 (قرار main): `screens_snap.json` مش متكمّت في الشجرة — التوليد بقى جزء من البناء
+          # (`:app:genScreensSnap`). المقارنة بقت بين توليد البناء نفسه والتوليد المباشر فوق، والخطوة
+          # **بتفشل لو الملف مش موجود** بدل ما تقارن بملف مش في الشجرة وتعدّي/تفشل على الفاضي.
+          gradle :app:genScreensSnap --no-daemon
+          GEN=app/build/generated/screensSnapAssets/screens_snap.json
+          if [ ! -f "$GEN" ]; then
+            echo "::error:::app:genScreensSnap ما طلّعش $GEN — الملف مش موجود، والخطوة مش هتعدّي."
+            exit 1
+          fi
+          wc -c "$GEN"
+          if ! cmp -s /tmp/screens_snap.json "$GEN"; then
+            echo "::error::توليد البناء مختلف عن التوليد المباشر — واحد منهم قديم."
             exit 1
           fi
       - name: Upload the snap report + generated snap
@@ -171,6 +181,7 @@ jobs:
           path: |
             tools/SCREENS_SNAP_REPORT.tsv
             /tmp/screens_snap.json
+            app/build/generated/screensSnapAssets/screens_snap.json
 
       - name: Compile every test source once
         run: |

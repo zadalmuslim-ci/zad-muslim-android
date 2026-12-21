@@ -10,6 +10,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.io.ByteArrayOutputStream
 import java.io.File
 
@@ -22,6 +23,10 @@ import java.io.File
  * **مش ترجمة ومش بديل عن مترجم** — وبيتشغّل في الـCI بس (مفيش SDK على جهازي).
  */
 @RunWith(RobolectricTestRunner::class)
+// 2026-12-21 (مقيس · رن 50710343000 على 3154a80): التست كانت بتقول «الصورة فيها ١ لون بس» — مستطيل
+// فاضي. السبب مش المولّد: من غير `@GraphicsMode(NATIVE)` روبوليكتريك بيرسم على كانفس قديم مش بيرسم
+// بكسلات، فالـbitmap بيرجع لون واحد. `AyahCardShotTest` اللي عندها NATIVE رندرت نفس الكارت بـ١٤٬٦٧٥ لون.
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [33])
 class AyahCardPixelsTest {
 

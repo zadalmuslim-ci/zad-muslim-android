@@ -54,7 +54,7 @@ fun OiBookHost(key: String, title: String, tag: String, onImport: () -> Unit = {
             // 2026-12-11: كان فيه تأكيد-عدم-فراغ على lib — والحالة دي بتتحسب من قراءة فعلية، فلو رجعت null
             // لازم الشاشة تقول كده، مش التطبيق يقع.
             val l = lib
-            if (l == null) BookUnavailableCard(title, tag, "الكتاب مش جاهز. بييجي مع حزمة المحتوى.", onImport)
+            if (l == null) BookUnavailableCard(title, tag, BOOK_NOT_READY, onImport)
             else OiLibScreen(l, Assets.oiIndexOrStart(), tag, startBook = book, onImport = onImport)
         }
         BookState.LOADING -> Column(Modifier.fillMaxSize().padding(horizontal = dpx(ZadIdentity.current.rowPadDp))) {
@@ -62,9 +62,16 @@ fun OiBookHost(key: String, title: String, tag: String, onImport: () -> Unit = {
             ZadType("جارٍ التحميل…", ZadIdentity.Role.CAPTION, ZadIdentity.current, zadPalette().inkMuted, tag = "${tag}_loading")
         }
         BookState.INDEX_BROKEN -> BookUnavailableCard(title, tag, "مشكلة في التطبيق: فهرس المكتبة مش مقروء.", null)
-        else -> BookUnavailableCard(title, tag, "الكتاب مش جاهز. بييجي مع حزمة المحتوى.", onImport)
+        else -> BookUnavailableCard(title, tag, BOOK_NOT_READY, onImport)
     }
 }
+
+/**
+ * 2026-12-21: نص كارت «الكتاب مش جاهز» — **مصدر واحد** للرسم وللبروب.
+ * البروب لازم يرجّع اللي المستخدم بيشوفه، مش رسالة تشخيص: قبل كده `asd` كان بيرجّع
+ * «مفيش كتاب أسد الغابة في الكتالوج» — نص مالوش وجود في الشاشة ولا في الكوربس.
+ */
+const val BOOK_NOT_READY = "الكتاب مش جاهز. بييجي مع حزمة المحتوى."
 
 /** الحالات الداخلية — أربع، وبتتسجل كلها، والمستخدم بيشوف واحدة منهم بس (أو كارت «مشكلة في التطبيق»). */
 enum class BookState { READY, LOADING, UNREADABLE, NOT_IN_CATALOGUE, INDEX_BROKEN }

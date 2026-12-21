@@ -55,6 +55,13 @@ private const val MIN_FONT_RATIO = 0.045f
 /** سقف ارتفاع الكارت — أطول آية في المصحف (٢:٢٨٢) محتاجة أقل من كده بكتير. */
 private const val MAX_CARD_H = 2400
 
+/**
+ * سطر إسناد نص القرآن على الكارت — من رأس `quran.js` المشحون نفسه:
+ * «النص مطابق لمصدر مجمع الملك فهد لطباعة المصحف الشريف (رواية حفص V3.0) بالبايت».
+ * 2026-12-21: الكارت كان بيطلع بلا إسناد، والإسناد شرط في LICENSES.txt لكل نص ديني في التطبيق.
+ */
+const val QURAN_SOURCE_LINE = "المصدر: مجمع الملك فهد لطباعة المصحف الشريف — رواية حفص"
+
 object AyahCardGenerator {
 
     /** نص الآية من بيانات التطبيق نفسها. null = الآية مش موجودة (مش بنرسم صورة فاضية). */
@@ -103,7 +110,12 @@ object AyahCardGenerator {
         val atMin = buildLayout(text, type, INK, w * MIN_FONT_RATIO, boxW0)
         // نطاق الفوق (٠٫١٢٩) + نطاق التحت (٠٫١٥٨) من العرض + هوامش ٠٫٠٤ ⇒ ٠٫٣٢٧ × العرض مشغولة بالإطار.
         // + ١٢٤px هوامش: ≈٦٢ فوق و≈٦٢ تحت — النص ما يلزقش في البانر ولا في الفوتر.
-        val needH = atMin.height + (w * 0.327f).toInt() + 124
+        // 2026-12-21: + سطر المصدر. قبل كده مكانش محسوب ولا مرسوم، فالكارت كان بيطلع بلا إسناد.
+        val frameSx = if (frame != null) w.toFloat() / frame.width else w / 720f
+        val srcLine = spec.source?.takeIf { it.isNotBlank() } ?: QURAN_SOURCE_LINE
+        val srcSize = w * 0.026f
+        val srcReserve = srcSize + w * 0.055f
+        val needH = atMin.height + (w * 0.327f).toInt() + 124 + srcReserve.toInt()
         val h = maxOf(spec.size.h, minOf(needH, MAX_CARD_H))
 
         val out = try {
@@ -127,21 +139,29 @@ object AyahCardGenerator {
             AyahFramePainter.draw(c, w, h, spec.template)
         }
 
+        // 2026-12-21 (عيب مرئي مقيس على الكارت ١٠٨٠×٢١٩٤ نفسه): العنوان كان بيترسم على `h * 0.111`،
+        // وارتفاع البانر في الإطار **ثابت بالبكسل مش نسبة من الكارت** (٤٦…٨٦ من ٧٢٠ في d09.png).
+        // فالكارت الطويل كان بيدفع العنوان لتحت فوق أول سطر آية، والكارتو الأخضر يطلع فاضي.
+        // القياس دلوقتي من أصل الإطار: العنوان بيتوسّط جوّه الكارتو.
+        val bannerTop = AyahFramePainter.BANNER_TOP * frameSx
+        val bannerBottom = AyahFramePainter.BANNER_BOTTOM * frameSx
+        val bannerH = (bannerBottom - bannerTop).coerceAtLeast(1f)
+
         val cap = caption(spec.surah, spec.ayah)
         val capPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#F0DFA6")
-            textSize = h * 0.030f
+            textSize = minOf(h * 0.030f, bannerH * 0.62f)
             textAlign = Paint.Align.CENTER
             typeface = Typeface.create(type, Typeface.BOLD)
         }
-        c.drawText(cap, w / 2f, h * 0.111f, capPaint)
+        c.drawText(cap, w / 2f, bannerTop + bannerH * 0.78f, capPaint)
 
         val inset = w * 0.078f
         // **الصندوق:** في الكارت الافتراضي زي ما هو (٠٫١٧ … ٠٫٨٠) عشان الشكل المعتمد ما يتغيّرش،
         // وفي الكارت الطويل بيتحسب من مكان الإطار الحقيقي — وإلا ٠٫٨٠ من ٢٤٠٠ بياكل المساحة والخط يصغّر.
         val tall = h != spec.size.h
         val top = if (tall) w * 0.149f else h * 0.17f
-        val bottom = if (tall) h - w * (if (spec.tafsir.isNullOrBlank()) 0.178f else 0.24f)
+        val bottom = if (tall) h - w * (if (spec.tafsir.isNullOrBlank()) 0.178f else 0.24f) - srcReserve
         else h * (if (spec.tafsir.isNullOrBlank()) 0.80f else 0.70f)
         val boxW = (w - 2 * inset).toInt()
         val boxH = bottom - top
@@ -172,6 +192,19 @@ object AyahCardGenerator {
             tl.draw(c)
             c.restore()
         }
+
+        // 2026-12-21: **سطر المصدر كان مش بيترسم خالص.** `spec.source` كان موجود في المواصفة بس
+        // الرسم ما استخدمهوش، والمنادي (`AyahShareScreen`) مابيبعتش مصدر — فالكارت كان بيطلع بلا إسناد.
+        // النص الافتراضي من رأس `quran.js` المشحون نفسه: مجمع الملك فهد لطباعة المصحف الشريف، رواية حفص V3.0.
+        // مكانه: فوق شريط الفوتر الزخرفي، ومفيش نص بيعدّيه (صندوق النص اتقصّر بقدره).
+        val bandTop = h - AyahFramePainter.SRC_FOOT * frameSx
+        val srcPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#4A4A4A")
+            textSize = srcSize
+            textAlign = Paint.Align.CENTER
+            typeface = type
+        }
+        c.drawText(srcLine, w / 2f, bandTop - w * 0.030f, srcPaint)
         return CardResult.Ok(out, cap)
     }
 
@@ -234,7 +267,14 @@ object AyahFramePainter {
     private const val SRC_TOP = 93
     private const val SRC_TILE0 = 100
     private const val SRC_TILE1 = 124
-    private const val SRC_FOOT = 114
+    const val SRC_FOOT = 114
+
+    /**
+     * حدود البانر (الكارتو) في أصل الإطار ٧٢٠×٩٠٠ — **مقيسة على `d09.png`**: الصفيحة الغامقة
+     * من الصف ٤٦ لـ٨٦ (٤١ صفًا)، وعرضها ١٦٨…٥٥١. العنوان بيتوسّط جوّها.
+     */
+    const val BANNER_TOP = 46
+    const val BANNER_BOTTOM = 86
 
     /**
      * **إطار بطول متغيّر:** الفوق والتحت (وكل أركان الزخرفة والبانر) بيتحجّموا ١:١ مع العرض،

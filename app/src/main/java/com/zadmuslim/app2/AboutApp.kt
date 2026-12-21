@@ -77,7 +77,9 @@ fun AboutAppScreen(onOpen: (String) -> Unit) {
             Text(
                 label,
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.fillMaxWidth().testTag("aboutApp_open").zadClickable { onOpen(id) }.padding(top = Pad.s12).testTag("aboutapp_open_" + id),
+                // 2026-12-21: عقدة واحدة بتاج واحد. كان عليها `testTag` مرتين ("aboutApp_open" وبعدين
+                // "aboutapp_open_" + id)، والتاج التاني هو اللي التستات بتدور عليه — واحد بس هو الصح.
+                modifier = Modifier.fillMaxWidth().zadClickable { onOpen(id) }.padding(top = Pad.s12).testTag("aboutapp_open_" + id),
             )
         }
     }

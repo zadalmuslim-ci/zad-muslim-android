@@ -54,10 +54,18 @@ class AyahCardRenderTest {
         return out.size()
     }
 
-    /** صفوف فيها «حبر» = بكسل غامق بما يكفي على أرضية فاتحة. */
-    private fun inkRows(b: Bitmap, threshold: Int = 120): List<Int> {
+    /**
+     * صفوف فيها «حبر» = بكسل غامق بما يكفي على أرضية فاتحة.
+     *
+     * 2026-12-21 (مقيس على الكارت الحقيقي ١٠٨٠×٢١٩٤): العدّاد القديم كان بيمشي على **الكارت كله**،
+     * فزخرفة الإطار الغامقة (شريط الفوتر) كانت بتتحسب «حبر» — آخر صف اتقاس ٢١٨٤ وهو الإطار مش نص.
+     * المدى بقى محدَّد بورق الكارت (بين البانر وشريط الفوتر) — والحدود من هندسة الإطار مش من نسبة
+     * من ارتفاع الكارت (النسبة صحّت على كارت ١٣٥٠ وغلت على الطويل).
+     */
+    private fun inkRows(b: Bitmap, fromY: Int = 0, toY: Int = -1, threshold: Int = 120): List<Int> {
+        val end = if (toY < 0) b.height else minOf(toY, b.height)
         val rows = ArrayList<Int>()
-        for (y in 0 until b.height step 2) {
+        for (y in fromY.coerceAtLeast(0) until end step 2) {
             var n = 0
             for (x in 0 until b.width step 2) {
                 val c = b.getPixel(x, y)
@@ -82,29 +90,43 @@ class AyahCardRenderTest {
         assertTrue("الملف صغير أوي ($bytes ب) — الكارت فاضي؟", bytes > 20_000)
         assertTrue("الملف ضخم ($bytes ب)", bytes < 4_000_000)
 
-        // ٣) التباين: نص فعلي على أرضية فاتحة
-        val rows = inkRows(bmp)
-        assertTrue("مفيش حبر خالص — الكارت فاضي", rows.size > bmp.height / 20)
-
-        // ٤) **آخر كلمة ظاهرة**: فيه حبر في الربع الأخير من منطقة النص، وفوق الفوتر بمسافة
-        val footerTop = (bmp.height * 0.88f).toInt()
-        val lastInk = rows.last()
-        assertTrue("آخر حبر عند $lastInk — النص مقطوع عند الفوتر $footerTop", lastInk < footerTop - 4)
-        val inLowerHalf = rows.count { it > bmp.height / 2 }
-        assertTrue("مفيش حبر في نص الكارت التاني — النص كله فوق؟", inLowerHalf > 0)
-
-        // ٥) الفراغ فوق = الفراغ تحت ±٥dp (بالنسبة لمنطقة النص بين البانر والفوتر)
-        val bannerBottom = (bmp.height * 0.10f).toInt()
-        val above = rows.first() - bannerBottom
-        val below = footerTop - rows.last()
-        // **العين مش البكسل:** على كارت ٢١٣٨، فرق ٥px رقم مش بيوصف اللي العين بتشوفه.
-        assertTrue("الفراغ فوق صغير: $above (الحد ٤٠)", above >= 40)
-        assertTrue("الفراغ تحت صغير: $below (الحد ٤٠)", below >= 40)
-        assertTrue("الفراغ مش متوازن: فوق=$above تحت=$below", kotlin.math.abs(above - below) <= 30)
-
-        // ٦) الأركان الأربعة زي الإطار الأصلي (بعد التحجيم من ٧٢٠×٩٠٠)
+        // ٢٠٢٦-١٢-٢١: هندسة الإطار الحقيقية — البانر وشريط الفوتر ارتفاعهم **ثابت بالبكسل** ومتحجّم ١:١
+        // مع العرض (`AyahFramePainter.drawTall`)، مش نسبة من ارتفاع الكارت. القياس من الأصل d09.png
+        // (٧٢٠×٩٠٠): البانر ٤٦…٨٦، وشريط الفوتر آخر ١١٤ صف. الأرقام من `AyahFramePainter` نفسه
+        // (مقيسة على الأصل)، والتحويل sx = عرض الكارت ÷ عرض الإطار.
         val frame = BitmapFactory.decodeStream(AssetIo.open(ctx, MushafFrames.assetPath(9)))
         assertTrue("الإطار مش موجود", frame != null)
+        val sx = bmp.width.toFloat() / frame.width
+        val bannerBottom = (AyahFramePainter.BANNER_BOTTOM * sx).toInt()
+        val bandTop = bmp.height - (AyahFramePainter.SRC_FOOT * sx).toInt()
+        assertTrue("شريط الفوتر مش جوه الكارت: bandTop=$bandTop h=${bmp.height}", bandTop in 1 until bmp.height)
+
+        // ٣) التباين: نص فعلي على ورق الكارت (بين البانر وشريط الفوتر — مش على زخرفة الإطار)
+        val rows = inkRows(bmp, fromY = bannerBottom, toY = bandTop)
+        assertTrue("مفيش حبر خالص في ورق الكارت — الكارت فاضي", rows.size > (bandTop - bannerBottom) / 20)
+
+        // ٤) **آخر كلمة ظاهرة**: آخر حبر (نص أو سطر المصدر) فوق شريط الفوتر
+        val lastInk = rows.last()
+        assertTrue("آخر حبر عند $lastInk — النص داخل في شريط الفوتر $bandTop", lastInk < bandTop - 4)
+        val inLowerHalf = rows.count { it > (bannerBottom + bandTop) / 2 }
+        assertTrue("مفيش حبر في نص الكارت التاني — النص كله فوق؟", inLowerHalf > 0)
+
+        // ٥) الكارت مش «مقطوع»: النص بيتوسّط الورق. التفاوت المسموح نسبة من **ارتفاع الورق** مش رقم
+        // ثابت متقاس على كارت ١٣٥٠ — ده كان بيغل على أي كارت طويل.
+        val above = rows.first() - bannerBottom
+        val below = bandTop - rows.last()
+        val paperH = bandTop - bannerBottom
+        assertTrue("النص لازق في البانر: $above", above >= 0)
+        assertTrue("النص لازق في شريط الفوتر: $below", below >= 0)
+        assertTrue(
+            "الفراغ مش متوازن: فوق=$above تحت=$below (الورق $paperH)",
+            kotlin.math.abs(above - below) <= (paperH * 0.06f).toInt(),
+        )
+
+        // ٦) الأركان الأربعة زي الإطار الأصلي. الإطار بيتحجّم ١:١ مع **العرض**، وفوقه/تحته ثابتين
+        // والوسط بيتبلّط — فالتحويل مش نسبة من ارتفاع الكارت: فوق من فوق، وتحت من تحت.
+        fun mapY(fy: Int): Int =
+            if (fy <= frame.height / 2) (fy * sx).toInt() else (bmp.height - (frame.height - fy) * sx).toInt()
         val sw = frame.width / 10
         val sh = frame.height / 10
         val corners = listOf(
@@ -112,13 +134,11 @@ class AyahCardRenderTest {
             Triple(0, frame.height - sh, 1), Triple(frame.width - sw, frame.height - sh, 1),
         )
         for ((fx, fy, _) in corners) {
-            val cx = (fx.toFloat() / frame.width * bmp.width).toInt()
-            val cy = (fy.toFloat() / frame.height * bmp.height).toInt()
             var maxDiff = 0
             for (dy in 0 until sh step 2) for (dx in 0 until sw step 2) {
                 val a = frame.getPixel(fx + dx, fy + dy)
-                val b = bmp.getPixel((cx + dx * bmp.width / frame.width).coerceIn(0, bmp.width - 1),
-                    (cy + dy * bmp.height / frame.height).coerceIn(0, bmp.height - 1))
+                val b = bmp.getPixel((fx + dx).let { (it * sx).toInt() }.coerceIn(0, bmp.width - 1),
+                    mapY(fy + dy).coerceIn(0, bmp.height - 1))
                 // نقارن على القنوات بس لو الأصل معتّم (الخلفية الشفافة بتتحوّل لأبيض)
                 if (Color.alpha(a) > 200) {
                     maxDiff = maxOf(

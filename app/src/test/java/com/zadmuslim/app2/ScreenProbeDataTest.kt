@@ -3,6 +3,7 @@ package com.zadmuslim.app2
 
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -133,6 +134,13 @@ class ScreenProbeDataTest {
         // و`kbank` · `hifzHide` · `pdfReader` بيرجّعوا ثابت (`"الحديث"` · `HIFZ_HIDE_TITLE` · `PDF_TITLE`)
         // وكانوا بيتصنّفوا CONFIRMED لو نصوصهم في الكوربس — فدخلوا الحالة الرابعة زي باقي الثوابت.
         "kbank", "hifzHide", "pdfReader",
+        // 2026-12-21 (مقيس · رن 50710343000 على 3154a80): `breathingDhikr` نصه ثابت حرفيًا في
+        // `Screens.kt:283` («شهيق ٤ · حبس ٧ · زفير ١١») — زي `kbank`/`hifzHide` بالظبط.
+        "breathingDhikr",
+        // 2026-12-21: `asd` مفتاحه `usdg` **مش في كتالوج المكتبة** (٠ مطابقة في `oi_books.json`)، و`usdg`
+        // في `MISSING_BOOKS.txt` سطر ٢٠٣. الشاشة بتعرض كارت «الكتاب مش جاهز» بقرار المالك 2026-12-11،
+        // والبروب بقى بيرجّع نص الكارت نفسه — فتصنيفه LITERAL مش UNVERIFIED.
+        "asd",
         // 2026-12-14: `challenge` · `honor` · `clock` · `situation` خرجوا من هنا لأنهم بقوا **يقرأوا بيانات**:
         // التلاتة الأولى بترجّع حالة صريحة «المخزن مش متاح على JVM» (مش عذر — أثر إن الحاجة مش متقاسة)،
         // و`situation` بقى بيقرأ `Data.quran` ويجيب جوابًا من `zadAnswerSituation`. تصنيفهم UNVERIFIED في
@@ -267,6 +275,20 @@ class ScreenProbeDataTest {
      * موجود في الكوربس. الباقي عليه بند مفتوح في `ERRORS.md`: **مصدر معلن لكل بروب رقمي**.
      */
     private val confirmedFloor = 13
+
+    /**
+     * 2026-12-21: `asd` مصنّف `literals` لأن مفتاحه `usdg` مش في كتالوج المكتبة، والشاشة بتعرض كارت
+     * «الكتاب مش جاهز» (قرار المالك 2026-12-11). لو `usdg` ظهر في الكتالوج يوم، الـliteral بيبقى كذبة
+     * بصمت والتست بتفضل خضرا وهي مش بتقيس حاجة — التست دي بتمنع ده: سطر واحد، بيفشل أول ما الكتاب يوصل.
+     */
+    @Test fun asdKeyStaysOutOfTheCatalogueUntilTheScreenIsWired() {
+        val oi = assetText("oi_books.json") ?: ""
+        assertTrue("oi_books.json مش مقروء — الحارس مش بيقيس حاجة", oi.isNotBlank())
+        assertFalse(
+            "usdg بقى في الكتالوج — asd لازم يخرج من literals ويتقاس ككتاب حقيقي",
+            oi.contains("\"usdg\""),
+        )
+    }
 
     @Test fun everyHandScreenProbeIsCalledAndCounted() {
         val rows = runProbes()

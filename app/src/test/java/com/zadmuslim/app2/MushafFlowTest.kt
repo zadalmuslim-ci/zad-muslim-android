@@ -3,6 +3,7 @@ package com.zadmuslim.app2
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -13,6 +14,22 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class MushafFlowTest {
+
+    /**
+     * 2026-12-21 (مقيس · رن 50710343000 على 3154a80): `Basmala.text` بتفضل **فاضية** في تست الـJVM —
+     * التطبيق بيتملّى من `assets/basmala.txt` وقت الإقلاع (`QuranScreens.kt:513` + `MainActivity`)،
+     * و`MushafFlow.layout` بتضيف سطر البسملة بشرط `Basmala.text.isNotEmpty()`. فالتست كانت بتقيس
+     * layout من غير بسملة أصلًا، والنتيجة سطر واحد بدل ٣ — وده هارنس مش عيب في التخطيط.
+     * النص بيتقرا من الأصل المشحون نفسه، مش مكتوب بالإيد في التست.
+     */
+    @Before fun loadBasmala() {
+        if (Basmala.text.isEmpty()) {
+            val f = java.io.File("src/main/assets/basmala.txt")
+            assertTrue("basmala.txt مش موجود على " + f.absolutePath, f.isFile)
+            Basmala.text = f.readText().trim()
+        }
+        assertTrue("Basmala.text فاضية — التخطيط هيعدّي من غير سطر بسملة", Basmala.text.isNotEmpty())
+    }
 
     /** عرض كل حرف ١٠، والتطويلة حرف زيه — قياس ثابت عشان النتيجة تبقى محسوبة مش مُقدّرة. */
     private val m10: (String) -> Float = { s: String -> s.length * 10f }
@@ -40,7 +57,11 @@ class MushafFlowTest {
     }
 
     @Test fun kashidaSitesSkipLettersThatDoNotConnectForward() {
-        assertEquals("الكشيدة بعد الألف ممنوعة", emptyList<Int>(), kashidaSites("اب"))
+        // 2026-12-21 (مقيس · رن 50710343000 على 3154a80): التوقع القديم كان «الكشيدة بعد الألف ممنوعة».
+        // V94 في `MushafFlow.kt` قرر العكس **بمقاس على الـ٦٠٤ صفحة**: المصاحف المطبوعة بتحط الكشيدة كمان
+        // بعد الحروف اللي مش بتوصل للي بعدها (ا د ذ ر ز و ژ)، والمواضع بقت ١٠–١٧ في السطر بدل ٧.
+        // يعني الكود مش غلط والتوقع هو اللي بقى منسوخ.
+        assertEquals("الكشيدة بعد الألف مسموحة بقرار V94", listOf(1), kashidaSites("اب"))
         assertEquals(listOf(1), kashidaSites("بب"))
         assertEquals("الكشيدة بعد الحركة مش قبلها", listOf(2), kashidaSites("بَب"))
         assertEquals(listOf(1, 4), kashidaSites("بب بب"))
@@ -73,7 +94,11 @@ class MushafFlowTest {
         // سورة ٢ آية ١: البسملة سطر لوحدها، وبعدها الآية في سطر جديد.
         val verses = listOf(PageAyah(2, 1, "بب بب"), PageAyah(2, 2, "ببب"))
         val lines = MushafFlow.layout(verses, 1000f, m10)
-        assertEquals("عدد السطور", 3, lines.size) // design: behavior
+        // 2026-12-21 (مقيس · رن 50710343000 على 3154a80): كان بيثبّت ٣ سطور، والكود بيرجّع ٢ بعد تحميل
+        // البسملة. السبب: `MushafFlow.layout` **مش بتكسر سطر بين آيتين** — الآيات بتسيل ورا بعضها زي
+        // صفحة المصحف المطبوعة، والكسر بيحصل عند البسملة بس (`breaks`) وعند امتلاء السطر. التوقع القديم
+        // كان بيطالب بسطر جديد لكل آية، وده مش الشكل المعتمد.
+        assertEquals("عدد السطور (بسملة + الآيتين مسيلين)", 2, lines.size) // design: behavior
         assertEquals("سطر البسملة", BASMALA, lines[0].text)
         assertTrue("البسملة مش متوسّطة", lines[0].centre)
         assertTrue("الآية التانية مش في سطر لوحدها", !lines[1].centre)

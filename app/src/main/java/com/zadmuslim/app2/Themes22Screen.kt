@@ -48,7 +48,9 @@ fun Themes22Screen(tag: String = "themes22") {
                 Modifier
                     .fillMaxWidth()
                     // 2026-12-13: الثيم ما بيتغيّرش على الشاشة غير لما يتكتب على القرص.
-                    .testTag("themes22_pick").zadClickable { Themes22.Chosen.select(t.name) }
+                    // 2026-12-21: عقدة واحدة بتاج واحد. كان عليها `testTag` مرتين ("themes22_pick" ثابت
+                    // على كل الصفوف، وبعدين "${tag}_row_$i")، والتاج الثابت هو اللي كان بيغطّي المتغيّر.
+                    .zadClickable { Themes22.Chosen.select(t.name) }
                     .heightIn(min = dpx(DesignTokens.TOUCH_TARGET_DP.toFloat()))
                     .background(Brush.verticalGradient(listOf(hex(t.bgTop), hex(t.bgBottom))))
                     .border(dpx(sh.borderDp.toFloat()), primary.copy(alpha = 0.55f), shape)
