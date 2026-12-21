@@ -149,10 +149,12 @@ def check_content_evidence(tree, changed):
     return True, 'كل ملف محتوى (%d) له جدول متكمّت' % len(touched)
 
 
-def run(tree, compile_log, results_dir, changed_path, verbose=True):
+def run(tree, compile_log, results_dir, changed_path, verbose=True, skip_tests=False):
+    # ٢١ ديسمبر ٢٠٢٦: الطقم بقى على شاردات في `app-tests.yml`، ومفيش XML في الـjob ده. `--skip-tests`
+    # **مش نجاح** — بيطبع SKIP صريح، والفحص الحقيقي بيتفرض في `app-tests.yml` على الـXML المجمّع.
     checks = [
         ('كمبايل', check_compile(compile_log)),
-        ('تستات', check_tests(results_dir)),
+        ('تستات', (True, 'SKIP — الطقم على شاردات، والفحص في app-tests.yml') if skip_tests else check_tests(results_dir)),
         ('أرقام', check_truth(tree)),
         ('مستهلك', check_consumers(tree, read_changed(changed_path))),
         ('جدول المحتوى', check_content_evidence(tree, read_changed(changed_path))),
@@ -266,10 +268,11 @@ def main(argv=None):
     ap.add_argument('--test-results', default=None)
     ap.add_argument('--changed', default=None, help='ملف فيه مسارات الملفات الجديدة، سطر لكل ملف')
     ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--skip-tests', action='store_true', help='الطقم على شاردات: اطبع SKIP صريح')
     a = ap.parse_args(argv)
     if a.selftest:
         return selftest()
-    return run(a.tree, a.compile_log, a.test_results, a.changed)
+    return run(a.tree, a.compile_log, a.test_results, a.changed, skip_tests=a.skip_tests)
 
 
 if __name__ == '__main__':

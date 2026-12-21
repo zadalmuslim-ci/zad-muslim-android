@@ -395,18 +395,10 @@ jobs:
           fi
           echo "COMPILE=OK targets=compileDebugKotlin,compileDebugUnitTestKotlin" | tee compile.log
 
-      - name: Unit tests (app, Robolectric)
-        if: steps.assets.outputs.present == 'true'
-        # 2026-12-12: السقف كان ٢٠ دقيقة، ولما الخطوة بتتقتل بالوقت التستات اللي ما بدأتش مالهاش نتيجة
-        # والرن كان بيقفل بصمت. بقى ٦٠ دقيقة، وأي تست ما بدأش بيتحسب أحمر في ci_summary (NEVER_STARTED).
-        timeout-minutes: 60
-        # 2026-12-21 (قرار main، مقاس): ٢٤٢٩ `@Test` في ٤٨٨ كلاس، و`maxParallelForks=4` في
-        # `build.gradle.kts:812` كان بيقابله `--max-workers=2` هنا — يعني ٢ JVM بس، ٠٫٩٤ ثانية/تست.
-        # بقى ٤ workers مع heap ١٠٠٠م (٤×١٠٠٠ ≈ ٤ جيجا على runner بـ٧) بدل ٢×١٦٠٠.
-        # لو حصل OOM: ارجع لـ`--max-workers=2 -PtestHeap=1400m`.
-        # وكمان ١١٨ كلاس كان `@Config(sdk=[33,34])` — كل واحد بيقلع الساندبوكس مرتين؛ بقوا ٣٤ لوحدهم.
-        run: gradle :app:testDebugUnitTest --no-daemon --stacktrace --max-workers=4 -PtestHeap=1000m
-
+      # ٢١ ديسمبر ٢٠٢٦ (قرار main): الطقم بيتشغّل في `app-tests.yml` على ٢٠ شِردة. الخطوة الواحدة
+      # اللي كانت هنا مستحيل تخلّص ٢٤٢٩ تست تحت سقف ١٢٠، وكانت بتقتل الرن عند ٥٢ دقيقة بعد ما
+      # ٦٩ كلاس بس بدأ (آخر كلاس بدأ: LibraryWiringTest — يعني أبجديًا وقف عند L).
+      # **نفس الطقم، مش أقل — بس على شاردات.**
       - name: Summarize the run (counts + first 10 failures)
         if: always() && steps.assets.outputs.present == 'true'
         run: |
@@ -492,8 +484,9 @@ jobs:
           python3 tools/gate_delivery.py --selftest
           git diff --name-only --diff-filter=A HEAD~1 HEAD > build/new_files.txt || true
           cat build/new_files.txt
-          python3 tools/gate_delivery.py --tree . --compile-log compile.log \
-            --test-results app/build/test-results/testDebugUnitTest --changed build/new_files.txt
+          # الطقم على شاردات في app-tests.yml — الفحص الحقيقي للنتايج هناك على الـXML المجمّع.
+          python3 tools/gate_delivery.py --tree . --compile-log compile.log --skip-tests \
+            --changed build/new_files.txt
 
       - name: Gate G189 — no content deletion without a removal-log row
         run: python3 tools/gate_no_deletion.py .

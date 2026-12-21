@@ -12,7 +12,9 @@ on:
   # نفس سبب verify-patch: `workflow_dispatch` بيشتغل بس لو الملف على الفرع الافتراضي.
   # فالتشغيل من أي فرع بيدفعة على `.shard/` (ملف واحد فاضي يكفي).
   push:
-    branches: ['ci/**', 'main']
+    # ٢١ ديسمبر ٢٠٢٦ (مقاس): `integration/fix-all` ما كانش في التريجر، فالشاردات ما اشتغلتش ولا مرة
+    # على فرع الشحن — والمسار الوحيد كان خطوة واحدة في `ci.yml` بسقف ١٢٠ مستحيل تخلّص ٢٤٢٩ تست.
+    branches: ['ci/**', 'main', 'integration/**']
     paths:
       - '.shard/**'
       # 2026-12-13 (قرار task، بتفويض main): ده بديل جوب :app:testDebugUnitTest اللي اتشال من ci.yml.
