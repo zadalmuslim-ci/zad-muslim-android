@@ -242,8 +242,27 @@ def build(tree, sections=True, cache_path=None):
         if any(r['key'] == k for r in out) or any(os.path.isfile(os.path.join(root, 'vol', f))
                                                   or os.path.isfile(os.path.join(root, f)) for f in b['files']):
             vis_with_text += 1
-    vis_in_index = sum(1 for b in vis if (b['key'] in idx) or
-                       os.path.isfile(os.path.join(root, 'vol/data/oi_lz', b['key'] + '_idx.lzma')))
+    # 2026-12-21 (عطل قياس مقيس): القاعدة كانت `_idx.lzma` بس، و١٢ كتاب ظاهر محتواهم في `.js`
+    # (hisn106.js · kalila.js · ملفات التفسير) اتحسبوا «مش في الفهرس» وهُم مفهرسين. القاعدة دلوقتي:
+    # الكتاب داخل الفهرس لو مفتاحه في الفهرس، أو فيه `<key>_idx.lzma`، أو أي ملف من `files` بتاعه
+    # (بمفتاحه أو بمساره) داخل الفهرس.
+    _in_idx_paths = {r['path'] for r in out if r.get('in_index')}
+    _in_idx_keys = {r['key'] for r in out if r.get('in_index') and r.get('key')}
+
+    def _book_in_index(b):
+        k = b['key']
+        if k in idx or k in _in_idx_keys:
+            return True
+        if os.path.isfile(os.path.join(root, 'vol/data/oi_lz', k + '_idx.lzma')):
+            return True
+        for f in (b.get('files') or []):
+            f = str(f)
+            for cand in (f, 'vol/' + f, 'vol/data/' + f[5:] if f.startswith('data/') else f):
+                if cand in _in_idx_paths:
+                    return True
+        return False
+
+    vis_in_index = sum(1 for b in vis if _book_in_index(b))
     summary = {
         'books': len(rows),
         'visible': len(vis),
