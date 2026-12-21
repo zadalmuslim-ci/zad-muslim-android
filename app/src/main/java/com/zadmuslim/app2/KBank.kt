@@ -129,8 +129,14 @@ object KBank {
             Jx.int(row.getOrNull(1)) ?: 0, Jx.int(row.getOrNull(2)) ?: 0, snippet(text, terms.first()))
     }
 
-    /** صفوف اتسقّطت في آخر بحث — بأسمائها (الشارد:المفتاح:السبب). العدد = .size. */
-    @Volatile var lastRejected: List<String> = emptyList()
+    /** صفوف اتسقّطت في آخر بحث — بأسمائها (الشارد:المفتاح:السبب). العدد = .size.
+     *  V67 (٢٢ ديسمبر ٢٠٢٦): دي حالة تشخيص مش كاش، فمش `@Volatile` جانب الزوج `last`.
+     *  الكاش زوج واحد غير قابل للتغيير (`last`)، والتشخيص بيتنشر **لقطة** تحت نفس القفل —
+     *  فمفيش حقلين ممكن خيطين يشوفوهم متناقضين. */
+    private var rejectedRef: List<String> = emptyList()
+    var lastRejected: List<String>
+        get() = synchronized(this) { rejectedRef }
+        private set(v) { synchronized(this) { rejectedRef = v.toList() } }
 
     suspend fun searchStream(group: String, query: String, limit: Int = 40,
                              isCancelled: () -> Boolean = { false },
@@ -154,7 +160,7 @@ object KBank {
             val batch = ArrayList<Hit>()
             for (e in shard(k)) {
                 val t = Jx.str(e.getOrNull(3))
-                if (t == null) { rejected.add(k + ":" + e[0] + ": العمود ٣ مش نص"); continue }
+                if (t == null) { rejected.add(k + ":" + e[0] + ": العمود ٣ مش نص"); lastRejected = rejected; continue }
                 val h = hitFor(k, e, t, terms) { a, b -> snippet(a, b) } ?: continue
                 batch.add(h)
                 if (emitted + batch.size >= limit) break

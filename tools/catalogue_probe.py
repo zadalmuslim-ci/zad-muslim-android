@@ -8,7 +8,8 @@ Reproduces, from the file alone:
   LicencesTest                                         one licence row per visible book, no duplicate names, alias targets alive
   PackPinsTest                                         the asset still matches its pin in Integrity.kt
 
-Oi.load drops `hidden` rows and turns `alias` rows into a map, so visible = rows - alias - hidden.
+Oi.load drops `hidden` rows, turns `alias` rows into a map, and keeps `volume_of` rows out of the
+library list, so visible = rows - alias - hidden, and library = visible - volume_of.
 Any row whose key/cat/name is not a string or whose n is not a number makes Oi.load return null, which empties
 the library screen while every count taken outside the loader still looks right.
 
@@ -137,11 +138,17 @@ def main():
     ck('OiBooksAssetTest.everyBookHasAName', not no_name, 'unnamed=%d %s' % (len(no_name), no_name[:3]))
     no_lic = [b.get('key') for b in visible if not (b.get('lic') or '').strip()]
     ck('OiBooksAssetTest.everyBookHasALicence', not no_lic, 'unlicensed=%d %s' % (len(no_lic), no_lic[:3]))
+    # ٢٢ ديسمبر ٢٠٢٦: `Oi.load` بيشيل صفوف المجلدات (`volume_of` = ٦٤٥ صف) قبل ما المكتبة تتبني —
+    # OiLib.kt:47: «٢٨٨ صفًا بيوصلوا للمكتبة بعد ما الـ`volume_of` (٦٤٥) والـ`alias` (١) والـ`hidden` (٥)
+    # بيتشالوا في `load`». الفحص ده كان بيعدّ صفوف المجلدات كتبًا مستقلة، فكل كتاب بأجزاء كان
+    # «اسمين لنفس الكتاب»: ٢٥٦ اسم مكرر، ٢٥٤ منهم أب + صفوف أجزائه. القياس بقى على اللي المكتبة بتعرضه.
+    library = [b for b in visible if not b.get('volume_of')]
     names = {}
-    for b in visible:
+    for b in library:
         names.setdefault((b.get('name') or '').strip(), []).append(b.get('key'))
     dups = {k: v for k, v in names.items() if len(v) > 1}
-    ck('LicencesTest.noTwoVisibleBooksShareAName', not dups, 'duplicates=%d %s' % (len(dups), list(dups)[:2]))
+    ck('LicencesTest.noTwoVisibleBooksShareAName', not dups,
+       'duplicates=%d %s · library=%d' % (len(dups), list(dups)[:2], len(library)))
     targets = {b.get('alias') for b in books if isinstance(b, dict) and b.get('alias') is not None}
     alive = set(keys)
     dead = sorted(t for t in targets if t not in alive)
@@ -162,7 +169,7 @@ def main():
     else:
         ck('PackPinsTest.oiBooksMatchesItsPin', None, 'no pin for oi_books.json in Integrity.kt')
     print('# CATALOGUE PROBE: PASS=%d FAIL=%d' % (8 - len([b for b in bad if b]), len(bad)))
-    print('NUMBERS rows=%d alias=%d visible=%d' % (len(books), sum(1 for b in books if isinstance(b, dict) and b.get('alias') is not None), len(visible)))
+    print('NUMBERS rows=%d alias=%d visible=%d library=%d' % (len(books), sum(1 for b in books if isinstance(b, dict) and b.get('alias') is not None), len(visible), len([b for b in visible if not b.get('volume_of')])))
     print('VERDICT:', 'PASS' if not bad else 'FAIL -> ' + ', '.join(bad))
     return 0 if not bad else 1
 

@@ -2,10 +2,8 @@
 # البوابة tools/gate_hidden.py بتقراه: صف مخفي بلا سبب مكتوب = FAIL.
 # reason: alias · second-copy · screen · corpus-only · archive-only · unverified-source · shown (حالة: مش مخفي)
 key	name	reason	reason_source	content	content_files	note
-data:أسباب النزول	أسباب النزول	second-copy	note	yes	vol/data/asbab.js
-data:الأربعون النووية	الأربعون النووية	second-copy	note	yes	vol/data/had_arbaeen.js
-data:المقدمة الجزرية في التجويد لابن الجزري (المتوفى ٨٣٣هـ)	المقدمة الجزرية في التجويد لابن الجزري (المتوفى ٨٣٣هـ)	second-copy	note	yes	vol/data/jazariyya.js
-data:متون الحفظ: الأربعون النووية وتحفة الأطفال	متون الحفظ: الأربعون النووية وتحفة الأطفال	second-copy	note	yes	vol/data/mutun.js
-data:أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمية (ت ٧٢٨هـ	أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمية (ت ٧٢٨هـ	second-copy	note	yes	vol/data/omda.js
-oir_hilal	سيرة بني هلال	copyright	شوقي عبد الحكيم (ت ١٤٢٣هـ) — مؤسسة هنداوي؛ عمل حديث مش ملك عام	yes	oir_hilal01.lzma	قرار حقوق مكتوب — مش قاعدة آلية.
-oir_tabacina	سيرة الملوك التَّبَاعِنَة	copyright	شوقي عبد الحكيم (ت ١٤٢٣هـ) — مؤسسة هنداوي؛ عمل حديث مش ملك عام	yes	oir_tabacina01.lzma	قرار حقوق مكتوب — مش قاعدة آلية.
+asbab2	أسباب النزول	second-copy	dup→asbab	yes	vol/data/asbab.js	نفس الكتاب بصيغة .js — الصف الظاهر asbab (asbab01.lzma). المفتاح اتحدّث من data:أسباب النزول بعد تسمية مفاتيح الكتالوج.
+arbaeen2	الأربعون النووية	screen	screen→vol/data/had_arbaeen.js@WisdomText.kt	yes	vol/data/had_arbaeen.js	المتن مشحون وبيقدّمه WisdomText.kt في بطاقات الحديث — مفيش صف مكتبة ليه، فمش second-copy.
+jazariyya2	المقدمة الجزرية في التجويد لابن الجزري (المتوفى ٨٣٣هـ)	second-copy	dup→data/jazariyya	yes	vol/data/jazariyya.js	نفس الملف المشحون في الصف الظاهر data/jazariyya.
+mutun2	متون الحفظ: الأربعون النووية وتحفة الأطفال	second-copy	dup→data/mutun	yes	vol/data/mutun.js	نفس الملف المشحون في الصف الظاهر data/mutun — والاسم متكرر فالتسجيل بالمفتاح مش بالاسم.
+omda2	أبواب الطهارة من «شرح العمدة في الفقه» لشيخ الإسلام ابن تيمية (ت ٧٢٨هـ	second-copy	dup→data/omda	yes	vol/data/omda.js	نفس الملف المشحون في الصف الظاهر data/omda.

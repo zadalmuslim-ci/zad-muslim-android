@@ -95,6 +95,13 @@ def _visible_without_text(root, books):
     for b in books:
         if b.get("hidden") is True or str(b.get("hidden")) == "true":
             continue
+        # ٢٢ ديسمبر ٢٠٢٦: صف المجلد (`volume_of`) مش صف مكتبة — `Oi.load` بيشيله (OiLib.kt:47)،
+        # ومتنه ملف أبوّه مش ملفه. عدّه هنا كان بيدّي «٦٤٦ صف ظاهر بلا متن» وهو بيعدّ ٦٤٥ جزء.
+        if b.get("volume_of"):
+            continue
+        # صف المرادف كمان مش صف مكتبة: `Oi.load` بيحوّله لخريطة أسماء، ومتنه في الصف اللي بيشاور عليه.
+        if b.get("alias") is not None:
+            continue
         want = _book_files(b)
         if not want:
             bad.append("%s: صف ظاهر ومالوش ملفات معلنة" % b.get("key"))

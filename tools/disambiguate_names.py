@@ -34,7 +34,9 @@ def plan(books):
     seen = {}
     out = []
     for i, r in enumerate(books):
-        if r.get('hidden'):
+        if r.get('hidden') or r.get('volume_of'):
+            # ٢٢ ديسمبر ٢٠٢٦: صف المجلد مش كتاب في المكتبة — `Oi.load` بيشيله (OiLib.kt:47).
+            # كان السكربت بيعتبر ٦٤٥ صف مجلد «أسماء مكررة» فكان هيعيد تسميتهم كلهم.
             continue
         name = (r.get('name') or '').strip()
         if not name:
