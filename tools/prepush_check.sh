@@ -25,7 +25,22 @@ echo "== ٢) سياقات name: في الـworkflows =="
 python3 tools/gate_workflow_contexts.py --canary
 python3 tools/gate_workflow_contexts.py --tree .
 
-echo "== ٣) imports ملفات التست =="
+echo "== ٣) عدد الشاردات = matrix.shard =="
+python3 tools/gate_shard_matrix.py --canary
+# السبب المعلن للتشغيل الجزئي بيتقرا من `env` في الـworkflow نفسه، عشان التشغيل المحلى
+# يبقى **مطابق للـCI بالحرف** — مش متغير بيئة في جهازى يخلى البوابة تعدى هنا وتفشل هناك.
+SUBSET=$(python3 - <<'PY2'
+import yaml
+try:
+    d = yaml.safe_load(open(".github/workflows/app-tests.yml", encoding="utf-8"))
+    print((d.get("env") or {}).get("SHARD_SUBSET_REASON") or "")
+except Exception:
+    print("")
+PY2
+)
+SHARD_SUBSET_REASON="$SUBSET" python3 tools/gate_shard_matrix.py --tree .
+
+echo "== ٤) imports ملفات التست =="
 python3 tools/gate_test_imports.py --canary
 python3 tools/gate_test_imports.py --tree .
 

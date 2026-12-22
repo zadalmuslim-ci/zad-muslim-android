@@ -318,11 +318,14 @@ jobs:
 
 
   shard:
-    # 2026-12-22 (عيب مقيس — أنا اللي عملته): الاسم كان `shard ${{ matrix.shard }}/${{ env.SHARD_COUNT }}`،
-    # وسياق `env` **مش متاح** في `jobs.<id>.name` (المتاح: github · needs · strategy · matrix · vars · inputs)،
-    # فجيت هاب رفض ملف الـworkflow كله — رن اسمه `.github/workflows/app-tests.yml` بلا أي جوب (رن 50971529883).
-    # الرقم حرفي هنا، و`SHARD_COUNT` في `env` بيفضل مصدر الحقيقة للسكربتات، وبوابة التطابق تحت بتفشل لو اختلفوا.
-    name: shard ${{ matrix.shard }}/24
+    # 2026-12-22: الاسم هنا **بلا رقم وبلا `env`** عن قصد.
+    # `env` مش مسموح في `jobs.<id>.name` (المتاح: github · needs · strategy · matrix · vars · inputs)،
+    # وأول محاولة حطّت `${{ env.SHARD_COUNT }}` هنا فجيت هاب رفض ملف الـworkflow كله
+    # (`Unrecognized named-value: 'env'`, رن 50971529883 بلا أي جوب = صفر قياس).
+    # والرقم الحرفي اتشال كمان: رقم في الاسم بيتقادم لوحده ومحدش بيتحكم فيه.
+    # اللي بيتحكم فعلًا هو `matrix.shard` و`SHARD_COUNT` — وبوابة `tools/gate_shard_matrix.py`
+    # بتقارن الاتنين دول، مش الاسم.
+    name: shard ${{ matrix.shard }}
     # 2026-12-22: deps-cache كمان — الشارد بلا كاش مشترك بيرجع يسحب من Maven وياكل 429.
     needs: [compile, seed-jars, deps-cache]
     runs-on: ubuntu-latest
@@ -345,22 +348,21 @@ jobs:
       # cancelled والـXML بيضيع — نفس اللي حصل في رن 50960656808. البوابة بتفشل بالرقمين.
       # 2026-12-22 (أمر main): كاناري التنزيل — إصلاح 429 بيرجع بصمت لو حد شال الكاش المشترك
       # أو رجّع الفواصل الثابتة. البوابة بتقرا الـworkflow نفسه وتفشل بالاسم.
-      # 2026-12-22: كاناري تطابق الاسم — الرقم الحرفي في `jobs.shard.name` لازم يساوي SHARD_COUNT.
-      # الاسم ما بيقبلش `env`، فمفيش طريقة تانية تخليهم متزامنين؛ من غير البوابة دي واحد منهم بيتغيّر لوحده.
-      - name: بوابة تطابق اسم الجوب مع SHARD_COUNT
+      # ══════════════════════════════════════════════════════════════════════════
+      # قاعدة (2026-12-22، بأمر main — رابع مرة في يوم):
+      # **أى بوابة بتقارن حاجة في الـworkflow بحاجة في مكان تانى، لازم تقارن الشىء اللي
+      # بيتحكم فعلًا في التنفيذ** (المصفوفة · عدد الخطوات · القيم المستخدمة في `run:`) —
+      # **مش الاسم ولا التعليق**. الاسم بيتغيّر لأسباب شكلية، والبوابة اللي بتقيسه بتوقف
+      # الشغل من غير ما تحمى حاجة. حصلت هنا: البوابة كانت بتقارن اسم الجوب بالرقم، والاسم
+      # اتغيّر بأمر من main، فوقعت شاردات ١٢ و١٤ في ٧ ثواني قبل أول تست.
+      #
+      # وكل بوابة جديدة تتجرّب على الشجرة الحالية الأول: لو بتفشل على شجرة سليمة، فهى غلط.
+      # ══════════════════════════════════════════════════════════════════════════
+      - name: بوابة عدد الشاردات — matrix.shard لازم يساوي SHARD_COUNT
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import os, re, pathlib
-          wf = pathlib.Path(".github/workflows/app-tests.yml").read_text(encoding="utf-8")
-          declared = int(os.environ["SHARD_COUNT"])
-          m = re.search(r"\n  shard:\n(?:.*?\n)*?\s+name:\s*shard \$\{\{ matrix\.shard \}\}/(\d+)", wf)
-          literal = int(m.group(1)) if m else -1
-          print("SHARD_NAME_MATH declared=%d literal=%d" % (declared, literal))
-          if literal != declared:
-              print("::error::SHARD_NAME_MISMATCH — SHARD_COUNT=%d واسم الجوب بيقول %d" % (declared, literal))
-              raise SystemExit(1)
-          print("SHARD_NAME_OK")
+          python3 tools/gate_shard_matrix.py --canary
+          python3 tools/gate_shard_matrix.py --tree .
           PY
 
       # 2026-12-22: بوابتين اتولدوا من عيبين وقّفوا الـCI النهاردة.
