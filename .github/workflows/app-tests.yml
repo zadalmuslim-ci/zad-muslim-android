@@ -109,6 +109,14 @@ jobs:
       # وكل رن بعدها قال «فشل» لسبب مش السبب الحقيقي. ٣٠ ثانية بتمنع ٢٠ دقيقة رن فاشل.
       # 2026-12-13 (main): الإشارتين مع بعض — كود الخروج **و**الـgrep. الاعتماد على واحدة بيفوّت نص الحالات.
       # و`configure.log` بيتكتب كامل (المصدر)، والطباعة آخر ٢٠ سطر منه — مش tee اللي بيقصّ النص.
+      - name: بوابات ما قبل البناء — سياقات الـworkflow + imports ملفات التست
+        run: |
+          set -euo pipefail
+          python3 tools/gate_workflow_contexts.py --canary
+          python3 tools/gate_workflow_contexts.py --tree .
+          python3 tools/gate_test_imports.py --canary
+          python3 tools/gate_test_imports.py --tree .
+
       - name: G215 — build scripts must configure (catches build.gradle.kts errors before any build)
         run: |
           set +e
@@ -354,6 +362,22 @@ jobs:
               raise SystemExit(1)
           print("SHARD_NAME_OK")
           PY
+
+      # 2026-12-22: بوابتين اتولدوا من عيبين وقّفوا الـCI النهاردة.
+      # ملاحظة أمينة: لو ملف الـworkflow نفسه باظ، جيت هاب بيرفضه قبل ما يشغّل أي خطوة —
+      # فالبوابة دي بتحمي من نفس الغلط في الأماكن التانية، والحماية الحقيقية للدفع هي
+      # `tools/prepush_check.sh`. البوابتين بكاناري قبل الفحص، عشان ما يبقوش «نجاح وهو مش شغال».
+      - name: بوابة سياقات الـworkflow (env جوه «name» كسر الرن كله)
+        run: |
+          set -euo pipefail
+          python3 tools/gate_workflow_contexts.py --canary
+          python3 tools/gate_workflow_contexts.py --tree .
+
+      - name: بوابة imports ملفات التست (onNodeWithTag ناقص الـimport كسر الكومبايل)
+        run: |
+          set -euo pipefail
+          python3 tools/gate_test_imports.py --canary
+          python3 tools/gate_test_imports.py --tree .
 
       - name: بوابة التنزيل — الشارد بيعتمد على الكاش المشترك وفواصله متزايدة
         run: |
