@@ -1,24 +1,24 @@
-cities_sharqiya = 1 — 1/1 — counted: lines matching /الشرقية/ across app/src/main/assets/cities.js — @da7c42822cc9d6a628dfd3be18ff59e0ac46d960 — measured  # مدن الشرقية في cities.js
-faqus_present = 1 — 1/1 — found /فاقوس/ in app/src/main/assets/cities.js — @da7c42822cc9d6a628dfd3be18ff59e0ac46d960 — measured  # فاقوس موجودة في المدن
-ibn_kathir_sections = 1908 — 1908/1908 — counted: sum of TRUTH.tsv sections for books named /ابن كثير/ joined through their files — @da7c42822cc9d6a628dfd3be18ff59e0ac46d960 — measured  # أقسام تفسير ابن كثير
+cities_sharqiya = 1 — 1/1 — counted: lines matching /الشرقية/ across app/src/main/assets/cities.js — @218c666e4a059331c033fdf392faaa25bb20c598 — measured  # مدن الشرقية في cities.js
+faqus_present = 1 — 1/1 — found /فاقوس/ in app/src/main/assets/cities.js — @218c666e4a059331c033fdf392faaa25bb20c598 — measured  # فاقوس موجودة في المدن
+ibn_kathir_sections = 1908 — 1908/1908 — counted: sum of TRUTH.tsv sections for books named /ابن كثير/ joined through their files — @218c666e4a059331c033fdf392faaa25bb20c598 — measured  # أقسام تفسير ابن كثير
 NOT_MEASURED ibn_kathir_license       سطر ترخيص ابن كثير — no file matches LICENSES.txt
-bidaya_sections = 3870 — 3870/3870 — counted: sum of TRUTH.tsv sections for books named /البداية والنهاية/ joined through their files — @da7c42822cc9d6a628dfd3be18ff59e0ac46d960 — measured  # أقسام البداية والنهاية
-ibn_qayyim_tibb = 1721 — 1721/1721 — counted: sum of TRUTH.tsv sections for books named /الطب النبوي/ joined through their files — @da7c42822cc9d6a628dfd3be18ff59e0ac46d960 — measured  # أقسام الطب النبوي
-ibn_qayyim_dawa = 47 — 47/47 — counted: sum of TRUTH.tsv sections for books named /الداء والدواء/ joined through their files — @da7c42822cc9d6a628dfd3be18ff59e0ac46d960 — measured  # أقسام الداء والدواء
-ibn_qayyim_hadi = 77 — 77/77 — counted: sum of TRUTH.tsv sections for books named /حادي الأرواح/ joined through their files — @da7c42822cc9d6a628dfd3be18ff59e0ac46d960 — measured  # أقسام حادي الأرواح
-fatawa_taymiyya_volumes = 36 — 36/36 — counted: TRUTH.tsv rows matching /^majmuc/ · target 36 reached — @da7c42822cc9d6a628dfd3be18ff59e0ac46d960 — measured  # مجلدات مجموع فتاوى ابن تيمية
-fatawa_baz = 10 — 10/10 — counted: lines matching /فتاوى الجامع الكبير|فتاوى الدروس|مجموع فتاوى ومقالات|نور على الدرب/ across app/src/main/assets/bz*_index.js · target 4 NOT reached — @da7c42822cc9d6a628dfd3be18ff59e0ac46d960 — measured  # مجموعات فتاوى ابن باز الأربع
-kanz_section = 1 — 1/1 — found /كنوز المعرفة/ in app/src/main/assets/content*.js — @da7c42822cc9d6a628dfd3be18ff59e0ac46d960 — measured  # «كنوز المعرفة» قسم فعلي
+bidaya_sections = 3870 — 3870/3870 — counted: sum of TRUTH.tsv sections for books named /البداية والنهاية/ joined through their files — @218c666e4a059331c033fdf392faaa25bb20c598 — measured  # أقسام البداية والنهاية
+ibn_qayyim_tibb = 1721 — 1721/1721 — counted: sum of TRUTH.tsv sections for books named /الطب النبوي/ joined through their files — @218c666e4a059331c033fdf392faaa25bb20c598 — measured  # أقسام الطب النبوي
+ibn_qayyim_dawa = 47 — 47/47 — counted: sum of TRUTH.tsv sections for books named /الداء والدواء/ joined through their files — @218c666e4a059331c033fdf392faaa25bb20c598 — measured  # أقسام الداء والدواء
+ibn_qayyim_hadi = 77 — 77/77 — counted: sum of TRUTH.tsv sections for books named /حادي الأرواح/ joined through their files — @218c666e4a059331c033fdf392faaa25bb20c598 — measured  # أقسام حادي الأرواح
+fatawa_taymiyya_volumes = 36 — 36/36 — counted: TRUTH.tsv rows matching /^majmuc/ · target 36 reached — @218c666e4a059331c033fdf392faaa25bb20c598 — measured  # مجلدات مجموع فتاوى ابن تيمية
+fatawa_baz = 10 — 10/10 — counted: lines matching /فتاوى الجامع الكبير|فتاوى الدروس|مجموع فتاوى ومقالات|نور على الدرب/ across app/src/main/assets/bz*_index.js · target 4 NOT reached — @218c666e4a059331c033fdf392faaa25bb20c598 — measured  # مجموعات فتاوى ابن باز الأربع
+kanz_section = 1 — 1/1 — found /كنوز المعرفة/ in app/src/main/assets/content*.js — @218c666e4a059331c033fdf392faaa25bb20c598 — measured  # «كنوز المعرفة» قسم فعلي
 NOT_MEASURED qasas_sections           أقسام قصص القرآن والأنبياء — مقام صفر (القيمة 0): counted: sum of TRUTH.tsv sections for books named /قصص/ joined through their files
-kalila_sections = 20 — 20/20 — counted: sum of TRUTH.tsv sections for books named /كليلة/ joined through their files — @da7c42822cc9d6a628dfd3be18ff59e0ac46d960 — measured  # أقسام كليلة ودمنة
-sunan_section = 1 — 1/1 — found /السنن/ in app/src/main/assets/content*.js — @da7c42822cc9d6a628dfd3be18ff59e0ac46d960 — measured  # «السنن» قسم فعلي
-uncommon_prayers_section = 0 — 0/1 — not found: /غير المشهورة/ in app/src/main/assets/content*.js — @da7c42822cc9d6a628dfd3be18ff59e0ac46d960 — measured  # «الصلوات غير المشهورة» قسم فعلي
-women_screen = 1 — 1/1 — found /نساء/ in app/src/main/java/**/Screens.kt — @da7c42822cc9d6a628dfd3be18ff59e0ac46d960 — measured  # شاشة قسم النساء بالاسم
-women_fatawa_count = 431 — 431/431 — counted: lines matching /نساء/ across app/src/main/assets/bz*_index.js — @da7c42822cc9d6a628dfd3be18ff59e0ac46d960 — measured  # فتاوى النساء جوّه مجموعات ابن باز
-english_in_ui = 9460 — 9460/9460 — counted: data rows in docs/english-in-ui.csv (header excluded) · target 0 NOT reached — @da7c42822cc9d6a628dfd3be18ff59e0ac46d960 — measured  # نص إنجليزي في الواجهة
+kalila_sections = 20 — 20/20 — counted: sum of TRUTH.tsv sections for books named /كليلة/ joined through their files — @218c666e4a059331c033fdf392faaa25bb20c598 — measured  # أقسام كليلة ودمنة
+sunan_section = 1 — 1/1 — found /السنن/ in app/src/main/assets/content*.js — @218c666e4a059331c033fdf392faaa25bb20c598 — measured  # «السنن» قسم فعلي
+uncommon_prayers_section = 0 — 0/1 — not found: /غير المشهورة/ in app/src/main/assets/content*.js — @218c666e4a059331c033fdf392faaa25bb20c598 — measured  # «الصلوات غير المشهورة» قسم فعلي
+women_screen = 1 — 1/1 — found /نساء/ in app/src/main/java/**/Screens.kt — @218c666e4a059331c033fdf392faaa25bb20c598 — measured  # شاشة قسم النساء بالاسم
+women_fatawa_count = 431 — 431/431 — counted: lines matching /نساء/ across app/src/main/assets/bz*_index.js — @218c666e4a059331c033fdf392faaa25bb20c598 — measured  # فتاوى النساء جوّه مجموعات ابن باز
+english_in_ui = 9460 — 9460/9460 — counted: data rows in docs/english-in-ui.csv (header excluded) · target 0 NOT reached — @218c666e4a059331c033fdf392faaa25bb20c598 — measured  # نص إنجليزي في الواجهة
 NOT_MEASURED hadith_cards_count       عدد الأحاديث في مصدر البطاقات — app/src/main/assets/had_arbaeen.js is missing
-hadith_cards_generator = 1 — 1/1 — found /StaticLayout|Canvas/ in app/src/main/java/com/zadmuslim/app2/HadithCardGenerator.kt — @da7c42822cc9d6a628dfd3be18ff59e0ac46d960 — measured  # مولّد البطاقات بيرسم فعلًا
-ayah_number_test = 1 — 1/1 — counted: files matching app/src/test/java/com/zadmuslim/app2/AyahNavTest.kt · target 1 reached — @da7c42822cc9d6a628dfd3be18ff59e0ac46d960 — measured  # تست رقم الآية موجودة
-ayah_number_display = 5 — 5/5 — counted: lines matching /ayahNumber/ across app/src/main/java/com/zadmuslim/app2/*.kt — @da7c42822cc9d6a628dfd3be18ff59e0ac46d960 — measured  # العرض بيوري رقم الآية
-count_spec = 19 — 19/22 — spec items counted from the tree, measure lines only — @da7c42822cc9d6a628dfd3be18ff59e0ac46d960 — measured
+hadith_cards_generator = 1 — 1/1 — found /StaticLayout|Canvas/ in app/src/main/java/com/zadmuslim/app2/HadithCardGenerator.kt — @218c666e4a059331c033fdf392faaa25bb20c598 — measured  # مولّد البطاقات بيرسم فعلًا
+ayah_number_test = 1 — 1/1 — counted: files matching app/src/test/java/com/zadmuslim/app2/AyahNavTest.kt · target 1 reached — @218c666e4a059331c033fdf392faaa25bb20c598 — measured  # تست رقم الآية موجودة
+ayah_number_display = 5 — 5/5 — counted: lines matching /ayahNumber/ across app/src/main/java/com/zadmuslim/app2/*.kt — @218c666e4a059331c033fdf392faaa25bb20c598 — measured  # العرض بيوري رقم الآية
+count_spec = 19 — 19/22 — spec items counted from the tree, measure lines only — @218c666e4a059331c033fdf392faaa25bb20c598 — measured
 COUNT_SPEC_ERROR rc=1
