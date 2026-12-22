@@ -1,58 +1,68 @@
 # failure.log — آخر 50 سطر من لوج جوب فشل
-sha: 483bfa252e581a883a2ee8e66340b467c0f5422d
-run_id: 50936704214
+sha: 759995ae69111ece0af64013a688587387262fdf
+run_id: 50968677849
 workflow: APK only (build, no tests, no gates)
 job: apk
 step: assembleDebug
 log: build.log
 
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationExecutor$QueueWorker.execute(DefaultBuildOperationExecutor.java:238)
-	at org.gradle.internal.operations.DefaultBuildOperationQueue$WorkerRunnable.runOperation(DefaultBuildOperationQueue.java:272)
-	at org.gradle.internal.operations.DefaultBuildOperationQueue$WorkerRunnable.doRunBatch(DefaultBuildOperationQueue.java:253)
-	at org.gradle.internal.operations.DefaultBuildOperationQueue$WorkerRunnable.lambda$runBatch$0(DefaultBuildOperationQueue.java:238)
-	at org.gradle.internal.resources.AbstractResourceLockRegistry.whileDisallowingLockChanges(AbstractResourceLockRegistry.java:50)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.whileDisallowingProjectLockChanges(DefaultWorkerLeaseService.java:236)
-	at org.gradle.internal.operations.DefaultBuildOperationQueue$WorkerRunnable.lambda$runBatch$1(DefaultBuildOperationQueue.java:238)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:264)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:128)
-	at org.gradle.internal.operations.DefaultBuildOperationQueue$WorkerRunnable.runBatch(DefaultBuildOperationQueue.java:224)
-	at org.gradle.internal.operations.DefaultBuildOperationQueue$WorkerRunnable.run(DefaultBuildOperationQueue.java:192)
-	... 5 more
-Caused by: org.gradle.api.resources.ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json-jvm/1.8.0/kotlinx-serialization-json-jvm-1.8.0.jar'.
-	at org.gradle.internal.resource.ResourceExceptions.failure(ResourceExceptions.java:74)
-	at org.gradle.internal.resource.ResourceExceptions.getFailed(ResourceExceptions.java:57)
-	at org.gradle.api.internal.artifacts.repositories.resolver.DefaultExternalResourceArtifactResolver.downloadByUrl(DefaultExternalResourceArtifactResolver.java:114)
-	at org.gradle.api.internal.artifacts.repositories.resolver.DefaultExternalResourceArtifactResolver.downloadStaticResource(DefaultExternalResourceArtifactResolver.java:92)
-	at org.gradle.api.internal.artifacts.repositories.resolver.DefaultExternalResourceArtifactResolver.resolveArtifact(DefaultExternalResourceArtifactResolver.java:62)
-	at org.gradle.api.internal.artifacts.repositories.resolver.ExternalResourceResolver$RemoteRepositoryAccess.resolveArtifact(ExternalResourceResolver.java:466)
-	... 35 more
-Caused by: org.gradle.internal.resource.transport.http.HttpErrorStatusCodeException: Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json-jvm/1.8.0/kotlinx-serialization-json-jvm-1.8.0.jar'. Received status code 429 from server: Too Many Requests
-	at org.gradle.internal.resource.transport.http.HttpClientHelper.processResponse(HttpClientHelper.java:249)
-	at org.gradle.internal.resource.transport.http.HttpClientHelper.performGet(HttpClientHelper.java:103)
-	at org.gradle.internal.resource.transport.http.HttpResourceAccessor.openResource(HttpResourceAccessor.java:45)
-	at org.gradle.internal.resource.transport.http.HttpResourceAccessor.openResource(HttpResourceAccessor.java:30)
-	at org.gradle.internal.resource.transfer.AbstractExternalResourceAccessor.withContent(AbstractExternalResourceAccessor.java:32)
-	at org.gradle.internal.resource.transfer.DefaultExternalResourceConnector.withContent(DefaultExternalResourceConnector.java:59)
-	at org.gradle.internal.resource.transfer.ProgressLoggingExternalResourceAccessor$DownloadOperation.call(ProgressLoggingExternalResourceAccessor.java:123)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:200)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:195)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:157)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.internal.operations.DefaultBuildOperationExecutor.call(DefaultBuildOperationExecutor.java:73)
-	at org.gradle.internal.resource.transfer.ProgressLoggingExternalResourceAccessor.withContent(ProgressLoggingExternalResourceAccessor.java:46)
-	at org.gradle.internal.resource.transfer.AccessorBackedExternalResource.withContentIfPresent(AccessorBackedExternalResource.java:103)
-	at org.gradle.internal.resource.transfer.DefaultCacheAwareExternalResourceAccessor.copyToCache(DefaultCacheAwareExternalResourceAccessor.java:188)
-	at org.gradle.internal.resource.transfer.DefaultCacheAwareExternalResourceAccessor.lambda$getResource$1(DefaultCacheAwareExternalResourceAccessor.java:86)
-	at org.gradle.cache.internal.ProducerGuard$AdaptiveProducerGuard.guardByKey(ProducerGuard.java:97)
-	at org.gradle.internal.resource.transfer.DefaultCacheAwareExternalResourceAccessor.getResource(DefaultCacheAwareExternalResourceAccessor.java:80)
-	at org.gradle.api.internal.artifacts.repositories.resolver.DefaultExternalResourceArtifactResolver.downloadByUrl(DefaultExternalResourceArtifactResolver.java:109)
-	... 38 more
+FAILURE_LOG_ERROR: مفيش لوج على المسار build.log — الفشل حصل قبل ما اللوج يتكتب
 
+LOG_CANDIDATES:
+  compile-unittest.log         موجود
+  --- compile-unittest.log ---
+  > Task :app:prepareLibraryDefinitionsDebug FROM-CACHE
+  > Task :app:mapDebugSourceSetPaths
+  > Task :app:generateDebugResources FROM-CACHE
+  > Task :app:mergeDebugResources FROM-CACHE
+  > Task :app:packageDebugResources FROM-CACHE
+  > Task :app:parseDebugLocalResources FROM-CACHE
+  > Task :app:createDebugCompatibleScreenManifests
+  > Task :app:extractDeepLinksDebug FROM-CACHE
+  > Task :app:processDebugMainManifest FROM-CACHE
+  > Task :app:processDebugManifest FROM-CACHE
+  > Task :app:processDebugManifestForPackage FROM-CACHE
+  
+  > Task :app:stagePacks
+  stagePacks: الباكات مختومة بالفعل (--check READY) — الختم اتخطى، الشجرة ما اتغيّرتش
+  
+  > Task :app:processDebugResources FROM-CACHE
+  > Task :app:javaPreCompileDebug FROM-CACHE
+  > Task :app:compileDebugKotlin
+  w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/B64.kt:19:30 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
+  w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ElderVoice.kt:56:58 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+  w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ElderVoice.kt:56:96 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+  w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/HomeOrnate.kt:941:79 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+  w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/Jumua.kt:26:88 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+  w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/PrayerTrackUi.kt:139:53 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+  w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ReaderTools.kt:91:98 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+  w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ZadHaptic.kt:62:41 'static field HAPTIC_FEEDBACK_ENABLED: String' is deprecated. Deprecated in Java.
+  
+  > Task :app:compileDebugJavaWithJavac
+  > Task :app:bundleDebugClassesToCompileJar
+  
+  > Task :app:compileDebugUnitTestKotlin FAILED
+  e: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/HomeTilesOpenTest.kt:52:22 Unresolved reference 'onNodeWithTag'.
+  e: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/HomeTilesOpenTest.kt:59:22 Unresolved reference 'onNodeWithTag'.
+  gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_14-1797912334867.json
+  
+  FAILURE: Build failed with an exception.
+  
+  * What went wrong:
+  Execution failed for task ':app:compileDebugUnitTestKotlin'.
+  > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+     > Compilation error. See log for more details
+  
+  * Try:
+  > Run with --stacktrace option to get the stack trace.
+  > Run with --info or --debug option to get more log output.
+  > Run with --scan to get full insights.
+  > Get more help at https://help.gradle.org.
+  
+  BUILD FAILED in 1m 56s
+  28 actionable tasks: 11 executed, 17 from cache
+  build.log                    مش موجود
+  gradle.log                   مش موجود
+  app-tests-summary.txt        مش موجود
 
-BUILD FAILED in 3m 38s
-36 actionable tasks: 14 executed, 22 up-to-date
-BUILD_EXIT=1
+GATE_LINE: step=assembleDebug exit=? sha=759995ae69111ece0af64013a688587387262fdf run=50968677849
