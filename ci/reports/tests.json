@@ -1,10 +1,10 @@
 {
  "kind": "tests",
- "sha": "759995ae69111ece0af64013a688587387262fdf",
- "run_id": "50968677938",
+ "sha": "bab4e94f57568e3501fc26ef43d33704e63fd7fe",
+ "run_id": "50972062622",
  "workflow": "app-tests",
  "shards_reported": 0,
- "shards_announced": 20,
+ "shards_announced": 24,
  "shards_with_xml": 0,
  "tests": 0,
  "pass": null,
