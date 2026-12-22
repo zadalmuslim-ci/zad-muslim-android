@@ -388,7 +388,6 @@ jobs:
           set -euo pipefail
           python3 tools/gate_shard_matrix.py --canary
           python3 tools/gate_shard_matrix.py --tree .
-          PY
 
       # 2026-12-22: بوابتين اتولدوا من عيبين وقّفوا الـCI النهاردة.
       # ملاحظة أمينة: لو ملف الـworkflow نفسه باظ، جيت هاب بيرفضه قبل ما يشغّل أي خطوة —

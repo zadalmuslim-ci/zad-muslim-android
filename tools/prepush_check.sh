@@ -44,4 +44,8 @@ echo "== ٤) imports ملفات التست =="
 python3 tools/gate_test_imports.py --canary
 python3 tools/gate_test_imports.py --tree .
 
+echo "== ٥) تشغيل بوابات الـworkflow فعلًا =="
+python3 tools/gate_steps_dryrun.py --canary
+python3 tools/gate_steps_dryrun.py --tree .
+
 echo "PREPUSH_OK"
