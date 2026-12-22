@@ -1,4 +1,4 @@
-MUTAMMIM cycle=114 at=2026-12-22T13:37:36+00:00 tree_sha=9c91a504
+MUTAMMIM cycle=115 at=2026-12-22T14:27:58+00:00 tree_sha=9c91a504
 RATE closed_evidence=5 total=123 rate=4.07 prev=4.07 delta=+0.00 new_evidence=0 inflation_blocked=0 verdict=ESCALATE_MOHAMED+FAIL_STUCK_NUMBER+FAIL_NO_OUTPUT
 DELIVERY conditions=14 yes=3 no=11 deliver=NO
 COND id=build yes=NO code=EMPTY_INPUTS inputs=0.0 APK_BYTES=0.0; BUILD_EXIT=-1.0; INPUTS=0.0; WHY=APK_BUILD_NOT_AUTHORIZED; exit=0
@@ -69,36 +69,36 @@ M-02|main|2026-12-20T00:00:00+02:00|REASSIGNED|P0|python3 -c "import glob,re;bad
 M-03|agent-01M9Q28Q06JDKDK65951H0ZMVX|2026-12-21T00:00:00+02:00|REASSIGNED|P2|python3 -c "import json;g=open('app/src/main/java/com/zadmus|DEC-2043
 M-04|agent-01M9Q28Q06JDKDK65951H0ZMVX|2026-12-21T00:00:00+02:00|REASSIGNED|P2|python3 -c "import json;g=open('app/src/main/java/com/zadmus|DEC-2043
 M-05|agent-01M9Q28Q06JDKDK65951H0ZMVX|2026-12-21T00:00:00+02:00|REASSIGNED|P2|python3 -c "import json;g=open('app/src/main/java/com/zadmus|DEC-2043
-D-02-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
-D-03-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=agent-01M9QP
-D-04-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=agent-01M9QP
-D-05-r1|agent-01M9SA4YPPXQX4300XQRZDF9ZS|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=agent-01M9QP
-D-06-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=agent-01M9QP
-D-07-r1|agent-01M9SA4YPPXQX4300XQRZDF9ZS|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
-D-08-r1|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
-D-09-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
-D-10-r1|agent-01M9SA4YPPXQX4300XQRZDF9ZS|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
-D-11-r1|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
-D-12-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
-D-13-r1|agent-01M9SA4YPPXQX4300XQRZDF9ZS|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
-D-14-r1|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
-D-16-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
-D-17-r1|agent-01M9SA4YPPXQX4300XQRZDF9ZS|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
-D-18-r1|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
-D-19-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
-D-21-r1|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=agent-01M9SA
-D-22-r1|agent-01M9SA4YPPXQX4300XQRZDF9ZS|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
-D-23-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=agent-01M9QG
-D-25-r1|agent-01M9SA4YPPXQX4300XQRZDF9ZS|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
-D-26-r1|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
-D-27-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=agent-01M9Q2
-D-28-r1|agent-01M9SA4YPPXQX4300XQRZDF9ZS|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=agent-01M9Q2
-D-29-r1|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|2026-12-22T16:37:36+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=agent-01M9Q2
-M-01-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T16:37:36+00:00|OPEN|P1|python3 -c "import sys,json,datetime;sys.path.insert(0,'tool|mutammim:p02|reassigned_from=main
-M-02-r1|agent-01M9SA4YPPXQX4300XQRZDF9ZS|2026-12-22T16:37:36+00:00|OPEN|P0|python3 -c "import glob,re;bad=[f for f in glob.glob('.githu|mutammim:workflow-rule|reassigned_from=main
-M-03-r1|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|2026-12-22T16:37:36+00:00|OPEN|P2|python3 -c "import json;g=open('app/src/main/java/com/zadmus|DEC-2043|reassigned_from=agent-01M9Q28Q06JDKDK65951H0ZMVX
-M-04-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T16:37:36+00:00|OPEN|P2|python3 -c "import json;g=open('app/src/main/java/com/zadmus|DEC-2043|reassigned_from=agent-01M9Q28Q06JDKDK65951H0ZMVX
-M-05-r1|agent-01M9SA4YPPXQX4300XQRZDF9ZS|2026-12-22T16:37:36+00:00|OPEN|P2|python3 -c "import json;g=open('app/src/main/java/com/zadmus|DEC-2043|reassigned_from=agent-01M9Q28Q06JDKDK65951H0ZMVX
+D-02-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
+D-03-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=agent-01M9QP
+D-04-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=agent-01M9QP
+D-05-r1|agent-01M9SA4YPPXQX4300XQRZDF9ZS|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=agent-01M9QP
+D-06-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=agent-01M9QP
+D-07-r1|agent-01M9SA4YPPXQX4300XQRZDF9ZS|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
+D-08-r1|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
+D-09-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
+D-10-r1|agent-01M9SA4YPPXQX4300XQRZDF9ZS|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
+D-11-r1|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
+D-12-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
+D-13-r1|agent-01M9SA4YPPXQX4300XQRZDF9ZS|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
+D-14-r1|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
+D-16-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
+D-17-r1|agent-01M9SA4YPPXQX4300XQRZDF9ZS|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
+D-18-r1|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
+D-19-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
+D-21-r1|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=agent-01M9SA
+D-22-r1|agent-01M9SA4YPPXQX4300XQRZDF9ZS|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
+D-23-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=agent-01M9QG
+D-25-r1|agent-01M9SA4YPPXQX4300XQRZDF9ZS|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
+D-26-r1|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=main
+D-27-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=agent-01M9Q2
+D-28-r1|agent-01M9SA4YPPXQX4300XQRZDF9ZS|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=agent-01M9Q2
+D-29-r1|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|2026-12-22T17:27:58+00:00|OPEN||-|tools/defects/library-audit.tsv|reassigned_from=agent-01M9Q2
+M-01-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T17:27:58+00:00|OPEN|P1|python3 -c "import sys,json,datetime;sys.path.insert(0,'tool|mutammim:p02|reassigned_from=main
+M-02-r1|agent-01M9SA4YPPXQX4300XQRZDF9ZS|2026-12-22T17:27:58+00:00|OPEN|P0|python3 -c "import glob,re;bad=[f for f in glob.glob('.githu|mutammim:workflow-rule|reassigned_from=main
+M-03-r1|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|2026-12-22T17:27:58+00:00|OPEN|P2|python3 -c "import json;g=open('app/src/main/java/com/zadmus|DEC-2043|reassigned_from=agent-01M9Q28Q06JDKDK65951H0ZMVX
+M-04-r1|agent-01M9S7DX15PQNZD96FXCVTXKM3|2026-12-22T17:27:58+00:00|OPEN|P2|python3 -c "import json;g=open('app/src/main/java/com/zadmus|DEC-2043|reassigned_from=agent-01M9Q28Q06JDKDK65951H0ZMVX
+M-05-r1|agent-01M9SA4YPPXQX4300XQRZDF9ZS|2026-12-22T17:27:58+00:00|OPEN|P2|python3 -c "import json;g=open('app/src/main/java/com/zadmus|DEC-2043|reassigned_from=agent-01M9Q28Q06JDKDK65951H0ZMVX
 
 CLOSED|id|evidence
 D-01|verified=1 · مقيس 2026-12-14 على 051783b+1f39e53: G111_PASS=1 (كان 0) · مفاتيح يتيمة=0 (كان 3: home · imam169 · mnq) · معروض=277 · مخزون=3 · gate_snap_keys بقى يفشل على المفتاح اليتيم بدل ما يطبعه، وا
@@ -108,35 +108,35 @@ BID-DELETE-QUESTION|verified=1 · bid_index.js في الشجرة=0 · data/bid/=
 
 EVENTS|id|event|owner|detail
 -|INVALID_NO_DEADLINE|-|n=118 default_deadline=2026-12-21T00:00:00+02:00 ids=READER-PAPERTONE-UNWIRED,G54,G50,G56,G57,G58,G63,G64,G65,G68,G69,G79,G80,G81,G82,G83,G84,G86,G99,G100
-D-02|REASSIGN|main|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T16:37:36+00:00
-D-03|REASSIGN|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T16:37:36+00:00
-D-04|REASSIGN|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T16:37:36+00:00
-D-05|REASSIGN|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|new_owner=agent-01M9SA4YPPXQX4300XQRZDF9ZS new_deadline=2026-12-22T16:37:36+00:00
-D-06|REASSIGN|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T16:37:36+00:00
-D-07|REASSIGN|main|new_owner=agent-01M9SA4YPPXQX4300XQRZDF9ZS new_deadline=2026-12-22T16:37:36+00:00
-D-08|REASSIGN|main|new_owner=agent-01M9QP4NX7KGG5YRP5X0JQWEAF new_deadline=2026-12-22T16:37:36+00:00
-D-09|REASSIGN|main|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T16:37:36+00:00
-D-10|REASSIGN|main|new_owner=agent-01M9SA4YPPXQX4300XQRZDF9ZS new_deadline=2026-12-22T16:37:36+00:00
-D-11|REASSIGN|main|new_owner=agent-01M9QP4NX7KGG5YRP5X0JQWEAF new_deadline=2026-12-22T16:37:36+00:00
-D-12|REASSIGN|main|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T16:37:36+00:00
-D-13|REASSIGN|main|new_owner=agent-01M9SA4YPPXQX4300XQRZDF9ZS new_deadline=2026-12-22T16:37:36+00:00
-D-14|REASSIGN|main|new_owner=agent-01M9QP4NX7KGG5YRP5X0JQWEAF new_deadline=2026-12-22T16:37:36+00:00
-D-16|REASSIGN|main|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T16:37:36+00:00
-D-17|REASSIGN|main|new_owner=agent-01M9SA4YPPXQX4300XQRZDF9ZS new_deadline=2026-12-22T16:37:36+00:00
-D-18|REASSIGN|main|new_owner=agent-01M9QP4NX7KGG5YRP5X0JQWEAF new_deadline=2026-12-22T16:37:36+00:00
-D-19|REASSIGN|main|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T16:37:36+00:00
-D-21|REASSIGN|agent-01M9SA4YPPXQX4300XQRZDF9ZS|new_owner=agent-01M9QP4NX7KGG5YRP5X0JQWEAF new_deadline=2026-12-22T16:37:36+00:00
-D-22|REASSIGN|main|new_owner=agent-01M9SA4YPPXQX4300XQRZDF9ZS new_deadline=2026-12-22T16:37:36+00:00
-D-23|REASSIGN|agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T16:37:36+00:00
-D-25|REASSIGN|main|new_owner=agent-01M9SA4YPPXQX4300XQRZDF9ZS new_deadline=2026-12-22T16:37:36+00:00
-D-26|REASSIGN|main|new_owner=agent-01M9QP4NX7KGG5YRP5X0JQWEAF new_deadline=2026-12-22T16:37:36+00:00
-D-27|REASSIGN|agent-01M9Q28Q06JDKDK65951H0ZMVX|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T16:37:36+00:00
-D-28|REASSIGN|agent-01M9Q28Q06JDKDK65951H0ZMVX|new_owner=agent-01M9SA4YPPXQX4300XQRZDF9ZS new_deadline=2026-12-22T16:37:36+00:00
-D-29|REASSIGN|agent-01M9Q28Q06JDKDK65951H0ZMVX|new_owner=agent-01M9QP4NX7KGG5YRP5X0JQWEAF new_deadline=2026-12-22T16:37:36+00:00
-M-01|REASSIGN|main|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T16:37:36+00:00
-M-02|REASSIGN|main|new_owner=agent-01M9SA4YPPXQX4300XQRZDF9ZS new_deadline=2026-12-22T16:37:36+00:00
-M-03|REASSIGN|agent-01M9Q28Q06JDKDK65951H0ZMVX|new_owner=agent-01M9QP4NX7KGG5YRP5X0JQWEAF new_deadline=2026-12-22T16:37:36+00:00
-M-04|REASSIGN|agent-01M9Q28Q06JDKDK65951H0ZMVX|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T16:37:36+00:00
-M-05|REASSIGN|agent-01M9Q28Q06JDKDK65951H0ZMVX|new_owner=agent-01M9SA4YPPXQX4300XQRZDF9ZS new_deadline=2026-12-22T16:37:36+00:00
--|DAEMON_STALE|daemon|gap_minutes=68
--|METHOD_CHANGE_REQUIRED|main|effort_probes=16 output_closed=0 streak=104
+D-02|REASSIGN|main|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T17:27:58+00:00
+D-03|REASSIGN|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T17:27:58+00:00
+D-04|REASSIGN|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T17:27:58+00:00
+D-05|REASSIGN|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|new_owner=agent-01M9SA4YPPXQX4300XQRZDF9ZS new_deadline=2026-12-22T17:27:58+00:00
+D-06|REASSIGN|agent-01M9QP4NX7KGG5YRP5X0JQWEAF|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T17:27:58+00:00
+D-07|REASSIGN|main|new_owner=agent-01M9SA4YPPXQX4300XQRZDF9ZS new_deadline=2026-12-22T17:27:58+00:00
+D-08|REASSIGN|main|new_owner=agent-01M9QP4NX7KGG5YRP5X0JQWEAF new_deadline=2026-12-22T17:27:58+00:00
+D-09|REASSIGN|main|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T17:27:58+00:00
+D-10|REASSIGN|main|new_owner=agent-01M9SA4YPPXQX4300XQRZDF9ZS new_deadline=2026-12-22T17:27:58+00:00
+D-11|REASSIGN|main|new_owner=agent-01M9QP4NX7KGG5YRP5X0JQWEAF new_deadline=2026-12-22T17:27:58+00:00
+D-12|REASSIGN|main|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T17:27:58+00:00
+D-13|REASSIGN|main|new_owner=agent-01M9SA4YPPXQX4300XQRZDF9ZS new_deadline=2026-12-22T17:27:58+00:00
+D-14|REASSIGN|main|new_owner=agent-01M9QP4NX7KGG5YRP5X0JQWEAF new_deadline=2026-12-22T17:27:58+00:00
+D-16|REASSIGN|main|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T17:27:58+00:00
+D-17|REASSIGN|main|new_owner=agent-01M9SA4YPPXQX4300XQRZDF9ZS new_deadline=2026-12-22T17:27:58+00:00
+D-18|REASSIGN|main|new_owner=agent-01M9QP4NX7KGG5YRP5X0JQWEAF new_deadline=2026-12-22T17:27:58+00:00
+D-19|REASSIGN|main|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T17:27:58+00:00
+D-21|REASSIGN|agent-01M9SA4YPPXQX4300XQRZDF9ZS|new_owner=agent-01M9QP4NX7KGG5YRP5X0JQWEAF new_deadline=2026-12-22T17:27:58+00:00
+D-22|REASSIGN|main|new_owner=agent-01M9SA4YPPXQX4300XQRZDF9ZS new_deadline=2026-12-22T17:27:58+00:00
+D-23|REASSIGN|agent-01M9QGMXY4Z3B5BGMMKSZZ0A0F|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T17:27:58+00:00
+D-25|REASSIGN|main|new_owner=agent-01M9SA4YPPXQX4300XQRZDF9ZS new_deadline=2026-12-22T17:27:58+00:00
+D-26|REASSIGN|main|new_owner=agent-01M9QP4NX7KGG5YRP5X0JQWEAF new_deadline=2026-12-22T17:27:58+00:00
+D-27|REASSIGN|agent-01M9Q28Q06JDKDK65951H0ZMVX|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T17:27:58+00:00
+D-28|REASSIGN|agent-01M9Q28Q06JDKDK65951H0ZMVX|new_owner=agent-01M9SA4YPPXQX4300XQRZDF9ZS new_deadline=2026-12-22T17:27:58+00:00
+D-29|REASSIGN|agent-01M9Q28Q06JDKDK65951H0ZMVX|new_owner=agent-01M9QP4NX7KGG5YRP5X0JQWEAF new_deadline=2026-12-22T17:27:58+00:00
+M-01|REASSIGN|main|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T17:27:58+00:00
+M-02|REASSIGN|main|new_owner=agent-01M9SA4YPPXQX4300XQRZDF9ZS new_deadline=2026-12-22T17:27:58+00:00
+M-03|REASSIGN|agent-01M9Q28Q06JDKDK65951H0ZMVX|new_owner=agent-01M9QP4NX7KGG5YRP5X0JQWEAF new_deadline=2026-12-22T17:27:58+00:00
+M-04|REASSIGN|agent-01M9Q28Q06JDKDK65951H0ZMVX|new_owner=agent-01M9S7DX15PQNZD96FXCVTXKM3 new_deadline=2026-12-22T17:27:58+00:00
+M-05|REASSIGN|agent-01M9Q28Q06JDKDK65951H0ZMVX|new_owner=agent-01M9SA4YPPXQX4300XQRZDF9ZS new_deadline=2026-12-22T17:27:58+00:00
+-|DAEMON_STALE|daemon|gap_minutes=50
+-|METHOD_CHANGE_REQUIRED|main|effort_probes=16 output_closed=0 streak=105
