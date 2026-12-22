@@ -51,21 +51,34 @@ class NavTargetsTest {
         Regex("\"([A-Za-z0-9_]+)\"\\s+to\\s+\"([A-Za-z0-9_]+)\"").findAll(of("LegacyRoutes.kt"))
             .associate { it.groupValues[1] to it.groupValues[2] }
 
-    /** الطبقات التلاتة معًا، والحلّ عبر السلسلة مع حماية من الدورة المقفولة. */
+    /**
+     * الطبقة ٤ (2026-12-22): `UDSpec("id"` في `UserData.kt`.
+     *
+     * الشاشات دي بتتحوّل لـ`ScreenDef` **وقت التشغيل** عبر `UserDataSpecs.defs()`
+     * (`UserData.kt:224-226`) وبيدخلوا في `Registry.all()` (`Screens.kt:119`)، فمش موجودين
+     * كـ`ScreenDef("...")` نصّي في `Screens.kt`. من غير الطبقة دي البوابة كانت بتعلن ٥ أهداف
+     * «ميتة» — `goals · b3Prio · program · health · tracker` — وهي شغالة فعلًا: الضغط بيدخل
+     * `MainActivity.kt:487` ⇒ `defs.firstOrNull { it.id == nt }` ⇒ `Registry.all()` فيه الشاشة.
+     */
+    private fun layerUserData(): Set<String> =
+        Regex("""UDSpec\("([A-Za-z0-9_]+)"""").findAll(of("UserData.kt")).map { it.groupValues[1] }.toSet()
+
+    /** الطبقات الأربعة معًا، والحلّ عبر السلسلة مع حماية من الدورة المقفولة. */
     class Layers(
         val screenDef: Set<String>,
         val spec: Set<String>,
         val legacy: Map<String, String>,
+        val userData: Set<String> = emptySet(),
     ) {
         fun resolves(id: String, seen: Set<String> = emptySet()): Boolean {
-            if (id in screenDef || id in spec) return true
+            if (id in screenDef || id in spec || id in userData) return true
             val next = legacy[id] ?: return false
             if (id in seen) return false
             return resolves(next, seen + id)
         }
     }
 
-    private fun layers() = Layers(layerScreenDef(), layerSpec(), layerLegacy())
+    private fun layers() = Layers(layerScreenDef(), layerSpec(), layerLegacy(), layerUserData())
 
     /** كل أهداف التنقّل في الملفات، بالاسم والموضع. */
     private fun targets(files: List<File>): Map<String, List<String>> {
@@ -98,6 +111,7 @@ class NavTargetsTest {
         assertTrue("طبقة ScreenDef فاضية، الريجيكس مش شايف التسجيل المباشر", l.screenDef.isNotEmpty())
         assertTrue("طبقة SpecRegistry فاضية، الريجيكس مش شايف الشاشات الموصوفة", l.spec.isNotEmpty())
         assertTrue("طبقة LegacyRoutes فاضية، الريجيكس مش شايف التحويلات", l.legacy.isNotEmpty())
+        assertTrue("طبقة UserData (UDSpec) فاضية، الريجيكس مش شايف الشاشات الموصوفة هناك", l.userData.isNotEmpty())
 
         val t = targets(sources)
         assertTrue("مفيش أهداف تنقّل اتقرت خالص", t.isNotEmpty())
@@ -107,7 +121,7 @@ class NavTargetsTest {
             0, orphans.size,
         )
         println(
-            "NAV_LAYERS screenDef=${l.screenDef.size} spec=${l.spec.size} legacy=${l.legacy.size} " +
+            "NAV_LAYERS screenDef=${l.screenDef.size} spec=${l.spec.size} legacy=${l.legacy.size} userData=${l.userData.size} " +
                 "targets=${t.size} orphans=0",
         )
     }
