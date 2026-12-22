@@ -486,8 +486,14 @@ fun App(quran: List<Surah>) {
     if (nt != null && open?.id != nt) {
         val hit = defs.firstOrNull { it.id == nt }
         // 2026-12-14 (G202): هدف مش في defs كان بيسيب المستخدم على الرئيسية بلا أي أثر — زرار بيضغط ومفيش
-        // حاجة بتحصل. المقيس دلوقتي: ٥ أهداف (program · tracker · b3Prio · goals · health) كلهم في
-        // GEN_ENTRIES ومش متسجلين (لا نص لقطة ولا مسار ولا جسم حقيقي). النداء بيتسجّل باسمه بدل ما يختفي.
+        // حاجة بتحصل. النداء بيتسجّل باسمه بدل ما يختفي.
+        // 2026-12-22 (تصحيح — وكيل التستات): السطر اللي كان هنا بيقول إن الخمسة
+        // (program · tracker · b3Prio · goals · health) «في GEN_ENTRIES ومش متسجلين» — **ده غلط**.
+        // هم مسجّلين فعلًا: `UDSpec` في `UserData.kt` ⇒ `UserDataSpecs.defs()` ⇒ `Registry.all()`
+        // (`Screens.kt:119`)، والضغط عليهم بيفتح شاشتهم. البوابة اللي قالت «ميتين» كانت بتحلّ في
+        // ٣ طبقات بس وناقصة طبقة `UserData` — اتصلحت في `NavTargetsTest`، وفيه تست دوس حقيقى
+        // (`HomeTilesOpenTest`). **اللي بيحلّ أهداف التنقّل لازم يمر على الطبقات الأربعة:**
+        // ScreenDef · SpecRegistry · LegacyRoutes · UserData(UDSpec).
         if (hit == null) ErrLog.log("NAV_DEAD", "target '" + nt + "' has no screen in defs — the press does nothing")
         open = hit
     }
