@@ -2,10 +2,10 @@
  "kind": "apk_pin",
  "what": "حجم ملف الـAPK نفسه (مش حجم الأرتيفاكت المضغوط)",
  "file": "app-debug.apk",
- "size": 470752041,
- "md5": "e0c3cb8306ef0e04aead0a40065077e9",
- "sha256": "f2a8f27aaec27c7b655cae8063c4cc3082bf447ceb2ebb7966e285c80d606a12",
- "run_id": "50951582498",
- "sha": "d7b7239d435ffe9bf803e687546e9201b3557cfc",
+ "size": 470752597,
+ "md5": "e0269c17744135869489cb5cc6d1832f",
+ "sha256": "e4e62eeb2c08d39795ff387d8b1b028fd4816c2474b41dcb46050a8759632c32",
+ "run_id": "50960656646",
+ "sha": "a783e749df10de1cac13b06ebcd772d7d0c53a82",
  "workflow": "apk-only"
 }
