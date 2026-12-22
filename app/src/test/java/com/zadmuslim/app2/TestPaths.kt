@@ -38,6 +38,18 @@ object TestPaths {
     fun asset(name: String): File {
         var d = File("").absoluteFile
         repeat(5) {
+            // 2026-12-22: الملفات المولَّدة وقت البناء (`oi_index.js`) بقت في مجلد مولَّد مش في
+            // الشجرة (شوف `build.gradle.kts` — `oiIndexDir`). الترتيب مقصود:
+            //   (١) **المولَّد الأول** لأنه هو اللى بيتشحن فعلًا في الـAPK؛ التست لازم يقيس
+            //       اللي بيوصل للمستخدم، مش مصدر الشجرة.
+            //   (٢) بعديه الشجرة — عشان تشغيل تستات بدون بناء كامل يفضل شغّال، ولأن الملف
+            //       المتتبَّع هو المرجع المبصوم (`Integrity.FILES`) اللى الشجرة بتقيسه.
+            // مفيش حالة بترجع ملف من مكان غلط بصمت: لو الاتنين موجودين بيتاخد المولَّد، ولو
+            // المولَّد مش موجود بيتاخد الشجرة، ولو الاتنين غايبين بيرمى بالاسم.
+            for (gen in listOf("app/build/generated/oiIndexAssets/", "build/generated/oiIndexAssets/")) {
+                val f = File(d, gen + name)
+                if (f.isFile) return f
+            }
             val f = File(d, "app/src/main/assets/" + name)
             if (f.isFile) return f
             val g = File(d, "src/main/assets/" + name)

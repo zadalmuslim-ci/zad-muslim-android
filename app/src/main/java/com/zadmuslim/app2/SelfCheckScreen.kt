@@ -105,6 +105,9 @@ fun SelfCheckScreen() {
                 // The environment checks cannot pass on a debug JVM (no release signature, no sealed keys, no device
                 // speed). They are shown on their own line and never subtracted from the score the reader sees.
                 if (r.envChecks > 0) Text("فحوص بيئة غير مقيسة هنا: ${Digits.num(r.envChecks)} (توقيع · صلاحيات · سرعة) — لا تُحسب في النتيجة", Modifier.testTag("sc_env"))
+                // 2026-12-22: الشاشة كانت بتطلع أخضر وهي مش قايسة. الفحوص اللي محتاجة قرص وما اتنفذتش
+                // بتظهر بعددها وأسمائها — مش بتختفي. السطر مابيظهرش خالص لما كل حاجة تتقاس.
+                if (r.unmeasured.isNotEmpty()) Text("لم تُقس: ${Digits.num(r.unmeasured.size)} فحص — " + r.unmeasured.joinToString(" · "), Modifier.testTag("sc_unmeasured"))
                 for (a in SelfCheck.AXES) {
                     val all = r.byName.filterKeys { SelfCheck.axisOf(it) == a }.values.sum()
                     val bad = r.failedByName.filterKeys { SelfCheck.axisOf(it) == a }.values.sum()

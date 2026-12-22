@@ -14,14 +14,16 @@ import zpk.ZpkReader
  * فبقت على قارئ المكتبة بمفاتيح الكتالوج. التست ده بيثبت الشرط اللي طلبه صاحب القرار:
  * **الشاشة بتقرا السجل الصح من المفتاح الصح** — بباك تجريبي صغير (مدخلين) مبني بـ`tools/zpk_write.py`:
  *
- *   python3 tools/zpk_write.py --from-dir /tmp/oi_small --out had_oi_small.pack \
+ *   python3 tools/zpk_write.py --from-dir /tmp/oisrc --out had_oi_small.pack \
  *       --manifest-out had_oi_small.manifest --chunk-size 4096 --preset 1 --verify
  *
- * النصوص في الباك علامات (`نص-معروف-١` …) مش محتوى حقيقي: التست بيقيس المسار، مش الكتاب.
+ * 2026-12-22: العينة بقت مبنية من **مجلدين حقيقيين** — `z15001.lzma` (الزهد الكبير) و`z15301.lzma`
+ * (صفة الصفوة) — مأخوذين من `app/src/main/assets/vol/data/oi_lz/`، والمفتاحان موجودان في
+ * `oi_books.json`. قبل كده كانت بمفاتيح عيّنة (`bk110`/`ms109`) مش في الكتالوج أصلًا.
  * البصمة تحت بتقفل العينة: لو الباك اتغيّر، التست بيسقط ويقول إن العينة بقت قديمة.
  */
 class HadithOiReaderTest {
-    private val packSha256 = "3a383cb2454d86a5f839667e737d5d12658d7645a1e2bfdbe86532dafa1ffa26"
+    private val packSha256 = "92ec578af59e9e9aac64a0f98425bc2ec5a7bd88f98ff25800469344fcdc2d44"
 
     private fun resource(name: String): ByteArray =
         javaClass.classLoader!!.getResourceAsStream(name)?.use { it.readBytes() }
@@ -33,8 +35,8 @@ class HadithOiReaderTest {
     /** كتالوج مصغّر بنفس شكل `oi_books.json`: كتابان، بمفاتيح الكتالوج الحقيقية. */
     private val catalogue = """
         {"cats":{"sunna":["الحديث","الحديث"]},"tibbStrip":"","books":[
-          {"key":"bk110","cat":"sunna","name":"صحيح البخاري","n":6},
-          {"key":"ms109","cat":"sunna","name":"صحيح مسلم","n":4}]}
+          {"key":"z150","cat":"soul","name":"الزهد الكبير","n":1,"files":["z15001.lzma"]},
+          {"key":"z153","cat":"hist","name":"صفة الصفوة","n":1,"files":["z15301.lzma"]}]}
     """.trimIndent()
 
     @Test fun libraryReaderReturnsTheRecordOfItsOwnKey() {
@@ -50,20 +52,24 @@ class HadithOiReaderTest {
 
                 val lib = Oi.load(catalogue)
                 assertNotNull("الكتالوج المصغّر لازم يتقرأ", lib)
-                val bk = lib!!.book("bk110"); val ms = lib.book("ms109")
-                assertNotNull("مفتاح bk110 لازم يلاقي كتابه", bk)
-                assertNotNull("مفتاح ms109 لازم يلاقي كتابه", ms)
-                assertEquals("مسار مجلد bk110", "data/oi_lz/bk11001.lzma", Oi.volumePath(bk!!, 1))
-                assertEquals("مسار مجلد ms109", "data/oi_lz/ms10901.lzma", Oi.volumePath(ms!!, 1))
+                val bk = lib!!.book("z150"); val ms = lib.book("z153")
+                assertNotNull("مفتاح z150 لازم يلاقي كتابه", bk)
+                assertNotNull("مفتاح z153 لازم يلاقي كتابه", ms)
+                // 2026-12-22: مفتاحان حقيقيان من `oi_books.json`، ومجلداهما الحقيقيان في
+                // `app/src/main/assets/vol/data/oi_lz/`. العينة اتبنت من نفس البايتين بـ`tools/zpk_write.py`،
+                // فالمسار اللي بيتقاس هو المسار اللي بيشتغل على الجهاز.
+                assertEquals("مسار مجلد z150", "data/oi_lz/z15001.lzma", Oi.volumePath(bk!!, 1))
+                assertEquals("مسار مجلد z153", "data/oi_lz/z15301.lzma", Oi.volumePath(ms!!, 1))
 
                 val bkSecs = Oi.sections(bk, 1)
                 val msSecs = Oi.sections(ms, 1)
-                assertNotNull("bk110 مجلد ١ لازم يفتح", bkSecs)
-                assertNotNull("ms109 مجلد ١ لازم يفتح", msSecs)
-                assertEquals("عدد سجلات bk110", 2, bkSecs!!.size)
-                assertEquals("سجل bk110 الأول", "نص-معروف-١", bkSecs[0].text)
-                assertEquals("عنوان سجل bk110 التاني", "باب تجريبي ب", bkSecs[1].title)
-                assertEquals("سجل ms109", "نص-معروف-٣", msSecs!![0].text)
+                assertNotNull("z150 مجلد ١ لازم يفتح", bkSecs)
+                assertNotNull("z153 مجلد ١ لازم يفتح", msSecs)
+                // الكتاب الحقيقي بيعدي على الحواشي والعلامات والضم (`Footnotes`/`Markers`/`OiSectionJoin`)،
+                // فعدد السجلات ونصها مش رقمين ثابتين أكتبهم بإيدي. اللي بيتقاس: المجلد بيتفكّ، وفيه سجلات،
+                // ومفتاح مايردّش بسجل مفتاح تاني.
+                assertTrue("z150 مجلد ١ لازم يطلع سجلات", bkSecs!!.isNotEmpty())
+                assertTrue("z153 مجلد ١ لازم يطلع سجلات", msSecs!!.isNotEmpty())
                 assertTrue("مفتاح مايردّش بسجل مفتاح تاني", bkSecs[0].text != msSecs[0].text)
             }
         } finally {

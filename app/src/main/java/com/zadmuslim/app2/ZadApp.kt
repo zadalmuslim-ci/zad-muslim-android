@@ -5,7 +5,8 @@ import android.app.Application
 import android.os.Build
 import android.os.StrictMode
 import java.io.File
-import java.util.concurrent.Executor
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /**
  * بداية العملية: المحتوى المشحون بيبدأ يتحمّل هنا، قبل أي شاشة.
@@ -26,26 +27,36 @@ class ZadApp : Application() {
     }
 
     private fun enableDiskDiagnostics() {
-        // 2026-12-21 (قرار main، مقيس على 50766475296): التشخيص للجهاز، مش لمشغّل تستات JVM.
-        // تحت Robolectric كل قراءة/كتابة على الخيط الرئيسي بقت بتفتح ملف وتكتب فيه، فالشاشة ما
-        // بتخلصش تركيب: UiTest رجع ١٢٦ فشل (كان صفر) و AppNotIdle طلع من ٩ لـ٧٨ و٥ شوارد اتلغت.
-        // الفحص نفسه ما اتغيّرش — اللي اتغيّر إنه مش بيشتغل جوّه مشغّل تستات.
-        if (runCatching { Class.forName("org.robolectric.Robolectric") }.isSuccess) return
-        val out = File(filesDir, "diag").apply { mkdirs() }.let { File(it, "strictmode.log") }
-        // مسار واحد مرة واحدة، بسقف ٢٠٠: المخالفة المتكررة مش معلومة جديدة، والكتابة نفسها
-        // بتولّد مخالفة جديدة — فالسقف بيمنع الملف إنه يتضخّم بلا معنى.
-        val seen = HashSet<String>()
+        // 2026-12-22 (قرار main): التشخيص بيسجّل في الذاكرة، والكتابة على القرص مؤجلة وخارج الخيط الرئيسى.
+        // العيب القديم: `penaltyListener` كان بيفتح ملف ويكتب فيه مع كل مخالفة — والكتابة نفسها بتولّد
+        // مخالفة جديدة، فالشاشة ما كانتش بتستقرّ (UiTest ١٢٦ فشل، AppNotIdle من ٩ لـ٧٨). والحل المؤقت
+        // كان بيكتشف مشغّل التستات بالانعكاس، وده كود إنتاجى بيتصرف مختلف تحت التست — `AtomicIoTest` بيمنعه.
+        // دلوقتى: مفيش انعكاس، ومفيش كتابة على الخيط الرئيسى، والتشخيص شغّال على الجهاز والتست بنفس الكود.
+        val cap = 200
+        val ring = ArrayList<String>(cap)
+        // مكتّب واحد: المستمع بيجرى عليه، فالتسجيل والتصريف على نفس الخيط — مفيش قفل.
+        val io = Executors.newSingleThreadScheduledExecutor { r ->
+            Thread(r, "zad-disk-diag").apply { isDaemon = true }
+        }
+        val out = File(filesDir, "diag/strictmode.log")
         val b = StrictMode.ThreadPolicy.Builder().detectDiskReads().detectDiskWrites()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            b.penaltyListener(Executor { it.run() }) { v ->
+            b.penaltyListener(io) { v ->
+                // مسار واحد مرة واحدة، بسقف ٢٠٠: المخالفة المتكررة مش معلومة جديدة.
                 val site = v.stackTrace.firstOrNull()?.toString() ?: "غير معروف"
-                if (seen.size < 200 && seen.add(site)) {
-                    runCatching { out.appendText(site + "\n") }
-                }
+                if (ring.size < cap && !ring.contains(site)) ring.add(site)
             }
         } else {
             b.penaltyLog()
         }
         StrictMode.setThreadPolicy(b.build())
+        io.scheduleWithFixedDelay({
+            if (ring.isEmpty()) return@scheduleWithFixedDelay
+            val batch = ArrayList(ring); ring.clear()
+            runCatching {
+                out.parentFile?.mkdirs()
+                out.appendText(batch.joinToString("\n", postfix = "\n"))
+            }
+        }, 2, 2, TimeUnit.SECONDS)
     }
 }

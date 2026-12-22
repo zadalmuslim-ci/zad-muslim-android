@@ -20,8 +20,11 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34])
 class TopicIndexReadableTest {
 
-    private fun asset(name: String): String =
-        AssetIo.open(RuntimeEnvironment.getApplication(), name).bufferedReader().use { it.readText() }
+    // 2026-12-22 (عيب مقاس): كان بيقرا بـ`AssetIo.open` (الـAssetManager). و`oi_index.js` **مش
+    // جوّه الـAPK** — `Integrity.NOT_IN_APK` بيسمّيه ومستثنى بـ`*.js` في `ignoreAssetsPattern`،
+    // فالتطبيق ما بيقراهوش من الأصول أصلًا. النتيجة كانت `FileNotFoundException: oi_index.js`
+    // في ٣ كلاسات. القراءة من القرص — نفس اللى بتعمله باقى التستات ونفس اللى الكود بيعمله.
+    private fun asset(name: String): String = TestPaths.asset(name).readText()
 
     private var lib: OiLib? = null
     private var oiIdx = ""

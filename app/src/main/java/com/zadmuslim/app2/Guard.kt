@@ -609,7 +609,9 @@ object SelfCheck {
     class Result(val cycles: Int, val passedCycles: Int, val checks: Int, val failed: Int, val ms: Long, val firstFailures: List<String>, val byName: Map<String, Int> = emptyMap(), val failedByName: Map<String, Int> = emptyMap(), val contentFailed: Int = failed, val envChecks: Int = 0, val selfChecks: Int = 0, val repaired: Int = 0,
         /** عدد الحزم اللي بتتحقق في مكانها في الـAPK — من غير نسخ على جهاز المستخدم. */ val packs: Int = 0,
         val cancelled: Boolean = false,
-        val done: Int = cycles) {
+        val done: Int = cycles,
+        /** فحوص القرص اللي ماقدرتش تشتغل لأن `DataStore.dir` لسه ما اتظبطش — «لم تُقس»، مش «فشلت». */
+        val unmeasured: List<String> = emptyList()) {
         /** The reader's score: the environment checks and the seeded self-test states are shown on their own line
          *  and never subtracted here. A check that feeds the checker a broken input to prove it refuses it measures
          *  the checker, not the app: counted in the score it was 60 free passes in a 30-cycle run (V117). */
@@ -665,6 +667,8 @@ object SelfCheck {
         val t0 = System.nanoTime(); var checks = 0; var failed = 0; var passed = 0; var contentFails = 0; var envChecks = 0; var selfChecks = 0; var repairedNow = 0
         val fails = ArrayList<String>()
         val byName = HashMap<String, Int>(); val failedByName = HashMap<String, Int>()
+        /* أسماء الفحوص اللي محتاجة قرص وما اتنفذتش — بتتسجل «لم تُقس» بدل ما تختفى من غير أثر. */
+        val unmeasured = ArrayList<String>()
         fun chk(name: String, ok: Boolean) { checks++; byName[name] = (byName[name] ?: 0) + 1
             hooks?.onCheck?.invoke(name, ok)
             if (name in ENV_CHECKS) envChecks++
@@ -700,7 +704,11 @@ object SelfCheck {
                 else for (i in 0 until slice) names.add(live[(c * slice + i) % live.size])
             }
             for (r in repairedNames) if (r !in names) names.add(r)
-            for (name in names) { val exp = shipped.getValue(name); val f = java.io.File(DataStore.dir, name)
+            /* 2026-12-22: `SelfCheck.run(ctx = null)` بيوصل لـ`DataStore.dir` قبل `init`، و`dir` lateinit
+               فبيرمى `UninitializedPropertyAccessException` بدل ما يفحص. الفحوص دي محتاجة قرص فعلي،
+               فلما القرص مش متظبط بتتسجّل «لم تُقس» باسمها — مش بتفشل ومش بترمى. */
+            if (!DataStore.isReady()) for (name in names) unmeasured.add("sha:$name")
+            else for (name in names) { val exp = shipped.getValue(name); val f = java.io.File(DataStore.dir, name)
                 val ok = Guard.safe("sc:sha:$name", false) { SafeRead.sha256(f) == exp.first }
                 chk("sha:$name", ok)
                 // 2026-12-11 (V115b): العيب اللي الفحص بيشوفه بيتصلّح هنا. قبل كده كان بيسجّل «فاشل» ويسيبه
@@ -716,12 +724,14 @@ object SelfCheck {
             chk("not_safe_mode", !SafeMode.on)
             chk("pin_mismatch", DataStore.report.pinMismatch.isEmpty() && DataStore.report.sourceMissing.isEmpty() && DataStore.report.essentialBad.isEmpty())
             // المحور ١: كل ملف أساسي لازم يكون عنده تكافؤ. الناقص بند أحمر، مش سطر مخفي.
-            chk("parity_ok", Parity.covered(DataStore.dir).size == DataStore.ESSENTIAL.size)
+            if (DataStore.isReady()) chk("parity_ok", Parity.covered(DataStore.dir).size == DataStore.ESSENTIAL.size)
+            else unmeasured.add("parity_ok")
             /* الحزم ملفات ثنائية: قراءتها كنص JSON تفشل دايمًا (schema:zadlib_apk.pack). تُفحص بأنها مفتوحة
                وبصمتها مطابقة (sha:$name فوق)، والـJSON يُفحص للملفات النصية وحده. */
             if (c == 0) for ((name, _) in shipped) {
                 if (name.endsWith(".pack")) chk("pack_open:$name", Guard.safe("sc:pack_open:$name", false) { packReader(name) != null })
-                else chk("schema:$name", Guard.safe("sc:schema:$name", false) { SchemaGuard.validate(name, SafeRead.text(java.io.File(DataStore.dir, name))) })
+                else if (DataStore.isReady()) chk("schema:$name", Guard.safe("sc:schema:$name", false) { SchemaGuard.validate(name, SafeRead.text(java.io.File(DataStore.dir, name))) })
+                else unmeasured.add("schema:$name")
             }
             // Every one of these reads Data, which throws when a data file failed to load: guarded one by one so a
             // single unloaded file fails one item instead of aborting the whole check.
@@ -783,7 +793,7 @@ object SelfCheck {
             hooks?.onCycle?.invoke(c)
             if (contentFails == before) passed++
         }
-        val out = Result(cycles, passed, checks, failed, (System.nanoTime() - t0) / 1_000_000, fails, byName, failedByName, contentFails, envChecks, selfChecks, repairedNow, packNames.size, stoppedEarly, doneCycles)
+        val out = Result(cycles, passed, checks, failed, (System.nanoTime() - t0) / 1_000_000, fails, byName, failedByName, contentFails, envChecks, selfChecks, repairedNow, packNames.size, stoppedEarly, doneCycles, unmeasured)
         // V112: run() بيتنادى من خيط IO (زرار «فحص شامل») ومن Thread (فحص الإقلاع)، و`last` حالة Compose.
         // الكتابة العارية من خيط تانى هى نفس عيلة V111 ⇒ القارئ بيلاقى حالة اتعملت بعد لقطته.
         androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot { last = out }

@@ -88,6 +88,7 @@ object Gharib {
                 return list
             }
             adopt(parse(js))
+            adoptExcluded(js)
             return list
         }
     }
@@ -110,11 +111,26 @@ object Gharib {
      *  بقت قراءة باك كامل — وده اللي وقّف GharibTest. اللي عايز قراءة بينادي [load] صريح. */
     fun stats(): Stats = stats
 
-    /** معنى الكلمة، أو null لو مش موجودة. مفيش تخمين. */
+    /**
+     * مفاتيح مستبعدة من مطابقة **الكلمة الواحدة** بس. مولَّدة آليًا (جدولها `data/gharib_excluded.tsv`):
+     * مفتاح شكله بعد التطبيع = شكل كلمة قرآنية تانية بتتكرر ٥٠+ مرة. النص ما اتغيّرش — المفتاح موجود
+     * فى القاموس وبيظهر فى [search]، بس مش بيرد على ضغطة كلمة فى الآية (كان بيعرض معنى آية تانية).
+     */
+    private var excluded: Set<String> = emptySet()
+
+    private fun adoptExcluded(js: String) {
+        val m = Regex("DB\\.gharibExcluded\\s*=\\s*(\\[[^\\]]*\\])").find(js) ?: return
+        val arr = try { Json(m.groupValues[1]).parsePrefix() } catch (e: Exception) { null } as? List<*> ?: return
+        val set = LinkedHashSet<String>(arr.size * 2)
+        for (x in arr) if (x is String) set.add(norm(x))
+        excluded = set
+    }
+
+    /** معنى الكلمة، أو null لو مش موجودة أو مستبعدة من مطابقة الكلمة الواحدة. مفيش تخمين. */
     fun meaning(word: String): Entry? {
         if (index.isEmpty()) load()
         if (index.isEmpty()) return null
-        for (k in keysFor(word)) index[k]?.let { return it }
+        for (k in keysFor(word)) if (k !in excluded) index[k]?.let { return it }
         return null
     }
 
@@ -381,7 +397,7 @@ object Gharib {
     /** للاختبار: يفكّ الحالة. */
     fun forget() {
         synchronized(this) {
-            list = emptyList(); index = emptyMap(); loaded = false
+            list = emptyList(); index = emptyMap(); excluded = emptySet(); loaded = false
             stats = Stats("—", 0, 0, 0, "لم يُقرأ بعد")
         }
     }

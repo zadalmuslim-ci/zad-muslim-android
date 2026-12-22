@@ -60,6 +60,8 @@ val stageCorpus by tasks.registering(Copy::class) {
 // المخرج في مجلد مولّد (مش `src/main/assets`) ومتسجّل في `sourceSets`، والتاسك بيفشل بصوت عالي لو
 // الـcorpus غايب أو لو المولّد طلّع ملف فاضي/`{}` — الفشل الصامت ده هو اللي خلّى العيب يوصل للجهاز.
 val screensSnapDir = layout.buildDirectory.dir("generated/screensSnapAssets")
+// 2026-12-22: مجلد `oi_index.js` المولَّد — معرَّف هنا لأن `sourceSets` تحت بيستخدمه.
+val oiIndexDir = layout.buildDirectory.dir("generated/oiIndexAssets")
 val genScreensSnap by tasks.registering(Exec::class) {
     group = "build"
     description = "يولّد screens_snap.json من الـcorpus pack (الملف مش متكمّت في الشجرة)."
@@ -715,6 +717,9 @@ tasks.matching { it.name == "mergeDebugAssets" }.configureEach {
   sourceSets.getByName("androidTest").java.srcDir("src/testShared/java")
   // 2026-12-21 (قرار main): اللقطة مولّدة وقت البناء، ومجلدها متسجّل هنا — مش مكتوبة في `src/main/assets`.
   sourceSets.getByName("main").assets.srcDir(screensSnapDir)
+  // 2026-12-22: `oi_index.js` المولَّد — مجلد منفصل، والملف المتتبَّع في `src/main/assets`
+  // فضل زي ما هو (مرجع مبصوم). الاتنين `*.js` فمستثنيين من الـAPK بـignoreAssetsPattern.
+  sourceSets.getByName("main").assets.srcDir(oiIndexDir)
   compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
   kotlinOptions { jvmTarget = "17" }
 }
@@ -987,11 +992,25 @@ val oiIndexSplit = tasks.register<Exec>("oiIndexSplit") {
   commandLine("python3", "tools/oi_index_split.py", "--src", "corpus/oi_index.js",
               "--out", "corpus/index")
 }
+// 2026-12-22 (عيب مقاس على 218c666): التاسك ده كان بيكتب `--out app/src/main/assets/oi_index.js`
+// — **فوق ملف متتبَّع ومبصوم**. المكومّت ١٩,٢١١,٨٠٥ بايت وبصمته bbdd87d9…؛ بعد البناء بقى
+// ٦٠,٧٥١,٧٤٠ بايت ⇒ `PackPinsTest`: «bytes 60751740 != pin 19211805»، والشجرة بتتوسّخ بعد كل
+// بناء. المخرج بقى في مجلد مولَّد مسجّل في `sourceSets` (نفس نمط `genScreensSnap`)، والملف
+// المتتبَّع فضل مرجعه المبصوم.
 val oiIndexBuild = tasks.register<Exec>("oiIndexBuild") {
   dependsOn(oiIndexSplit)
   workingDir = rootProject.projectDir
+  val outFile = oiIndexDir.get().asFile.resolve("oi_index.js")
+  outputs.file(outFile)
+  doFirst { oiIndexDir.get().asFile.mkdirs() }
   commandLine("python3", "tools/oi_index_build.py", "--parts", "corpus/index",
-              "--out", "app/src/main/assets/oi_index.js")
+              "--out", outFile.path)
+  // الفشل بصوت: البناء ما يكملش بملف قديم أو فاضي.
+  doLast {
+    if (!outFile.isFile) throw GradleException("oi_index_build ما كتبش الملف: " + outFile.path)
+    if (outFile.length() == 0L) throw GradleException("oi_index.js طلع صفر بايت: " + outFile.path)
+    logger.lifecycle("oi_index.js مولَّد: " + outFile.length() + " بايت · " + outFile.path)
+  }
 }
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach { dependsOn(oiIndexBuild) }
 
