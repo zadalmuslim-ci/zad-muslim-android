@@ -109,8 +109,23 @@ class UiTest {
         assertEquals(null, Store.resume[5])
     }
 
-    private fun openRange(from: Int, to: Int) {
-        val defs = Registry.homeEntries(Registry.all()); val sl = defs.subList(minOf(from, defs.size), minOf(to, defs.size)); var ok = 0; val failed = ArrayList<String>()
+    /**
+     * 2026-12-22 (وكيل التستات · أمر main): المدى بقى **نسبة** من الشجرة مش أرقام ثابتة.
+     *
+     * العيب المقيس: `range3..range6` كانوا `openRange(322, 422) … (622, 700)`، و`Registry` فيه ≈٢٩٩
+     * شاشة ⇒ `subList(min(322,size), …)` = لستة فاضية ⇒ الحلقة ما بتشتغلش والتست **بيقول نجح**.
+     * أربع تستات «تغطية» كانت بتقيس صفر شاشة. الأرقام الثابتة بتكدب أول ما الشجرة تكبر أو تصغر.
+     * القاعدة الجديدة: القسم `part` من `parts` بيتحسب من الحجم، وممنوع يبقى فاضي — والفاضي فشل بالرقمين.
+     */
+    private fun openRange(part: Int, parts: Int) {
+        val defs = Registry.homeEntries(Registry.all())
+        val from = (defs.size.toLong() * (part - 1) / parts).toInt()
+        val to = (defs.size.toLong() * part / parts).toInt()
+        assertTrue(
+            "القسم " + part + "/" + parts + " فاضي (الشجرة " + defs.size + " شاشة) — التقسيم غلط، مش تغطية",
+            to > from,
+        )
+        val sl = defs.subList(minOf(from, defs.size), minOf(to, defs.size)); var ok = 0; val failed = ArrayList<String>()
         for (d in sl) {
             try {
                 rule.scrollToAndAssert(hasTestTag("home_" + d.id), scrollCapFor(defs.size)); rule.onNodeWithTag("home_" + d.id).performClick()
@@ -123,17 +138,27 @@ class UiTest {
                 failed.add("back_home after " + d.id + ": " + (e.message ?: e.javaClass.simpleName).take(80))
             }
         }
-        println("RANGE $from-$to OK=$ok OF=${sl.size} TOTAL=${defs.size} FAILED=$failed")
+        println("RANGE " + part + "/" + parts + " " + from + "-" + to + " OK=$ok OF=${sl.size} TOTAL=${defs.size} FAILED=$failed")
         // Without this line the seven range tests pass even when every screen fails to open.
-        assertEquals("screens that did not open in $from-$to: $failed", emptyList<String>(), failed)
+        assertEquals("screens that did not open in " + part + "/" + parts + ": $failed", emptyList<String>(), failed)
     }
-    @Test fun range0() = openRange(22, 122)
-    @Test fun range1() = openRange(122, 222)
-    @Test fun range2() = openRange(222, 322)
-    @Test fun range3() = openRange(322, 422)
-    @Test fun range4() = openRange(422, 522)
-    @Test fun range5() = openRange(522, 622)
-    @Test fun range6() = openRange(622, 700)
+    // 2026-12-22: سبعة أقسام بتغطي الشجرة كلها بالحساب — مفيش قسم فاضي، ومفيش شاشة بره التغطية.
+    @Test fun range0() = openRange(1, 7)
+    @Test fun range1() = openRange(2, 7)
+    @Test fun range2() = openRange(3, 7)
+    @Test fun range3() = openRange(4, 7)
+    @Test fun range4() = openRange(5, 7)
+    @Test fun range5() = openRange(6, 7)
+    @Test fun range6() = openRange(7, 7)
+
+    /**
+     * كاناري: قسم بره التقسيم (part > parts) لازم يفشل بالاسم.
+     * لو ده عدّى، معنى كده إن الفحص بقى «نجاح» على قسم فاضي — وده العيب الأصلي بعينه.
+     */
+    @Test fun canaryAnEmptyRangeFails() {
+        val threw = try { openRange(8, 7); false } catch (e: Throwable) { true }
+        assertTrue("كاناري: قسم بره التقسيم لازم يفشل", threw)
+    }
 
     private fun sc(tag: String) = rule.scrollToAndAssert(hasTestTag(tag))
     private fun openHome(id: String) { rule.scrollToAndAssert(hasTestTag("home_$id"), scrollCapFor(Registry.all().size)); rule.onNodeWithTag("home_$id").performClick() }
