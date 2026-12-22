@@ -1,13 +1,13 @@
 {
- "run_id": "50981915328",
+ "run_id": "50981915579",
  "sha": "0f4b08e7ee66ad0a62e229a547826a277d64c543",
  "branch": "integration/fix-all",
- "written_at": "2026-12-22T05:41:21Z",
+ "written_at": "2026-12-22T06:01:27Z",
  "complete": false,
  "shards_reported": 0,
  "shards_announced": 0,
  "files": [
-  "apk_pin.json"
+  "shards.json"
  ],
  "kept_root": [],
  "root_note": "الجذر القديم صورة قديمة — اقرا من runs/<run_id>/ أو latest.json"
