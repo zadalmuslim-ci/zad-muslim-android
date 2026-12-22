@@ -1,6 +1,6 @@
 # failure.log — آخر 50 سطر من لوج جوب فشل
-sha: 759995ae69111ece0af64013a688587387262fdf
-run_id: 50968677849
+sha: 13011b3cc3c79e059b0fbe55b45602306d373434
+run_id: 50970974675
 workflow: APK only (build, no tests, no gates)
 job: apk
 step: assembleDebug
@@ -11,23 +11,22 @@ FAILURE_LOG_ERROR: مفيش لوج على المسار build.log — الفشل 
 LOG_CANDIDATES:
   compile-unittest.log         موجود
   --- compile-unittest.log ---
-  > Task :app:prepareLibraryDefinitionsDebug FROM-CACHE
   > Task :app:mapDebugSourceSetPaths
-  > Task :app:generateDebugResources FROM-CACHE
-  > Task :app:mergeDebugResources FROM-CACHE
-  > Task :app:packageDebugResources FROM-CACHE
-  > Task :app:parseDebugLocalResources FROM-CACHE
+  > Task :app:generateDebugResources
+  > Task :app:packageDebugResources
   > Task :app:createDebugCompatibleScreenManifests
-  > Task :app:extractDeepLinksDebug FROM-CACHE
-  > Task :app:processDebugMainManifest FROM-CACHE
-  > Task :app:processDebugManifest FROM-CACHE
-  > Task :app:processDebugManifestForPackage FROM-CACHE
+  > Task :app:extractDeepLinksDebug
+  > Task :app:parseDebugLocalResources
+  > Task :app:processDebugMainManifest
+  > Task :app:processDebugManifest
+  > Task :app:mergeDebugResources
   
   > Task :app:stagePacks
   stagePacks: الباكات مختومة بالفعل (--check READY) — الختم اتخطى، الشجرة ما اتغيّرتش
   
-  > Task :app:processDebugResources FROM-CACHE
-  > Task :app:javaPreCompileDebug FROM-CACHE
+  > Task :app:processDebugManifestForPackage
+  > Task :app:javaPreCompileDebug
+  > Task :app:processDebugResources
   > Task :app:compileDebugKotlin
   w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/B64.kt:19:30 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
   w: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/main/java/com/zadmuslim/app2/ElderVoice.kt:56:58 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
@@ -40,11 +39,12 @@ LOG_CANDIDATES:
   
   > Task :app:compileDebugJavaWithJavac
   > Task :app:bundleDebugClassesToCompileJar
-  
-  > Task :app:compileDebugUnitTestKotlin FAILED
+  > Task :app:compileDebugUnitTestKotlin
   e: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/HomeTilesOpenTest.kt:52:22 Unresolved reference 'onNodeWithTag'.
   e: file:///home/runner/work/zad-muslim-android/zad-muslim-android/app/src/test/java/com/zadmuslim/app2/HomeTilesOpenTest.kt:59:22 Unresolved reference 'onNodeWithTag'.
-  gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_14-1797912334867.json
+  
+  > Task :app:compileDebugUnitTestKotlin FAILED
+  gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_14-1797913258719.json
   
   FAILURE: Build failed with an exception.
   
@@ -59,10 +59,10 @@ LOG_CANDIDATES:
   > Run with --scan to get full insights.
   > Get more help at https://help.gradle.org.
   
-  BUILD FAILED in 1m 56s
-  28 actionable tasks: 11 executed, 17 from cache
+  BUILD FAILED in 2m 24s
+  28 actionable tasks: 25 executed, 3 from cache
   build.log                    مش موجود
   gradle.log                   مش موجود
   app-tests-summary.txt        مش موجود
 
-GATE_LINE: step=assembleDebug exit=? sha=759995ae69111ece0af64013a688587387262fdf run=50968677849
+GATE_LINE: step=assembleDebug exit=? sha=13011b3cc3c79e059b0fbe55b45602306d373434 run=50970974675
