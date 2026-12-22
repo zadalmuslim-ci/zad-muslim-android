@@ -1,0 +1,14 @@
+{
+ "run_id": "50981747326",
+ "sha": "3818d9a6c3190e63b2ef29747310215e6e4f2fcc",
+ "branch": "integration/fix-all",
+ "written_at": "2026-12-22T05:32:40Z",
+ "complete": false,
+ "shards_reported": 0,
+ "shards_announced": 0,
+ "files": [
+  "index_pin.json"
+ ],
+ "kept_root": [],
+ "root_note": "الجذر القديم صورة قديمة — اقرا من runs/<run_id>/ أو latest.json"
+}
