@@ -6,6 +6,20 @@
 #
 # الحكم: ٤ shards متوازية، وكل واحد يرفع XML بتاعه **حتى لو فشل**، ووظيفة تجميع واحدة تطلع رقم واحد.
 # الشرط اللي ما يتنازلش عنه: **٤ أقسام ⇒ رقم واحد مجمّع**، مش ٤ أرقام متفرقة.
+# ══════════════════════════════════════════════════════════════════════════════
+# فرع تجربة — مش للدمج. الغرض الوحيد: يقيس هل عيلة AppNotIdle (٣٦) سببها تسريب
+# حالة بين الكلاسات في نفس الـJVM، مش كود الشاشات.
+#
+# الدليل اللي ولّد التجربة: `UiWaitCanaryTest` (شارد ١٢) **مش بيفتح التطبيق خالص** —
+# LazyColumn فيه ٥٠٠ Text (UiWaitCanaryTest.kt:33-38) — وبرضه الأربعة بتوعه فشلوا
+# بـ«Compose did not get idle after 9.1–9.6M attempts in 60 SECONDS»، على d7b7239
+# وعلى a783e74. يعني الـJVM نفسه مش بيوصل idle.
+# والتعليق في app/build.gradle.kts:845-856 بيقول إن `forkEvery = 1` هو اللي حلّ
+# تسريب حالة Compose، واتشال للسرعة. الـCI بيجري بـ`-PtestForkEvery=0 -PtestForks=2`.
+#
+# الفرق الوحيد عن الفرع الأساسي: `-PtestForkEvery=1` (JVM لكل كلاس) + الشاردين
+# ١٢ و١٤ بس. مفيش أي تغيير في كود التطبيق ولا في التستات.
+# ══════════════════════════════════════════════════════════════════════════════
 name: App tests (sharded)
 
 on:
@@ -14,7 +28,9 @@ on:
   push:
     # ٢١ ديسمبر ٢٠٢٦ (مقاس): `integration/fix-all` ما كانش في التريجر، فالشاردات ما اشتغلتش ولا مرة
     # على فرع الشحن — والمسار الوحيد كان خطوة واحدة في `ci.yml` بسقف ١٢٠ مستحيل تخلّص ٢٤٢٩ تست.
-    branches: ['ci/**', 'main', 'integration/**']
+    # فرع تجربة: `exp/**` مضاف هنا عشان دفع فرع التجربة يشغّل الشاردات.
+    # من غير كده فرع اسمه `exp/...` مش في التريجر ⇒ الدفع بيعدّى بلا رن وبلا رقم.
+    branches: ['ci/**', 'exp/**', 'main', 'integration/**']
     paths:
       - '.shard/**'
       # 2026-12-13 (قرار task، بتفويض main): ده بديل جوب :app:testDebugUnitTest اللي اتشال من ci.yml.
@@ -336,7 +352,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+        # فرع تجربة: الشاردين اللي فيهم العيلة، مش الـ٢٤. شارد ١٢ فيه UiWaitCanaryTest
+        # (بيفشل بلا أي كود تطبيق)، وشارد ١٤ فيه ٢٠ من ٢١ فشل UserDataCoverageTest
+        # بـComposeTimeout 2000ms. الاتنين بيقارنوا بنفس الكلاسات في a783e74.
+        # `SHARD_COUNT` فضل ٢٤ عن قصد — لو بقى ١، الشارد الواحد هياخد كل الـ٤٦٩ كلاس:
+        # ١٩٠٥ تست × ٣٫٩ ث ≈ ١٢٤ دقيقة > سقف الجوب ٤٥ ⇒ قتل وصفر XML.
+        # واختيار الكلاس للشارد round-robin على SHARD_COUNT، فتغييره يغيّر المجموعة نفسها.
+        shard: [12, 14]
     env:
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
     steps:
@@ -367,6 +389,31 @@ jobs:
       # ملاحظة أمينة: لو ملف الـworkflow نفسه باظ، جيت هاب بيرفضه قبل ما يشغّل أي خطوة —
       # فالبوابة دي بتحمي من نفس الغلط في الأماكن التانية، والحماية الحقيقية للدفع هي
       # `tools/prepush_check.sh`. البوابتين بكاناري قبل الفحص، عشان ما يبقوش «نجاح وهو مش شغال».
+      # فرع تجربة: البوابة دي بتمنع قياس على مفتاح غلط — لو حد رجّع forkEvery=0 أو
+      # فتح الشاردات كلها، الرقم اللي هيطلع مش بتاع التجربة. بتفشل بالاسم.
+      - name: بوابة التجربة — forkEvery=1 والشاردين 12 و14 بس
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, re, yaml, sys
+          wf = pathlib.Path(".github/workflows/app-tests.yml").read_text(encoding="utf-8")
+          d = yaml.safe_load(wf)
+          shards = d["jobs"]["shard"]["strategy"]["matrix"]["shard"]
+          # من سطور أوامر gradle بس — التعليقات فوق بتذكر الرقم القديم ومش المفروض تتحسب.
+          cmd = [l for l in wf.splitlines() if "-PtestTimeoutMin=30" in l]
+          forks = [m.group(1) for l in cmd for m in [re.search(r"-PtestForkEvery=(\d)", l)] if m]
+          print("EXP_FORK_MATRIX shards=%s forkEvery=%s" % (shards, forks))
+          bad = []
+          if sorted(shards) != [12, 14]:
+              bad.append("matrix لازم [12, 14] — لقيت %s" % shards)
+          if set(forks) != {"1"} or len(forks) != 2:
+              bad.append("testForkEvery لازم 1 في السطرين — لقيت %s" % forks)
+          for b in bad:
+              print("::error::EXP_KNOB_WRONG — %s" % b)
+          sys.exit(1 if bad else 0)
+          PY
+          echo "EXP_KNOBS_OK"
+
       - name: بوابة سياقات الـworkflow (env جوه «name» كسر الرن كله)
         run: |
           set -euo pipefail
@@ -662,7 +709,7 @@ jobs:
             echo "::warning::تنزيل gradle فشل على الشبكة (محاولة $a) — إعادة بعد ${wait} ثانية"
             sleep "$wait"
           done
-          ( gradle :app:testDebugUnitTest -PtestTimeoutMin=30 -PtestForks=2 -PtestHeap=1200m -PtestForkEvery=0 -DfuzzCycles=$CYCLES $HP \
+          ( gradle :app:testDebugUnitTest -PtestTimeoutMin=30 -PtestForks=2 -PtestHeap=1200m -PtestForkEvery=1 -DfuzzCycles=$CYCLES $HP \
               -Pzad.embedCorpus=YES --no-daemon --continue --max-workers=2 \
               ${ARGS[@]+"${ARGS[@]}"} > test.log 2>&1 ; echo $? > gradle_rc.txt ) &
           GRADLE_PID=$!
@@ -907,7 +954,7 @@ jobs:
           set -o pipefail
           export ZAD_CORPUS="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
           gradle :app:testDebugUnitTest --tests '*ButtonSweepRobolectricTest*' \
-            -PtestTimeoutMin=30 -PtestForks=2 -PtestHeap=1200m -PtestForkEvery=0 -Pzad.embedCorpus=YES --no-daemon --continue \
+            -PtestTimeoutMin=30 -PtestForks=2 -PtestHeap=1200m -PtestForkEvery=1 -Pzad.embedCorpus=YES --no-daemon --continue \
             -Dsweep.shard=${{ matrix.sweep }} -Dsweep.shards=4 \
             -Dsweep.budgetMin=15 \
             > sweep.log 2>&1 || true
