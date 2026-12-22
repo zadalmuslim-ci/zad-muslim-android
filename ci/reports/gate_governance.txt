@@ -1,7 +1,7 @@
 NOT_MEASURED G1_branch        NOT_MEASURED: on '' — not a delivery branch, so the delivery-branch rule does not apply here
 PASS G2_corpus_lock     gate_corpus_lock green
 PASS G3_patch_canary    3/3 patches have a canary
-PASS G4_state_fresh     STATE.md 0.0h old, TRUTH.json at bab4e94f
+PASS G4_state_fresh     STATE.md 0.0h old, TRUTH.json at 0102bc0e
 PASS G5_canary_coverage measure.py canary green; gate_delivery canary green; gate_ledger canary green
-gate_governance = 4 — 4/4 — five governance rules checked mechanically, one pass per rule — @bab4e94f57568e3501fc26ef43d33704e63fd7fe — measured
+gate_governance = 4 — 4/4 — five governance rules checked mechanically, one pass per rule — @0102bc0e98277469b03ceb1920ef42ee1a25f07f — measured
 EXIT=2
