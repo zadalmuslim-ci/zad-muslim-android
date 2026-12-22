@@ -1,0 +1,12 @@
+{
+ "kind": "failures",
+ "unit": "unique testcase — المفتاح class#test، كل تست مرة واحدة مهما تكرر ملفه",
+ "sha": "0efb3d251cde462c8045cdd565b024082cd6143d",
+ "run_id": "50973095556",
+ "xml_files": 0,
+ "xml_unreadable": 0,
+ "raw_rows": 0,
+ "unique_failures": 0,
+ "duplicate_rows": 0,
+ "failures": []
+}
