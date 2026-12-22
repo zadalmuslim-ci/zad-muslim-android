@@ -783,11 +783,15 @@ tasks.withType<Test>().configureEach {
        (100 + 69 + 99) وضاع قياسها كلها لأن الـtask اتوقف عند سقف 18 دقيقة اللي جاي من
        `.github/workflows/app-tests.yml:489` بـ`-PtestTimeoutMin=18`. التوقف بيمنع كتابة الـXML،
        فالتستات تتحسب «ما حصلتش» وهي اتنفّذت. القاعدة: السقف الجاي من الـCI **أرضية** مش سقف —
-       أي قيمة أقل من 40 بتترفع لـ40، والقيمة الأعلى بتتحترم زي ما هي.
-       سقف الجوب في الـYAML (45 دقيقة) هو الحاكم الأخير. */
+       أي قيمة أقل من 30 بتترفع لـ30، والقيمة الأعلى بتتحترم زي ما هي.
+       سقف الجوب في الـYAML (45 دقيقة) هو الحاكم الأخير.
+       2026-12-22 (مقاس على رن 50960656808): الأرضية كانت 40 والجوب سقفه 45 والـoverhead ≈ 7
+       ⇒ المتاح للتستات 38 < 40، فكل شارد محتاج أكتر من 38 دقيقة كان بيتقتل **cancelled**
+       (والملغي ما بيشغّلش `if: always()`) ويفقد الـXML كله: صفر قياس بدل فشل مقيس.
+       الأرضية بقت 30 = أصغر من المتاح، وشارد ٦ (45:20 بلا XML) هو الدليل. */
     val requestedMin = (project.findProperty("testTimeoutMin") as String?)?.toLong() ?: 45L
-    val effectiveMin = maxOf(requestedMin, 40L)
-    if (requestedMin < 40L) {
+    val effectiveMin = maxOf(requestedMin, 30L)
+    if (requestedMin < 30L) {
         println("TEST_TIMEOUT_FLOOR requested=${requestedMin}m effective=${effectiveMin}m")
     }
     timeout.set(Duration.ofMinutes(effectiveMin))

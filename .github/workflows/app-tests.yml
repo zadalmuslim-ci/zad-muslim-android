@@ -46,7 +46,16 @@ permissions:
 # 2026-12-14 (أمر main): مصدر واحد لعدد الشرائح. المصفوفة تحت لازم تطابقه،
 # والـaggregator بيفشل لو المبلِّغ ≠ المعلن — فأي إضافة شريحة بلا تحديث الرقم بتفشل بصوت عالي.
 env:
-  SHARD_COUNT: 20
+  # 2026-12-22 (أمر main): ٢٠ ⇒ ٢٤ شارد. السقف الجديد للمهمة (٣٠) بيوزّع الحمل أرفع، والقاعدة
+  # المسجّلة: «الجوب اللي بيقرب من سقه بيتقسّم مش بيتوسّع».
+  SHARD_COUNT: 24
+  # حساب المهلة (مسجّل بأمر main): job timeout 45 - overhead 7 = 38 available.
+  # أرضية مهمة التست لازم تفضل **أقل** من المتاح؛ وإلا الشارد البطيء بيتقتل `cancelled`،
+  # والجوب الملغي ما بيشغّلش خطوات `if: always()` ⇒ الـXML بيضيع كله ويبقى «صفر قياس».
+  # مقيس على رن 50960656808: شارد ٦ قعد 45:20 واتقتل cancelled بلا XML، وشارد ١٥ خلص 44:46.
+  TEST_JOB_TIMEOUT_MIN: 45
+  TEST_OVERHEAD_MIN: 7
+  TEST_TASK_FLOOR_MIN: 30
 
 concurrency:
   # 2026-12-13 (مقاس): المجموعة على الفرع كانت بتخلي كل دفع جديد **يلغي الرن المعلّق** اللي قبله
@@ -259,7 +268,7 @@ jobs:
           if-no-files-found: error
 
   shard:
-    name: shard ${{ matrix.shard }}/20
+    name: shard ${{ matrix.shard }}/${{ env.SHARD_COUNT }}
     needs: [compile, seed-jars]
     runs-on: ubuntu-latest
     # 2026-12-13 (طلب main، جذري): ٤ شِردات × ~٢٩ دقيقة = رن ساعة، بعدها ١٢ شِردة × ~١٠ دقايق.
@@ -272,10 +281,42 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
     env:
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
     steps:
+      # 2026-12-22 (أمر main): البوابة دي بتمنع رجوع الغلط الحسابي بصمت.
+      # لو حد رفع أرضية مهمة التست فوق المتاح (job - overhead)، الشارد البطيء بيرجع يتقتل
+      # cancelled والـXML بيضيع — نفس اللي حصل في رن 50960656808. البوابة بتفشل بالرقمين.
+      - name: بوابة حساب المهلة — أرضية التست أقل من المتاح في الجوب
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, re, pathlib
+          job = int(os.environ["TEST_JOB_TIMEOUT_MIN"])
+          overhead = int(os.environ["TEST_OVERHEAD_MIN"])
+          env_floor = int(os.environ["TEST_TASK_FLOOR_MIN"])
+          gradle = pathlib.Path("app/build.gradle.kts").read_text(encoding="utf-8")
+          m = re.search(r"maxOf\(requestedMin,\s*(\d+)L\)", gradle)
+          code_floor = int(m.group(1)) if m else -1
+          wf = pathlib.Path(".github/workflows/app-tests.yml").read_text(encoding="utf-8")
+          requested = sorted({int(x) for x in re.findall(r"-PtestTimeoutMin=(\d+)", wf)})
+          available = job - overhead
+          print("TIMEOUT_MATH job=%d overhead=%d available=%d floor_env=%d floor_code=%d requested=%s"
+                % (job, overhead, available, env_floor, code_floor, requested))
+          bad = []
+          if code_floor != env_floor:
+              bad.append("أرضية build.gradle.kts (%d) != TEST_TASK_FLOOR_MIN (%d)" % (code_floor, env_floor))
+          if env_floor >= available:
+              bad.append("أرضية %d >= المتاح %d" % (env_floor, available))
+          for r in requested:
+              if r >= available:
+                  bad.append("-PtestTimeoutMin=%d >= المتاح %d" % (r, available))
+          if bad:
+              print("::error::TIMEOUT_MATH_FAIL — " + " · ".join(bad))
+              raise SystemExit(1)
+          print("TIMEOUT_MATH_OK — أرضية %d < متاح %d، والـXML بيترفع قبل قتل الجوب" % (env_floor, available))
+          PY
       # 2026-12-13 (طلب main): الريبو ٧٣٢ ميجا والتاريخ كامل بيتنزّل في كل جوب من الـ١٢.
       # fetch-depth: 1 بيمنع تنزيل تاريخ الـcommits (مفيش حاجة في الشِردة بتقراه).
       # sparse-checkout مااتعملش عن قصد: التستات بتقرا app/src/main/assets وأدوات في tools/ وdocs/،
@@ -486,7 +527,7 @@ jobs:
             echo "::warning::تنزيل gradle فشل على الشبكة (محاولة $a) — إعادة بعد $((a*15)) ثانية"
             sleep $((a*15))
           done
-          ( gradle :app:testDebugUnitTest -PtestTimeoutMin=18 -PtestForks=2 -PtestHeap=1200m -PtestForkEvery=0 -DfuzzCycles=$CYCLES $HP \
+          ( gradle :app:testDebugUnitTest -PtestTimeoutMin=30 -PtestForks=2 -PtestHeap=1200m -PtestForkEvery=0 -DfuzzCycles=$CYCLES $HP \
               -Pzad.embedCorpus=YES --no-daemon --continue --max-workers=2 \
               ${ARGS[@]+"${ARGS[@]}"} > test.log 2>&1 ; echo $? > gradle_rc.txt ) &
           GRADLE_PID=$!
