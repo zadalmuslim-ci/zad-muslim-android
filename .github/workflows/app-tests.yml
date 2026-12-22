@@ -1112,6 +1112,86 @@ jobs:
           python3 tools/ci_publish_report.py --src ci/reports/shards.json --label "shards" || true
           exit 0
 
+      # 2026-12-22 (أمر main · وكيل التستات): أسماء الفشل تتنشر، ما تتعدّش تاني بره الـCI.
+      # العيب المقيس: رقم «٥٧٢ فاشل» اللي اتبنى عليه تصنيف كامل طلع **ضعف** الرقم الحقيقي
+      # (٢٨٦) لأن نفس الـXML اتعدّ مرتين — أرتيفاكت `test-xml-N` وأرتيفاكت `app-shard-N`
+      # فيهم نفس الملفات، ومحدش كان عنده قايمة أسماء منشورة عشان يكتشف التكرار.
+      # القاعدة هنا: المفتاح (class#test) بيفكّ التكرار، و`raw_rows` مقابل `unique_failures`
+      # بيخلّي أي عدّ مزدوج يبان في الرقم نفسه، والملف بيتنشر على `ci/reports` عشان يتقري بلا توكن.
+      # وكمان: العدّ المزدوج بيتقارن بعدّ الـsummarize المستقل — اختلاف ⇒ `::error::` بالاسم.
+      - name: انشر أسماء الفشل على ci/reports (failures.json)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          mkdir -p ci/reports
+          python3 - <<'PY'
+          import glob, json, os, xml.etree.ElementTree as ET
+          files = sorted(glob.glob("shards/**/*.xml", recursive=True))
+          raw, unreadable = [], 0
+          for f in files:
+              shard = 0
+              for part in f.split(os.sep):
+                  if part.startswith("app-shard-") and part.split("-")[-1].isdigit():
+                      shard = int(part.split("-")[-1])
+              try:
+                  root = ET.parse(f).getroot()
+              except Exception as e:
+                  unreadable += 1
+                  print("::warning::XML مش مقروء %s (%s)" % (f, e.__class__.__name__))
+                  continue
+              for tc in root.iter("testcase"):
+                  bad = tc.findall("failure") + tc.findall("error")
+                  if not bad:
+                      continue
+                  msg = (bad[0].get("message") or bad[0].text or "").strip()
+                  raw.append({"shard": shard,
+                              "class": tc.get("classname", "?"),
+                              "test": tc.get("name", "?"),
+                              "message": msg.splitlines()[0][:400] if msg else ""})
+          uniq = {}
+          for r in raw:
+              uniq[(r["class"], r["test"])] = r
+          rec = {"kind": "failures",
+                 "unit": "unique testcase — المفتاح class#test، كل تست مرة واحدة مهما تكرر ملفه",
+                 "sha": os.environ.get("GITHUB_SHA", ""),
+                 "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+                 "xml_files": len(files),
+                 "xml_unreadable": unreadable,
+                 "raw_rows": len(raw),
+                 "unique_failures": len(uniq),
+                 "duplicate_rows": len(raw) - len(uniq),
+                 "failures": sorted(uniq.values(), key=lambda r: (r["class"], r["test"]))}
+          json.dump(rec, open("ci/reports/failures.json", "w"), ensure_ascii=False, indent=1)
+          print("FAILURES_JSON xml_files=%d raw=%d unique=%d duplicate=%d unreadable=%d"
+                % (len(files), rec["raw_rows"], rec["unique_failures"], rec["duplicate_rows"], unreadable))
+          # كاناري العدّ: رقمين مستقلين لنفس الحقيقة لازم يتفقوا. الـsummarize بيعدّ testcase
+          # فاشل، وهنا بنعدّ (class#test) فريد — أي اختلاف معناه XML مكرر أو ناقص.
+          # والكاناري بيثبت إن المقارنة نفسها بتمسك الاختلاف، مش بتطبع وتعدّي.
+          def agrees(reported, unique):
+              return reported == unique
+          assert agrees(7, 7) and not agrees(8, 7) and not agrees(7, 8), "COUNT_CANARY"
+          print("COUNT_CANARY OK — المقارنة بترفض 8 مقابل 7 و7 مقابل 8")
+          summary = "app-tests-summary.txt"
+          if os.path.isfile(summary):
+              import re
+              m = re.search(r"FAIL=(\d+)", open(summary, encoding="utf-8", errors="replace").read())
+              if m:
+                  fail_summary = int(m.group(1))
+                  if not agrees(fail_summary, rec["unique_failures"]):
+                      print("::error::FAILURES_COUNT_MISMATCH summarize=%d failures.json=%d — نفس الفشل اتعدّ برقمين"
+                            % (fail_summary, rec["unique_failures"]))
+                  else:
+                      print("FAILURES_COUNT_AGREES %d" % fail_summary)
+              else:
+                  print("::warning::FAILURES_COUNT_UNMEASURED — مفيش سطر FAIL= في app-tests-summary.txt")
+          else:
+              print("::warning::FAILURES_COUNT_UNMEASURED — app-tests-summary.txt مش موجود، مفيش رقم تاني يتقارن")
+          PY
+          python3 tools/ci_publish_report.py --src ci/reports/failures.json --label "failures" || true
+          exit 0
+
       # 2026-12-21 (أمر main): الرقم لازم يفضل بعد الرن. الاتنين تحت `if: always()` لأن الخطوة
       # اللي فوق بتخرج بـ1 عند أي فشل — والرقم أهم لحظة بالظبط.
       - name: احفظ الرقم في ملخّص الرن
