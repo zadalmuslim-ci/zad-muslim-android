@@ -3,9 +3,9 @@
  "what": "حجم ملف الـAPK نفسه (مش حجم الأرتيفاكت المضغوط)",
  "file": "app-debug.apk",
  "size": 470752597,
- "md5": "7bad82a56c67aae3fc34a728049946b0",
- "sha256": "ec3fc9286f341842672e36eaa24c17e0b69cdab8b808744671006d9ce192c6e7",
- "run_id": "50973611323",
- "sha": "6bfcf09251607bb2154dd47bf8155a1111b96631",
+ "md5": "b633bc89a65b299c7ba21e0c99cb42c7",
+ "sha256": "65d559de89b2bd46591687a869afc5472ee472833ab85862963777482de092a0",
+ "run_id": "50977248909",
+ "sha": "dceb8719cbc1df711cdd64e2c6ef938c02fb2c59",
  "workflow": "apk-only"
 }
