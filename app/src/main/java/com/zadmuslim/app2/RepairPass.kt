@@ -155,7 +155,13 @@ object RepairPass {
         val engineFailed = r == null
         val ms = (System.nanoTime() - t0) / 1_000_000
         // البايتات = مجموع أحجام الملفات المشحونة اللى الدورة ٠ بصمتها كلها (مقيس من البصمات، مش تقدير).
-        val bytes = Integrity.FILES.filterKeys { it !in Integrity.EXPECTED_MISSING }.values.sumOf { it.second }
+        // 2026-12-22 (مقاس على 218c666): السطر ده كان بيجمع `NOT_IN_APK` كمان — `oi_search.idx.gz`
+        // مبصوم ومولَّد في البناء ومش في الشجرة، فحجمه كان بيتحسب ضمن «البايتات المغطاة» وهي
+        // مش موجودة. كل مسار تانى في الشجرة (Guard.kt:243 و675 · RepairPass.kt:26) بيستثنيهم —
+        // ده كان الوحيد اللي فات. `BUILD_GENERATED` = بيتحقق بعد التوليد، مش بيتحسب مشحون.
+        val bytes = Integrity.FILES
+            .filterKeys { it !in Integrity.EXPECTED_MISSING && it !in Integrity.NOT_IN_APK }
+            .values.sumOf { it.second }
         // `covered_bytes` مش `bytes`: ده مجموع أحجام الملفات اللى الدورة ٠ بصمتها، مش بايتات مقروءة فعلًا.
         val measured = measuredLine(
             cycles = lastCycle + 1,

@@ -60,7 +60,17 @@ class SelfRepairTest {
     }
 
     @Test fun integrityListMatchesAssets() {
-        val dir = File("src/main/assets"); val names = dir.listFiles()!!.filter { it.isFile }.map { it.name }.toSet()
+        val dir = File("src/main/assets")
+        // 2026-12-22 (عيب مقاس على 218c666): `listFiles()` بيرجّع **المستوى الأول بس** (٦٥ ملف)،
+        // و`Integrity.FILES` فيها ٢٠٦ بند منها ١٤٠ مسار متداخل (`fonts/…` · `mushaf_frames/…` ·
+        // `adhan/…` · `data/*.tsv`) ⇒ التست كان بيقارن مجموعة ناقصة بخريطة كاملة ويفشل دايمًا.
+        // القياس: ٦٥ + ١٤٠ + `oi_search.idx.gz` = ٢٠٦ بالظبط.
+        // المسح بقى متكرر، والمسارات اللي بتغطيها VOL_FILES و HADITH_FILES بتتستثنى لأنها
+        // بتتقاس في خرائطها — الشرط بقى أوسع (١٢٦٦ ملف) مش أضيق.
+        val names = dir.walkTopDown().filter { it.isFile }
+            .map { it.relativeTo(dir).invariantSeparatorsPath }
+            .filter { it !in Integrity.VOL_FILES.keys && it !in Integrity.HADITH_FILES.keys }
+            .toSet()
         // The six sealed names are pinned but not shipped here: the pin set is the assets plus exactly that list.
         // 2026-12-21: `NOT_IN_APK` أسماء مبصومة بس **مش جوّه الـAPK** (منتَج بناء للاختبارات زي
         // `oi_index.js`، وفهرس بحث مولَّد زي `oi_search.idx.gz`). قبل السطر ده الحساب كان بيفترض إن كل

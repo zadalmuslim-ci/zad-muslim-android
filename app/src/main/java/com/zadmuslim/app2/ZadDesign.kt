@@ -61,7 +61,7 @@ fun Modifier.zadEnter(index: Int = 0, resetKey: Any? = Unit): Modifier {
     /* 2026-12-12: الحركة بتتخطى في حالتين، والاتنين بيتقاسوا في `SurahMapMotionTest`:
        (١) النظام طالب تقليل الحركة (`ANIMATOR_DURATION_SCALE == 0`) — العنصر بيظهر فورًا.
        (٢) العنصر بره الدفعة (`MotionSpec.enterIndex` = -1) — بيظهر ساكن، مش متأخر. */
-    val reduce = MotionSpec.reduceMotion(androidx.compose.ui.platform.LocalContext.current) ||
+    val reduce = MotionSpec.rememberReduceMotion() ||
         MotionSpec.enterIndex(index) < 0
     val v = remember(resetKey, reduce) { Animatable(if (reduce) 1f else 0f) }
     LaunchedEffect(resetKey, reduce) {

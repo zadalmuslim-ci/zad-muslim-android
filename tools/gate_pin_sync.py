@@ -94,3 +94,9 @@ def gate_pin_sync(root):
     if bad:
         return False, head + " || " + " · ".join(bad[:6])
     return True, head
+
+
+if __name__ == "__main__":
+    ok, msg = gate_pin_sync(sys.argv[1] if len(sys.argv) > 1 else ".")
+    print(("PASS " if ok else "FAIL ") + msg)
+    sys.exit(0 if ok else 1)

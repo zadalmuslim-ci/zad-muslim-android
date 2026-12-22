@@ -41,6 +41,11 @@ class PackPinsTest {
         assertEquals("the two shipped packs are listed in CORPUS_PACKS", 2, Integrity.CORPUS_PACKS.size)
         for ((name, pin) in Integrity.FILES) {
             val f = File("src/main/assets/$name")
+            // 2026-12-22 (مقاس على 218c666): `NOT_IN_APK` أسماء مبصومة بس **مش جوّه الـAPK**.
+            // `oi_search.idx.gz` مولَّد في البناء ومش في الشجرة، فالحلقة كانت بتفشل عليه كل مرة
+            // وتقول «PACK PIN FAIL: oi_search.idx.gz missing». الاسم اللى أصله موجود على القرص
+            // (`oi_index.js`) لسه بيتفحص — التخطى للمولَّد الغايب بس، مش لكل NOT_IN_APK.
+            if (name in Integrity.NOT_IN_APK && !f.isFile) continue
             val bad = mismatch(name, f, pin.first, pin.second)
             assertTrue("PACK PIN FAIL: $bad", bad == null)
         }

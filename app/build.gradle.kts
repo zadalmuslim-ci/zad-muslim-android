@@ -960,6 +960,14 @@ val xzTextAssets = tasks.register<Exec>("xzTextAssets") {
 }
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach { dependsOn(xzTextAssets) }
 
+// 2026-12-22 (عيب مقاس على 218c666): `xz_manifest.manifest` ملف **مولَّد** وبيتولّد جوّه سلسلة
+// `merge*Assets` بس. `testDebugUnitTest` مش من السلسلة دى، فالتستات كانت بتشتغل قبل التوليد
+// و`XzAllAssetsTest` بيفشل على `AssetIo.open(ctx, "xz_manifest.manifest")` — الملف مش موجود.
+// القاعدة: أى ناتج بناء التستات بتقراه لازم يتولّد **قبل أى Test**، مش قبل دمج الأصول بس.
+// ملفات الأصول المولَّدة فى الشجرة دلوقتى: xz_manifest.manifest + *.xz (xzTextAssets).
+// oi_index.js بيتولّد كمان بس موجود فى الشجرة، وgenScreensSnap بيكتب فى مجلد مولَّد مش الشجرة.
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach { dependsOn(xzTextAssets) }
+
 // 2026-12-13: oi_index.js ناتج بناء — بيتجمّع من corpus/index/parts بايتًا ببايت (البوابة على البصمة).
 // 2026-12-13: الأجزاء (286) مش في الشجرة — بتتولّد من corpus/oi_index.js. البناء كان بيفشل
 // بـFileNotFoundError على corpus/index/meta.json في أي workflow ما بينادي التقسيم.

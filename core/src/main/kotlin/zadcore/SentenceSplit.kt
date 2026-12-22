@@ -58,7 +58,12 @@ object SentenceSplit {
                 if (at <= end) return start..end
                 lastStart = start
                 lastEnd = end
-                start = i + 1
+                // 2026-12-22 (ReaderHighlightTest): البداية كانت `i + 1` — يعنى على **المسافة**
+                // اللي بعد النقطة. التظليل كان بيبدأ بحرف مسافة، فيبان مزحلق حرف لليمين،
+                // والمدى اللي بيترجّع كان بيتضمن المسافة. البداية بقت أول حرف غير مسافة.
+                var s = i + 1
+                while (s < text.length && text[s].isWhitespace()) s++
+                start = s
             }
             i++
         }

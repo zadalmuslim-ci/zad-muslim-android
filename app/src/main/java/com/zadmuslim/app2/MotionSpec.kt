@@ -125,6 +125,38 @@ object MotionSpec {
             1f,
         ) == 0f
     }
+
+    /**
+     * 2026-12-22 (عيب مقاس): كل مستدعى كان بينادى [reduceMotion] **جوه التركيب**، فكل frame
+     * بيعمل قراءة `Settings.Global` — نداء نظام لكل frame على مدار عمر الشاشة. ده تمنه على
+     * جهاز المستخدم (بطارية/سلاسة) مش على التست بس.
+     *
+     * النسخة دى بتقرا **مرة واحدة** وبعدين بتتحدّث لما الإعداد يتغيّر فعلًا: `ContentObserver`
+     * مسجّل على `ANIMATOR_DURATION_SCALE`، وبيتشال لما الشاشة تسيب التركيب. **مفيش تجميد**:
+     * لو المستخدم شال «تقليل الحركة» أثناء التشغيل، القيمة بتتغيّر في نفس اللحظة.
+     */
+    @androidx.compose.runtime.Composable
+    fun rememberReduceMotion(): Boolean {
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val state = androidx.compose.runtime.remember(ctx) { androidx.compose.runtime.mutableStateOf(reduceMotion(ctx)) }
+        androidx.compose.runtime.DisposableEffect(ctx) {
+            val cr = ctx.contentResolver
+            val obs = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
+                override fun onChange(selfChange: Boolean) {
+                    state.value = reduceMotion(ctx)
+                }
+            }
+            Guard.safe("motion-observe", Unit) {
+                cr.registerContentObserver(
+                    android.provider.Settings.Global.getUriFor(android.provider.Settings.Global.ANIMATOR_DURATION_SCALE),
+                    false,
+                    obs,
+                )
+            }
+            onDispose { Guard.safe("motion-unobserve", Unit) { cr.unregisterContentObserver(obs) } }
+        }
+        return state.value
+    }
 }
 
 /**

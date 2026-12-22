@@ -8,8 +8,8 @@ bytes=298829127
 entries=1007
 # هوية الشجرة اللي الباك بيتبني منها (بوابة gate_corpus_identity) — مش حجم الباك
 tree.files=1006
-tree.bytes=298461154
-tree.identity=9d2ccd901c5e0079069fd437c77a05ce1afc0a9c665c3e98a697badaa8cba05c
+tree.bytes=298461096
+tree.identity=8a81a233f1476d012282de786262d24c01f76d59934940b2a83d992df3b5ed48
 
 # دمب وحدات الكوربس (يتسلّم لموديل المعاني — مش بيتشحن في الـAPK) — DEC-2072
 units.version=corpus-v3

@@ -15,6 +15,21 @@ class BooksDiffTest {
     private fun sha(s: String) = MessageDigest.getInstance("SHA-256").digest(s.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 
     @Test fun bidayaMatchesNodeReferenceFromPack() {
+        // 2026-12-22 — RETIRED (بصوت، مش بصمت). التست مش بيعدّى ومش بيتمسح: بيتخطى برسالة.
+        // المدخلات اللى كان بيقيسها اتشالت كلها بقرار موثّق:
+        //   · `bid_index.js` — اتشال من الأصول (4713371) · tools/REMOVED_PATHS.tsv:376 · tools/REMOVED.tsv:36
+        //     (قرار main: «بوابة بتقيس bid_index.js اللى اتشال. بوابة زومبي أسوأ من بوابة غلط»).
+        //   · `app_patched/data/bid_index.js` — مفيش مسار app_patched في الشجرة خالص.
+        //   · `books_ref_20261204/bid_expected.csv` — مرجع ٢٠٢٦-١٢-٠٤ مش موجود في الشجرة.
+        // مفيش بديل بيقيس نفس الحاجة (الفرق بين قارئ Kotlin وقارئ node للشجرة القديمة).
+        // فالتست بيتقاعد بدل ما يعدّى بصمت أو يتعدّل شرطه عشان يخضّر.
+        val bidIdx = TestPaths.refOrNull("app_patched/data/bid_index.js")
+            ?: runCatching { TestPaths.asset("bid_index.js") }.getOrNull()
+        org.junit.Assume.assumeTrue(
+            "RETIRED 2026-12-22 — BooksDiffTest.bidayaMatchesNodeReferenceFromPack: مدخلاته اتشالت. " +
+                "bid_index.js (4713371 · tools/REMOVED_PATHS.tsv:376 · tools/REMOVED.tsv:36) و " +
+                "books_ref_20261204/bid_expected.csv مش موجودين، ومفيش بديل. مفيش قياس، ومش نجاح.",
+            bidIdx != null && exp != null)
         org.junit.Assert.assertTrue("input missing: ${pack.path}", pack.isFile); org.junit.Assert.assertTrue("input missing: ${man.path}", man.isFile)
         org.junit.Assert.assertNotNull(
             "input missing: books_ref_20261204/bid_expected.csv — the node reference of 2026-12-04 that this class " +
@@ -28,7 +43,7 @@ class BooksDiffTest {
             // machine without that tree and measured nothing; the shipped asset is the stronger input anyway, because
             // it is the file the APK carries. Measured 2026-12-10: the only input still missing is the section-hash
             // reference (books_ref_20261204/bid_expected.csv), which no longer exists anywhere in the tree.
-            val idxFile = TestPaths.refOrNull("app_patched/data/bid_index.js") ?: TestPaths.asset("bid_index.js")
+            val idxFile = bidIdx!!
             val vols = Books.volumes(idxFile.readText(), "bidIdx")
             assertNotNull(vols)
             val idxRow = rows.first { it[0] == "IDX" }

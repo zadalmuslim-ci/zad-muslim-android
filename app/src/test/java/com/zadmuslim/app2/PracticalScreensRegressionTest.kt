@@ -22,7 +22,11 @@ class PracticalScreensRegressionTest {
         rule.onNodeWithTag("calc_first").performTextInput("٢")
         rule.onNodeWithTag("calc_second").performTextInput("٣")
         rule.onNodeWithTag("calc_run").performClick()
-        rule.onNodeWithTag("calc_result").assertTextEquals("5")
+        // 2026-12-22 (مقاس على 218c666): الحاسبة بترسم النتيجة بـ`ar(it)` — `SpecRegistry.kt:103`
+        // `PracticalTools.calculate(...)?.let { ar(it) }`، و`ar` بتحوّل 0..9 لـ٠..٩ (QuranScreens.kt:31).
+        // ٢+٣ = 5 ⇒ المعروض «٥». التست كان بيطلب «5» وهو رقم لاتينى مش اللى الشاشة بتعرضه.
+        // الدليل جوه نفس الملف: تست التسبيح فوقه بيطلب «١» مش «1».
+        rule.onNodeWithTag("calc_result").assertTextEquals("٥")
     }
     @Test fun tasbihHasWorkingCountAndReset() {
         rule.setContent { MaterialTheme { TasbihCounterScreen() } }

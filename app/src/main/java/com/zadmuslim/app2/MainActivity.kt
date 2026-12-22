@@ -396,7 +396,8 @@ class MainActivity : ComponentActivity() {
             // بياخدها من `MotionSpec.LocalReduceMotion` بدل ما يقرا الإعداد بنفسه (أو ينساه).
             CompositionLocalProvider(
                 LocalLayoutDirection provides LayoutDirection.Rtl,
-                MotionSpec.LocalReduceMotion provides MotionSpec.reduceMotion(this@MainActivity),
+                // 2026-12-22: قراءة إعدادات كل recomposition لجذر التطبيق = نداء نظام كل frame.
+                MotionSpec.LocalReduceMotion provides MotionSpec.rememberReduceMotion(),
             ) {
                 // السمة المختارة بتتقرا من state، فتغييرها بيعيد الرسم فورًا (V46: صفر سمة مطبقة قبل كده).
                 // 2026-12-12: تعريف الخط الواحد. قبل كده مكانش فيه `typography =` خالص، فـ٢٣٢ موضع

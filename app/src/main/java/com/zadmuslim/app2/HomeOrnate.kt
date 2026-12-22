@@ -352,7 +352,8 @@ private fun OrnateMedallion(name: String, time: String, diameter: androidx.compo
     // (١) لما النظام يطلب تقليل الحركة (`MotionSpec.reduceMotion` — نفس اللي `zadEnter` بتحترمه)
     //     الحركة **بتقف** والميدالية بتفضل ساكنة؛ قبل كده كانت بتلف ومحمد مختار «تقليل الحركة».
     // (٢) الحلقة مربوطة بـ`LaunchedEffect`: بتتلغي أول ما الشاشة تسيب التركيب، مش فاضلة على مدار الساعة.
-    val reduce = MotionSpec.reduceMotion(androidx.compose.ui.platform.LocalContext.current)
+    // 2026-12-22: قراءة واحدة + مراقب، مش قراءة إعدادات كل frame (شوف MotionSpec.rememberReduceMotion).
+    val reduce = MotionSpec.rememberReduceMotion()
     val breathe = remember { Animatable(1f) }
     LaunchedEffect(reduce) {
         if (reduce) {
@@ -377,12 +378,20 @@ private fun OrnateMedallion(name: String, time: String, diameter: androidx.compo
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val maxTextPx = with(density) { (diameter * 0.62f).toPx() }
-    val widestPx = ORNATE_PRAYER_LABELS.maxOfOrNull { label ->
-        measurer.measure(
-            AnnotatedString(label),
-            TextStyle(fontSize = spx(ORNATE_NAME_BASE_SP), fontWeight = FontWeight.Bold),
-        ).size.width.toFloat()
-    } ?: 0f
+    // 2026-12-22 (عيب مقاس): القياس ده كان بيتنفّذ **كل recomposition** — ومع نبض الميدالية
+    // (٣ دورات × ٦ ث ≈ ١٨ ث ≈ ١١٢٥ frame) يعنى ~٦٧٥٠ قياس نص لستة أسماء كل ما الشاشة تتفتح.
+    // التمن بيتدفع على جهاز محمد (Redmi Note 14) مش في التست بس، وكان كمان بيخلّى الشاشة
+    // ما توصلش خمول في تستات Compose (AppNotIdleException: 4,052,041 محاولة في ٦٠ ث).
+    // المدخلات الحقيقية للقياس: القطر والمقاس (density/fontScale) والـmeasurer — مش الزمن.
+    // فبقى محسوب مرة واحدة لكل تغيّر فيهم، مش لكل frame.
+    val widestPx = remember(diameter, density, measurer) {
+        ORNATE_PRAYER_LABELS.maxOfOrNull { label ->
+            measurer.measure(
+                AnnotatedString(label),
+                TextStyle(fontSize = spx(ORNATE_NAME_BASE_SP), fontWeight = FontWeight.Bold),
+            ).size.width.toFloat()
+        } ?: 0f
+    }
     val nameSize = if (widestPx > maxTextPx && widestPx > 0f) {
         ORNATE_NAME_BASE_SP * (maxTextPx / widestPx)
     } else ORNATE_NAME_BASE_SP

@@ -16,7 +16,7 @@ object Integrity {
 
     val FILES: Map<String, Pair<String, Long>> = mapOf(
         "HADITH_CODE_MAP.tsv" to Pair("baa9907c0f04436868971a854bbcc286481896e25fc292a392713c74d914c212", 1549L),
-        "LICENSES.txt" to Pair("fe2b9303312b647c5330491bd8734f55c1eb3477d1a56a8634f2e71f4a5132d5", 464622L),
+        "LICENSES.txt" to Pair("e47bf7ecada7f2be15bd62f0b763502718ead85fe3c2c2cb04c94d3d93c352b5", 463650L),
         "MISSING_BOOKS.txt" to Pair("014dcd865148f72ceddad47fb70d895d1f8a0ba94186a209b3a5334c1ea90574", 30L),
         "adhan/muezzins.json" to Pair("d7a79ba74c309177e4384d4f3419e2d3ccd3318a432026d44d2ee561f841c309", 2889L),
         "adhkar_hisn61.json" to Pair("370bb1e0f29ccfc457e66ef654761d745e8fca66587611089ac0f9843955a617", 185783L),
@@ -35,11 +35,12 @@ object Integrity {
         "content1.js" to Pair("652a9a6904f69da6d61c31c876b8d343d193bd672792d775af6db53fa4c87428", 82096L),
         "content2.js" to Pair("9f9787b60c4c5b4366b74d15c2fb01c4f1b1a92169c27824859042080364a800", 50625L),
         "content3.js" to Pair("c55325644a2b129d07fef8c459d67a0eb3bed46905e0a443778f1b844b948f05", 5572943L),
-        "content_manifest.txt" to Pair("27879c73d32c79edbe166d594c5cf404750e4b4aef8f5dc71cb8978f09b9da9e", 180462L),
+        "content_manifest.txt" to Pair("fc5feacb5c4de7c6ac6431a6667d78fc4825549026eb8e5ababb174cde325b94", 180543L),
         "daily_hadith.json" to Pair("66e71ada33bf589b7657c5828a73ed3b7d2f0d6c6f744d9e9e16dc0f6b73c08b", 143487L),
         "data/HADITH_LICENSE.txt" to Pair("d86686f7718c9fe81ee40111c39dfdeb812aae216143b178071cbe4a4fe9ad9a", 3814L),
         "data/content-lines.json" to Pair("921639486f230dd39a06925a9ea0a4e3c91c7fb657122b38447ba49cc0217ee1", 6534L),
         "data/dropped_empty.tsv" to Pair("68d4345a5c13138c6df2726b72761e62bfc77be05a4f2d7c7f0e0ca87c88646e", 2331L),
+        "data/gharib6.js" to Pair("258b41aa83ae221084a8d70918ae2acfc45d0b36c7faf761814323fc6e7201c0", 260993L),
         "drawable_names.txt" to Pair("664f60a55d8c168b6fe8d8e59eb2f6564d0287640e9135d2323c989ee03b1601", 1708L),
         "dua_jami107.js" to Pair("920319fc855f96b7931c254f7397f46cf96b2945f73e88921d29ca8be02fa973", 38812L),
         "emergency_v3.json" to Pair("1a12ab08160660a8fec1f75cee5c09175ec4e5e8a33539368af7b6e660b9fe9b", 167761L),
