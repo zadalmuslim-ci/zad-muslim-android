@@ -1,4 +1,4 @@
-# DEFECTS_CANONICAL — single reference. Rows: 463 · CODE 106 · HARNESS 107 · TEST 42 · DATA 54 · INFRA 2 · UNKNOWN 152
+# DEFECTS_CANONICAL — single reference. Rows: 464 · CODE 106 · HARNESS 107 · TEST 42 · DATA 54 · INFRA 3 · UNKNOWN 152
 # 2026-12-22 · measured_on_commit=a783e74 (رن 50960656808 · 16/20 شارد · 439 فشل فريد · 159 منها عيلة home_)
 # basis commit d958db7f (run 49146814058, 17/20 shards) · FIXED measured on 25dd56a (partial 14/20 shards)
 # 2026-12-14 00:46 — عيلة «الحكم بيتهرّب» اتسجلت كصفوف: ٤ اتقفلوا (f0b02bd · 829cab9 · b6f0ed6 · a7fe7ca) و٣ مقصودين بشرط مكتوب. البوابة: G340.
@@ -480,3 +480,4 @@ aTableThatLoadsButHoldsNoKeyIsAFaultNotAnEmptyLibrary	com.zadmuslim.app2.ZsiBook
 aTableThatWillNotLoadIsNamedNotSilentlyEmpty	com.zadmuslim.app2.ZsiBooksTableFaultTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
 fullDayCountsWhenAllFourMarked	com.zadmuslim.app2.deeds.DeedsTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
 unreachableGoalIsFlaggedNotHidden	com.zadmuslim.app2.deeds.MonthChallengeTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+ci_reports_partial_overwrites_full	ci/reports	INFRA	infra	FIXED	6bfcf09	run 50976983175 (ci/fork-isolation) wrote over run 50973611339 (6bfcf09)	تقرير بيكذب: ci/reports كان ملف واحد بيتكتب من أى فرع (آخر كاتب بيكسب)، فرن فرع تجربة (٢ شارد · صفر XML) مسح تقرير رن أساسى (٢٤ شارد). اتصلح 2026-12-22: النشر بقى تحت ci/reports/runs/<run_id>/ + latest.json بيشاور على أحدث رن كامل، والجذر ما بيتكتبش فوق تقرير عنده شاردات أكتر. الكاناري: tools/ci_publish_report.py --canary.
