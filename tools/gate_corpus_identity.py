@@ -24,7 +24,11 @@ TREE = 'app/src/main/assets/vol/data/oi_lz'
 DEF_FILES = 1006
 DEF_BYTES = 298461154
 DEF_IDENTITY = '9d2ccd901c5e0079069fd437c77a05ce1afc0a9c665c3e98a697badaa8cba05c'
-LOCK = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'corpus.lock')
+# 2026-12-22 (عيب مقيس في الرن 50933923699): كان `dirname` تلات مرات — يعني اللوك بيتقرا من
+# **أب** الريبو (`/corpus.lock`) مش من جذره. الملف مش موجود ⇒ from_lock() بترجّع None ⇒ البوابة
+# تنزل بصمت على الثوابت المكتوبة بالإيد (DEF_IDENTITY) — يعني كانت بتقيس ثابت قديم مش اللوك
+# اللي الخطوة ١٩ كتبته في نفس الرن. مسار الجذر = `dirname` مرتين من tools/.
+LOCK = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'corpus.lock')
 
 
 def from_lock():
@@ -46,13 +50,21 @@ def from_lock():
 
 
 def expected():
+    """الهوية المتوقّعة — من corpus.lock بس. مفيش لوك ⇒ None (NOT_MEASURED) مش ثابت مكتوب بالإيد.
+
+    2026-12-22 (عيب مقيس في الرن 50933923699): الدالة كانت بتنزل بصمت على DEF_* لما اللوك ما يتقريش،
+    فالبوابة كانت بتقارن الشجرة بثابت قديم وتقول إن الـworkflow فيه رقم — وهو مش فيه رقم أصلًا.
+    النزول الصامت على ثابت = بوابة بتقيس نفسها. دلوقتي: مفيش لوك ⇒ NOT_MEASURED بالاسم.
+    """
     lk = from_lock()
     if lk:
         return lk
-    f = int(os.environ.get('EXPECTED_CORPUS_FILES', DEF_FILES))
-    b = int(os.environ.get('EXPECTED_CORPUS_BYTES', DEF_BYTES))
-    i = os.environ.get('EXPECTED_CORPUS_IDENTITY', DEF_IDENTITY).strip()
-    return f, b, i
+    if os.environ.get('EXPECTED_CORPUS_FILES') or os.environ.get('EXPECTED_CORPUS_IDENTITY'):
+        f = int(os.environ.get('EXPECTED_CORPUS_FILES', DEF_FILES))
+        b = int(os.environ.get('EXPECTED_CORPUS_BYTES', DEF_BYTES))
+        i = os.environ.get('EXPECTED_CORPUS_IDENTITY', DEF_IDENTITY).strip()
+        return f, b, i
+    return None
 
 
 def identity(rows):
@@ -133,6 +145,9 @@ def main():
     if '--canary' in sys.argv:
         return 0 if canary() else 1
     want = expected()
+    if want is None:
+        print('NOT_MEASURED — مفيش corpus.lock عند %s (مفيش هوية تتقارن؛ الثوابت المكتوبة بالإيد اتشالت)' % LOCK)
+        return 2
     apk = None
     if '--apk' in sys.argv:
         apk = sys.argv[sys.argv.index('--apk') + 1]
@@ -141,10 +156,10 @@ def main():
     if v == 'NOT_MEASURED':
         print('NOT_MEASURED — مجلد الكوربس مش موجود تحت %s' % os.path.join(root, TREE))
         return 2
-    print('CORPUS_IDENTITY want=%d/%d/%s got=%s — %s'
+    print('CORPUS_IDENTITY lock=%d/%d/%s got=%s — %s'
           % (want[0], want[1], want[2][:12], '%d/%d/%s' % (got[0], got[1], got[2][:12]) if got else '-', v))
     if v == 'FAIL':
-        print('::error::هوية الكوربس اتغيّرت — الثابت في الـworkflow: %d ملف / %d بايت / %s · الشجرة: %d / %d / %s'
+        print('::error::هوية الكوربس اتغيّرت — corpus.lock: %d ملف / %d بايت / %s · الشجرة: %d / %d / %s'
               % (want[0], want[1], want[2], got[0], got[1], got[2]))
         return 1
     return 0
