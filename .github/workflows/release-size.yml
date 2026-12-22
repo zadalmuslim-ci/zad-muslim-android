@@ -79,6 +79,8 @@ jobs:
           python3 tools/seal_and_record.py . --index-work build/search_index
           ls -l app/src/main/assets/oi_search.idx.gz
 
+      - name: الكوربس — بناء من الشجرة + كاش بهوية الشجرة (قرار main 2026-12-22)
+        uses: ./.github/actions/corpus-pack
       - name: Build the signed ship APK
         # 2026-12-21 (أمر main): `continue-on-error` كان بيخبّي فشل البناء — الرن 50669484302
         # طلّع «Process completed with exit code 1» على الخطوة دي وفي نفس الوقت الخطوة طلعت

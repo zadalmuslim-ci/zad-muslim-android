@@ -28,6 +28,10 @@ def _run(gid, argv):
     r = subprocess.run([sys.executable, path] + argv, capture_output=True, text=True)
     out = (r.stdout or '').strip().splitlines()
     line = out[-1] if out else (r.stderr or '').strip()[-200:]
+    # 2026-12-22: rc=2 = الأداة ما قاستش (مفيش مدخلات) — N/A بسببها، مش FAIL بلا تفصيل.
+    # قبل كده كان `returncode == 0` بس، فـMISSING كان بيتقري FAIL والسبب بيتوه.
+    if r.returncode == 2:
+        return None, line[:300]
     return r.returncode == 0, line[:300]
 
 

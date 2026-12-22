@@ -58,16 +58,8 @@ jobs:
           KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}
           KS_PW: ${{ secrets.ZAD_STORE_PASSWORD }}
         run: bash tools/ci_release_key.sh
-      - name: الباك (نفس اللي التطبيق بيتوقعه)
-        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
-        run: |
-          set -euo pipefail
-          mkdir -p out
-          gh release download corpus-v4 --pattern zad_corpus.pack --dir out --repo "$GITHUB_REPOSITORY" --clobber
-          echo "PACK_BYTES=$(stat -c%s out/zad_corpus.pack)"
-      # 2026-12-14 (أمر main): بناء ship بيتحقق من ١٢٩٣ pin في `Integrity.kt`، وواحد منهم
-      # لـ`oi_search.idx.gz` (50,781,386 بايت) — مولَّد مش ملتزم. بدونه البناء بيقع قبل R8 بـ
-      # `1 of 1293 Integrity pins do not match`. الخطوة دي بتولّده قبل أي بناء شحن.
+      - name: الكوربس — بناء من الشجرة + كاش بهوية الشجرة (قرار main 2026-12-22)
+        uses: ./.github/actions/corpus-pack
       - name: Search index (generated, never committed) — ship cannot build without it
         run: |
           set -euo pipefail

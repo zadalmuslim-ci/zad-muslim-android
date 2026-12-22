@@ -38,12 +38,34 @@ def _shipped(root):
 
 def _declared(book):
     """الملفات اللي الصف بيفتحها فعلًا — نفس منطق OiPaths.volumePath في التطبيق."""
+    # 2026-12-22 (عيب مقاس على 2c852c8): الصف كان **بيعلن ملفاته** في `files` والبوابة كانت
+    # بتتجاهلهم وبتخترع الاسم `key+NN.lzma`. النتيجة: 645 صف FAIL كدب وكل مفتاح منهم له
+    # ملف مشحون بالفعل (`bagh01` بيعلن `bagh01.lzma` والملف موجود). القاعدة اللي في راس
+    # الملف نفسها: «بتقرا n وparts وfiles من الصف نفسه» — الكود ما كانش بيعمل كده.
+    # 2026-12-22: الصفوف بتعلن ملفاتها بطريقتين، والاتنين موجودين في الشجرة:
+    #  · صف بيدّي اسم الملف المشحون في `files`  (`bagh01` → `bagh01.lzma`)
+    #  · صف بيدّي اسم منطقي قديم في `files`     (`tqrb` → `data/dp/rijal_taqrib_1.js`) والمشحون `tqrb01.lzma`
+    # فالصف بيتقبل لو **أي** مجموعة كاملة منها موجودة، والفشل بس لما مفيش ولا واحدة.
+    alts = []
+    files = [os.path.basename(str(f)) for f in (book.get("files") or [])]
+    if files:
+        # 2026-12-22: الملف المعلن `.lzma` هو الحقيقة — لو مش موجود الصف بيفشل حتى لو فيه
+        # ملف تانى بنفس المفتاح. الأسماء `.js` القديمة (`data/dp/rijal_taqrib_1.js`) مش
+        # مسارات شحن أصلًا، فدي بس اللى بترجع لاسم المفتاح.
+        if all(f.endswith(".lzma") for f in files):
+            return [files]
+        alts.append([(f[:-3] + ".lzma") if f.endswith(".js") else f for f in files])
     n = int(book.get("n") or 0)
     parts = book.get("parts") or []
     if parts:
-        return ["%s01.lzma" % p.split("|")[0].strip() for p in parts]
-    return ["%s%s.lzma" % (book.get("key"), "0%d" % i if i < 10 else str(i))
-            for i in range(1, max(n, 1) + 1)]
+        alts.append(["%s01.lzma" % p.split("|")[0].strip() for p in parts])
+    else:
+        alts.append(["%s%s.lzma" % (book.get("key"), "0%d" % i if i < 10 else str(i))
+                     for i in range(1, max(n, 1) + 1)])
+    # 2026-12-22: كتاب بجزء واحد بيتشحن أحيانًا باسم المفتاح بلا رقم جزء (`admuf01.lzma`)
+    # وأحيانًا بالرقم (`tqrb01.lzma`). الاتنين في الشجرة، فالاسمين بيتجربوا.
+    alts.append(["%s.lzma" % book.get("key")])
+    return alts
 
 
 def _orphans_registered(root):
@@ -82,15 +104,23 @@ def gate_work_paths(root):
         k = str(b.get("key", ""))
         if b.get("src") == "direct":
             fs = [str(f) for f in (b.get("files") or [])]
-            gone = [f for f in fs if not os.path.isfile(os.path.join(assets, f))]
+            # 2026-12-22: مسار الصف المباشر نسبي لـ`assets/vol/` مش لـ`assets/` — عشرة صفوف
+            # (`data/omda.js` … `data/hisn106.js`) ملفاتها كلها موجودة تحت `vol/` وكانت بتتحسب ناقصة.
+            gone = [f for f in fs
+                    if not os.path.isfile(os.path.join(assets, f))
+                    and not os.path.isfile(os.path.join(assets, "vol", f))]
             if gone:
                 missing.append("%s (ملف مباشر ناقص: %s)" % (k, gone[0]))
             direct.append(k)
             continue
-        for v in _declared(b):
-            claimed.add(v)
-            if v not in shipped:
-                missing.append("%s (%s مش في الشجرة)" % (k, v))
+        alts = _declared(b)
+        for alt in alts:
+            if all(v in shipped for v in alt):
+                claimed.update(alt)
+                break
+        else:
+            claimed.update(alts[0])
+            missing.append("%s (%s مش في الشجرة)" % (k, alts[0][0]))
     orphans = sorted(shipped - claimed)
     reg = _orphans_registered(root)
     unexplained = [o for o in orphans if o not in reg]

@@ -145,6 +145,8 @@ jobs:
           test -s app/src/main/assets/oi_search.idx.xz || {
             echo "::error::assets/oi_search.idx.xz مش موجود — البحث هيموت في الـAPK"; exit 1; }
 
+      - name: الكوربس — بناء من الشجرة + كاش بهوية الشجرة (قرار main 2026-12-22)
+        uses: ./.github/actions/corpus-pack
       - name: Build the ciTest APK
         run: |
           set -euo pipefail

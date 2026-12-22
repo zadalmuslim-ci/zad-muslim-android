@@ -117,16 +117,6 @@ jobs:
           fi
           echo "G215=$G215 rc=$rc"
           [ "$G215" = "OK" ] || exit 1
-      - name: Restore the corpus pack (cache keyed by the release tag)
-        id: corpus-cache
-        uses: actions/cache@v4
-        with:
-          path: final_pack/zad_corpus.pack
-          key: corpus-pack-tree-v1
-      # 2026-12-21 (مقاس، رنّة 50873319298): الخطوة كانت بتستنى release اسمه corpus-v4
-      # وهو مش موجود ⇒ `compile` بيفشل ⇒ كل العشرين شارد skipped ⇒ صفر تست ⇒ ci_status.json
-      # بـpass=0 وبوابة التسليم D1 مستحيل تبقى خضرا. الحل: نبني الباك من الشجرة زي apk-only
-      # بالظبط (نفس الأمرين)، والكاش بنفس المفتاح بيتحفظ مرة واحدة وبيترجع للشاردات.
       - name: Build the corpus pack from the tree (first run only)
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         timeout-minutes: 20
@@ -310,13 +300,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-
-      - name: Restore the corpus pack (cache keyed by the release tag)
-        id: corpus-cache
-        uses: actions/cache@v4
-        with:
-          path: final_pack/zad_corpus.pack
-          key: corpus-pack-tree-v1
 
       - name: Take the classes the compile job built (no second compile)
         uses: actions/download-artifact@v4
@@ -698,13 +681,6 @@ jobs:
         with:
           name: compiled-classes
           path: .
-      - name: Restore the corpus pack
-        id: corpus-cache
-        uses: actions/cache@v4
-        with:
-          path: final_pack/zad_corpus.pack
-          key: corpus-pack-tree-v1
-      # 2026-12-21: نفس إصلاح جوب الـcompile — الباك بيتولّد من الشجرة، مش من release مش موجود.
       - name: Build the corpus pack from the tree (first run only)
         if: steps.corpus-cache.outputs.cache-hit != 'true'
         timeout-minutes: 20
@@ -838,24 +814,8 @@ jobs:
       # ما يقيس بايت واحد — لأن الجوب ده ما كانش بينزّل الباك المشحون. نفس الخطوة الموجودة في
       # ci.yml (جوب core-tests) وjudge.yml وunit-count.yml بالحرف، عشان `:zpk` يبقى قياس مش صفر مجهول.
       # الباك مش من الشجرة: release asset `zad_corpus.pack` على تاج `corpus-v4`.
-      - name: استرجع باك الكوربس (كاش بمفتاح التاج)
-        id: corpus-cache
-        uses: actions/cache@v4
-        with:
-          path: final_pack/zad_corpus.pack
-          key: corpus-pack-corpus-v4
-      - name: نزّل الباك من release corpus-v4 (أول مرة بس)
-        if: steps.corpus-cache.outputs.cache-hit != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          mkdir -p final_pack
-          if ! gh release download corpus-v4 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
-            echo "::error::release corpus-v4 أو الأصل zad_corpus.pack مش موجود — ShippedPackOpenTest محتاجه"
-            exit 1
-          fi
-          ls -l final_pack/zad_corpus.pack
+      - name: الكوربس — بناء من الشجرة + كاش بهوية الشجرة (قرار main 2026-12-22)
+        uses: ./.github/actions/corpus-pack
       - name: شغّل تستات الوحدات (continue — الرقم أهم من الكود الأخضر)
         env:
           ZAD_PACK: ${{ github.workspace }}/final_pack/zad_corpus.pack

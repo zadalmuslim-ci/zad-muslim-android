@@ -265,6 +265,19 @@ jobs:
     # توليد البصمات بيعمله seal_and_record في خطوة «ختم الفهرس» فوق (وهو اللي بيسجّل
     # tools/gate/generated_files.tsv — sync_pins لوحده بيرفض ويقول G233). الخطوة دي **بتقارن**
     # هوية الكوربس بثابت مكتوب هنا، مش ببصمة الشجرة ولّدتها — فأي تغيير في الكوربس بيحمرّ.
+    # 2026-12-22 (قرار main): اللوك بيتكتب من الباك المبني في نفس الرن، مش رقم متوقّع مكتوب بالإيد.
+    # قبل كده `corpus.lock` كان فيه sha متوقّع محدش يعرفه، فالبوابة كانت بتفشل على كل رن
+    # والجوب بيقف هنا **قبل الترجمة** (الخطوة ١٩ من ٢٣).
+    # اللي بيتكتب: sha256 · bytes · entries · tree.files · tree.bytes · tree.identity — من
+    # `tools/write_corpus_lock.py`، وهو بياخد الهوية من نفس دالة البوابة (`measure_tree`)، مفيش نسخة تانية.
+    # والبوابة بعدها لسه ليها أسنان: بتقارن اللوك بالشجرة وبالـAPK (`--apk`) — فـAPK شايل كوربس
+    # غير اللي اتبنى في الرن ده = FAIL.
+    - name: اكتب corpus.lock من الباك المبني في نفس الرن
+      run: |
+        set -euo pipefail
+        python3 tools/write_corpus_lock.py \
+          --pack final_pack/zad_corpus.pack --manifest final_pack/zad_corpus.manifest
+        git --no-pager diff -- corpus.lock || true
     - name: بوابة هوية الكوربس (ثابت بره الشجرة)
       # الثوابت بقت في corpus.lock — مصدر واحد (DEC-2069)، مفيش أرقام مكتوبة هنا.
       run: |

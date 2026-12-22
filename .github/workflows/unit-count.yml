@@ -43,16 +43,8 @@ jobs:
           "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7', cache-read-only: false }
-      - name: الباك
-        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
-        run: |
-          set -euo pipefail
-          mkdir -p final_pack
-          gh release download corpus-v4 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"
-          echo "ZAD_CORPUS=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
-          ls -l final_pack/zad_corpus.pack
-      # 2026-12-13: `app-tests` بيولّد المانيفست ده بعد تنزيل الباك؛ `unit-count` مكانش بيعمله،
-      # فدمج الأصول بيفشل والبناء يقع قبل أي تست (UNIT STARTED=0 · BUILD FAILED in 56s).
+      - name: الكوربس — بناء من الشجرة + كاش بهوية الشجرة (قرار main 2026-12-22)
+        uses: ./.github/actions/corpus-pack
       - name: اشتقّ مانيفست الحزمة من الباك (نفس خطوة app-tests)
         run: |
           set -euo pipefail

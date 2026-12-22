@@ -212,6 +212,12 @@ def main():
         sys.exit(2)
     exc = load_exceptions(a.root)
     ok, total, bad = report(a.root, exc)
+    # 2026-12-22 (G580): صفر أصل *.gz = **مفيش حاجة تتقاس**، مش فشل. البوابة كانت بتطبع
+    # «G580: FAIL» بلا سبب، فاللى بيقراها ما بيعرفش إن الشجرة أصلًا مالهاش أصول مضغوطة.
+    # rc=2 = «مش مقيس» باتفاق `tools/gate/` (gates.py بيحوّله N/A).
+    if total == 0 and not ok:
+        print("G580: N/A — مش مقيس: صفر أصل *.gz تحت app/src/main/assets (مفيش حاجة تتقاس)")
+        sys.exit(2)
     print("G580: %s" % ("PASS" if ok else "FAIL"))
     sys.exit(0 if ok else 1)
 

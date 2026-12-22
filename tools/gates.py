@@ -332,7 +332,7 @@ def G10(root):
         for name, comp, body in fun_blocks(rd(p)):
             if not comp: continue
             comps += 1
-            code = code_only(body)
+            code = no_strings(code_only(body))  # 2026-12-22: التحويل جوّه نص مش تحويل
             # كان أربعة أنواع بالحرف: `as Map<String, Any>` كان بيعدّي
             casts = re.findall(r'\bas\s+(?!\?)([A-Za-z_][\w.]*(?:<[^>]*>)?)', code)
             n = len([c for c in casts if c.split("<")[0] not in ("Int", "Long", "Short", "Byte", "Boolean", "Float", "Char")])
@@ -386,7 +386,7 @@ def G13(root):
     lines = len([l for l in body.splitlines() if l.strip()])
     empty = body.count("lines.isEmpty()")
     line_ok = len(re.findall(r'if \(i <= 0', body))
-    head = "ملفات_مطابقة=%d · أسطر_الدالة=%d · فحص_الفراغ=%d · فحص_سطر_بلا_مسافة=%d" % (len(f), lines, empty, line_ok)
+    head = "ملفات_مطابقة=%d · أسطر_الدالة=%d · فحص_الفراغ=%d · حماية_السطر_الأول=%d" % (len(f), lines, empty, line_ok)
     bad = []
     if len(f) > 1:
         bad.append("أكتر من ملف بنفس الاسم: %s" % f)
@@ -10100,12 +10100,19 @@ def G194(root):
     t = rd(ip)
     total = ok = 0
     bad = []
+    # 2026-12-22 (نفس قرار G117): أسماء Integrity.NOT_IN_APK أرتيفاكتات بناء مش شرط تشغيل،
+    # فمش داخلة في مقارنة «البصمة = بايتات القرص».
+    _nia, _why = _not_in_apk(root)
+    if _nia is None:
+        return False, _why
     for blk in ("FILES", "VOL_FILES", "HADITH_FILES"):
         m = _re.search(blk + r'[^=]*=\s*mapOf\((.*?)\n\s*\)', t, _re.S)
         if not m:
             continue
         for rel, sha, size in _re.findall(
                 r'"([^"]+)"\s+to\s+Pair\(\s*"([0-9a-f]{64})"\s*,\s*(\d+)L?\s*\)', m.group(1)):
+            if rel in _nia:
+                continue
             total += 1
             fp = os.path.join(root, "app/src/main/assets", rel)
             if not os.path.isfile(fp):

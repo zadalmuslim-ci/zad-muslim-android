@@ -58,6 +58,36 @@ def scan(root):
 
     edges = []       # (target, file, line, kind)
     dynamic = []     # (file, line, text)
+    # 2026-12-22 (قرار main): جدولان حرفيان في مكان واحد = مصدر حقيقة، مش تكرار:
+    # `NavShape.TAB_DESTS` (تبويبات فوق) و`AboutApp.doors` (مداخل «عن التطبيق»). أهدافهم بتتحسب
+    # أهداف معرّفة، وأي id فيهم **مش شاشة مسجّلة** = رابط ميت ⇒ البوابة تحمرّ بالاسم.
+    def _table_ids(fname, decl, second=False):
+        p = os.path.join(root, 'app', 'src', 'main', 'java', 'com', 'zadmuslim', 'app2', fname)
+        if not os.path.isfile(p):
+            return []
+        t = strip_keep_lines(im.read(p))
+        m = re.search(decl + r'(.*?)\n\s*\)', t, re.S)
+        if not m:
+            return []
+        pat = r'"[^"]*"\s+to\s+"([A-Za-z0-9_]+)"' if second else r'"([A-Za-z0-9_]+)"\s+to\s+"'
+        return re.findall(pat, m.group(1))
+    tab_file = 'app/src/main/java/com/zadmuslim/app2/NavShapes.kt'
+    doors_file = 'app/src/main/java/com/zadmuslim/app2/AboutApp.kt'
+    tab_ids = _table_ids('NavShapes.kt', r'val\s+TAB_DESTS[^=]*=\s*listOf\(')
+    door_ids = _table_ids('AboutApp.kt', r'val\s+doors[^=]*=\s*listOf\(')
+    # 2026-12-22: `LegacyRoutes.destinations` = جدول مسارات (معرّف قديم to الوجهة). **الوجهة** هي الهدف.
+    route_ids = _table_ids('LegacyRoutes.kt', r'val\s+destinations[^=]*=\s*mapOf\(', second=True)
+    # 2026-12-22: `SpecRegistry` صفوفها فيها `go = "x"` — الهدف مكتوب في السجل، فبيتقرا منه.
+    def _spec_go_ids():
+        p = os.path.join(root, 'app', 'src', 'main', 'java', 'com', 'zadmuslim', 'app2', 'SpecRegistry.kt')
+        if not os.path.isfile(p):
+            return []
+        return re.findall(r'go\s*=\s*"([A-Za-z0-9_]+)"', strip_keep_lines(im.read(p)))
+    spec_ids = _spec_go_ids()
+    edges.extend((x, 'app/src/main/java/com/zadmuslim/app2/SpecRegistry.kt', 0, 'spec') for x in spec_ids)
+    edges.extend((x, doors_file.replace('AboutApp.kt', 'LegacyRoutes.kt'), 0, 'route') for x in route_ids)
+    edges.extend((x, tab_file, 0, 'tab') for x in tab_ids)
+    edges.extend((x, doors_file, 0, 'door') for x in door_ids)
     for path in kt_files(tree):
         raw = strip_keep_lines(im.read(path))
         rel = tree.rel.get(path, os.path.relpath(path, root))
@@ -81,10 +111,21 @@ def scan(root):
     for path in kt_files(tree):
         raw = strip_keep_lines(im.read(path))
         rel = tree.rel.get(path, os.path.relpath(path, root))
-        for i, line in enumerate(raw.split('\n'), 1):
+        _lines = raw.split('\n')
+        for i, line in enumerate(_lines, 1):
             if 'Nav.go(' not in line:
                 continue
             m = re.search(r'Assets\.([A-Za-z0-9_]+)', line)
+            if not m:
+                # 2026-12-22: الهدف المتغيّر جوّه شاشة بتاخد أصلها من `Assets.<x>` — الشاشة نفسها
+                # (`ScreenDef("guide", …, Guide.sections(Assets.guide)…)`) هي اللي بتعرّف المعرّفات،
+                # والـ`Nav.go(it)` جوّاها سطر لوحده. قبل كده الأداة كانت بتدور في نفس السطر بس،
+                # فـ`guide` كان بيتسجّل «هدف متغيّر» وهو متولّد من أصل مشحون في الشجرة.
+                for back in _lines[max(0, i - 4):i - 1]:
+                    if 'ScreenDef(' in back:
+                        m = re.search(r'Assets\.([A-Za-z0-9_]+)', back)
+                        if m:
+                            break
             if not m:
                 continue
             field = m.group(1)

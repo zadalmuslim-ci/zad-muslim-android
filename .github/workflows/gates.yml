@@ -253,6 +253,8 @@ jobs:
           gradle-version: '8.7'
 
       # 2026-12-12: الترجمة أول خطوة — من غيرها الرندر بيفشل بـe: ويضيّع دقايق في تشخيص غلط.
+      - name: الكوربس — بناء من الشجرة + كاش بهوية الشجرة (قرار main 2026-12-22)
+        uses: ./.github/actions/corpus-pack
       - name: Compile the app first
         run: |
           set -o pipefail

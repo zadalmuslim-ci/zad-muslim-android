@@ -88,15 +88,8 @@ jobs:
           [ -e /dev/kvm ] || { echo "::error::NO_KVM"; exit 1; }
           sudo chmod 666 /dev/kvm || true
           ls -l /dev/kvm
-      - name: الباك
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          mkdir -p final_pack
-          gh release download corpus-v4 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY" \
-            || { echo "::error::CORPUS_RELEASE_MISSING"; exit 1; }
-          echo "ZAD_CORPUS=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
+      - name: الكوربس — بناء من الشجرة + كاش بهوية الشجرة (قرار main 2026-12-22)
+        uses: ./.github/actions/corpus-pack
       - name: المفتاح الثابت (secrets الريبو) — بس لما نبني ship
         if: ${{ hashFiles('.ship/release') != '' }}
         env:

@@ -73,20 +73,8 @@ jobs:
           fi
           echo "G215=$G215 rc=$rc"
           [ "$G215" = "OK" ] || exit 1
-      - name: Restore the corpus pack (cache keyed by the release tag)
-        id: corpus-cache
-        uses: actions/cache@v4
-        with:
-          path: final_pack/zad_corpus.pack
-          key: corpus-pack-corpus-v4
-      - name: Download the corpus pack from release corpus-v4 (first run only)
-        if: steps.corpus-cache.outputs.cache-hit != 'true'
-        timeout-minutes: 15
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          mkdir -p final_pack
-          gh release download corpus-v4 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"
+      - name: الكوربس — بناء من الشجرة + كاش بهوية الشجرة (قرار main 2026-12-22)
+        uses: ./.github/actions/corpus-pack
       - name: Point every task at the corpus pack
         run: |
           P="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"

@@ -16,7 +16,7 @@ object Integrity {
 
     val FILES: Map<String, Pair<String, Long>> = mapOf(
         "HADITH_CODE_MAP.tsv" to Pair("baa9907c0f04436868971a854bbcc286481896e25fc292a392713c74d914c212", 1549L),
-        "LICENSES.txt" to Pair("e5590984858003472d2792b1939f3715cd2cc475af5836f3d611bc0370a5f650", 446951L),
+        "LICENSES.txt" to Pair("fe2b9303312b647c5330491bd8734f55c1eb3477d1a56a8634f2e71f4a5132d5", 464622L),
         "MISSING_BOOKS.txt" to Pair("014dcd865148f72ceddad47fb70d895d1f8a0ba94186a209b3a5334c1ea90574", 30L),
         "adhan/muezzins.json" to Pair("d7a79ba74c309177e4384d4f3419e2d3ccd3318a432026d44d2ee561f841c309", 2889L),
         "adhkar_hisn61.json" to Pair("370bb1e0f29ccfc457e66ef654761d745e8fca66587611089ac0f9843955a617", 185783L),
@@ -82,7 +82,7 @@ object Integrity {
         "mushaf_pages.pack" to Pair("2a9feae29aceb1b166482660474ab79c9fb5f20e3941bf26cb34bde6af0405b8", 44495963L),
         "ocr/ara.traineddata" to Pair("ab9d157d8e38ca00e7e39c7d5363a5239e053f5b0dbdb3167dde9d8124335896", 12603724L),
         "oem_autostart.json" to Pair("cc7121945f7fbc6e9cb44cb3dd5db5dec079ded0092e4639871594a5112523ca", 11513L),
-        "oi_books.json" to Pair("83062348df96d949288e0e930d24c54ba8c982bcd679b2c0ff7e34cd12ba079f", 360603L),
+        "oi_books.json" to Pair("20acb0c764ad6e61d9dadde48c00e3deb5e1feeaec28aca9ed21f1e63d12fc25", 360667L),
         "oi_index.js" to Pair("bbdd87d962425d9d8e831280ec517edcf544e9174c30bba09a07e7ae0a6ca9bf", 19211805L),
         "oi_new6.manifest" to Pair("4fafc04791496934a17f175142096c88501179a4aff02da4b497c86804cdbb4c", 532L),
         "oi_new6.pack" to Pair("901e7315f3fb5587e874180316fdb1f7f356050dc800cfbd618dc0df23b96dd5", 2542145L),

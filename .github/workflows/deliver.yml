@@ -99,26 +99,24 @@ jobs:
           echo "ZAD_STORE_PASSWORD_FILE=$GITHUB_WORKSPACE/.ci/rel-key/store.pw" >> "$GITHUB_ENV"
           echo "ZAD_KEY_ALIAS=zad" >> "$GITHUB_ENV"
 
-      # 2026-12-13 (قرار الوكيل M3): «الحزمة منفصلة والمحتوى كامل، صفر فقدان». الحزمة عمرها ما كانت
-      # جوّه نسخة `ship`، والباك اللي التطبيق بيستورده بـSAF هو ده بالظبط. هنا بننزّله من الـRelease
-      # اللي فيه المصدر المعتمد (corpus-v4) وبنقارنه **بالبصمة اللي CorpusImport.kt بيثبتها**،
-      # فالحزمة الغلط بتوقف الخط بدل ما تتنشر.
-      - name: Corpus pack (separate by design) — fetch and verify against the app's pin
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # 2026-12-22 (قرار main): الباك بيتبنى من الشجرة في **نفس الرن**، مفيش `gh release download`
+      # ومفيش نشر: التطبيق استخدام شخصي (قرار محمد ٤ ديسمبر) والريبو عام — نشر باك متون كتب
+      # كـrelease عام = توزيع. قبل كده الخطوة كانت بتنزّل `corpus-v4` (اللي مش موجود أصلًا)
+      # وتقارنه بثابتين مكتوبين بالإيد (118043939 · 9c7719d2…) من باك ١٣ ديسمبر.
+      # نفس خطوة `apk-only` بالحرف: بناء من الشجرة، ثم اللوك من نفس الأداة، ثم البوابة.
+      - name: Corpus pack (separate by design) — build from the tree, then write the lock
         run: |
           set -euo pipefail
           mkdir -p OUT
-          gh release download corpus-v4 --repo "$GITHUB_REPOSITORY" \
-            --pattern zad_corpus.pack --dir OUT --clobber
-          CSZ=$(stat -c%s OUT/zad_corpus.pack)
-          CSHA=$(sha256sum OUT/zad_corpus.pack | cut -d' ' -f1)
-          echo "PACK_BYTES=$CSZ"
-          echo "PACK_SHA256=$CSHA"
-          test "$CSZ" = "118043939" || {
-            echo "::error::حجم الحزمة $CSZ != 118043939"; exit 1; }
-          test "$CSHA" = "9c7719d25ddf412fe74e85621d58eb13bf5e2e72cc3cce009975476f2d340f52" || {
-            echo "::error::بصمة الحزمة $CSHA != البصمة اللي CorpusImport.kt بيثبتها"; exit 1; }
+          VOL=app/src/main/assets/vol
+          python3 tools/build_pack.py --keys-from-tree OUT/keys_from_tree.txt --src "$VOL"
+          python3 tools/build_pack.py --keys OUT/keys_from_tree.txt --src "$VOL" \
+            --out OUT/zad_corpus.pack --manifest-out OUT/zad_corpus.manifest
+          python3 tools/write_corpus_lock.py --pack OUT/zad_corpus.pack --manifest OUT/zad_corpus.manifest
+          python3 tools/gate_corpus_identity.py --canary
+          python3 tools/gate_corpus_identity.py
+          echo "PACK_BYTES=$(stat -c%s OUT/zad_corpus.pack)"
+          echo "PACK_SHA256=$(sha256sum OUT/zad_corpus.pack | cut -d' ' -f1)"
 
       # 2026-12-14 (أمر main): الباك اللي بيتنزّل لازم يطابق محتوى الشجرة مدخلًا بمدخل.
       # يوم ما اتكتبت الخطوة دي: الباك ٦٣٧ مدخلًا والشجرة ١٧٣٨ — يعني التطبيق والتستات
@@ -241,9 +239,13 @@ jobs:
             echo "::error::الكوربس جوّه الـAPK (${SZ} بايت) — قرار M3: الحزمة منفصلة"; exit 1; }
           CSZ=$(stat -c%s OUT/zad_corpus.pack)
           CSHA=$(sha256sum OUT/zad_corpus.pack | cut -d' ' -f1)
-          test "$CSZ" = "118043939" || { echo "::error::حجم الحزمة $CSZ != 118043939"; exit 1; }
-          test "$CSHA" = "9c7719d25ddf412fe74e85621d58eb13bf5e2e72cc3cce009975476f2d340f52" || {
-            echo "::error::بصمة الحزمة $CSHA غلط"; exit 1; }
+          # 2026-12-22 (قرار main): الثابتان المكتوبان بالإيد (118043939 · 9c7719d2…) اتشالوا.
+          # الباك بقى بيتبنى من الشجرة في نفس الرن، و`corpus.lock` هو اللي كتبه
+          # `tools/write_corpus_lock.py` في نفس الرن — فالحكم من اللوك، مش من رقم قديم.
+          grep -qx "sha256=$CSHA" corpus.lock || {
+            echo "::error::بصمة الباك $CSHA != sha256 اللي في corpus.lock"; exit 1; }
+          grep -qx "bytes=$CSZ" corpus.lock || {
+            echo "::error::حجم الباك $CSZ != bytes اللي في corpus.lock"; exit 1; }
           ASZ=$(stat -c%s OUT/zad-ship.apk)
           test "$ASZ" -lt 335544320 || { echo "::error::الـAPK $ASZ فوق سقف ٣٢٠ ميجا"; exit 1; }
           {
@@ -252,7 +254,11 @@ jobs:
             echo "PACK_SHA256=$CSHA"
           } | tee OUT/pack.txt
 
-      - name: Publish to GitHub Releases (public direct link, no login)
+      # 2026-12-22 (قرار main): **الـAPK** هو اللي بيتنشر (محمد بينزّله لما يطلب — قراره).
+      # **الباك ما بينشرش**: التطبيق استخدام شخصي (قرار محمد ٤ ديسمبر) والريبو عام، ونشر باك
+      # متون كتب كـrelease عام = توزيع. الباك بيفضل أرتيفاكت جوه الرن (آخر خطوة)، والتحقّق
+      # بيقارنه من مساره المحلي بدل لينك عام. مفيش لمس لأي release موجود.
+      - name: Publish the APK to GitHub Releases (public direct link, no login)
         id: up
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -264,14 +270,13 @@ jobs:
           # والإصدار بينزل عادي. الفلاج بقى في آخر أمر الإنشاء.
           PRE=""
           if [ "${{ inputs.prerelease }}" = "true" ]; then PRE="--prerelease"; fi
-          gh release create "$TAG" OUT/zad-ship.apk OUT/zad_corpus.pack OUT/sha.txt OUT/pack.txt \
+          gh release create "$TAG" OUT/zad-ship.apk OUT/sha.txt OUT/pack.txt \
             --repo "$GITHUB_REPOSITORY" --title "$TAG" \
             --notes "deliver line — signed ship APK · sha256 في sha.txt · الإثبات: gh attestation verify zad-ship.apk --repo $GITHUB_REPOSITORY" --latest=false $PRE
           URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/zad-ship.apk"
-          PURL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/zad_corpus.pack"
+          # 2026-12-22: `pack_url` اتشال — الحزمة مش منشورة، ومفيش لينك عام ليها.
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "url=$URL" >> "$GITHUB_OUTPUT"
-          echo "pack_url=$PURL" >> "$GITHUB_OUTPUT"
 
       - name: Gate — download it back with no cookies; size and sha256 must match (unpublish on any mismatch)
         env:
@@ -294,12 +299,14 @@ jobs:
           A=$(sha256sum OUT/back.apk | cut -d' ' -f1); B=$(sha256sum OUT/zad-ship.apk | cut -d' ' -f1)
           test "$A" = "$B" || fail "sha256 mismatch $A != $B"
           echo "ROUNDTRIP=OK http=200 bytes=$(stat -c%s OUT/back.apk) sha256=$B" | tee OUT/roundtrip.txt
-          PC=$(curl -sSL -o OUT/back.pack -w '%{http_code}' "${{ steps.up.outputs.pack_url }}")
-          test "$PC" = "200" || fail "لينك الحزمة مرجّعش 200 ($PC)"
-          test "$(stat -c%s OUT/back.pack)" = "$(stat -c%s OUT/zad_corpus.pack)" || fail "حجم الحزمة المنزّلة مختلف"
-          PA=$(sha256sum OUT/back.pack | cut -d' ' -f1); PB=$(sha256sum OUT/zad_corpus.pack | cut -d' ' -f1)
-          test "$PA" = "$PB" || fail "بصمة الحزمة المنزّلة $PA != $PB"
-          echo "PACK_ROUNDTRIP=OK http=200 bytes=$(stat -c%s OUT/back.pack) sha256=$PB" | tee -a OUT/roundtrip.txt
+          # 2026-12-22: الحزمة **مش منشورة** فمفيش لينك نرجّع منه — بتتحقّق من مسارها المحلي
+          # بنفس الشرطين اللي كانوا على اللينك: الحجم والبصمة يطابقوا `pack.txt` اللي اتكتب فوق.
+          PB=$(sha256sum OUT/zad_corpus.pack | cut -d' ' -f1)
+          PSZ=$(stat -c%s OUT/zad_corpus.pack)
+          grep -qx "PACK_SHA256=$PB" OUT/pack.txt || fail "بصمة الحزمة المحلية $PB مش مطابقة لـpack.txt"
+          grep -qx "PACK_BYTES=$PSZ" OUT/pack.txt || fail "حجم الحزمة المحلي $PSZ مش مطابق لـpack.txt"
+          grep -qx "sha256=$PB" corpus.lock || fail "بصمة الحزمة المحلية $PB مش مطابقة لـcorpus.lock"
+          echo "PACK_LOCAL=OK bytes=$PSZ sha256=$PB (مش منشورة — أرتيفاكت الرن)" | tee -a OUT/roundtrip.txt
 
       - name: Gate — the attestation verifies against this repo
         env:

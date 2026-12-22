@@ -74,20 +74,8 @@ jobs:
           ls -l /dev/kvm
           "$ANDROID_HOME/emulator/emulator" -accel-check || true
 
-      - name: المحتوى (الباك) — ShippedPackOpenTest محتاجه
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          mkdir -p final_pack
-          if ! gh release download corpus-v4 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
-            echo "::error::release corpus-v4 مش موجود — السموك محتاج الباك"
-            exit 1
-          fi
-          echo "ZAD_CORPUS=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
-          ls -l final_pack/zad_corpus.pack
-
-      # 2026-12-13 (DEC-2026-12-13-ONE-KEY): مفتاح واحد من مكان واحد، جاي من أسرار الريبو. مفيش توليد مفتاح هنا.
+      - name: الكوربس — بناء من الشجرة + كاش بهوية الشجرة (قرار main 2026-12-22)
+        uses: ./.github/actions/corpus-pack
       - name: The one release key (repo secrets) — no signing key is generated here
         env:
           KS_B64: ${{ secrets.ZAD_KEYSTORE_B64 }}

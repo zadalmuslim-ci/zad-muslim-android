@@ -209,21 +209,8 @@ jobs:
       # (المسار اللي build.gradle.kts بيقراه). بتنزّل من release `corpus-v4` وبتتقارن ببصمة
       # `CorpusImport.kt` نفسها — مصدر واحد للبصمة، مش رقم مكتوب في الـworkflow.
       # 2026-12-21 (قرار main): الكوربس دايماً — نفس قرار apk-only.yml.
-      - name: Fetch the corpus pack (always)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          mkdir -p final_pack
-          gh release download corpus-v4 --pattern zad_corpus.pack --dir final_pack --clobber
-          WANT=$(grep -oE 'EXPECTED_SHA = "[0-9a-f]{64}"' app/src/main/java/com/zadmuslim/app2/CorpusImport.kt | grep -oE '[0-9a-f]{64}')
-          GOT=$(sha256sum final_pack/zad_corpus.pack | cut -d' ' -f1)
-          echo "CORPUS_BYTES=$(stat -c%s final_pack/zad_corpus.pack) CORPUS_SHA256=$GOT"
-          test "$GOT" = "$WANT" || { echo "::error::الحزمة المنزّلة مش هي اللي الكود بيتوقعها: الكود=$WANT والمنزّل=$GOT"; exit 1; }
-
-      # 2026-12-12 (قرار main): `assembleDebug` بيسحب `compileDebugUnitTestKotlin` في جرافه، فإجابة
-      # «التستات بتتكومبايل ولا لأ» كانت بتضيع جوّه بناء الـAPK: على integrated10 الـAPK طلع ٣٠٠٫٥ ميجا
-      # والخطوة حمرا في نفس الوقت. السؤال الأرخص والأهم بيتقاس الأول، لوحده، وباسمه.
+      - name: الكوربس — بناء من الشجرة + كاش بهوية الشجرة (قرار main 2026-12-22)
+        uses: ./.github/actions/corpus-pack
       - name: compileDebugUnitTestKotlin (the test verdict must not hide behind the APK)
         run: |
           set -o pipefail

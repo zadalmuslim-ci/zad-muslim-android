@@ -1,0 +1,69 @@
+name: corpus pack (built from the tree, cached by identity)
+description: >
+  يبني final_pack/zad_corpus.pack من الشجرة ويخزّنه في الكاش بمفتاح = هوية الكوربس (tree.identity)،
+  ويصدّر ZAD_CORPUS لكل الخطوات اللي بعده. مفيش release ومفيش تنزيل ومفيش نشر
+  (قرار main · ٢٠٢٦-١٢-٢٢: المحتوى استخدام شخصي ومش بيتوزّع).
+
+  ليه: `embedCorpus=YES` إجباري في app/build.gradle.kts، و`:app:verifyCorpusSha` بيفشل لو الباك مش
+  موجود — فكل job فيه gradle كان بيموت قبل أول تست (صفر صورة · صفر coverage.tsv · صفر XML).
+  والكاش بمفتاح الهوية معناه: الرن التاني مش بيبني ٢٩٨ ميجا تاني.
+
+outputs:
+  identity:
+    description: tree.identity — بصمة محتوى app/src/main/assets/vol (نفس حساب بوابة الهوية)
+    value: ${{ steps.id.outputs.identity }}
+  sha256:
+    description: بصمة الباك بعد البناء أو من الكاش
+    value: ${{ steps.pack.outputs.sha256 }}
+
+runs:
+  using: composite
+  steps:
+    - name: هوية الكوربس (مفتاح الكاش)
+      id: id
+      shell: bash
+      run: |
+        set -euo pipefail
+        ID=$(python3 -c "import sys; sys.path.insert(0,'tools'); import gate_corpus_identity as g; t=g.measure_tree('.'); print(t[2] if t else '')")
+        if [ -z "$ID" ]; then
+          echo "::error::هوية الكوربس مش محسوبة — app/src/main/assets/vol مش موجود. مفيش باك، والجوب مش هيكمل."
+          exit 1
+        fi
+        echo "identity=$ID" >> "$GITHUB_OUTPUT"
+        echo "CORPUS_IDENTITY=$ID" >> "$GITHUB_ENV"
+        echo "CORPUS_CACHE_KEY=corpus-pack-$ID" >> "$GITHUB_ENV"
+
+    - name: كاش الباك بمفتاح الهوية
+      id: cache
+      uses: actions/cache@v4
+      with:
+        path: final_pack
+        key: corpus-pack-${{ steps.id.outputs.identity }}
+
+    - name: ابنِ الباك من الشجرة لو الكاش فات
+      id: pack
+      shell: bash
+      run: |
+        set -euo pipefail
+        VOL=app/src/main/assets/vol
+        mkdir -p final_pack
+        if [ -s final_pack/zad_corpus.pack ] && [ -s final_pack/zad_corpus.manifest ]; then
+          echo "CORPUS_PACK=cached bytes=$(stat -c%s final_pack/zad_corpus.pack)"
+        else
+          python3 tools/build_pack.py --keys-from-tree final_pack/keys_from_tree.txt --src "$VOL"
+          python3 tools/build_pack.py --keys final_pack/keys_from_tree.txt --src "$VOL" \
+            --out final_pack/zad_corpus.pack --manifest-out final_pack/zad_corpus.manifest
+          echo "CORPUS_PACK=built bytes=$(stat -c%s final_pack/zad_corpus.pack)"
+        fi
+        # فشل البناء = فشل الجوب برسالة واضحة، مش «صفر تست» بعدها.
+        if [ ! -s final_pack/zad_corpus.pack ]; then
+          echo "::error::الباك مش موجود بعد خطوة البناء — الجوب واقف هنا (مش هيكمّل بصفر تست)."
+          exit 1
+        fi
+        P="$GITHUB_WORKSPACE/final_pack/zad_corpus.pack"
+        SHA=$(sha256sum "$P" | cut -d' ' -f1)
+        echo "ZAD_CORPUS=$P" >> "$GITHUB_ENV"
+        echo "CORPUS_SHA256=$SHA" >> "$GITHUB_ENV"
+        echo "CORPUS_BYTES=$(stat -c%s "$P")" >> "$GITHUB_ENV"
+        echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
+        echo "CORPUS_READY path=$P bytes=$(stat -c%s "$P") sha256=$SHA identity=$CORPUS_IDENTITY"

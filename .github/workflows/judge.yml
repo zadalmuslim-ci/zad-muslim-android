@@ -91,23 +91,8 @@ jobs:
           SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SM" --licenses > /dev/null || true
           "$SM" "platforms;android-36" "build-tools;35.0.0" "platform-tools" > /dev/null
-      - name: المحتوى (الباك)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          mkdir -p final_pack
-          if ! gh release download corpus-v4 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
-            echo "::error::release corpus-v4 مش موجود — الحكم محتاج الباك"
-            exit 1
-          fi
-          echo "ZAD_CORPUS=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
-          ls -l final_pack/zad_corpus.pack
-          # 2026-12-14: `:zpk:test` (ShippedPackOpenTest) بيفشل قبل ما يقيس بايت لو مفيش
-          # مانيفست وباك. نفس خطوة unit-count بالحرف — عشان عدّاد :zpk يكون قياس مش صفر مجهول.
-          python3 tools/zpk_manifest.py final_pack/zad_corpus.pack final_pack/zad_corpus.manifest
-          echo "ZAD_PACK=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
-      # ١) الكومبايل
+      - name: الكوربس — بناء من الشجرة + كاش بهوية الشجرة (قرار main 2026-12-22)
+        uses: ./.github/actions/corpus-pack
       - name: ١ · كومبايل (main + unit-test)
         run: |
           set -o pipefail
@@ -297,11 +282,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p final_pack
-          if ! gh release download corpus-v4 --pattern zad_corpus.pack --dir final_pack --repo "$GITHUB_REPOSITORY"; then
-            echo "::error::release corpus-v4 مش موجود — الـsweep محتاج الباك"
-            exit 1
-          fi
-          echo "ZAD_CORPUS=$GITHUB_WORKSPACE/final_pack/zad_corpus.pack" >> "$GITHUB_ENV"
+      - name: الكوربس — بناء من الشجرة + كاش بهوية الشجرة (قرار main 2026-12-22)
+        uses: ./.github/actions/corpus-pack
       - name: sweep shard
         run: |
           set -o pipefail
