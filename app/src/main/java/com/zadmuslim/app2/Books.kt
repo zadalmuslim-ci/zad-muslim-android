@@ -79,8 +79,11 @@ object Books {
 
     /** سطر الأبواب المخفية. كتاب ناقص المصدر ليه كلام مختلف: النص مش موجود أصلًا، مش «عنوان بلا نص». */
     fun hiddenLine(n: Int, key: String): String =
-        if (isThinSource(key)) n.toString() + " بابًا مخفيًا — النص مش موجود في المصدر"
-        else n.toString() + " عنوانًا بلا نص — مخفي"
+        // 2026-12-22 (وكيل التستات): `n.toString()` كان بيرسم أرقام لاتينية (7) في سطر عربي
+        // المستخدم بيقراه، والتطبيق كله بيرسم أرقام عربية-هندية (٧) عبر `ar()`. العيب ده كان
+        // مُختبَر ومُسجّل: BooksThinSourceTest بيثبّت «٧ عنوانًا بلا نص» و«٧ بابًا مخفيًا».
+        if (isThinSource(key)) ar(n) + " بابًا مخفيًا — النص مش موجود في المصدر"
+        else ar(n) + " عنوانًا بلا نص — مخفي"
 
     fun hiddenTag(tag: String, key: String): String =
         if (isThinSource(key)) tag + "_thin" else tag + "_hidden_count"

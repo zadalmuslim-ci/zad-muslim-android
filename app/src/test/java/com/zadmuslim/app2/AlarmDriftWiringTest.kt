@@ -37,11 +37,22 @@ class AlarmDriftWiringTest {
         val c = ctx()
         File(c.filesDir, "drift.log").delete()
         assertEquals("no log means no compensation", 0L, PrayerAlarms.driftComp(c))
-        writeLog(c, DRIFT_COMP_MS)
-        assertEquals("the wired path must read the log and compensate", DRIFT_COMP_MS, PrayerAlarms.driftComp(c))
+        // 2026-12-22 (وكيل التستات): التست كان بيقيس السلوك القديم — تقديم المنبّه بمقدار تأخير
+        // الجهاز. القرار المسجّل 2026-12-13 في `DriftGuard.adjustTrigger` غيّره لاتجاه واحد:
+        // **المنبّه ما يضربش قبل وقت الصلاة المحسوب بأى مقدار** (الصلاة قبل دخول الوقت باطلة)،
+        // والتأخير مسموح. فالسطر القديم كان بيثبت سلوك اتشال بقرار، مش عيب في الكود.
+        // القياس دلوقتي على القاعدة الحالية، وفي الاتجاهين، واللحظة بتيجي من نفس المسار الموصّل.
+        // جهاز بيضرب بدري (drift سالب) ⇒ التأخير بيوصل للحظة الجدولة.
+        writeLog(c, -DRIFT_COMP_MS)
+        assertEquals("the wired path must read the log and compensate", -DRIFT_COMP_MS, PrayerAlarms.driftComp(c))
         val prayer = 1_800_000_500_000L
-        assertEquals("the scheduling instant moves, the prayer time does not", prayer - DRIFT_COMP_MS,
+        assertEquals("early-firing device: the alarm is delayed by the compensation", prayer + DRIFT_COMP_MS,
             DriftGuard.adjustTrigger(prayer, PrayerAlarms.driftComp(c)))
+        // وجهاز بيتأخر (drift موجب) ⇒ صفر تقديم: نفس اللحظة بالحرف.
+        writeLog(c, DRIFT_COMP_MS)
+        assertEquals("late device: compensation is read but never advances the alarm", DRIFT_COMP_MS,
+            PrayerAlarms.driftComp(c))
+        assertEquals("never before the prayer time", prayer, DriftGuard.adjustTrigger(prayer, PrayerAlarms.driftComp(c)))
         println("V42 comp=${PrayerAlarms.driftComp(c)}ms prayer=$prayer armed=${DriftGuard.adjustTrigger(prayer, PrayerAlarms.driftComp(c))}")
     }
 

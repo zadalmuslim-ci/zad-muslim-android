@@ -19,6 +19,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowAlarmManager
 import org.robolectric.annotation.Config
 import zadcore.PrayerCalc
 
@@ -54,6 +55,9 @@ class FullDayAlarmTest {
         MasjidStore.forget(); MasjidStore.save(ctx, Masjid("مسجد المحطة", 30.72665, 31.66842, offsets))
         AlarmScheduler.forceInexactForTest = false
         AlarmScheduler.exactCheckForTest = null
+        // 2026-12-22 (وكيل التستات): نفس عزل ExactAlarmContractTest — الراية ستاتيك وافتراضها false،
+        // فاليوم الكامل كان بيتمسّح على المسار غير الدقيق حسب ترتيب الكلاسات في الـJVM.
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
         shadowOf(RuntimeEnvironment.getApplication()).grantPermissions("android.permission.POST_NOTIFICATIONS")
         am().scheduledAlarms.clear()
     }

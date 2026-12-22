@@ -17,6 +17,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowAlarmManager
 import org.robolectric.annotation.Config
 import java.io.File
 
@@ -39,6 +40,12 @@ class ExactAlarmContractTest {
         MasjidStore.forget()
         AlarmScheduler.forceInexactForTest = false
         AlarmScheduler.exactCheckForTest = null
+        // 2026-12-22 (وكيل التستات): `ShadowAlarmManager.setCanScheduleExactAlarms` **ستاتيك**،
+        // وقيمته الافتراضية false. يعني نتيجة التست كانت بتعتمد على ما إذا كان كلاس تانى في نفس
+        // الـJVM نادى عليها قبله (AlarmSchedulerTest بيناديها true) — عزل مكسور، مش عيب منتج.
+        // المانيفست بيعلن USE_EXACT_ALARM (منحة تلقائية على الأجهزة الحقيقية)، فبيئة التست الصح
+        // هي «الإذن موجود». القياس نفسه ما اتغيّرش: التست لسه بيثبت إن المسار الدقيق بيتاخد.
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
         am().scheduledAlarms.clear()
         shadowOf(RuntimeEnvironment.getApplication()).grantPermissions("android.permission.POST_NOTIFICATIONS")
     }
