@@ -774,8 +774,18 @@ tasks.withType<Test>().configureEach {
     /* 2026-12-11: رن `ab1b16d` قعد ٢٩+ دقيقة على `:app:testDebugUnitTest` بلا أي نتيجة — يعني تست معلّق،
        مش بطيء. الحد الزمني هنا بيمنع التعليق الأبدي، و`started` في اللوج بيسمّي آخر تست بدأ قبل السقف،
        فالتست المعلّق بيتحدد من رن واحد بدل ما نخمّن. */
-    timeout.set(Duration.ofMinutes(
-        (project.findProperty("testTimeoutMin") as String?)?.toLong() ?: 45L))
+    /* 2026-12-22 (مقاس على رن 50951582370 · d7b7239): الشِردات 5 · 11 · 15 نفّذت 268 تست
+       (100 + 69 + 99) وضاع قياسها كلها لأن الـtask اتوقف عند سقف 18 دقيقة اللي جاي من
+       `.github/workflows/app-tests.yml:489` بـ`-PtestTimeoutMin=18`. التوقف بيمنع كتابة الـXML،
+       فالتستات تتحسب «ما حصلتش» وهي اتنفّذت. القاعدة: السقف الجاي من الـCI **أرضية** مش سقف —
+       أي قيمة أقل من 40 بتترفع لـ40، والقيمة الأعلى بتتحترم زي ما هي.
+       سقف الجوب في الـYAML (45 دقيقة) هو الحاكم الأخير. */
+    val requestedMin = (project.findProperty("testTimeoutMin") as String?)?.toLong() ?: 45L
+    val effectiveMin = maxOf(requestedMin, 40L)
+    if (requestedMin < 40L) {
+        println("TEST_TIMEOUT_FLOOR requested=${requestedMin}m effective=${effectiveMin}m")
+    }
+    timeout.set(Duration.ofMinutes(effectiveMin))
     /* 2026-12-22 (شِردات 1 · 11 · 20 طلّعت صفر XML بلا سطر واحد): قبل ما التاسك يبدأ بيطبع هويته —
        الـheap والفوركات وعدد الفلاتر. لو الشِردة ماتت قبل أول كلاس، السطر ده هو آخر دليل، وهو اللي
        بيفرّق بين «التاسك ما بدأش» و«التاسك بدأ وضرب». */

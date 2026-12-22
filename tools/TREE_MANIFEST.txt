@@ -122,7 +122,7 @@ b68b1f9f112cbb30859a85ca9a5181bd90a4fb89ab81dfbcc1e90f8e886b99e9  ./RESULTS/perf
 3606df969e03487f22f2902a8cb2d684aa84a3e7ad192588213eda9d6c6f08f3  ./SOURCES.md
 3c062ed120060ad8e0e2af5bcb201cbd1e69558de94a7d59bd7c5fa86bba05db  ./STATE.md
 f79b39f7ee5bbb8b70a46ce13bea88d588c96298aca0c1be16c50451dca5fad5  ./VERIFIED_CLAIMS.tsv
-147d4a954102c75c1ff3ed7a420d93d174f3688fb90e7dd8d6a2b0ab906d2e28  ./app/build.gradle.kts
+1d48ca41b048b0791e9e4ccf07dc1ff198fd188c5ac60709d39328defb89bcd2  ./app/build.gradle.kts
 389071b0d9dea5ffc1bd770b18741a9c01d573dac8229a02c251fadaa29422a5  ./app/proguard-rules.pro
 a37143fb28a4e13e64bd8506cff082957b1729c023ec71514971df34b68accf9  ./app/src/androidTest/AndroidManifest.xml
 a81a3ee5018cb37a59f8450f96ece75c4e799265810f0560db28889e819b4c22  ./app/src/androidTest/java/com/zadmuslim/app2/BackupRestoreProofTest.kt
@@ -3158,7 +3158,7 @@ eadf72f0aed2f981070e261a06c1b4928b2694fa70fc81694b9f0a03f6f9507e  ./docs/licence
 bc164f87c5a15a8d1edf4dfef0f5756b485c7a2428e6da03c0d00f4990651e7e  ./docs/sources/ibnqyikhwan_endnotes.txt
 aa87330d552a40451c44e9deb183379674b076fbc273725f95c5e38bdfda449c  ./docs/spec-vs-built.csv
 b91f7cf4261d3094242d3d25f3ee0c7fe75cea742bff38d840d43477dd851752  ./gate_selftest.log
-9c5fd46aa25523b94d4392ee04470c5d6ecf3336d006511abaea215fb0caa7af  ./gradle.properties
+55ff66baef037336f55f6536ff14deebcc54cad83f2dcec3fd730fe409608eca  ./gradle.properties
 40df1508a631ac609cc79486f3ef5710bd75754e1f2036060f36696ad939747a  ./gradlew
 735ea372a5a367a7c5327bdeb002a8d79a0c5a1242f20e417d509b7d31a5f610  ./patches/0018-k059-parts.patch
 f39ec2057cd7640a4f9c9cae8d3bfcd696c0d3df7dc26b16a28599f320634863  ./patches/0020-metric-names-gate.patch
