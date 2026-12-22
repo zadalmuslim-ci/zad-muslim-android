@@ -4,6 +4,8 @@ package com.zadmuslim.app2
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
@@ -86,6 +88,25 @@ fun SemanticsNodeInteractionsProvider.scrollToAndAssert(
 }
 
 /**
+ * 2026-12-22 (وكيل التستات): «مش موجود في الشجرة» مش تشخيص.
+ *
+ * مقيس على شارد ١٠ (رن ٥٠٩٥١٥٨٢٣٧٠): ٢٨ تست `home_*` فشلوا كلهم بـ«صفر مطابقة»، والرسالة ما كانتش
+ * بتقول **إيه** اللي على الشاشة — فاتصرف وقت في فرضيتين (شاشة استيراد · تسريب حالة) من غير دليل.
+ * السطر ده بيطبع التاجات الموجودة فعلًا، فأول فشل في أي رن جاي يقول على أي شاشة إحنا.
+ */
+private fun SemanticsNodeInteractionsProvider.tagsOnScreen(limit: Int = 30): String {
+    val tags = LinkedHashSet<String>()
+    val nodes = onAllNodes(
+        SemanticsMatcher("عقدة ليها تاج") { it.config.getOrNull(SemanticsProperties.TestTag) != null }
+    ).fetchSemanticsNodes()
+    for (n in nodes) {
+        val t = n.config.getOrNull(SemanticsProperties.TestTag) ?: continue
+        if (tags.add(t) && tags.size >= limit) break
+    }
+    return if (tags.isEmpty()) "(صفر تاج في الشجرة كلها — مفيش واجهة مرسومة أصلًا)" else tags.joinToString(", ")
+}
+
+/**
  * آخر فرصة قبل الفشل: الهدف موجود في الشجرة بس بره الحاويات اللي لفّيناها (شريط علوي، فوتر، حوار)؟
  * لو موجود بنرجّعه — ده «موجود على الشاشة» بمعنى المستخدم. ولو مش موجود الرسالة بتقول كده صراحة.
  */
@@ -100,7 +121,8 @@ private fun SemanticsNodeInteractionsProvider.assertAnywhere(
     }
     throw AssertionError(
         "الهدف «${target.description}» مش موجود في الشجرة — $what، وعدد المطابقات في الشجرة كلها $hits. " +
-            "لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه."
+            "لو الهدف عنصر اختياري، التست لازم يتأكد إنه موجود قبل ما يسكرّل عليه. " +
+            "· التاجات اللي على الشاشة فعلًا: " + tagsOnScreen()
     )
 }
 
