@@ -66,6 +66,9 @@ class TopicPageTapsTest {
     private val tappable = setOf(
         "topicpage_branch_head_", "topicpage_branch_ayah_", "topicpage_branch_src_",
         "topicpage_ayah_", "topicpage_zoom_in", "topicpage_zoom_out", "surahpages_row_",
+        // 2026-12-22: كانوا ناقصين من الجدول والتست بيفشل بيهم (شارد ٢٠). الاتنين عليهم
+        // `zadClickable` في الكود: topicPage_open (TopicPageScreen.kt:165) وsurahPages_open (:520).
+        "topicPage_open", "surahPages_open",
     )
     private val decor = setOf(
         "topicpage_screen", "topicpage_title", "topicpage_meta", "topicpage_spine", "topicpage_zoom_value",
@@ -74,6 +77,11 @@ class TopicPageTapsTest {
         "topicpage_branch_ref_", "topicpage_branch_tafsir_", "topicpage_branch_nosource_",
         "topicpage_ayahs_head", "topicpage_ayah_num_", "topicpage_sources_head", "topicpage_sources",
         "topicpage_sources_", "topicpage_note_", "topicpage_loading", "topicpage_empty",
+        // 2026-12-22: الخمسة دول كانوا مش متصنّفين. كلهم حاويات/نصوص بلا onClick:
+        // screen_empty (:88) · screen_ready (:110) · tadabbur_head (:135) · tadabbur_empty (:140)
+        // · tadabbur_row (:148 — ZadType نص، مش صف بيتلمس).
+        "topicpage_screen_empty", "topicpage_screen_ready",
+        "topicpage_tadabbur_head", "topicpage_tadabbur_empty", "topicpage_tadabbur_row",
         "surahpages_screen", "surahpages_title", "surahpages_meta",
     )
 
@@ -113,7 +121,13 @@ class TopicPageTapsTest {
         val b = pg.branches.first()
         val expected = zadcore.Mushaf.pageOfAyah(Data.quran, Data.pages, 1, b.ayah.n)
         rule.scrollToAndAssert(hasTestTag("topicpage_branch_head_0"))
-        rule.onNodeWithTag("topicpage_branch_head_0", useUnmergedTree = true).performClick()
+        // 2026-12-22 (مقاس على a783e74 · شارد ٢٠): كان `useUnmergedTree = true`، فبيوصل عقدة
+        // داخلية مالهاش onClick والضغطة بتروح في الفاضي — Nav.target فضل "topicPage".
+        // الدليل: نفس الشاشة ونفس الوجهة في anAyahRowOpensTheMushafAtThatAyah (بيضغط
+        // بالشجرة المدموجة) بيعدّى. الضغطة على العقدة المدموجة اللي شايلة الـclickable.
+        val head = rule.onNodeWithTag("topicpage_branch_head_0")
+        println("TAP_BRANCH_HEAD " + head.fetchSemanticsNode().config)
+        head.performClick()
         rule.waitForIdle()
         assertEquals("مش فتح المصحف", "mushaf", Nav.target)
         assertEquals("الصفحة مش صفحة آية الفرع", expected, Nav.arg)
@@ -136,7 +150,10 @@ class TopicPageTapsTest {
         }
         val idx = pg.branches.indexOf(b)
         rule.scrollToAndAssert(hasTestTag("topicpage_branch_src_$idx"))
-        rule.onNodeWithTag("topicpage_branch_src_$idx", useUnmergedTree = true).performClick()
+        // نفس السبب اللي فوق: العقدة المدموجة هي اللي شايلة الـclickable.
+        val src = rule.onNodeWithTag("topicpage_branch_src_$idx")
+        println("TAP_BRANCH_SRC " + src.fetchSemanticsNode().config)
+        src.performClick()
         rule.waitForIdle()
         assertEquals("مش فتح كتاب التفسير", tafsirRoute(b.source!!.bookId), Nav.target)
     }

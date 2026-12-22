@@ -1,4 +1,5 @@
-# DEFECTS_CANONICAL — single reference. Rows: 308 · CODE 98 · HARNESS 48 · TEST 41 · DATA 52 · INFRA 2 · UNKNOWN 67
+# DEFECTS_CANONICAL — single reference. Rows: 463 · CODE 106 · HARNESS 107 · TEST 42 · DATA 54 · INFRA 2 · UNKNOWN 152
+# 2026-12-22 · measured_on_commit=a783e74 (رن 50960656808 · 16/20 شارد · 439 فشل فريد · 159 منها عيلة home_)
 # basis commit d958db7f (run 49146814058, 17/20 shards) · FIXED measured on 25dd56a (partial 14/20 shards)
 # 2026-12-14 00:46 — عيلة «الحكم بيتهرّب» اتسجلت كصفوف: ٤ اتقفلوا (f0b02bd · 829cab9 · b6f0ed6 · a7fe7ca) و٣ مقصودين بشرط مكتوب. البوابة: G340.
 # 2026-12-14 00:38 — pass على ٩ صفوف من جدول الـ٨٨ بعد قراءة الكود بنفسي: Integrity (verifyServed) CODE مصلَّح في b6f0ed6 ·
@@ -10,313 +11,472 @@
 # 49173511768: packageDebugUnitTestForUnitTest FAILED و STARTED=0) و UNMEASURED_TEST (الرن اشتغل والتست مش قادر
 # يشتغل). الأول مش قياس أصلًا وميدخلش المقام؛ التاني قياس فاشل. مثال مقيس: رن واحد بـ NEVER_STARTED=2219.
 # every FIXED row carries the commit it was measured on; a row is never removed, only re-stated
-test	class	category	owner	state	measured_on_commit	evidence_file
-theScreenIsShownInTheRegistryWithItsRealBody	com.zadmuslim.app2.MyGroupTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-everyHandScreenProbeIsCalledAndCounted	com.zadmuslim.app2.ScreenProbeDataTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
-theStoreRefusesAnyNameThatCanLeaveItsOwnFolder	com.zadmuslim.app2.StateNameGuardTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-theSwatchPreviewIsNoLongerTheOnlyShape	com.zadmuslim.app2.Themes22CircleGateTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-thereIsExactlyOneCentralElementInsideTheCircle	com.zadmuslim.app2.Themes22CircleGateTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-dateCalcCountsDaysAndFlagsBadDate	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-changelogShowsEveryVersionWithAllItsLines	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-dedicationShowsTheFourFixedLinesExactly	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-ibnkhuzaymahKitBabHadithFromRealPack	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-abudawudKitBabHadithFromRealPack	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-qiblaShowsTheBearingComputedFromTheSavedCity	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-tafsirSadiOpensSurahAndAyah	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-sourcesListsEveryMuezzinWithItsLicenceStatusAndTheFatwaTerms	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-calcComputesAllFourOpsAndRejectsBadInput	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-ibnhibbanKitBabHadithFromRealPack	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-nasaiKitBabHadithFromRealPack	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-darimiKitBabHadithFromRealPack	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-tafsirMuyassarOpensSurahAndAyah	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-toolsHubOpensEachOfItsFourTools	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-settingsRowsOpenTheirScreensAndTheDirectionSwitchSticks	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-tasbihCountsUndoesAndResets	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-themes22ListsAllThemesAndPickingOneChangesTheCurrentTheme	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-adabmufradKitBabHadithFromRealPack	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-malikKitBabHadithFromRealPack	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-fiqhTopicsListsTopicsAndOpensABookFromThem	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-muezzinListsEveryVoiceAndSelectingOneMarksIt	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-calendarsShowTodayInFourCalendarsAndTheDeclaredHolidays	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-guideEverySectionPointsAtARealScreenAndOpensIt	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-ibnmajahKitBabHadithFromRealPack	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-licensesListsEveryBookAndTheFontLicence	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-tafsirMokhtasarOpensSurahAndAyah	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-emergencyCornerListsItsSectionsFromTheDataFile	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-canaryDozeUnsafeAlarmFails	com.zadmuslim.app2.BatteryRulesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-alarmPlanCoversEverySchedulerCallSite	com.zadmuslim.app2.BatteryRulesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-noBackgroundWorkOrWakelocksInMainSource	com.zadmuslim.app2.BatteryRulesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-theSizeLineIsDerivedFromTheSameConstant	com.zadmuslim.app2.CorpusImportSizeTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-theApkIsServedFromDiskByAProtectedProvider	com.zadmuslim.app2.SelfCheckTrialButtonsTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-everyPinnedAssetHasAManifestLineAndTheSameNumbers	com.zadmuslim.app2.AssetPinGuardTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-theMedianIsMeasuredNotGuessed	com.zadmuslim.app2.WriteLatencyTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-handWrittenDpSpDoNotGrow	com.zadmuslim.app2.DesignRulesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-lineHeightLiteralsAreCountedSeparately	com.zadmuslim.app2.DesignRulesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-lazyItemsWithoutKeyDoNotGrow	com.zadmuslim.app2.DesignRulesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-a_homeWithoutTheImportScreen	com.zadmuslim.app2.ImportWarmToggleTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-errorLogCapIsInBytes	com.zadmuslim.app2.RepairLayerAuditTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-readRepairsBeforeServing	com.zadmuslim.app2.RepairLayerAuditTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)
-skippedFoldersAreCountedAndReported	com.zadmuslim.app2.RepairLayerAuditTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-pinnedDirectoryIsNotAStrayFile	com.zadmuslim.app2.RepairLayerAuditTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-aHealthyRingStillPasses	com.zadmuslim.app2.SecurityFixesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-deferredIsTheFiveBundleFiles	com.zadmuslim.app2.ContentBundleDeferredTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-eightRowsFitOnAn891Screen	com.zadmuslim.app2.ZadSettingsUiTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-titleOnlyRowIs48AndTwoLineRowIs60	com.zadmuslim.app2.ZadSettingsUiTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-rowHeightIsIosHeightNotBlocks	com.zadmuslim.app2.ZadSettingsUiTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-dividersInsideGroupsOnlyAndTheyStartAtTheText	com.zadmuslim.app2.ZadSettingsUiTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-oneCardPerGroupSoRowsTouchInsideAndGapBetweenGroups	com.zadmuslim.app2.ZadSettingsUiTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-lastRowClearsTheDock	com.zadmuslim.app2.ZadSettingsUiTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-fiveGroupsWithTheirTitlesAndTheDirectionSwitch	com.zadmuslim.app2.ZadSettingsUiTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-everyTestTagInTheScreenIsClassified	com.zadmuslim.app2.TopicPageTapsTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-aBranchCardOpensTheMushafAtItsAyah	com.zadmuslim.app2.TopicPageTapsTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-anIndexRowOpensThatSurahsPage	com.zadmuslim.app2.TopicPageTapsTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-aSourceLineOpensItsTafsirBook	com.zadmuslim.app2.TopicPageTapsTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-theThreeFixedEntriesAreOnEveryTheme	com.zadmuslim.app2.HomeEntriesParityTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-everyDockEntryAndIconPointsAtARegisteredScreen	com.zadmuslim.app2.RouteGuardTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
-theBatteryKeyAsksForTheExemptionNotASilentFlag	com.zadmuslim.app2.SystemFlagsTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-permanentDenialOpensSystemSettingsFromTheAdhanScreen	com.zadmuslim.app2.NotifyDeadEndTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-theRowKeepsItsVisualHeightAndEveryPixelResolvesToTheNearestRow	com.zadmuslim.app2.AyahTapSlopTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-ayahBoxesMatchTheDataNotAHardcodedCount	com.zadmuslim.app2.PlaceItemScreenTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)
-unknownKeyStillSaysSoInsteadOfCrashing	com.zadmuslim.app2.PlaceItemScreenTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)
-screenOpensOnTheNamedPlaceNotOnTheMissingState	com.zadmuslim.app2.PlaceItemScreenTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)
-probeIsTheSameTitleTheScreenDraws	com.zadmuslim.app2.PlaceItemScreenTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)
-artificialDataDamageScenariosAreAllRepaired	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-readOnlyStorageServesTheOriginal	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-essentialSourceMismatchEntersSafeModeWithoutReinstallLine	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-everyScreenIsCoveredByTheFullCheck	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-brokenSnapshotDataDoesNotCloseTheApp	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-deferredBundleLineIsInSettingsNotOnHome	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-selfCheck30Cycles	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-damagedAndMissingAndTruncatedFilesAreRestored	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-integrityVolMatchesAssets	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-integrityListMatchesAssets	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-startupIsCleanWhenNothingIsDamaged	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-failingScreenDoesNotCloseTheApp	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-selfCheckCanaryDetectsCorruption	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-firstHitAndFullScanAreMeasured	com.zadmuslim.app2.CorpusSearchGateTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-thereIsNoNetworkCodeInTheAppSources	com.zadmuslim.app2.AssistantAbsentTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-theReaderTakesItsFirstAyahFromThePendingRequest	com.zadmuslim.app2.StateReadWiringTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-theStoryEntryPointUsesTheSameRequest	com.zadmuslim.app2.StateReadWiringTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)
-everyDirectBookFileShipsSomewhere	com.zadmuslim.app2.DirectBooksResolvableTest	TEST	books-agent	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)
-everyDirectBookHasAtLeastOneReadableFile	com.zadmuslim.app2.DirectBooksResolvableTest	TEST	books-agent	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)
-aBookWithNoVolumesIsSkipped	com.zadmuslim.app2.LibDocsTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-everyBookInTheLibraryIsWalked	com.zadmuslim.app2.LibDocsTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-everyParagraphOfEverySectionBecomesADocument	com.zadmuslim.app2.LibDocsTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-changelogListsEveryVersionWithItsDateAndLines	com.zadmuslim.app2.DedicationTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-footerIsOnHomeAndOnSampleScreens	com.zadmuslim.app2.DedicationTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-dedicationPageShowsTheBrandLineAndTheDeceased	com.zadmuslim.app2.DedicationTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-render	com.zadmuslim.app2.IconMockupTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-soundManifestIsAccepted	com.zadmuslim.app2.ArchiveFingerprintTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-noRegisteredScreenOpensOnTheFailureLine	com.zadmuslim.app2.ScreenContentGateTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-everyRowNamesItsBookAndItsLicence	com.zadmuslim.app2.OiBooksAssetTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-startupCheckNamesTheFailures	com.zadmuslim.app2.SelfCheckDiagnosticsTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-wd117HasAllEntries	com.zadmuslim.app2.SourcesTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-wikt120HasAllWordsAndDefinitions	com.zadmuslim.app2.SourcesTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-wiki118HasAllArticles	com.zadmuslim.app2.SourcesTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-noMarkerSurvivesResolutionInAnyBookFile	com.zadmuslim.app2.MarkersTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-basmalaAndNathr	com.zadmuslim.app2.MarkersTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-everyReaderFailureReachesTheReader	com.zadmuslim.app2.FaultLineTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-attachBeforeDecorViewDoesNotThrow	com.zadmuslim.app2.PerfJankAttachTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-theDockIsOnTheHomeScreenToo	com.zadmuslim.app2.ZadDockTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-theDockFitsInsideTheSpaceListsReserve	com.zadmuslim.app2.ZadDockTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-everyContentFileOutsideTheMainPackIsReadableFromTheApp	com.zadmuslim.app2.AllContentReachableTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-libraryScreenPrintsItsBookCount	com.zadmuslim.app2.LibraryScreenCountTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-muhasabaAnswersScoreAndReviewListMissed	com.zadmuslim.app2.MuhasabaTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-licencesScreenShot	com.zadmuslim.app2.ShotTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-allFortyOneThemesArePinnedByName	com.zadmuslim.app2.NavShapeTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
-theShownCapIsAppliedAfterTheFilter	com.zadmuslim.app2.TopicIndexReadableTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
-canaryWithoutALibraryEveryAbwabHitIsDropped	com.zadmuslim.app2.TopicIndexReadableTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)
-nothingIsDroppedSilently	com.zadmuslim.app2.TopicIndexReadableTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)
-everyCuratedRowResolvesToAReadableSection	com.zadmuslim.app2.TopicIndexReadableTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
-everyCuratedTopicIsEitherFoundOrExplained	com.zadmuslim.app2.TopicIndexReadableTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)
-everyShownAbwabHitOpensAPassage	com.zadmuslim.app2.TopicIndexReadableTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)
-everyComponentThatWakesTheAppHasADeclaredCause	com.zadmuslim.app2.PowerBudgetTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-runtimeReceiversAreBalanced	com.zadmuslim.app2.PowerBudgetTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-renderRealCard	com.zadmuslim.app2.AyahCardRenderTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-theMapIsDrawnFromTheShippedDataAndPinchZoomsAndDragPans	com.zadmuslim.app2.KMapZoomPanTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
-aKeyInsideALongerWordDoesNotOpenTheSituation	com.zadmuslim.app2.SituationAnswerTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-adhanThroughTheReceiverIsSilencedAndReported	com.zadmuslim.app2.NotifyPathsTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-threeButtonsExistAndTheReportCoversSixAxes	com.zadmuslim.app2.SelfCheckButtonsTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-everyDirectBookOpensThroughTheSearchPath	com.zadmuslim.app2.ZsiDirectBooksTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-sealedBuildSaysDownloadTheOriginal	com.zadmuslim.app2.ContentGateTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-everyCuratedRowOpensAndComesBack	com.zadmuslim.app2.TagPressTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-diskFileWithOneBadChunkIsHealedFromDiskParity	com.zadmuslim.app2.ParityHealTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-oneBadChunkIsHealed	com.zadmuslim.app2.ParityHealTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-everyVolEntryDecodesToTheOriginalBytes	com.zadmuslim.app2.VolPackTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-kufiThemeMatchesTheReviewedImage	com.zadmuslim.app2.PrayerLineRenderTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-naskhThemeMatchesTheReviewedImage	com.zadmuslim.app2.PrayerLineRenderTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-refused_hours_return_null	com.zadmuslim.app2.PrayerInstantTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-same_day_hour_rounds_up_to_the_minute	com.zadmuslim.app2.PrayerInstantTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-after_midnight_hour_rolls_forward_not_backwards	com.zadmuslim.app2.PrayerInstantTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-one_second_before_the_minute_lands_on_the_next_minute	com.zadmuslim.app2.PrayerInstantTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-loadingBeatsEmptyAndContent	com.zadmuslim.app2.ZadStatesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-contentShowsWhenThereAreItems	com.zadmuslim.app2.ZadStatesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-emptyShowsWhenThereAreNoItems	com.zadmuslim.app2.ZadStatesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-errorBeatsEmptyButNotLoading	com.zadmuslim.app2.ZadStatesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-theCeilingOnlyFalls	com.zadmuslim.app2.BackupCoverageTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-everyStoredKeyHasADecisionInBackupSchema	com.zadmuslim.app2.BackupCoverageTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-shot2_pinchBringsEgyptAndSaudiArabiaCloser	com.zadmuslim.app2.KMapShotTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
-shot1_theMapOpensOnTheShippedData	com.zadmuslim.app2.KMapShotTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
-shot3_tappingAPinOpensItsCard	com.zadmuslim.app2.KMapShotTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
-doubleSpacesLeftBehindAreCollapsed	com.zadmuslim.app2.SiraAnchorStripTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-k059_books_catalogueNMatchesFiles	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-k040_books_parse	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-k067_index_files_no_ascii_digits	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-k075_catalogueNamesNoTatweelOrDoubleSpace	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-k068_azkar_and_content_no_tatweel	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-k062_books_perBookTable	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-k039_books_filesPresent	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-k066_index_files_no_latin	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-k060_books_everyDiskFileCatalogued	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-k065_index_files_parse	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-k014_azkarBalancedBrackets	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-k035_catalogueNamesNoLatin	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-everyAdhanControlPressesAndChangesSomething	com.zadmuslim.app2.ReadingAdhanPressTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-everyHadithBookHasALabelInTheCatalog	com.zadmuslim.app2.TopicScreenBookNameTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)
-everyAbwabBookHasANameNotAKey	com.zadmuslim.app2.TopicScreenBookNameTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)
-canaryUnknownKeyIsADashNotTheKey	com.zadmuslim.app2.TopicScreenBookNameTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)
-bidayaMatchesNodeReferenceFromPack	com.zadmuslim.app2.BooksDiffTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-differentAyahsProduceDifferentImages	com.zadmuslim.app2.AyahCardPixelsTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-cardIsARealImageNotAnEmptyRectangle	com.zadmuslim.app2.AyahCardPixelsTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-firstPassageOpensTheFirstSectionOfARealBook	com.zadmuslim.app2.TopicIndexMergeTest	TEST	books-agent	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)
-aDeadlineThirtyDaysLateNeverShowsSixHundredPages	com.zadmuslim.app2.PlanStatusTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-theOneButtonKeepsThePageAndOnlyMovesTheTarget	com.zadmuslim.app2.PlanStatusTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-aDeadlineOneDayLateIsSaidPlainlyWithASuggestion	com.zadmuslim.app2.PlanStatusTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-aDeadlineAHundredAndEightyDaysLateStillLandsOnAWorkablePlan	com.zadmuslim.app2.PlanStatusTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-aCeilingThatAllowsTheWholeMushafIsAllowedToSayIt	com.zadmuslim.app2.PlanStatusTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-aCeilingBelowTheRequiredPaceIsReportedNotHidden	com.zadmuslim.app2.PlanStatusTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-aFinishedKhatmaSaysSoAndOffersNothing	com.zadmuslim.app2.PlanStatusTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-theWardShownIsTheComputedWardNotTheCeiling	com.zadmuslim.app2.PlanStatusTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-libraryScreenShowsItsBookCount	com.zadmuslim.app2.LibraryCountTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-theSentenceRangeCoversTheSentenceUnderTheOffset	com.zadmuslim.app2.ReaderHighlightTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-anOffsetBeyondTheEndFallsInTheLastSentence	com.zadmuslim.app2.ReaderHighlightTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-everySettingsButtonIsPressedAndMeasured	com.zadmuslim.app2.SettingsPressTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-everyHandWrittenScreenHasAnIconAndTheUnlinkedCountIsPinned	com.zadmuslim.app2.ZadDesignTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-roundB_10000_cycles_other_damage	com.zadmuslim.app2.FuzzTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-roundA_10000_cycles	com.zadmuslim.app2.FuzzTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-theExactPathIsTakenAndTheInstantIsKept	com.zadmuslim.app2.ExactAlarmContractTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-noNewWorkRepeatsEveryRecomposition	com.zadmuslim.app2.SmoothnessRulesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-everyRegisteredScreenRendersToAPng	com.zadmuslim.app2.GoldenScreensTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-pageCarriesVersionDedicationSourcesAndChanges	com.zadmuslim.app2.AboutAppTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-exportWipeImportGivesTheSameStateBack	com.zadmuslim.app2.BackupExportImportTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-paritySizeAndCoverageAreMeasured	com.zadmuslim.app2.ParitySizeTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-everyIconCallCarriesADescription	com.zadmuslim.app2.IconAccessibilityTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
-noImageIsLeftWithoutADescription	com.zadmuslim.app2.IconAccessibilityTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
-an_unknown_failure_still_carries_its_type	com.zadmuslim.app2.PackReasonTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-theLibraryIsTheCatalogueMinusAliasesAndEverySourceStaysNamed	com.zadmuslim.app2.LicencesTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-everyVisibleBookHasANamedLicence	com.zadmuslim.app2.LicencesTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-theLicenceFileGivesEveryVisibleBookAnAttributionLine	com.zadmuslim.app2.LicencesTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-realFilesHaveNoBareStateWrites	com.zadmuslim.app2.ComposeStateThreadTest	INFRA	model-task (me)	INFRA	d958db7f	run 49146814058 (test-xml-*)
-authorAndYearsComeFromTheCatalogueOnly	com.zadmuslim.app2.BookCoverTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-everyCoverIsReadableInLightAndDark	com.zadmuslim.app2.BookCoverTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-everyVisibleBookGetsItsOwnCover	com.zadmuslim.app2.BookCoverTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-everyIlmHasItsOwnColour	com.zadmuslim.app2.BookCoverTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-mushafPageKeepsItsShape	com.zadmuslim.app2.ZadScreensTagsTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
-libraryAndToolsKeepTheirContract	com.zadmuslim.app2.ZadScreensTagsTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
-dump	com.zadmuslim.app2.DumpDirectTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-aWrongCertificateIsStillRefusedAndIsNotCalledNotMeasured	com.zadmuslim.app2.SignatureNotMeasuredTest	TEST	model-task (me)	TEST	f0b02bd	قاعدة منفّذة: شهادة غلط = رفض على كل بناء (ALLOW_DEBUG_CERT=false في build.gradle.kts:460) — التست كان بيقيس تجاوز اتشال 2026-12-11
-theAnnouncedTableStillWins	com.zadmuslim.app2.HolidayFallbackTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-aSuccessfulInstallReplacesTheOldPackAndLeavesNoPrev	com.zadmuslim.app2.MushafPackInstallTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-measuresTheShippedGharibAgainstTheWholeQuran	com.zadmuslim.app2.GharibCoverageTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-searchReturnsLocalPassages	com.zadmuslim.app2.KBankTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-indexComesFromTheShippedManifest	com.zadmuslim.app2.KBankTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-shippedTitlesComeFromInsideTheirOwnRange	com.zadmuslim.app2.SurahMapTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-shippedMapsCarryAVerifyLevelForEveryTopic	com.zadmuslim.app2.SurahMapTest	DATA	content-gates-agent	DATA	d958db7f	DATA+NEVER_MEASURED: القارئ SurahMap.kt:153 (verify in full/strict). الـ114 ملف اتضافوا مرة واحدة في 1634e75 (2026-12-13) بـ strict 1828 · full 409 · loose 170 · بلا حقل 114 = 2521 موضوع، ومتغيّرش لحد HEAD (نفس الأرقام). الثابت 91 جه مع نفس الكوميت، وe23f4b7 زوّد بس تعليق pinned-by-contract من غير ما يلمس الرقم ⇒ 91 مكانش صح يوم. المقاس 284 (170 loose + 114 بلا حقل)
-shippedMapsParseWithExpectedCounts	com.zadmuslim.app2.SurahMapTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-theShippedSurfaceIsMeasuredNotAssumed	com.zadmuslim.app2.SecurityAuditShippedTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-screenListsTwentyTwoAndTakesATap	com.zadmuslim.app2.Themes22ScreenTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-sourceOlderVersionDoesNotShowFailure	com.zadmuslim.app2.SelfRepairSourceTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-sourceMissingFromApkIsOneCalmLine	com.zadmuslim.app2.SelfRepairSourceTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-sourceHashMismatchSameSizeDoesNotShowFailure	com.zadmuslim.app2.SelfRepairSourceTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
-leapBoundaryAndNayrouz	com.zadmuslim.app2.CalendarTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-theFinalReportSaysTheCyclesAndWhetherItStopped	com.zadmuslim.app2.RepairPassLineTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-deletingEveryCounterCopyLocksTheState	com.zadmuslim.app2.LedgerOrderTest	CODE	model-task (me)	CODE	d958db7f	الهدف الحقيقي Security.kt:484/573 (CryptoStore.locked / reinitLocked) مش OpLedger.kt — إسناد الجدول غلط
-reinitRestoresWritingAndTheLedger	com.zadmuslim.app2.LedgerOrderTest	CODE	model-task (me)	CODE	d958db7f	الهدف الحقيقي Security.kt:484/573 (CryptoStore.locked / reinitLocked) مش OpLedger.kt — OpLedger.append عليها @Synchronized و sweep لها منادٍ (MainActivity.kt:137)
-integrityHasNoPinEntryForIt	com.zadmuslim.app2.ScreensSnapPinRemovedTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-noManifestPinsTheRenderCache	com.zadmuslim.app2.ScreensSnapPinRemovedTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-theShippedStoriesAssetMatchesItsManifest	com.zadmuslim.app2.StoryTimelineTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-pressingTheToggleFlipsTheStateLineRightAway	com.zadmuslim.app2.BigClearToggleTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-castsDoNotGrow	com.zadmuslim.app2.CastRatchetTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-theScreenIsRegisteredWithARealBody	com.zadmuslim.app2.FutuhatTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-sourceHasNoDirectWrites	com.zadmuslim.app2.AtomicIoTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-aStableDriftOnDiskReachesTheSchedulingInstant	com.zadmuslim.app2.AlarmDriftWiringTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-theListIsLoadedFromTheShippedAssetAndTheCountComesFromTheData	com.zadmuslim.app2.PlacesScreenBehaviourTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)
-searchFindsThePlaceByItsOwnName	com.zadmuslim.app2.PlacesScreenBehaviourTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)
-aSearchThatMatchesNothingSaysWhyInsteadOfAnEmptyList	com.zadmuslim.app2.PlacesScreenBehaviourTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)
-msAnchorGluedBetweenArabicLettersNeverReachesTheScreen	com.zadmuslim.app2.DisplayMarkerTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-shippedCorpusStillCarriesTheMarkersAndDisplayRemovesThem	com.zadmuslim.app2.DisplayMarkerTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-printLibraryTree	com.zadmuslim.app2.NavDiagTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-printHomeTree	com.zadmuslim.app2.NavDiagTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-licensedAlternativesAreInTheShippedLibrary	com.zadmuslim.app2.LibraryAltTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-folkEpicAlternativeIsInTheShippedLibrary	com.zadmuslim.app2.LibraryAltTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-everyRepairCallIsGuardedAgainstSealedPacks	com.zadmuslim.app2.RepairOnePackGateTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-theAssetsTheRepairLayerComplainsAboutOpenAndMatchTheirPins	com.zadmuslim.app2.AssetSourceProbeTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-themes22Screen	com.zadmuslim.app2.ScreenRenderTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-pickIsDeterministicAndOrderIndependent	com.zadmuslim.app2.OnThisDayTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-anOverlongNameIsRefusedAndWritesNothing	com.zadmuslim.app2.StateNameRoundTripTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-noLatinDigitsInArabicText	com.zadmuslim.app2.UiTextRulesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-noFilePathsOnScreen	com.zadmuslim.app2.UiTextRulesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-aNegationWordBeforeTheQuoteMovesInsideTheBrackets	com.zadmuslim.app2.QuranQuoteDisplayTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-uncoveredHandScreensDoNotGrow	com.zadmuslim.app2.BehaviorCoverageTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
-theUnavailableBannerIsTheApprovedText	com.zadmuslim.app2.FolkSiraTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-everyContentRowAndEveryRelatedIdExistsInThePlacesList	com.zadmuslim.app2.PlaceContentTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-theShippedContentKeepsItsContract	com.zadmuslim.app2.PlaceContentTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-everyNewSchemaRejectsADamagedFile	com.zadmuslim.app2.SchemaGateTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-theEightNewSchemasAcceptTheRealShippedFile	com.zadmuslim.app2.SchemaGateTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-fiveKnownWordsCarryTheSourceTag	com.zadmuslim.app2.MaqamWordCardTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-verseTextIsByteIdenticalBeforeAndAfterTheCard	com.zadmuslim.app2.MaqamWordCardTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-successfulBootClearsCounter	com.zadmuslim.app2.BootCounterTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-counterStaysBumpedWhenBootDiesBeforeHome	com.zadmuslim.app2.BootCounterTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-aPageCellGrowsWithTheUserFontSize	com.zadmuslim.app2.WhereAmIRowHeightTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)
-everyHandScreenHasADrawable	com.zadmuslim.app2.IconDistinctTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
-generatedChipsAreDistinctEnough	com.zadmuslim.app2.IconDistinctTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
-everyNewSourceGetsItsOwnClose	com.zadmuslim.app2.MushafSourceCloseTest	CODE	model-task (me)	CODE	d958db7f	الرسالة الحقيقية: «اتقفل بدري expected 0 but was 1» — المصدر بيتفتح ويتقفل أكتر من مرة لكل تركيب؛ close() مش فاضي (الافتراضي في الـinterface وPackPageSource بتعمل reader.close())
-theSourceIsClosedWhenItLeavesComposition	com.zadmuslim.app2.MushafSourceCloseTest	CODE	model-task (me)	CODE	d958db7f	الرسالة الحقيقية: «expected 1 but was 3» — كل تركيب بيفتح مصدر جديد ويقفل القديم؛ الجذر (إعادة التركيب مقابل produceState) لسه مش مثبّت
-everyGeneratedScreenHasText	com.zadmuslim.app2.ContentScreenTest	TEST	model-task (me)	TEST	d958db7f	التست بيقيس 604 من GEN_ENTRIES؛ 118 منهم مش متسجلين أصلًا (SnapReader.hasText=false في GenScreens.kt:43) — الرقم 118 لصاحب المحتوى
-searchIgnoresTheMarksAndTheLetterForms	com.zadmuslim.app2.ContentScreenTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-contentScreenShowsSearchesBookmarksAndCopies	com.zadmuslim.app2.ContentScreenTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-passwordLayerRoundTripsAndRefusesWithoutIt	com.zadmuslim.app2.BackupFormatTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-missingSectionIsRejectedEvenWithAGoodChecksum	com.zadmuslim.app2.BackupFormatTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-newerVersionIsRejected	com.zadmuslim.app2.BackupFormatTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-fileCarriesMagicVersionAndChecksum	com.zadmuslim.app2.BackupFormatTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-packsAreCheckedInPlaceAndNeverCopiedToTheDevice	com.zadmuslim.app2.SelfCheckPacksTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-everyScreenHasContentAndEveryButtonHasAnEffect	com.zadmuslim.app2.ButtonSweepRobolectricTest	INFRA	model-task (me)	INFRA	d958db7f	run 49146814058 (test-xml-*)
-screenShowsTopicsAndOpensTheBook	com.zadmuslim.app2.FiqhTopicsTest	DATA	books-agent	DATA	d958db7f	data/oi_lz/fiqh_*.lzma: صفر ملف على القرص وصفر بصمة في VOL_FILES — buildFromPack فاضية لأن الحزمة فاضية، والشاشة بترسم «لا موضوعات متاحة الآن» وده صح
-topicsCoverEveryIdentifiedExtract	com.zadmuslim.app2.FiqhTopicsTest	DATA	books-agent	DATA	d958db7f	نفس السبب: مفيش extracts في الحزمة، مش عطل في الدالة
-corruptStampMeansRun	com.zadmuslim.app2.PeriodicCheckTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-noStampMeansDue	com.zadmuslim.app2.PeriodicCheckTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-aBrokenStoredLevelFallsBackToTheOriginal	com.zadmuslim.app2.MushafViewPrefsTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-repeatedTitlesDoNotBreakTheList	com.zadmuslim.app2.TemplatesEmptyStateTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-theFirstSortIsSelectedAndTheOtherSortIsNot	com.zadmuslim.app2.SpecTemplateTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-tappingTheOtherSortMovesTheSelectionAndKeepsBothSortsOnScreen	com.zadmuslim.app2.SpecTemplateTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-keystoreFailureIsReadOnlyVisibleAndBlocksEveryPreferenceWrite	com.zadmuslim.app2.KeyStoreOnlyTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-keysAreUniquePerChapterAndRepeatsAreLabelled	com.zadmuslim.app2.HadithKeyTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-transitionDayMaghribIsNotAnHourLate	com.zadmuslim.app2.PrayerDstTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-aValidValueStillParses	com.zadmuslim.app2.BJsonContractTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-userStateIsEncryptedOnDiskAndTamperingIsRejected	com.zadmuslim.app2.SecurityTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
-forgedFingerprintCacheIsRejectedAndTheFileRepaired	com.zadmuslim.app2.SecurityTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-schemaGuardRejectsBrokenJsonAndTamperedStructure	com.zadmuslim.app2.SecurityTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-signatureMismatchEntersSafeModeAndRightCertDoesNot	com.zadmuslim.app2.SecurityTest	TEST	model-task (me)	TEST	f0b02bd	نفس القاعدة: التست كان بيتوقع إن البناء الـdebug بيعدّي شهادة غلط
-codeFilesAppearingInStorageAreRemovedAndSourcesHaveNoDynamicCode	com.zadmuslim.app2.SecurityTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)
-unknownFileInDataFolderIsIsolatedRemovedAndLogged	com.zadmuslim.app2.SecurityTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)
-aParentInheritsItsParentsPointAndName	com.zadmuslim.app2.KMapLayersTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-theShippedPlacesAssetMatchesItsManifest	com.zadmuslim.app2.KMapLayersTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-volFilesEqualTheShippedVolumeAssets	com.zadmuslim.app2.VolIntegrityTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-aLongMixedCaseTokenIsReplaced	com.zadmuslim.app2.LogRedactTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-baghawiHasEveryAyah	com.zadmuslim.app2.TafsirHisnTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-hisnHasChaptersWithTexts	com.zadmuslim.app2.TafsirHisnTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-captureRealScreens	com.zadmuslim.app2.ZadShotsTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)
-everyVisibleBookSaysWhetherItOpens	com.zadmuslim.app2.BookOpenMatrixTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-countWithTheShippedLayout	com.zadmuslim.app2.ContentCheckTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-everyContentFileIsReachable	com.zadmuslim.app2.ContentCheckTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-shaSpotCheckOnEverySourceKind	com.zadmuslim.app2.ContentCheckTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)
-
-signatureRefusalIsNeverRelabelledNotMeasured	com.zadmuslim.app2.SignatureNotMeasuredTest	CODE	model-task (me)	CODE	f0b02bd	Security.kt signersPresent(): certOf بترجّع null للغياب والرفض معًا، وverify كان بيحوّل الرفض لـ«مش متقاس» ويعدّي — رن القياس لسه شغال
-navTargetMissingFromDefsLeavesADeadButton	com.zadmuslim.app2.MainActivity	CODE	model-task (me)	CODE	d958db7f	MainActivity.kt:464 — `open = defs.firstOrNull { it.id == nt }`؛ لو الهدف مش في defs يبقى open=null والمستخدم يفضل على الرئيسية: زرار بيضغط ومفيش حاجة بتحصل (G202). الخمسة اللي عندهم مسار تنقّل من قايمة صاحب المحتوى — مستني الأسماء عشان أتأكد منهم واحد واحد
-signatureRefusalIsNeverRelabelledNotMeasured	com.zadmuslim.app2.Security	CODE	model-task (me)	CODE	f0b02bd	عيلة «الحكم بيتهرّب» #1: certOf بترجّع null للغياب والرفض معًا، وverify كان بيحوّل الرفض لـ«مش متقاس» ويعدّي. مقصود؟ لأ. الحل: signersPresent(). البوابة: G340/R1. رن القياس: 49174403250 (في الطابور)
-keyRingOpensOnlyWhenTheCertificateIsAbsent	com.zadmuslim.app2.Security	CODE	model-task (me)	CODE	829cab9	عيلة #2: KeyRing.load كان بيفتح الـkeyring بالشهادة المتوقّعة لو الشهادة موجودة ومرفوضة. مقصود؟ لأ. البوابة: G340/R1
-verifyServedConsultsEveryPinMap	com.zadmuslim.app2.Guard	CODE	model-task (me)	CODE	b6f0ed6	عيلة #3: verifyServed كان بيسأل FILES بس ⇒ ١٠٤٣ ملف بيتخدموا ويتصلحوا بلا فحص. المقاس: ١٩٨ ⇒ ١٢٤١ من ١٢٤٢. البوابة: G340/R2
-periodicCheckCoversEveryPinnedFile	com.zadmuslim.app2.PeriodicCheck	CODE	model-task (me)	CODE	a7fe7ca	عيلة #4 (لقيتها G340 نفسها): الفحص الدورى كان بيغطي ١٩٨ من ١٢٤٢ ملف. اتصلح بـIntegrity.pin في covers() وفي حلقة الفحص
-tamperIndeterminateOnADebuggableBuild	com.zadmuslim.app2.TamperPolicy	CODE	model-task (me)	CODE	d958db7f	مقصود · السبب: بناء التطوير مش بيقدر يقرا /proc على كل مضيف، فغياب القياس مش دليل تلاعب. إيه اللي هيخلّيه غلط: لو نسخة إصدار بقت debuggable، أو لو /proc بقى مقروء على المضيف ⇒ التبرير بيسقط والشرط لازم يبقى !debuggable && absent
-schemaGuardPassesUnvalidatedNames	com.zadmuslim.app2.Security	CODE	model-task (me)	CODE	d958db7f	مقصود · السبب: اسم ملف مش في الجدول مش معناه ملف تالف؛ بيفتح مرة واحدة وبيتسجل باسمه. إيه اللي هيخلّيه غلط: لو بقى فيه مسار بيكتب ملفات جديدة بأسماء حرة، أو لو التسجيل اتشال ⇒ أي ملف غريب هيعدّي بصمت
-unpinnedAssetIsReadUnverifiedOutsideVol	com.zadmuslim.app2.MainActivity	CODE	model-task (me)	CODE	d958db7f	مقصود بنطاق V44 · السبب: البصمات في assetText/assetBytes تغطي vol/ بس، والباقي عليه Integrity.pin. إيه اللي هيخلّيه غلط: المقاس إن ١ من ١٢٤٢ ملف مشحون بلا بصمة (oi_search.idx.gz.gz) — لو العدد زاد، النطاق بقى ثقب
+# 2026-12-22 (تحديث وكيل التستات، بأمر main): القياس من a783e74 (رن 50960656808، 16/20 شارد).
+# العمود الأخير `note` جديد: سبب التصنيف، وإلزامى لأى صف UNKNOWN — «مش عارف» من غير سبب
+# هو نفس عيب البوابة اللي بتقول نجاح وهى مش شايفة.
+# عيلة `home_*` (١٥٩ فشل) مش ١٥٩ صف: عيب واحد — الرئيسية مش بتترسم في Robolectric.
+# دليلها وحكمها من تجربة ci/fork-isolation، مش من صف لكل تست.
+test	class	category	owner	state	measured_on_commit	evidence_file	note
+theScreenIsShownInTheRegistryWithItsRealBody	com.zadmuslim.app2.MyGroupTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+everyHandScreenProbeIsCalledAndCounted	com.zadmuslim.app2.ScreenProbeDataTest	TEST	model-task (me)	TEST	a783e74	run 49146814058 (test-xml-*)	
+theStoreRefusesAnyNameThatCanLeaveItsOwnFolder	com.zadmuslim.app2.StateNameGuardTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+theSwatchPreviewIsNoLongerTheOnlyShape	com.zadmuslim.app2.Themes22CircleGateTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+thereIsExactlyOneCentralElementInsideTheCircle	com.zadmuslim.app2.Themes22CircleGateTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+dateCalcCountsDaysAndFlagsBadDate	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+changelogShowsEveryVersionWithAllItsLines	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+dedicationShowsTheFourFixedLinesExactly	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+ibnkhuzaymahKitBabHadithFromRealPack	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+abudawudKitBabHadithFromRealPack	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+qiblaShowsTheBearingComputedFromTheSavedCity	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+tafsirSadiOpensSurahAndAyah	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+sourcesListsEveryMuezzinWithItsLicenceStatusAndTheFatwaTerms	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+calcComputesAllFourOpsAndRejectsBadInput	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+ibnhibbanKitBabHadithFromRealPack	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+nasaiKitBabHadithFromRealPack	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+darimiKitBabHadithFromRealPack	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+tafsirMuyassarOpensSurahAndAyah	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+toolsHubOpensEachOfItsFourTools	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+settingsRowsOpenTheirScreensAndTheDirectionSwitchSticks	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+tasbihCountsUndoesAndResets	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+themes22ListsAllThemesAndPickingOneChangesTheCurrentTheme	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+adabmufradKitBabHadithFromRealPack	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+malikKitBabHadithFromRealPack	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+fiqhTopicsListsTopicsAndOpensABookFromThem	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+muezzinListsEveryVoiceAndSelectingOneMarksIt	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+calendarsShowTodayInFourCalendarsAndTheDeclaredHolidays	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+guideEverySectionPointsAtARealScreenAndOpensIt	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+ibnmajahKitBabHadithFromRealPack	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+licensesListsEveryBookAndTheFontLicence	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+tafsirMokhtasarOpensSurahAndAyah	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+emergencyCornerListsItsSectionsFromTheDataFile	com.zadmuslim.app2.UiTestFast	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+canaryDozeUnsafeAlarmFails	com.zadmuslim.app2.BatteryRulesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+alarmPlanCoversEverySchedulerCallSite	com.zadmuslim.app2.BatteryRulesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+noBackgroundWorkOrWakelocksInMainSource	com.zadmuslim.app2.BatteryRulesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+theSizeLineIsDerivedFromTheSameConstant	com.zadmuslim.app2.CorpusImportSizeTest	DATA	books-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+theApkIsServedFromDiskByAProtectedProvider	com.zadmuslim.app2.SelfCheckTrialButtonsTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+everyPinnedAssetHasAManifestLineAndTheSameNumbers	com.zadmuslim.app2.AssetPinGuardTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+theMedianIsMeasuredNotGuessed	com.zadmuslim.app2.WriteLatencyTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+handWrittenDpSpDoNotGrow	com.zadmuslim.app2.DesignRulesTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+lineHeightLiteralsAreCountedSeparately	com.zadmuslim.app2.DesignRulesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+lazyItemsWithoutKeyDoNotGrow	com.zadmuslim.app2.DesignRulesTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+a_homeWithoutTheImportScreen	com.zadmuslim.app2.ImportWarmToggleTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+errorLogCapIsInBytes	com.zadmuslim.app2.RepairLayerAuditTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+readRepairsBeforeServing	com.zadmuslim.app2.RepairLayerAuditTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)	
+skippedFoldersAreCountedAndReported	com.zadmuslim.app2.RepairLayerAuditTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+pinnedDirectoryIsNotAStrayFile	com.zadmuslim.app2.RepairLayerAuditTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+aHealthyRingStillPasses	com.zadmuslim.app2.SecurityFixesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+deferredIsTheFiveBundleFiles	com.zadmuslim.app2.ContentBundleDeferredTest	DATA	books-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+eightRowsFitOnAn891Screen	com.zadmuslim.app2.ZadSettingsUiTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+titleOnlyRowIs48AndTwoLineRowIs60	com.zadmuslim.app2.ZadSettingsUiTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+rowHeightIsIosHeightNotBlocks	com.zadmuslim.app2.ZadSettingsUiTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+dividersInsideGroupsOnlyAndTheyStartAtTheText	com.zadmuslim.app2.ZadSettingsUiTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+oneCardPerGroupSoRowsTouchInsideAndGapBetweenGroups	com.zadmuslim.app2.ZadSettingsUiTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+lastRowClearsTheDock	com.zadmuslim.app2.ZadSettingsUiTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+fiveGroupsWithTheirTitlesAndTheDirectionSwitch	com.zadmuslim.app2.ZadSettingsUiTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+everyTestTagInTheScreenIsClassified	com.zadmuslim.app2.TopicPageTapsTest	HARNESS	model-task (me)	HARNESS	a783e74	run 49146814058 (test-xml-*)	
+aBranchCardOpensTheMushafAtItsAyah	com.zadmuslim.app2.TopicPageTapsTest	HARNESS	model-task (me)	HARNESS	a783e74	run 49146814058 (test-xml-*)	
+anIndexRowOpensThatSurahsPage	com.zadmuslim.app2.TopicPageTapsTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+aSourceLineOpensItsTafsirBook	com.zadmuslim.app2.TopicPageTapsTest	HARNESS	model-task (me)	HARNESS	a783e74	run 49146814058 (test-xml-*)	
+theThreeFixedEntriesAreOnEveryTheme	com.zadmuslim.app2.HomeEntriesParityTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+everyDockEntryAndIconPointsAtARegisteredScreen	com.zadmuslim.app2.RouteGuardTest	TEST	model-task (me)	TEST	a783e74	run 49146814058 (test-xml-*)	
+theBatteryKeyAsksForTheExemptionNotASilentFlag	com.zadmuslim.app2.SystemFlagsTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+permanentDenialOpensSystemSettingsFromTheAdhanScreen	com.zadmuslim.app2.NotifyDeadEndTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+theRowKeepsItsVisualHeightAndEveryPixelResolvesToTheNearestRow	com.zadmuslim.app2.AyahTapSlopTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+ayahBoxesMatchTheDataNotAHardcodedCount	com.zadmuslim.app2.PlaceItemScreenTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)	
+unknownKeyStillSaysSoInsteadOfCrashing	com.zadmuslim.app2.PlaceItemScreenTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)	
+screenOpensOnTheNamedPlaceNotOnTheMissingState	com.zadmuslim.app2.PlaceItemScreenTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)	
+probeIsTheSameTitleTheScreenDraws	com.zadmuslim.app2.PlaceItemScreenTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)	
+artificialDataDamageScenariosAreAllRepaired	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+readOnlyStorageServesTheOriginal	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+essentialSourceMismatchEntersSafeModeWithoutReinstallLine	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	شكل رسالة مش متصنّف — محتاج لوج الشارد.
+everyScreenIsCoveredByTheFullCheck	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+brokenSnapshotDataDoesNotCloseTheApp	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+deferredBundleLineIsInSettingsNotOnHome	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+selfCheck30Cycles	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+damagedAndMissingAndTruncatedFilesAreRestored	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+integrityVolMatchesAssets	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+integrityListMatchesAssets	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+startupIsCleanWhenNothingIsDamaged	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+failingScreenDoesNotCloseTheApp	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+selfCheckCanaryDetectsCorruption	com.zadmuslim.app2.SelfRepairTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+firstHitAndFullScanAreMeasured	com.zadmuslim.app2.CorpusSearchGateTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+thereIsNoNetworkCodeInTheAppSources	com.zadmuslim.app2.AssistantAbsentTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+theReaderTakesItsFirstAyahFromThePendingRequest	com.zadmuslim.app2.StateReadWiringTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+theStoryEntryPointUsesTheSameRequest	com.zadmuslim.app2.StateReadWiringTest	TEST	model-task (me)	CODE_CONFIRMED	a783e74	run 49146814058 (test-xml-*)	ظهر تانى في a783e74 بعد ما كان FIXED
+everyDirectBookFileShipsSomewhere	com.zadmuslim.app2.DirectBooksResolvableTest	TEST	books-agent	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)	
+everyDirectBookHasAtLeastOneReadableFile	com.zadmuslim.app2.DirectBooksResolvableTest	TEST	books-agent	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)	
+aBookWithNoVolumesIsSkipped	com.zadmuslim.app2.LibDocsTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+everyBookInTheLibraryIsWalked	com.zadmuslim.app2.LibDocsTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+everyParagraphOfEverySectionBecomesADocument	com.zadmuslim.app2.LibDocsTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+changelogListsEveryVersionWithItsDateAndLines	com.zadmuslim.app2.DedicationTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+footerIsOnHomeAndOnSampleScreens	com.zadmuslim.app2.DedicationTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+dedicationPageShowsTheBrandLineAndTheDeceased	com.zadmuslim.app2.DedicationTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+render	com.zadmuslim.app2.IconMockupTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+soundManifestIsAccepted	com.zadmuslim.app2.ArchiveFingerprintTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+noRegisteredScreenOpensOnTheFailureLine	com.zadmuslim.app2.ScreenContentGateTest	DATA	content-gates-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+everyRowNamesItsBookAndItsLicence	com.zadmuslim.app2.OiBooksAssetTest	DATA	books-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+startupCheckNamesTheFailures	com.zadmuslim.app2.SelfCheckDiagnosticsTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+wd117HasAllEntries	com.zadmuslim.app2.SourcesTest	DATA	books-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+wikt120HasAllWordsAndDefinitions	com.zadmuslim.app2.SourcesTest	DATA	books-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+wiki118HasAllArticles	com.zadmuslim.app2.SourcesTest	DATA	books-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+noMarkerSurvivesResolutionInAnyBookFile	com.zadmuslim.app2.MarkersTest	DATA	content-gates-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+basmalaAndNathr	com.zadmuslim.app2.MarkersTest	DATA	content-gates-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+everyReaderFailureReachesTheReader	com.zadmuslim.app2.FaultLineTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+attachBeforeDecorViewDoesNotThrow	com.zadmuslim.app2.PerfJankAttachTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+theDockIsOnTheHomeScreenToo	com.zadmuslim.app2.ZadDockTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+theDockFitsInsideTheSpaceListsReserve	com.zadmuslim.app2.ZadDockTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+everyContentFileOutsideTheMainPackIsReadableFromTheApp	com.zadmuslim.app2.AllContentReachableTest	DATA	content-gates-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+libraryScreenPrintsItsBookCount	com.zadmuslim.app2.LibraryScreenCountTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+muhasabaAnswersScoreAndReviewListMissed	com.zadmuslim.app2.MuhasabaTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+licencesScreenShot	com.zadmuslim.app2.ShotTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+allFortyOneThemesArePinnedByName	com.zadmuslim.app2.NavShapeTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)	
+theShownCapIsAppliedAfterTheFilter	com.zadmuslim.app2.TopicIndexReadableTest	TEST	model-task (me)	TEST	a783e74	run 49146814058 (test-xml-*)	
+canaryWithoutALibraryEveryAbwabHitIsDropped	com.zadmuslim.app2.TopicIndexReadableTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)	
+nothingIsDroppedSilently	com.zadmuslim.app2.TopicIndexReadableTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)	
+everyCuratedRowResolvesToAReadableSection	com.zadmuslim.app2.TopicIndexReadableTest	TEST	model-task (me)	TEST	a783e74	run 49146814058 (test-xml-*)	
+everyCuratedTopicIsEitherFoundOrExplained	com.zadmuslim.app2.TopicIndexReadableTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)	
+everyShownAbwabHitOpensAPassage	com.zadmuslim.app2.TopicIndexReadableTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)	
+everyComponentThatWakesTheAppHasADeclaredCause	com.zadmuslim.app2.PowerBudgetTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+runtimeReceiversAreBalanced	com.zadmuslim.app2.PowerBudgetTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+renderRealCard	com.zadmuslim.app2.AyahCardRenderTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+theMapIsDrawnFromTheShippedDataAndPinchZoomsAndDragPans	com.zadmuslim.app2.KMapZoomPanTest	TEST	model-task (me)	TEST	a783e74	run 49146814058 (test-xml-*)	
+aKeyInsideALongerWordDoesNotOpenTheSituation	com.zadmuslim.app2.SituationAnswerTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+adhanThroughTheReceiverIsSilencedAndReported	com.zadmuslim.app2.NotifyPathsTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+threeButtonsExistAndTheReportCoversSixAxes	com.zadmuslim.app2.SelfCheckButtonsTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+everyDirectBookOpensThroughTheSearchPath	com.zadmuslim.app2.ZsiDirectBooksTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+sealedBuildSaysDownloadTheOriginal	com.zadmuslim.app2.ContentGateTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+everyCuratedRowOpensAndComesBack	com.zadmuslim.app2.TagPressTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+diskFileWithOneBadChunkIsHealedFromDiskParity	com.zadmuslim.app2.ParityHealTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+oneBadChunkIsHealed	com.zadmuslim.app2.ParityHealTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+everyVolEntryDecodesToTheOriginalBytes	com.zadmuslim.app2.VolPackTest	DATA	books-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+kufiThemeMatchesTheReviewedImage	com.zadmuslim.app2.PrayerLineRenderTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+naskhThemeMatchesTheReviewedImage	com.zadmuslim.app2.PrayerLineRenderTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+refused_hours_return_null	com.zadmuslim.app2.PrayerInstantTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+same_day_hour_rounds_up_to_the_minute	com.zadmuslim.app2.PrayerInstantTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+after_midnight_hour_rolls_forward_not_backwards	com.zadmuslim.app2.PrayerInstantTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+one_second_before_the_minute_lands_on_the_next_minute	com.zadmuslim.app2.PrayerInstantTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+loadingBeatsEmptyAndContent	com.zadmuslim.app2.ZadStatesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+contentShowsWhenThereAreItems	com.zadmuslim.app2.ZadStatesTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+emptyShowsWhenThereAreNoItems	com.zadmuslim.app2.ZadStatesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+errorBeatsEmptyButNotLoading	com.zadmuslim.app2.ZadStatesTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+theCeilingOnlyFalls	com.zadmuslim.app2.BackupCoverageTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+everyStoredKeyHasADecisionInBackupSchema	com.zadmuslim.app2.BackupCoverageTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+shot2_pinchBringsEgyptAndSaudiArabiaCloser	com.zadmuslim.app2.KMapShotTest	TEST	model-task (me)	TEST	a783e74	run 49146814058 (test-xml-*)	
+shot1_theMapOpensOnTheShippedData	com.zadmuslim.app2.KMapShotTest	TEST	model-task (me)	TEST	a783e74	run 49146814058 (test-xml-*)	
+shot3_tappingAPinOpensItsCard	com.zadmuslim.app2.KMapShotTest	TEST	model-task (me)	TEST	a783e74	run 49146814058 (test-xml-*)	
+doubleSpacesLeftBehindAreCollapsed	com.zadmuslim.app2.SiraAnchorStripTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+k059_books_catalogueNMatchesFiles	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+k040_books_parse	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+k067_index_files_no_ascii_digits	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+k075_catalogueNamesNoTatweelOrDoubleSpace	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+k068_azkar_and_content_no_tatweel	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+k062_books_perBookTable	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+k039_books_filesPresent	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+k066_index_files_no_latin	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+k060_books_everyDiskFileCatalogued	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+k065_index_files_parse	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+k014_azkarBalancedBrackets	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+k035_catalogueNamesNoLatin	com.zadmuslim.app2.ContentCycleSuite	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+everyAdhanControlPressesAndChangesSomething	com.zadmuslim.app2.ReadingAdhanPressTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+everyHadithBookHasALabelInTheCatalog	com.zadmuslim.app2.TopicScreenBookNameTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)	
+everyAbwabBookHasANameNotAKey	com.zadmuslim.app2.TopicScreenBookNameTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)	
+canaryUnknownKeyIsADashNotTheKey	com.zadmuslim.app2.TopicScreenBookNameTest	TEST	model-task (me)	FIXED	25dd56a (partial: 14/20 shards)	run 49146814058 (test-xml-*)	
+bidayaMatchesNodeReferenceFromPack	com.zadmuslim.app2.BooksDiffTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+differentAyahsProduceDifferentImages	com.zadmuslim.app2.AyahCardPixelsTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+cardIsARealImageNotAnEmptyRectangle	com.zadmuslim.app2.AyahCardPixelsTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+firstPassageOpensTheFirstSectionOfARealBook	com.zadmuslim.app2.TopicIndexMergeTest	TEST	books-agent	CODE_CONFIRMED	a783e74	run 49146814058 (test-xml-*)	ظهر تانى في a783e74 بعد ما كان FIXED
+aDeadlineThirtyDaysLateNeverShowsSixHundredPages	com.zadmuslim.app2.PlanStatusTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+theOneButtonKeepsThePageAndOnlyMovesTheTarget	com.zadmuslim.app2.PlanStatusTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+aDeadlineOneDayLateIsSaidPlainlyWithASuggestion	com.zadmuslim.app2.PlanStatusTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+aDeadlineAHundredAndEightyDaysLateStillLandsOnAWorkablePlan	com.zadmuslim.app2.PlanStatusTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+aCeilingThatAllowsTheWholeMushafIsAllowedToSayIt	com.zadmuslim.app2.PlanStatusTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+aCeilingBelowTheRequiredPaceIsReportedNotHidden	com.zadmuslim.app2.PlanStatusTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+aFinishedKhatmaSaysSoAndOffersNothing	com.zadmuslim.app2.PlanStatusTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+theWardShownIsTheComputedWardNotTheCeiling	com.zadmuslim.app2.PlanStatusTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+libraryScreenShowsItsBookCount	com.zadmuslim.app2.LibraryCountTest	DATA	books-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+theSentenceRangeCoversTheSentenceUnderTheOffset	com.zadmuslim.app2.ReaderHighlightTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+anOffsetBeyondTheEndFallsInTheLastSentence	com.zadmuslim.app2.ReaderHighlightTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+everySettingsButtonIsPressedAndMeasured	com.zadmuslim.app2.SettingsPressTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+everyHandWrittenScreenHasAnIconAndTheUnlinkedCountIsPinned	com.zadmuslim.app2.ZadDesignTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+roundB_10000_cycles_other_damage	com.zadmuslim.app2.FuzzTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	ملف/مدخل محتوى مش موجود في الشجرة أو في الحزمة — شغل المحتوى مش التست.
+roundA_10000_cycles	com.zadmuslim.app2.FuzzTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+theExactPathIsTakenAndTheInstantIsKept	com.zadmuslim.app2.ExactAlarmContractTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+noNewWorkRepeatsEveryRecomposition	com.zadmuslim.app2.SmoothnessRulesTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+everyRegisteredScreenRendersToAPng	com.zadmuslim.app2.GoldenScreensTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+pageCarriesVersionDedicationSourcesAndChanges	com.zadmuslim.app2.AboutAppTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+exportWipeImportGivesTheSameStateBack	com.zadmuslim.app2.BackupExportImportTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+paritySizeAndCoverageAreMeasured	com.zadmuslim.app2.ParitySizeTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+everyIconCallCarriesADescription	com.zadmuslim.app2.IconAccessibilityTest	TEST	model-task (me)	TEST	a783e74	run 49146814058 (test-xml-*)	
+noImageIsLeftWithoutADescription	com.zadmuslim.app2.IconAccessibilityTest	TEST	model-task (me)	TEST	a783e74	run 49146814058 (test-xml-*)	
+an_unknown_failure_still_carries_its_type	com.zadmuslim.app2.PackReasonTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+theLibraryIsTheCatalogueMinusAliasesAndEverySourceStaysNamed	com.zadmuslim.app2.LicencesTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+everyVisibleBookHasANamedLicence	com.zadmuslim.app2.LicencesTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+theLicenceFileGivesEveryVisibleBookAnAttributionLine	com.zadmuslim.app2.LicencesTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+realFilesHaveNoBareStateWrites	com.zadmuslim.app2.ComposeStateThreadTest	INFRA	model-task (me)	INFRA	a783e74	run 49146814058 (test-xml-*)	
+authorAndYearsComeFromTheCatalogueOnly	com.zadmuslim.app2.BookCoverTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+everyCoverIsReadableInLightAndDark	com.zadmuslim.app2.BookCoverTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+everyVisibleBookGetsItsOwnCover	com.zadmuslim.app2.BookCoverTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+everyIlmHasItsOwnColour	com.zadmuslim.app2.BookCoverTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+mushafPageKeepsItsShape	com.zadmuslim.app2.ZadScreensTagsTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)	
+libraryAndToolsKeepTheirContract	com.zadmuslim.app2.ZadScreensTagsTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)	
+dump	com.zadmuslim.app2.DumpDirectTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+aWrongCertificateIsStillRefusedAndIsNotCalledNotMeasured	com.zadmuslim.app2.SignatureNotMeasuredTest	TEST	model-task (me)	TEST	f0b02bd	قاعدة منفّذة: شهادة غلط = رفض على كل بناء (ALLOW_DEBUG_CERT=false في build.gradle.kts:460) — التست كان بيقيس تجاوز اتشال 2026-12-11	
+theAnnouncedTableStillWins	com.zadmuslim.app2.HolidayFallbackTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+aSuccessfulInstallReplacesTheOldPackAndLeavesNoPrev	com.zadmuslim.app2.MushafPackInstallTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+measuresTheShippedGharibAgainstTheWholeQuran	com.zadmuslim.app2.GharibCoverageTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+searchReturnsLocalPassages	com.zadmuslim.app2.KBankTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+indexComesFromTheShippedManifest	com.zadmuslim.app2.KBankTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	ملف/مدخل محتوى مش موجود في الشجرة أو في الحزمة — شغل المحتوى مش التست.
+shippedTitlesComeFromInsideTheirOwnRange	com.zadmuslim.app2.SurahMapTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+shippedMapsCarryAVerifyLevelForEveryTopic	com.zadmuslim.app2.SurahMapTest	DATA	content-gates-agent	DATA	d958db7f	DATA+NEVER_MEASURED: القارئ SurahMap.kt:153 (verify in full/strict). الـ114 ملف اتضافوا مرة واحدة في 1634e75 (2026-12-13) بـ strict 1828 · full 409 · loose 170 · بلا حقل 114 = 2521 موضوع، ومتغيّرش لحد HEAD (نفس الأرقام). الثابت 91 جه مع نفس الكوميت، وe23f4b7 زوّد بس تعليق pinned-by-contract من غير ما يلمس الرقم ⇒ 91 مكانش صح يوم. المقاس 284 (170 loose + 114 بلا حقل)	
+shippedMapsParseWithExpectedCounts	com.zadmuslim.app2.SurahMapTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+theShippedSurfaceIsMeasuredNotAssumed	com.zadmuslim.app2.SecurityAuditShippedTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+screenListsTwentyTwoAndTakesATap	com.zadmuslim.app2.Themes22ScreenTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+sourceOlderVersionDoesNotShowFailure	com.zadmuslim.app2.SelfRepairSourceTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+sourceMissingFromApkIsOneCalmLine	com.zadmuslim.app2.SelfRepairSourceTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+sourceHashMismatchSameSizeDoesNotShowFailure	com.zadmuslim.app2.SelfRepairSourceTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)	
+leapBoundaryAndNayrouz	com.zadmuslim.app2.CalendarTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+theFinalReportSaysTheCyclesAndWhetherItStopped	com.zadmuslim.app2.RepairPassLineTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+deletingEveryCounterCopyLocksTheState	com.zadmuslim.app2.LedgerOrderTest	CODE	model-task (me)	CODE	a783e74	الهدف الحقيقي Security.kt:484/573 (CryptoStore.locked / reinitLocked) مش OpLedger.kt — إسناد الجدول غلط	
+reinitRestoresWritingAndTheLedger	com.zadmuslim.app2.LedgerOrderTest	CODE	model-task (me)	CODE	a783e74	الهدف الحقيقي Security.kt:484/573 (CryptoStore.locked / reinitLocked) مش OpLedger.kt — OpLedger.append عليها @Synchronized و sweep لها منادٍ (MainActivity.kt:137)	
+integrityHasNoPinEntryForIt	com.zadmuslim.app2.ScreensSnapPinRemovedTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+noManifestPinsTheRenderCache	com.zadmuslim.app2.ScreensSnapPinRemovedTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+theShippedStoriesAssetMatchesItsManifest	com.zadmuslim.app2.StoryTimelineTest	DATA	books-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+pressingTheToggleFlipsTheStateLineRightAway	com.zadmuslim.app2.BigClearToggleTest	HARNESS	model-task (me)	HARNESS	a783e74	run 49146814058 (test-xml-*)	
+castsDoNotGrow	com.zadmuslim.app2.CastRatchetTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+theScreenIsRegisteredWithARealBody	com.zadmuslim.app2.FutuhatTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+sourceHasNoDirectWrites	com.zadmuslim.app2.AtomicIoTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+aStableDriftOnDiskReachesTheSchedulingInstant	com.zadmuslim.app2.AlarmDriftWiringTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+theListIsLoadedFromTheShippedAssetAndTheCountComesFromTheData	com.zadmuslim.app2.PlacesScreenBehaviourTest	TEST	model-task (me)	CODE_CONFIRMED	a783e74	run 49146814058 (test-xml-*)	ظهر تانى في a783e74 بعد ما كان FIXED
+searchFindsThePlaceByItsOwnName	com.zadmuslim.app2.PlacesScreenBehaviourTest	TEST	model-task (me)	CODE_CONFIRMED	a783e74	run 49146814058 (test-xml-*)	ظهر تانى في a783e74 بعد ما كان FIXED
+aSearchThatMatchesNothingSaysWhyInsteadOfAnEmptyList	com.zadmuslim.app2.PlacesScreenBehaviourTest	TEST	model-task (me)	CODE_CONFIRMED	a783e74	run 49146814058 (test-xml-*)	ظهر تانى في a783e74 بعد ما كان FIXED
+msAnchorGluedBetweenArabicLettersNeverReachesTheScreen	com.zadmuslim.app2.DisplayMarkerTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+shippedCorpusStillCarriesTheMarkersAndDisplayRemovesThem	com.zadmuslim.app2.DisplayMarkerTest	DATA	content-gates-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+printLibraryTree	com.zadmuslim.app2.NavDiagTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+printHomeTree	com.zadmuslim.app2.NavDiagTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+licensedAlternativesAreInTheShippedLibrary	com.zadmuslim.app2.LibraryAltTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+folkEpicAlternativeIsInTheShippedLibrary	com.zadmuslim.app2.LibraryAltTest	DATA	books-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+everyRepairCallIsGuardedAgainstSealedPacks	com.zadmuslim.app2.RepairOnePackGateTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+theAssetsTheRepairLayerComplainsAboutOpenAndMatchTheirPins	com.zadmuslim.app2.AssetSourceProbeTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+themes22Screen	com.zadmuslim.app2.ScreenRenderTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+pickIsDeterministicAndOrderIndependent	com.zadmuslim.app2.OnThisDayTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+anOverlongNameIsRefusedAndWritesNothing	com.zadmuslim.app2.StateNameRoundTripTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+noLatinDigitsInArabicText	com.zadmuslim.app2.UiTextRulesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+noFilePathsOnScreen	com.zadmuslim.app2.UiTextRulesTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+aNegationWordBeforeTheQuoteMovesInsideTheBrackets	com.zadmuslim.app2.QuranQuoteDisplayTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+uncoveredHandScreensDoNotGrow	com.zadmuslim.app2.BehaviorCoverageTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)	
+theUnavailableBannerIsTheApprovedText	com.zadmuslim.app2.FolkSiraTest	DATA	books-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+everyContentRowAndEveryRelatedIdExistsInThePlacesList	com.zadmuslim.app2.PlaceContentTest	DATA	content-gates-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+theShippedContentKeepsItsContract	com.zadmuslim.app2.PlaceContentTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+everyNewSchemaRejectsADamagedFile	com.zadmuslim.app2.SchemaGateTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+theEightNewSchemasAcceptTheRealShippedFile	com.zadmuslim.app2.SchemaGateTest	DATA	books-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+fiveKnownWordsCarryTheSourceTag	com.zadmuslim.app2.MaqamWordCardTest	DATA	books-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+verseTextIsByteIdenticalBeforeAndAfterTheCard	com.zadmuslim.app2.MaqamWordCardTest	DATA	books-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+successfulBootClearsCounter	com.zadmuslim.app2.BootCounterTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+counterStaysBumpedWhenBootDiesBeforeHome	com.zadmuslim.app2.BootCounterTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+aPageCellGrowsWithTheUserFontSize	com.zadmuslim.app2.WhereAmIRowHeightTest	HARNESS	model-task (me)	HARNESS	d958db7f	run 49146814058 (test-xml-*)	
+everyHandScreenHasADrawable	com.zadmuslim.app2.IconDistinctTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)	
+generatedChipsAreDistinctEnough	com.zadmuslim.app2.IconDistinctTest	TEST	model-task (me)	TEST	d958db7f	run 49146814058 (test-xml-*)	
+everyNewSourceGetsItsOwnClose	com.zadmuslim.app2.MushafSourceCloseTest	CODE	model-task (me)	CODE	d958db7f	الرسالة الحقيقية: «اتقفل بدري expected 0 but was 1» — المصدر بيتفتح ويتقفل أكتر من مرة لكل تركيب؛ close() مش فاضي (الافتراضي في الـinterface وPackPageSource بتعمل reader.close())	
+theSourceIsClosedWhenItLeavesComposition	com.zadmuslim.app2.MushafSourceCloseTest	CODE	model-task (me)	CODE	d958db7f	الرسالة الحقيقية: «expected 1 but was 3» — كل تركيب بيفتح مصدر جديد ويقفل القديم؛ الجذر (إعادة التركيب مقابل produceState) لسه مش مثبّت	
+everyGeneratedScreenHasText	com.zadmuslim.app2.ContentScreenTest	TEST	model-task (me)	TEST	d958db7f	التست بيقيس 604 من GEN_ENTRIES؛ 118 منهم مش متسجلين أصلًا (SnapReader.hasText=false في GenScreens.kt:43) — الرقم 118 لصاحب المحتوى	
+searchIgnoresTheMarksAndTheLetterForms	com.zadmuslim.app2.ContentScreenTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+contentScreenShowsSearchesBookmarksAndCopies	com.zadmuslim.app2.ContentScreenTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	شكل رسالة مش متصنّف — محتاج لوج الشارد.
+passwordLayerRoundTripsAndRefusesWithoutIt	com.zadmuslim.app2.BackupFormatTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+missingSectionIsRejectedEvenWithAGoodChecksum	com.zadmuslim.app2.BackupFormatTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+newerVersionIsRejected	com.zadmuslim.app2.BackupFormatTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+fileCarriesMagicVersionAndChecksum	com.zadmuslim.app2.BackupFormatTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+packsAreCheckedInPlaceAndNeverCopiedToTheDevice	com.zadmuslim.app2.SelfCheckPacksTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+everyScreenHasContentAndEveryButtonHasAnEffect	com.zadmuslim.app2.ButtonSweepRobolectricTest	INFRA	model-task (me)	INFRA	d958db7f	run 49146814058 (test-xml-*)	
+screenShowsTopicsAndOpensTheBook	com.zadmuslim.app2.FiqhTopicsTest	DATA	books-agent	DATA	a783e74	data/oi_lz/fiqh_*.lzma: صفر ملف على القرص وصفر بصمة في VOL_FILES — buildFromPack فاضية لأن الحزمة فاضية، والشاشة بترسم «لا موضوعات متاحة الآن» وده صح	
+topicsCoverEveryIdentifiedExtract	com.zadmuslim.app2.FiqhTopicsTest	DATA	books-agent	DATA	a783e74	نفس السبب: مفيش extracts في الحزمة، مش عطل في الدالة	
+corruptStampMeansRun	com.zadmuslim.app2.PeriodicCheckTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+noStampMeansDue	com.zadmuslim.app2.PeriodicCheckTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+aBrokenStoredLevelFallsBackToTheOriginal	com.zadmuslim.app2.MushafViewPrefsTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+repeatedTitlesDoNotBreakTheList	com.zadmuslim.app2.TemplatesEmptyStateTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+theFirstSortIsSelectedAndTheOtherSortIsNot	com.zadmuslim.app2.SpecTemplateTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+tappingTheOtherSortMovesTheSelectionAndKeepsBothSortsOnScreen	com.zadmuslim.app2.SpecTemplateTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+keystoreFailureIsReadOnlyVisibleAndBlocksEveryPreferenceWrite	com.zadmuslim.app2.KeyStoreOnlyTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+keysAreUniquePerChapterAndRepeatsAreLabelled	com.zadmuslim.app2.HadithKeyTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	a783e74	run 49146814058 (test-xml-*)	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+transitionDayMaghribIsNotAnHourLate	com.zadmuslim.app2.PrayerDstTest	CODE	model-task (me)	CODE	d958db7f	run 49146814058 (test-xml-*)	
+aValidValueStillParses	com.zadmuslim.app2.BJsonContractTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+userStateIsEncryptedOnDiskAndTamperingIsRejected	com.zadmuslim.app2.SecurityTest	TEST	model-task (me)	TEST	a783e74	run 49146814058 (test-xml-*)	
+forgedFingerprintCacheIsRejectedAndTheFileRepaired	com.zadmuslim.app2.SecurityTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+schemaGuardRejectsBrokenJsonAndTamperedStructure	com.zadmuslim.app2.SecurityTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+signatureMismatchEntersSafeModeAndRightCertDoesNot	com.zadmuslim.app2.SecurityTest	TEST	model-task (me)	TEST	f0b02bd	نفس القاعدة: التست كان بيتوقع إن البناء الـdebug بيعدّي شهادة غلط	
+codeFilesAppearingInStorageAreRemovedAndSourcesHaveNoDynamicCode	com.zadmuslim.app2.SecurityTest	TEST	model-task (me)	TEST	a783e74	run 49146814058 (test-xml-*)	
+unknownFileInDataFolderIsIsolatedRemovedAndLogged	com.zadmuslim.app2.SecurityTest	CODE	model-task (me)	CODE	a783e74	run 49146814058 (test-xml-*)	
+aParentInheritsItsParentsPointAndName	com.zadmuslim.app2.KMapLayersTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+theShippedPlacesAssetMatchesItsManifest	com.zadmuslim.app2.KMapLayersTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+volFilesEqualTheShippedVolumeAssets	com.zadmuslim.app2.VolIntegrityTest	DATA	books-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+aLongMixedCaseTokenIsReplaced	com.zadmuslim.app2.LogRedactTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+baghawiHasEveryAyah	com.zadmuslim.app2.TafsirHisnTest	DATA	content-gates-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+hisnHasChaptersWithTexts	com.zadmuslim.app2.TafsirHisnTest	DATA	content-gates-agent	DATA	d958db7f	run 49146814058 (test-xml-*)	
+captureRealScreens	com.zadmuslim.app2.ZadShotsTest	UNKNOWN	unknown-reader (routed by main)	UNKNOWN	d958db7f	run 49146814058 (test-xml-*)	
+everyVisibleBookSaysWhetherItOpens	com.zadmuslim.app2.BookOpenMatrixTest	DATA	books-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+countWithTheShippedLayout	com.zadmuslim.app2.ContentCheckTest	DATA	content-gates-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+everyContentFileIsReachable	com.zadmuslim.app2.ContentCheckTest	DATA	content-gates-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+shaSpotCheckOnEverySourceKind	com.zadmuslim.app2.ContentCheckTest	DATA	content-gates-agent	DATA	a783e74	run 49146814058 (test-xml-*)	
+signatureRefusalIsNeverRelabelledNotMeasured	com.zadmuslim.app2.SignatureNotMeasuredTest	CODE	model-task (me)	CODE	f0b02bd	Security.kt signersPresent(): certOf بترجّع null للغياب والرفض معًا، وverify كان بيحوّل الرفض لـ«مش متقاس» ويعدّي — رن القياس لسه شغال	
+navTargetMissingFromDefsLeavesADeadButton	com.zadmuslim.app2.MainActivity	CODE	model-task (me)	CODE	d958db7f	MainActivity.kt:464 — `open = defs.firstOrNull { it.id == nt }`؛ لو الهدف مش في defs يبقى open=null والمستخدم يفضل على الرئيسية: زرار بيضغط ومفيش حاجة بتحصل (G202). الخمسة اللي عندهم مسار تنقّل من قايمة صاحب المحتوى — مستني الأسماء عشان أتأكد منهم واحد واحد	
+signatureRefusalIsNeverRelabelledNotMeasured	com.zadmuslim.app2.Security	CODE	model-task (me)	CODE	f0b02bd	عيلة «الحكم بيتهرّب» #1: certOf بترجّع null للغياب والرفض معًا، وverify كان بيحوّل الرفض لـ«مش متقاس» ويعدّي. مقصود؟ لأ. الحل: signersPresent(). البوابة: G340/R1. رن القياس: 49174403250 (في الطابور)	
+keyRingOpensOnlyWhenTheCertificateIsAbsent	com.zadmuslim.app2.Security	CODE	model-task (me)	CODE	829cab9	عيلة #2: KeyRing.load كان بيفتح الـkeyring بالشهادة المتوقّعة لو الشهادة موجودة ومرفوضة. مقصود؟ لأ. البوابة: G340/R1	
+verifyServedConsultsEveryPinMap	com.zadmuslim.app2.Guard	CODE	model-task (me)	CODE	b6f0ed6	عيلة #3: verifyServed كان بيسأل FILES بس ⇒ ١٠٤٣ ملف بيتخدموا ويتصلحوا بلا فحص. المقاس: ١٩٨ ⇒ ١٢٤١ من ١٢٤٢. البوابة: G340/R2	
+periodicCheckCoversEveryPinnedFile	com.zadmuslim.app2.PeriodicCheck	CODE	model-task (me)	CODE	a7fe7ca	عيلة #4 (لقيتها G340 نفسها): الفحص الدورى كان بيغطي ١٩٨ من ١٢٤٢ ملف. اتصلح بـIntegrity.pin في covers() وفي حلقة الفحص	
+tamperIndeterminateOnADebuggableBuild	com.zadmuslim.app2.TamperPolicy	CODE	model-task (me)	CODE	d958db7f	مقصود · السبب: بناء التطوير مش بيقدر يقرا /proc على كل مضيف، فغياب القياس مش دليل تلاعب. إيه اللي هيخلّيه غلط: لو نسخة إصدار بقت debuggable، أو لو /proc بقى مقروء على المضيف ⇒ التبرير بيسقط والشرط لازم يبقى !debuggable && absent	
+schemaGuardPassesUnvalidatedNames	com.zadmuslim.app2.Security	CODE	model-task (me)	CODE	d958db7f	مقصود · السبب: اسم ملف مش في الجدول مش معناه ملف تالف؛ بيفتح مرة واحدة وبيتسجل باسمه. إيه اللي هيخلّيه غلط: لو بقى فيه مسار بيكتب ملفات جديدة بأسماء حرة، أو لو التسجيل اتشال ⇒ أي ملف غريب هيعدّي بصمت	
+unpinnedAssetIsReadUnverifiedOutsideVol	com.zadmuslim.app2.MainActivity	CODE	model-task (me)	CODE	d958db7f	مقصود بنطاق V44 · السبب: البصمات في assetText/assetBytes تغطي vol/ بس، والباقي عليه Integrity.pin. إيه اللي هيخلّيه غلط: المقاس إن ١ من ١٢٤٢ ملف مشحون بلا بصمة (oi_search.idx.gz.gz) — لو العدد زاد، النطاق بقى ثقب	
+noPeriodicRedrawAndNoScheduler	com.zadmuslim.app2.AdhkarWidgetTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+sameDayIsStableAndTheNextDayChanges	com.zadmuslim.app2.AdhkarWidgetTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+showsTheShippedDhikrTextNotAnInventedOne	com.zadmuslim.app2.AdhkarWidgetTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+nothingPointsAtThePartialCopyAnyMore	com.zadmuslim.app2.AsdShipsTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+thePackCarriesTheFullEdition	com.zadmuslim.app2.AsdShipsTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+theRowPointsAtTheFullEdition	com.zadmuslim.app2.AsdShipsTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+everyRequiredSourceIsReadableOnTheShippedAssets	com.zadmuslim.app2.AskRealAssetsTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+canarySortChipsReorderAndRenumber	com.zadmuslim.app2.AsmaSortTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+everyDataScreenTestMeasuresTheStoredData	com.zadmuslim.app2.BehaviorCoverageTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+everyMappedScreenDeclaresItsDataSource	com.zadmuslim.app2.BehaviorCoverageTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+uncoveredScreensAreExactlyTheDeclaredOnes	com.zadmuslim.app2.BehaviorCoverageTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+theAppOpensOnTheBigScreenWhenTheFlagIsOnAndOnTheNormalHomeWhenItIsOff	com.zadmuslim.app2.BigClearLaunchTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+theBigModeIsVisiblyDifferentFromTheHomeScreen	com.zadmuslim.app2.BigClearShotsTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+everyNameIsOnTheScreenAndCopyLeavesAMeasuredLine	com.zadmuslim.app2.BlockingShotTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	شكل رسالة مش متصنّف — محتاج لوج الشارد.
+everyGeneratedScreenShowsTextOrForwardsToARegisteredScreen	com.zadmuslim.app2.ContentScreenTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+positionComesBackOnTheNextOpen	com.zadmuslim.app2.ContentScreenTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	شكل رسالة مش متصنّف — محتاج لوج الشارد.
+encryptedPacksOpenAndTheCostIsMeasured	com.zadmuslim.app2.CryptoOpenTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+everyAvailableBookResolvesToItsOwnFile	com.zadmuslim.app2.FolkSiraTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+aFullDayFiresTenExactAlarmsInTheirMinute	com.zadmuslim.app2.FullDayAlarmTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+aRebootMidDayRearmsAndTheDayStillFiresTen	com.zadmuslim.app2.FullDayAlarmTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	شكل رسالة مش متصنّف — محتاج لوج الشارد.
+theDayThatCrossesTheDstChangeStillFiresTenOnTime	com.zadmuslim.app2.FullDayAlarmTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	شكل رسالة مش متصنّف — محتاج لوج الشارد.
+theScreenOpensTheRealBookByItsCatalogueKey	com.zadmuslim.app2.FutuhatTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+normUnifiesTheWritingForms	com.zadmuslim.app2.GharibTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+eightHadithBooksAreRegisteredAndLoad	com.zadmuslim.app2.Hadith8Test	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+everyHadithRendersACardWithInk	com.zadmuslim.app2.HadithCardRenderTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+theCaptionNamesTheBookAndTheNumber	com.zadmuslim.app2.HadithCardRenderTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+theFileCarriesFortyTwoHadith	com.zadmuslim.app2.HadithCardRenderTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+noButtonBypassesTheHapticHelper	com.zadmuslim.app2.HapticWiringTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+everyThemeDrawsTheSameNumberOfHomeEntries	com.zadmuslim.app2.HomeEntriesParityTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+finderSaysFoundOrNotFoundWithoutRuling	com.zadmuslim.app2.IdeasBatch2Test	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+networkScanProvesNoInternetPermission	com.zadmuslim.app2.IdeasBatch2Test	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+permissionScanListsWhatTheApkActuallyAsks	com.zadmuslim.app2.IdeasBatch2Test	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+wirdAdviceIsArithmeticFromTheLastPage	com.zadmuslim.app2.IdeasBatch2Test	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+ramadanPlanMarksThirtyDays	com.zadmuslim.app2.IdeasBatchTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+streakCountsConsecutiveDaysWithoutPunishing	com.zadmuslim.app2.IdeasBatchTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+tawafCountsSevenRoundsAndResets	com.zadmuslim.app2.IdeasBatchTest	CODE	code	CODE_CONFIRMED	a783e74	failures_a783e74-f7a1de51.tsv	الهدف مش في الشجرة ⇒ الشاشة ما رسمتش الهدف — عيب كود/رسم.
+b_skipAfterTheImportScreenInTheSameJvm	com.zadmuslim.app2.ImportOrderTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+measuresIsnadAndTakhrijOverTheShippedCorpus	com.zadmuslim.app2.IsnadCorpusMeasureTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+batchesArriveBeforeTheEnd	com.zadmuslim.app2.KBankStreamTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+cancelStopsBetweenShards	com.zadmuslim.app2.KBankStreamTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+capStopsAndSaysCapped	com.zadmuslim.app2.KBankStreamTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+progressReachesEveryShard	com.zadmuslim.app2.KBankStreamTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	شكل رسالة مش متصنّف — محتاج لوج الشارد.
+noBookPointsAtIndexGroup	com.zadmuslim.app2.LibraryWiringTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+oihTakesItsOwnSectionTitles	com.zadmuslim.app2.LibraryWiringTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+previouslyUnconnectedBooksHaveAWorkingIndex	com.zadmuslim.app2.LibraryWiringTest	DATA	content	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	ملف/مدخل محتوى مش موجود في الشجرة أو في الحزمة — شغل المحتوى مش التست.
+sadiTafsirLoads	com.zadmuslim.app2.LibraryWiringTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	شكل رسالة مش متصنّف — محتاج لوج الشارد.
+sampleOfNewBooksOpensToText	com.zadmuslim.app2.LibraryWiringTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	شكل رسالة مش متصنّف — محتاج لوج الشارد.
+largestRealFileParseCost	com.zadmuslim.app2.MemProbeTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+backProgressStartsAtZeroCompletesToOnAndCancelsBack	com.zadmuslim.app2.MotionBehaviorTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	بيئة Robolectric: مفيش MonotonicFrameClock في الـCoroutineContext.
+directedSwitchStartsOnFirstStateAndLandsOnSecond	com.zadmuslim.app2.MotionBehaviorTest	CODE	code	CODE_CONFIRMED	a783e74	failures_a783e74-f7a1de51.tsv	العنصر موجود في الشجرة بس مش معروض — قياس رسم/تخطيط.
+mushafPageTurnLandsOnTheNextPageAndDoesNotHang	com.zadmuslim.app2.MotionBehaviorTest	CODE	code	CODE_CONFIRMED	a783e74	failures_a783e74-f7a1de51.tsv	العنصر موجود في الشجرة بس مش معروض — قياس رسم/تخطيط.
+springsSettleInsteadOfRunningForever	com.zadmuslim.app2.MotionBehaviorTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	بيئة Robolectric: مفيش MonotonicFrameClock في الـCoroutineContext.
+breakLinesNeverSplitsAWord	com.zadmuslim.app2.MushafFlowTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+kashidaSitesSkipLettersThatDoNotConnectForward	com.zadmuslim.app2.MushafFlowTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+goodHeader_isAccepted	com.zadmuslim.app2.MushafHeaderTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+aCorruptLocalPackIsRepairedFromTheShippedAssetAndComesBackReady	com.zadmuslim.app2.MushafPackStateTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+everyToneLevelRendersAndChangesThePage	com.zadmuslim.app2.MushafToneRenderTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+marginShrinksThePrintedPage	com.zadmuslim.app2.MushafToneRenderTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+theRenderedPageClearsTheReadableFloor	com.zadmuslim.app2.MushafToneRenderTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+readableIndex_showsNoReason	com.zadmuslim.app2.NarratorEmptyStateTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+unreadableIndex_showsTheReasonAboveTheEmptyList	com.zadmuslim.app2.NarratorEmptyStateTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+everyNavigationTargetResolvesInOneOfTheThreeLayers	com.zadmuslim.app2.NavTargetsTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+nisaFiltersFatwasByChapterField	com.zadmuslim.app2.NisaSectionTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+everyCollectionIsDeclaredWithItsOwnIndex	com.zadmuslim.app2.NisaTopicsTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+ocrRefusesAMissingImageWithAnArabicMessageInsteadOfCrashing	com.zadmuslim.app2.OcrTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+ocrScreenShowsItsEmptyStateAndThePickButton	com.zadmuslim.app2.OcrTest	CODE	code	CODE_CONFIRMED	a783e74	failures_a783e74-f7a1de51.tsv	الهدف مش في الشجرة ⇒ الشاشة ما رسمتش الهدف — عيب كود/رسم.
+ocrTidyKeepsEveryLetterAndOnlyDropsBlankLines	com.zadmuslim.app2.OcrTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+theLoaderOpensTheWholeCatalogue	com.zadmuslim.app2.OiBooksShapeTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+theShippedCatalogueLoadsAndHasBooks	com.zadmuslim.app2.OiCatalogShippedTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+routineCoversEssentialOnlyWithoutPacks	com.zadmuslim.app2.PeriodicCheckTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+routesPointAtRegisteredNativeScreens	com.zadmuslim.app2.PracticalScreensRegressionTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+settingsReallyNavigates	com.zadmuslim.app2.PracticalScreensRegressionTest	CODE	code	CODE_CONFIRMED	a783e74	failures_a783e74-f7a1de51.tsv	الهدف مش في الشجرة ⇒ الشاشة ما رسمتش الهدف — عيب كود/رسم.
+tasbihHasWorkingCountAndReset	com.zadmuslim.app2.PracticalScreensRegressionTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+theScreenOpensAndShowsTheRealWeekFromTheTracker	com.zadmuslim.app2.PrayerWeekScreenTest	CODE	code	CODE_CONFIRMED	a783e74	failures_a783e74-f7a1de51.tsv	العنصر موجود في الشجرة بس مش معروض — قياس رسم/تخطيط.
+chapterMapEqualsTheShownList	com.zadmuslim.app2.ReaderChapterFilterTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+knownWordOpensWithItsMeaning	com.zadmuslim.app2.ReaderWordTapTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+tappingAWordInTheBookReaderOpensTheSameDialog	com.zadmuslim.app2.ReaderWordTapTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+unknownWordSaysItIsNotInTheDictionaryAndInventsNothing	com.zadmuslim.app2.ReaderWordTapTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+everyReadingControlPressesAndChangesSomething	com.zadmuslim.app2.ReadingAdhanPressTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+hadithNumbersComeFromTheFileNotFromAMessage	com.zadmuslim.app2.SalahNaflTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+theShippedFileHasFiveChaptersEachWithTextAndSource	com.zadmuslim.app2.SalahNaflTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+aRingWithAnInfiniteNumberIsDropped	com.zadmuslim.app2.SecurityFixesTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+debuggerAndHookingAreDetectedAndLoggedWithoutCrash	com.zadmuslim.app2.SecurityTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+aDeadNameIsReportedOnceNotEveryCycle	com.zadmuslim.app2.SelfCheckHooksTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+imageIndexComesFromTheApk	com.zadmuslim.app2.ShippedArchiveTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+theSignatureCheckComesBeforeAnyContentState	com.zadmuslim.app2.SigBlockedTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+theAppHasNoSecondProgressTable	com.zadmuslim.app2.SingleProgressStoreTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+unknownLookupsAreEmpty	com.zadmuslim.app2.SourcesTest	DATA	content	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	ملف/مدخل محتوى مش موجود في الشجرة أو في الحزمة — شغل المحتوى مش التست.
+anOffScreenTopicCardStillWorks	com.zadmuslim.app2.SurahMapTapsTest	CODE	code	CODE_CONFIRMED	a783e74	failures_a783e74-f7a1de51.tsv	الهدف مش في الشجرة ⇒ الشاشة ما رسمتش الهدف — عيب كود/رسم.
+everyTestTagInTheScreenIsClassified	com.zadmuslim.app2.SurahMapTapsTest	TEST	test	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	جدول تصنيف التاجات جوّه التست مش محدَّث — شغل تست مش كود.
+tarbiyaShowsTheShippedTextAndNotTheEmptyState	com.zadmuslim.app2.TarbiyaAssetTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+everyTopicReturnsPostings	com.zadmuslim.app2.TopicIndexTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+tamperedAssetIsRejected	com.zadmuslim.app2.TopicIndexTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+worstQueryTimeIsMeasured	com.zadmuslim.app2.TopicIndexTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+ayahNowShowsTheMoodVerseAndChangesWithTheMood	com.zadmuslim.app2.UiTest	CODE	code	CODE_CONFIRMED	a783e74	failures_a783e74-f7a1de51.tsv	الهدف مش في الشجرة ⇒ الشاشة ما رسمتش الهدف — عيب كود/رسم.
+healthyItemOpensItsBody	com.zadmuslim.app2.UiTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+qiblaShowsTheBearingComputedFromTheSavedCity	com.zadmuslim.app2.UiTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+range0	com.zadmuslim.app2.UiTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+situationShowsAVerseCardOnlyAfterTyping	com.zadmuslim.app2.UiTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+wiki118OpensArticleBodyFromData	com.zadmuslim.app2.UiTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	شكل رسالة مش متصنّف — محتاج لوج الشارد.
+absentTargetFailsInUnderFiveSeconds	com.zadmuslim.app2.UiWaitCanaryTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+deepTargetWithinTheCapIsReached	com.zadmuslim.app2.UiWaitCanaryTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+presentTargetIsFound	com.zadmuslim.app2.UiWaitCanaryTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+theCapIsWhatStopsIt	com.zadmuslim.app2.UiWaitCanaryTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+anEmptyFieldDisablesAddAndSaysWhatIsMissing	com.zadmuslim.app2.UserDataAddEmptyTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+typingEnablesAddAndTheRowLands	com.zadmuslim.app2.UserDataAddEmptyTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+adhkarRemShowsItsStoredToggle	com.zadmuslim.app2.UserDataCoverageTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+b10dndShowsItsStoredToggle	com.zadmuslim.app2.UserDataCoverageTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+b12ElderShowsItsToggleFromTheStore	com.zadmuslim.app2.UserDataCoverageTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+b12QuietShowsItsStoredToggle	com.zadmuslim.app2.UserDataCoverageTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+b20MawarithOpensTheApprovedEngine	com.zadmuslim.app2.UserDataCoverageTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+b20MedsShowsTheStoredRow	com.zadmuslim.app2.UserDataCoverageTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+b2QuoteCardShowsTheStoredCard	com.zadmuslim.app2.UserDataCoverageTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+b7CalcSaysItNeedsAnApprovedSource	com.zadmuslim.app2.UserDataCoverageTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+b8MirathTreeOpensTheApprovedEngine	com.zadmuslim.app2.UserDataCoverageTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+b8QuoteFallsBackToTheShippedDailyQuote	com.zadmuslim.app2.UserDataCoverageTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+b8QuoteShowsTheStoredCard	com.zadmuslim.app2.UserDataCoverageTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+budgetPlanShowsItsDeclaredRuleAndStoredInput	com.zadmuslim.app2.UserDataCoverageTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+focusShowsItsStoredToggle	com.zadmuslim.app2.UserDataCoverageTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+hijriageShowsItsDeclaredRuleAndStoredInput	com.zadmuslim.app2.UserDataCoverageTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+protectionLimitsShowsItsStoredToggle	com.zadmuslim.app2.UserDataCoverageTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+qadaShowsItsDeclaredRuleAndStoredInput	com.zadmuslim.app2.UserDataCoverageTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+qrShowsTheStoredRow	com.zadmuslim.app2.UserDataCoverageTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+saverShowsItsStoredToggle	com.zadmuslim.app2.UserDataCoverageTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+silatShowsItsStoredToggle	com.zadmuslim.app2.UserDataCoverageTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+silenceShowsItsStoredToggle	com.zadmuslim.app2.UserDataCoverageTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	انتظار فريم ٢ ثانية فشل. لو التست بيصوّر (captureToImage) السبب غالبًا غياب GraphicsMode.NATIVE — نفس عيب UserDataCoverageTest. محتاج تأكيد من لوج الشارد.
+studyPlanCountsTheStoredClasses	com.zadmuslim.app2.UserDataCoverageTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+aSuccessfulSaveClearsTheFieldAndShowsTheRow	com.zadmuslim.app2.UserDataScreenWriteFaultTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+retryAfterTheStoreComesBackSavesTheSameItem	com.zadmuslim.app2.UserDataScreenWriteFaultTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+theScreenSaysTheSaveFailedAndOffersRetry	com.zadmuslim.app2.UserDataScreenWriteFaultTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+everySpecIsAKnownScreen	com.zadmuslim.app2.UserDataTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+specsAreUniqueAndSixtyTwo	com.zadmuslim.app2.UserDataTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+deadLogSaysHowLongSinceTheLatestDate	com.zadmuslim.app2.WaveOneRecords2Test	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+healthShowsTheLastValueAndTheDifference	com.zadmuslim.app2.WaveOneRecords2Test	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+marksMergesTheThreeStoresAndWritesOne	com.zadmuslim.app2.WaveOneRecords2Test	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+myGlossCountsWordsAndFiltersToTheQuery	com.zadmuslim.app2.WaveOneRecords2Test	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+noteTagsCountsTheChosenTagFromTheStore	com.zadmuslim.app2.WaveOneRecords2Test	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+programCountsTodaysDoneItems	com.zadmuslim.app2.WaveOneRecords2Test	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+sadaqaOpensTheOneCardScreenAndWritesOneStore	com.zadmuslim.app2.WaveOneRecords2Test	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+salahLogCountsTodayOutOfFiveAndTheStreak	com.zadmuslim.app2.WaveOneRecords2Test	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+timetrackTotalsTodaysMinutesAndTheTopProject	com.zadmuslim.app2.WaveOneRecords2Test	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+trackerIsMergedIntoTheSalahLogTemplate	com.zadmuslim.app2.WaveOneRecords2Test	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+fontArchiveTotalsTheSizes	com.zadmuslim.app2.WaveOneRecords5Test	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+imageIndexCountsAndShowsTheLastImage	com.zadmuslim.app2.WaveOneRecords5Test	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+medsCountTheStoredReminders	com.zadmuslim.app2.WaveOneRecords5Test	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+sharedDeviceCountsAndShowsTheLastDevice	com.zadmuslim.app2.WaveOneRecords5Test	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+countdownShowsTheNearestEventAndItsDays	com.zadmuslim.app2.WaveOneScreensTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+worldMapScreenOpensItsShippedLayerAndZoomChangesTheLabel	com.zadmuslim.app2.WorldMapScreenTest	HARNESS	infra	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	Compose ما بيوصلش idle. jstack على شارد ١٢: الخيط الرئيسى RUNNABLE ٢٤٠ث/٢٥٩ث جوه ComposeIdlingResource.isIdleNow ← advanceTimeByFrame ← waitForIdle ← setContent. فرضية تسريب حالة بين الكلاسات (forkEvery=0) — تجربة ci/fork-isolation هى الحكم.
+aSuccessfulWriteIsReportedAsSuccessAndCountsNothing	com.zadmuslim.app2.WriteFaultsTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+theRaisedSurfaceIsFlatInPaperAndLiftedInTheOthers	com.zadmuslim.app2.ZadIdentityTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+theSpacingScaleGrowsAndIsShared	com.zadmuslim.app2.ZadIdentityTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+aTableThatLoadsButHoldsNoKeyIsAFaultNotAnEmptyLibrary	com.zadmuslim.app2.ZsiBooksTableFaultTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+aTableThatWillNotLoadIsNamedNotSilentlyEmpty	com.zadmuslim.app2.ZsiBooksTableFaultTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.
+fullDayCountsWhenAllFourMarked	com.zadmuslim.app2.deeds.DeedsTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	فرق قيمة بين المتوقع والواقعى. محتاج قراءة الكود: سلوك اتغيّر بقرار مكتوب (TEST) ولا ريجريشن (CODE). مش هحكم من الرسالة لوحدها.
+unreachableGoalIsFlaggedNotHidden	com.zadmuslim.app2.deeds.MonthChallengeTest	UNKNOWN	unknown	OPEN	a783e74	failures_a783e74-f7a1de51.tsv	assert بلا رسالة مفيدة — محتاج سطر الفشل من الكود وقرار: عيب كود ولا قياس قديم.

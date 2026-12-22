@@ -63,6 +63,13 @@ class HadithCardRenderTest {
 
     @Test fun theCaptionNamesTheBookAndTheNumber() {
         val h = HadithCardGenerator.Hadith(7, "نص")
-        assertEquals(HadithCardGenerator.BOOK + " · الحديث " + ar(7), HadithCardGenerator.caption(h))
+        // 2026-12-22 (قرار main بعد عرض الأدلة): البادئة «زاد المسلم · » صح، والتست هو الغلط.
+        // ١) التست والكود اتولّدوا في نفس الكوميت aec486d (2026-12-20 23:24، «بطاقات الحديث ٤٢»)
+        //    ومتناقضين من أول يوم — يعني التست عمره ما كان أخضر، وده مش سلوك اتغيّر بعدين.
+        // ٢) الكود هو السلوك المقصود: نص المشاركة لازم يقول «زاد المسلم»، والبادئة هي اللي بتعمله
+        //    (HadithCardGenerator.kt:81).
+        // ٣) شيل البادئة = تغيير نص بيشوفه المستخدم من غير ما يطلبه — مش قرار وكيل.
+        assertEquals("زاد المسلم · " + HadithCardGenerator.BOOK + " · الحديث " + ar(7),
+            HadithCardGenerator.caption(h))
     }
 }

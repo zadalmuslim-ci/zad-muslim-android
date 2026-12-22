@@ -17,6 +17,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * الشاشات اللي كانت في `BASE_UNCOVERED` بلا تست سلوك — **بيانات المستخدم** (١٩ شاشة).
@@ -30,6 +31,14 @@ import org.robolectric.annotation.Config
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
+/* 2026-12-22 (مقاس على a783e74 · شارد ١٤): ٢٠ من ٢١ تست في الكلاس ده كانوا بيفشلوا
+   بـ`ComposeTimeoutException: Condition still not satisfied after 2000 ms` — وكلهم
+   بيمروا على `show()` اللي بينادي `captureToImage()`. الإحداشر كلاس التانية اللي
+   بتصوّر بنفس الطريقة (GoldenScreensTest · ShotTest · ScreenRenderTest · SettingsPressTest
+   · DirectionShotsTest · IconMockupTest · KMapShotTest · MushafToneRenderTest …) كلهم
+   عليهم `@GraphicsMode(NATIVE)`، والكلاس ده كان الوحيد الناقصها. بلا NATIVE مفيش بايت
+   بيترسم، فالصورة بتستنى فريم ٢ ثانية وترمي. الحل مش زيادة المهلة: المهلة بتخفي السبب. */
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class UserDataCoverageTest {
     @get:Rule val rule = createComposeRule()
 
