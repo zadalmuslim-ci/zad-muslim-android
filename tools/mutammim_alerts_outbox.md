@@ -1,4 +1,4 @@
-ALERTS outbox at=2026-12-23T21:24:47+00:00 open=32 lines=32
+ALERTS outbox at=2026-12-23T22:00:30+00:00 open=32 lines=32
 ALERT|A-001|AGENT_STOPPED|status=OPEN|owner=agent-01M9NJRX2QCG06QQGBC8SBMKT7|deadline=2026-12-13T02:43:14+00:00|next=المالك يقيس البند بالدليل المطلوب (ROLLBACK_NO_EVIDENCE) ويعيد verify|what=ROLLBACK_NO_EVIDENCE · D-01|where=D-01|reason=بند اتقفل بكلام بلا دليل مقيس|cycle=1
 ALERT|A-002|AGENT_STOPPED|status=OPEN|owner=وكيل الأمان|deadline=2026-12-13T02:43:14+00:00|next=المالك يقيس البند بالدليل المطلوب (ROLLBACK_NO_EVIDENCE) ويعيد verify|what=ROLLBACK_NO_EVIDENCE · D-06|where=D-06|reason=بند اتقفل بكلام بلا دليل مقيس|cycle=1
 ALERT|A-003|AGENT_STOPPED|status=OPEN|owner=agent-01M9NJRX2QCG06QQGBC8SBMKT7|deadline=2026-12-13T02:43:14+00:00|next=المالك يقيس البند بالدليل المطلوب (ROLLBACK_NO_EVIDENCE) ويعيد verify|what=ROLLBACK_NO_EVIDENCE · D-15|where=D-15|reason=بند اتقفل بكلام بلا دليل مقيس|cycle=1
